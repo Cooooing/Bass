@@ -75,8 +75,9 @@ func (r *OtpClient) GetCurrentTotp(ctx context.Context, userID int64) (*repo.Tot
 
 func (r *OtpClient) SendEmailOtp(ctx context.Context, req *repo.SendEmailOtpReq) (*repo.OtpCodeResp, error) {
 	reply, err := r.userClient.Otp.SendEmailOtp(ctx, &userv1.SendEmailOtp_Req{
-		Email:  req.Email,
-		UserId: req.UserID,
+		Email:   req.Email,
+		UserId:  req.UserID,
+		Purpose: req.Purpose,
 	})
 	if err != nil {
 		return nil, err
@@ -88,8 +89,9 @@ func (r *OtpClient) SendEmailOtp(ctx context.Context, req *repo.SendEmailOtpReq)
 
 func (r *OtpClient) SendPhoneOtp(ctx context.Context, req *repo.SendPhoneOtpReq) (*repo.OtpCodeResp, error) {
 	reply, err := r.userClient.Otp.SendPhoneOtp(ctx, &userv1.SendPhoneOtp_Req{
-		Phone:  req.Phone,
-		UserId: req.UserID,
+		Phone:   req.Phone,
+		UserId:  req.UserID,
+		Purpose: req.Purpose,
 	})
 	if err != nil {
 		return nil, err

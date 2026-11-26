@@ -90,6 +90,60 @@ func (s *AuthService) CheckRegistrationAvailability(ctx context.Context, req *v1
 	}, nil
 }
 
+func (s *AuthService) StartPasswordReset(ctx context.Context, req *v1.StartPasswordReset_Req) (*v1.StartPasswordReset_Resp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	resetReq := &usecase.StartPasswordResetReq{}
+	switch identifier := req.Identifier.(type) {
+	case *v1.StartPasswordReset_Req_Email:
+		email := strings.ToLower(strings.TrimSpace(identifier.Email))
+		if !s.validateEmail(email) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_EMAIL_INVALID)
+		}
+		resetReq.Type, resetReq.Email = enum.VerificationTypeEmail, email
+	case *v1.StartPasswordReset_Req_Phone:
+		phone := strings.TrimSpace(identifier.Phone)
+		if !s.phoneRe.MatchString(phone) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PHONE_INVALID)
+		}
+		resetReq.Type, resetReq.Phone = enum.VerificationTypePhone, phone
+	default:
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err := s.authUsecase.StartPasswordReset(ctx, resetReq); err != nil {
+		return nil, err
+	}
+	return &v1.StartPasswordReset_Resp{}, nil
+}
+
+func (s *AuthService) CompletePasswordReset(ctx context.Context, req *v1.CompletePasswordReset_Req) (*v1.CompletePasswordReset_Resp, error) {
+	if req == nil || !s.codeRe.MatchString(strings.TrimSpace(req.GetCode())) || !s.validatePassword(req.GetNewPassword()) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	resetReq := &usecase.CompletePasswordResetReq{Code: strings.TrimSpace(req.GetCode()), Password: req.GetNewPassword(), TotpCode: strings.TrimSpace(req.GetTotpCode())}
+	switch identifier := req.Identifier.(type) {
+	case *v1.CompletePasswordReset_Req_Email:
+		email := strings.ToLower(strings.TrimSpace(identifier.Email))
+		if !s.validateEmail(email) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_EMAIL_INVALID)
+		}
+		resetReq.Type, resetReq.Email = enum.VerificationTypeEmail, email
+	case *v1.CompletePasswordReset_Req_Phone:
+		phone := strings.TrimSpace(identifier.Phone)
+		if !s.phoneRe.MatchString(phone) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PHONE_INVALID)
+		}
+		resetReq.Type, resetReq.Phone = enum.VerificationTypePhone, phone
+	default:
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err := s.authUsecase.CompletePasswordReset(ctx, resetReq); err != nil {
+		return nil, err
+	}
+	return &v1.CompletePasswordReset_Resp{}, nil
+}
+
 func (s *AuthService) Register(ctx context.Context, req *v1.Register_Req) (*v1.Register_Resp, error) {
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package common.api.app.user.enum.v1;
+
+option go_package = "common/proto/gen/user/enum/v1;enum";
+
+// VerificationPurpose 表示验证码业务用途。
+enum VerificationPurpose {
+  // 未指定用途，不能用于发送或验证。
+  VERIFICATION_PURPOSE_UNSPECIFIED = 0;
+  // 注册账号。
+  VERIFICATION_PURPOSE_REGISTRATION = 1;
+  // 验证码登录。
+  VERIFICATION_PURPOSE_LOGIN = 2;
+  // 修改邮箱。
+  VERIFICATION_PURPOSE_UPDATE_EMAIL = 3;
+  // 修改手机号。
+  VERIFICATION_PURPOSE_UPDATE_PHONE = 4;
+  // 找回密码。
+  VERIFICATION_PURPOSE_PASSWORD_RESET = 5;
+}

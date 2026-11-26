@@ -112,6 +112,117 @@ type CheckRegistrationAvailabilityResp struct {
 	PhoneCanRegister *bool
 }
 
+type StartPasswordResetReq struct {
+	Type  enum.VerificationType
+	Email string
+	Phone string
+}
+
+type CompletePasswordResetReq struct {
+	Type     enum.VerificationType
+	Email    string
+	Phone    string
+	Code     string
+	Password string
+	TotpCode string
+}
+
+func (s *AuthUsecase) StartPasswordReset(ctx context.Context, req *StartPasswordResetReq) error {
+	account, err := s.passwordResetAccount(ctx, req.Type, req.Email, req.Phone)
+	if err != nil {
+		code, ok := apperror.BusinessCode(err)
+		if ok && code == cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND {
+			return nil
+		}
+		return err
+	}
+	if account.Status == nil || *account.Status != enum.AccountStatusNormal {
+		return nil
+	}
+	userID := account.ID
+	switch req.Type {
+	case enum.VerificationTypeEmail:
+		_, err = s.emailOtpUsecase.SendEmailOtp(ctx, &SendEmailOtpReq{UserID: &userID, Email: req.Email, Purpose: enum.VerificationPurposePasswordReset})
+	case enum.VerificationTypePhone:
+		_, err = s.smsOtpUsecase.SendPhoneOtp(ctx, &SendPhoneOtpReq{UserID: &userID, Phone: req.Phone, Purpose: enum.VerificationPurposePasswordReset})
+	default:
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if code, ok := apperror.BusinessCode(err); ok && code == cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_VERIFICATION_CODE_SEND_TOO_FREQUENT {
+		return nil
+	}
+	return err
+}
+
+func (s *AuthUsecase) CompletePasswordReset(ctx context.Context, req *CompletePasswordResetReq) error {
+	account, err := s.passwordResetAccount(ctx, req.Type, req.Email, req.Phone)
+	if err != nil || account.Status == nil || *account.Status != enum.AccountStatusNormal {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_VERIFICATION_CODE_INVALID_OR_EXPIRED)
+	}
+	userID := account.ID
+	switch req.Type {
+	case enum.VerificationTypeEmail:
+		err = s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{UserID: &userID, Email: req.Email, Code: req.Code, Purpose: enum.VerificationPurposePasswordReset})
+	case enum.VerificationTypePhone:
+		err = s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{UserID: &userID, Phone: req.Phone, Code: req.Code, Purpose: enum.VerificationPurposePasswordReset})
+	default:
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err != nil {
+		return err
+	}
+	totpRow, err := s.totpRepo.Get(ctx, &repo.TotpGetReq{UserID: &userID})
+	if err != nil {
+		return err
+	}
+	if totpRow != nil && totpRow.Enable && (strings.TrimSpace(req.TotpCode) == "" || !totp.Validate(req.TotpCode, totpRow.Secret)) {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOTP_CODE_INVALID)
+	}
+	passwordHash, err := str.HashPassword(req.Password)
+	if err != nil {
+		return err
+	}
+	if err := s.authCacheRepo.DeleteUserSessions(ctx, account.ID); err != nil {
+		return err
+	}
+	if err := s.accountRepo.UpdatePassword(ctx, account.ID, passwordHash); err != nil {
+		return err
+	}
+	if account.Email != nil {
+		_ = s.authCacheRepo.DeleteCode(ctx, &repo.VerificationCodeKeyReq{Type: enum.VerificationTypeEmail, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Email, UserID: &userID})
+	}
+	if account.Phone != nil {
+		_ = s.authCacheRepo.DeleteCode(ctx, &repo.VerificationCodeKeyReq{Type: enum.VerificationTypePhone, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Phone, UserID: &userID})
+	}
+	return nil
+}
+
+func (s *AuthUsecase) passwordResetAccount(ctx context.Context, verificationType enum.VerificationType, email string, phone string) (*model.Account, error) {
+	query := &repo.AccountGetReq{}
+	if verificationType == enum.VerificationTypeEmail {
+		query.Emails = []string{email}
+	} else {
+		query.Phones = []string{phone}
+	}
+	account, err := s.accountRepo.Get(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	switch verificationType {
+	case enum.VerificationTypeEmail:
+		if account.Email == nil || *account.Email != email {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
+		}
+	case enum.VerificationTypePhone:
+		if account.Phone == nil || *account.Phone != phone {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
+		}
+	default:
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	return account, nil
+}
+
 func (s *AuthUsecase) CheckRegistrationAvailability(ctx context.Context, req *CheckRegistrationAvailabilityReq) (*CheckRegistrationAvailabilityResp, error) {
 	resp := &CheckRegistrationAvailabilityResp{}
 	if req.Name != nil {
@@ -159,7 +270,7 @@ func (s *AuthUsecase) registerEmail(ctx context.Context, req *RegisterReq) error
 		return err
 	}
 	if !req.SkipOtp {
-		if err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{Email: email, Code: req.Code}); err != nil {
+		if err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{Email: email, Code: req.Code, Purpose: enum.VerificationPurposeRegistration}); err != nil {
 			return err
 		}
 	}
@@ -177,7 +288,7 @@ func (s *AuthUsecase) registerPhone(ctx context.Context, req *RegisterReq) error
 		return err
 	}
 	if !req.SkipOtp {
-		if err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{Phone: phone, Code: req.Code}); err != nil {
+		if err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{Phone: phone, Code: req.Code, Purpose: enum.VerificationPurposeRegistration}); err != nil {
 			return err
 		}
 	}
@@ -504,7 +615,7 @@ func (s *AuthUsecase) authenticateEmailLogin(ctx context.Context, req *LoginReq,
 	email := strings.ToLower(strings.TrimSpace(req.Email))
 	audit.AccountInput = email
 	if !req.SkipOtp {
-		if err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{Email: email, Code: req.Code}); err != nil {
+		if err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{Email: email, Code: req.Code, Purpose: enum.VerificationPurposeLogin}); err != nil {
 			audit.FailureReason = new(enum.LoginFailureReasonCodeInvalidOrExpired)
 			return nil, err
 		}
@@ -516,7 +627,7 @@ func (s *AuthUsecase) authenticatePhoneLogin(ctx context.Context, req *LoginReq,
 	phone := strings.TrimSpace(req.Phone)
 	audit.AccountInput = phone
 	if !req.SkipOtp {
-		if err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{Phone: phone, Code: req.Code}); err != nil {
+		if err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{Phone: phone, Code: req.Code, Purpose: enum.VerificationPurposeLogin}); err != nil {
 			audit.FailureReason = new(enum.LoginFailureReasonCodeInvalidOrExpired)
 			return nil, err
 		}
@@ -738,6 +849,10 @@ func (s *AuthUsecase) ParseToken(ctx context.Context, accessToken string, realm 
 	}
 	now := time.Now()
 	if session == nil || session.UserID != claims.UserID || session.Realm != realm || session.SessionExpiresAt == nil || !session.SessionExpiresAt.After(now) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
+	}
+	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(claims.UserID)})
+	if err != nil || account == nil || account.Status == nil || *account.Status != enum.AccountStatusNormal {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
 	session.LastSeenAt = new(now)

@@ -165,10 +165,10 @@ func (s *AccountUsecase) UpdatePassword(ctx context.Context, req *UpdateAccountP
 	if err != nil {
 		return err
 	}
-	if err := s.accountRepo.UpdatePassword(ctx, req.UserID, passwordHash); err != nil {
+	if err := s.authCacheRepo.DeleteUserSessions(ctx, req.UserID); err != nil {
 		return err
 	}
-	return s.authCacheRepo.DeleteUserSessions(ctx, req.UserID)
+	return s.accountRepo.UpdatePassword(ctx, req.UserID, passwordHash)
 }
 
 type UpdateAccountEmailReq struct {
@@ -198,9 +198,10 @@ func (s *AccountUsecase) UpdateEmail(ctx context.Context, req *UpdateAccountEmai
 		}
 	}
 	if err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &VerifyEmailOtpReq{
-		UserID: new(req.UserID),
-		Email:  email,
-		Code:   req.Code,
+		UserID:  new(req.UserID),
+		Email:   email,
+		Code:    req.Code,
+		Purpose: enum.VerificationPurposeUpdateEmail,
 	}); err != nil {
 		return err
 	}
@@ -234,9 +235,10 @@ func (s *AccountUsecase) UpdatePhone(ctx context.Context, req *UpdateAccountPhon
 		}
 	}
 	if err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &VerifyPhoneOtpReq{
-		UserID: new(req.UserID),
-		Phone:  phone,
-		Code:   req.Code,
+		UserID:  new(req.UserID),
+		Phone:   phone,
+		Code:    req.Code,
+		Purpose: enum.VerificationPurposeUpdatePhone,
 	}); err != nil {
 		return err
 	}

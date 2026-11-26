@@ -10,6 +10,8 @@ import (
 
 type AuthRepo interface {
 	CheckRegistrationAvailability(ctx context.Context, req *model.CheckRegistrationAvailabilityReq) (*model.CheckRegistrationAvailabilityResp, error)
+	StartPasswordReset(ctx context.Context, req *model.PasswordResetIdentifierReq) error
+	CompletePasswordReset(ctx context.Context, req *model.CompletePasswordResetReq) error
 	Register(ctx context.Context, req *RegisterReq) error
 	Login(ctx context.Context, req *LoginReq) (*LoginResp, error)
 	RefreshToken(ctx context.Context, refreshToken string) (*TokenResp, error)

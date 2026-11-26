@@ -87,6 +87,72 @@ func (s *AuthService) CheckRegistrationAvailability(ctx context.Context, req *bb
 	}, nil
 }
 
+func (s *AuthService) StartPasswordReset(ctx context.Context, req *bbsuserv1.StartPasswordReset_Req) (*bbsuserv1.StartPasswordReset_Resp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	resetReq := &model.PasswordResetIdentifierReq{}
+	switch identifier := req.Identifier.(type) {
+	case *bbsuserv1.StartPasswordReset_Req_Email:
+		email, err := s.normalizeEmail(identifier.Email)
+		if err != nil {
+			return nil, err
+		}
+		resetReq.Email = email
+	case *bbsuserv1.StartPasswordReset_Req_Phone:
+		phone, err := s.normalizePhone(identifier.Phone)
+		if err != nil {
+			return nil, err
+		}
+		resetReq.Phone = phone
+	default:
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err := s.authUsecase.StartPasswordReset(ctx, resetReq); err != nil {
+		// Older user-service instances can still surface an account-not-found error.
+		// Keep the public reset endpoint opaque while those instances are rolling forward.
+		if code, ok := apperror.BusinessCode(err); ok && code == cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND {
+			return &bbsuserv1.StartPasswordReset_Resp{}, nil
+		}
+		return nil, err
+	}
+	return &bbsuserv1.StartPasswordReset_Resp{}, nil
+}
+
+func (s *AuthService) CompletePasswordReset(ctx context.Context, req *bbsuserv1.CompletePasswordReset_Req) (*bbsuserv1.CompletePasswordReset_Resp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	code, err := s.normalizeCode(req.GetCode())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.validatePassword(req.GetNewPassword()); err != nil {
+		return nil, err
+	}
+	resetReq := &model.CompletePasswordResetReq{Code: code, Password: req.GetNewPassword(), TotpCode: strings.TrimSpace(req.GetTotpCode())}
+	switch identifier := req.Identifier.(type) {
+	case *bbsuserv1.CompletePasswordReset_Req_Email:
+		email, err := s.normalizeEmail(identifier.Email)
+		if err != nil {
+			return nil, err
+		}
+		resetReq.Email = email
+	case *bbsuserv1.CompletePasswordReset_Req_Phone:
+		phone, err := s.normalizePhone(identifier.Phone)
+		if err != nil {
+			return nil, err
+		}
+		resetReq.Phone = phone
+	default:
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err := s.authUsecase.CompletePasswordReset(ctx, resetReq); err != nil {
+		return nil, err
+	}
+	return &bbsuserv1.CompletePasswordReset_Resp{}, nil
+}
+
 func (s *AuthService) Register(ctx context.Context, req *bbsuserv1.Register_Req) (*bbsuserv1.Register_Resp, error) {
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_REGISTER_CREDENTIAL_REQUIRED)

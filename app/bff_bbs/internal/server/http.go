@@ -35,6 +35,8 @@ func NewHTTPAuthMiddlewares(authClient userv1.AuthServiceClient) []middleware.Mi
 		bbsuserv1.OperationAuthServiceLogin:                         {},
 		bbsuserv1.OperationAuthServiceRefreshToken:                  {},
 		bbsuserv1.OperationAuthServiceCheckRegistrationAvailability: {},
+		bbsuserv1.OperationAuthServiceStartPasswordReset:            {},
+		bbsuserv1.OperationAuthServiceCompletePasswordReset:         {},
 		bbsuserv1.OperationAccountServiceAvatarAccount:              {},
 		platformv1.OperationLocationServiceGetCurrentLocation:       {},
 		platformv1.OperationHolidayServiceGetCurrentHoliday:         {},

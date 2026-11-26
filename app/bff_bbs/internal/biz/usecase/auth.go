@@ -28,6 +28,14 @@ func (u *AuthUsecase) CheckRegistrationAvailability(ctx context.Context, req *mo
 	return u.authRepo.CheckRegistrationAvailability(ctx, req)
 }
 
+func (u *AuthUsecase) StartPasswordReset(ctx context.Context, req *model.PasswordResetIdentifierReq) error {
+	return u.authRepo.StartPasswordReset(ctx, req)
+}
+
+func (u *AuthUsecase) CompletePasswordReset(ctx context.Context, req *model.CompletePasswordResetReq) error {
+	return u.authRepo.CompletePasswordReset(ctx, req)
+}
+
 type RegisterReq struct {
 	Type     enum.RegisterType
 	Name     string

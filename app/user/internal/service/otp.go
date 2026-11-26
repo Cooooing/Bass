@@ -13,6 +13,7 @@ import (
 
 	"user/internal/biz/usecase"
 	"user/internal/config"
+	"user/internal/enum"
 
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/go-kratos/kratos/v3/transport/http"
@@ -131,14 +132,19 @@ func (s *OtpService) SendEmailOtp(ctx context.Context, req *v1.SendEmailOtp_Req)
 	if req == nil || (req.UserId != nil && req.GetUserId() == 0) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
+	purpose, ok := enum.VerificationPurposeMap.ToEnum(req.GetPurpose())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	email := strings.ToLower(strings.TrimSpace(req.GetEmail()))
 	parsed, err := mail.ParseAddress(email)
 	if err != nil || parsed.Address != email || !strings.Contains(email, "@") || utf8.RuneCountInString(email) > 254 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resp, err := s.emailOtpUsecase.SendEmailOtp(ctx, &usecase.SendEmailOtpReq{
-		UserID: req.UserId,
-		Email:  email,
+		UserID:  req.UserId,
+		Email:   email,
+		Purpose: purpose,
 	})
 	if err != nil {
 		return nil, err
@@ -154,10 +160,15 @@ func (s *OtpService) VerifyEmailOtp(ctx context.Context, req *v1.VerifyEmailOtp_
 	if req == nil || strings.TrimSpace(req.GetEmail()) == "" || strings.TrimSpace(req.GetCode()) == "" || (req.UserId != nil && req.GetUserId() == 0) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
+	purpose, ok := enum.VerificationPurposeMap.ToEnum(req.GetPurpose())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	err := s.emailOtpUsecase.VerifyEmailOtp(ctx, &usecase.VerifyEmailOtpReq{
-		UserID: req.UserId,
-		Email:  req.GetEmail(),
-		Code:   req.GetCode(),
+		UserID:  req.UserId,
+		Email:   req.GetEmail(),
+		Code:    req.GetCode(),
+		Purpose: purpose,
 	})
 	return &v1.VerifyEmailOtp_Resp{}, err
 }
@@ -166,13 +177,18 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *v1.SendPhoneOtp_Req)
 	if req == nil || (req.UserId != nil && req.GetUserId() == 0) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
+	purpose, ok := enum.VerificationPurposeMap.ToEnum(req.GetPurpose())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	phone := strings.TrimSpace(req.GetPhone())
 	if !s.phoneRe.MatchString(phone) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resp, err := s.smsOtpUsecase.SendPhoneOtp(ctx, &usecase.SendPhoneOtpReq{
-		UserID: req.UserId,
-		Phone:  phone,
+		UserID:  req.UserId,
+		Phone:   phone,
+		Purpose: purpose,
 	})
 	if err != nil {
 		return nil, err
@@ -188,10 +204,15 @@ func (s *OtpService) VerifyPhoneOtp(ctx context.Context, req *v1.VerifyPhoneOtp_
 	if req == nil || strings.TrimSpace(req.GetPhone()) == "" || strings.TrimSpace(req.GetCode()) == "" || (req.UserId != nil && req.GetUserId() == 0) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
+	purpose, ok := enum.VerificationPurposeMap.ToEnum(req.GetPurpose())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	err := s.smsOtpUsecase.VerifyPhoneOtp(ctx, &usecase.VerifyPhoneOtpReq{
-		UserID: req.UserId,
-		Phone:  req.GetPhone(),
-		Code:   req.GetCode(),
+		UserID:  req.UserId,
+		Phone:   req.GetPhone(),
+		Code:    req.GetCode(),
+		Purpose: purpose,
 	})
 	return &v1.VerifyPhoneOtp_Resp{}, err
 }

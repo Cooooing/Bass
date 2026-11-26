@@ -45,8 +45,9 @@ func NewSmsOtpUsecase(
 }
 
 type SendPhoneOtpReq struct {
-	UserID *int64
-	Phone  string
+	UserID  *int64
+	Phone   string
+	Purpose enum.VerificationPurpose
 }
 
 type SendPhoneOtpResp struct {
@@ -54,6 +55,9 @@ type SendPhoneOtpResp struct {
 }
 
 func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) (*SendPhoneOtpResp, error) {
+	if req == nil || !isVerificationPurpose(req.Purpose) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	phone := strings.TrimSpace(req.Phone)
 
 	rateLimitState, err := u.notificationRateLimitClient.CheckPhone(ctx, phone)
@@ -85,11 +89,13 @@ func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) 
 	}
 	key := &repo.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypePhone,
+		Purpose: req.Purpose,
 		Account: phone,
 		UserID:  req.UserID,
 	}
 	if err := u.authCacheRepo.SaveCode(ctx, &model.VerificationCode{
 		Type:        enum.VerificationTypePhone,
+		Purpose:     req.Purpose,
 		Account:     phone,
 		UserID:      req.UserID,
 		Code:        code,
@@ -128,27 +134,29 @@ func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) 
 }
 
 type VerifyPhoneOtpReq struct {
-	UserID *int64
-	Phone  string
-	Code   string
+	UserID  *int64
+	Phone   string
+	Code    string
+	Purpose enum.VerificationPurpose
 }
 
 func (u *SmsOtpUsecase) VerifyPhoneOtp(ctx context.Context, req *VerifyPhoneOtpReq) error {
+	if req == nil || !isVerificationPurpose(req.Purpose) {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	phone := strings.TrimSpace(req.Phone)
 	key := &repo.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypePhone,
+		Purpose: req.Purpose,
 		Account: phone,
 		UserID:  req.UserID,
 	}
-	row, err := u.authCacheRepo.GetCode(ctx, key)
+	consumed, err := u.authCacheRepo.ConsumeCode(ctx, key, req.Code)
 	if err != nil {
 		return err
 	}
-	if row == nil || row.ExpiresAt == nil || !row.ExpiresAt.After(time.Now()) || row.Attempts >= row.MaxAttempts || !strings.EqualFold(row.Code, strings.TrimSpace(req.Code)) {
-		if row != nil && row.Attempts < row.MaxAttempts {
-			_, _ = u.authCacheRepo.IncrCodeAttempts(ctx, key)
-		}
+	if !consumed {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_VERIFICATION_CODE_INVALID_OR_EXPIRED)
 	}
-	return u.authCacheRepo.DeleteCode(ctx, key)
+	return nil
 }

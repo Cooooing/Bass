@@ -3,6 +3,7 @@ syntax = "proto3";
 package common.api.app.user.v1;
 
 import "google/protobuf/timestamp.proto";
+import "user/enum/v1/verification_purpose.proto";
 
 option go_package = "common/proto/gen/user/v1;v1";
 
@@ -18,9 +19,9 @@ service OtpService {
   rpc DisableTotp(DisableTotp.Req) returns (DisableTotp.Resp) {}
   // 获取账号 TOTP 状态。
   rpc GetTotp(GetTotp.Req) returns (GetTotp.Resp) {}
-  // 发送邮箱 OTP，按 user_id 是否存在区分登录态 key。
+  // 按业务用途发送邮箱 OTP。
   rpc SendEmailOtp(SendEmailOtp.Req) returns (SendEmailOtp.Resp) {}
-  // 校验邮箱 OTP，成功后失效。
+  // 按业务用途校验邮箱 OTP，成功后失效。
   rpc VerifyEmailOtp(VerifyEmailOtp.Req) returns (VerifyEmailOtp.Resp) {}
   // 发送手机 OTP。
   rpc SendPhoneOtp(SendPhoneOtp.Req) returns (SendPhoneOtp.Resp) {}
@@ -119,6 +120,8 @@ message SendEmailOtp {
     string email = 1;
     // 登录态账号 ID，未登录时为空。
     optional int64 user_id = 2;
+    // 验证码用途，必须明确指定。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
   // 响应结果。
   message Resp {
@@ -137,6 +140,8 @@ message VerifyEmailOtp {
     string code = 2;
     // 登录态账号 ID，未登录时为空。
     optional int64 user_id = 3;
+    // 验证码用途，必须明确指定。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
   // 响应结果。
   message Resp {}
@@ -150,6 +155,8 @@ message SendPhoneOtp {
     string phone = 1;
     // 登录态账号 ID，未登录时为空。
     optional int64 user_id = 2;
+    // 验证码用途，必须明确指定。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
   // 响应结果。
   message Resp {
@@ -168,6 +175,8 @@ message VerifyPhoneOtp {
     string code = 2;
     // 登录态账号 ID，未登录时为空。
     optional int64 user_id = 3;
+    // 验证码用途，必须明确指定。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
   // 响应结果。
   message Resp {}

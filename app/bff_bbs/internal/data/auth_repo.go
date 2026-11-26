@@ -47,6 +47,28 @@ func (r *AuthRepo) CheckRegistrationAvailability(ctx context.Context, req *model
 	}, nil
 }
 
+func (r *AuthRepo) StartPasswordReset(ctx context.Context, req *model.PasswordResetIdentifierReq) error {
+	resetReq := &userv1.StartPasswordReset_Req{}
+	if req.Email != "" {
+		resetReq.Identifier = &userv1.StartPasswordReset_Req_Email{Email: req.Email}
+	} else {
+		resetReq.Identifier = &userv1.StartPasswordReset_Req_Phone{Phone: req.Phone}
+	}
+	_, err := r.userClient.Auth.StartPasswordReset(ctx, resetReq)
+	return err
+}
+
+func (r *AuthRepo) CompletePasswordReset(ctx context.Context, req *model.CompletePasswordResetReq) error {
+	resetReq := &userv1.CompletePasswordReset_Req{Code: req.Code, NewPassword: req.Password, TotpCode: req.TotpCode}
+	if req.Email != "" {
+		resetReq.Identifier = &userv1.CompletePasswordReset_Req_Email{Email: req.Email}
+	} else {
+		resetReq.Identifier = &userv1.CompletePasswordReset_Req_Phone{Phone: req.Phone}
+	}
+	_, err := r.userClient.Auth.CompletePasswordReset(ctx, resetReq)
+	return err
+}
+
 func (r *AuthRepo) Register(ctx context.Context, req *repo.RegisterReq) error {
 	registerReq := &userv1.Register_Req{
 		Type:     req.Type.ToUserProto(),

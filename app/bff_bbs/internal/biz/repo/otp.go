@@ -1,6 +1,7 @@
 package repo
 
 import (
+	userenumv1 "common/proto/gen/user/enum/v1"
 	"context"
 	"time"
 )
@@ -41,13 +42,15 @@ type DisableTotpReq struct {
 }
 
 type SendEmailOtpReq struct {
-	UserID *int64
-	Email  string
+	UserID  *int64
+	Email   string
+	Purpose userenumv1.VerificationPurpose
 }
 
 type SendPhoneOtpReq struct {
-	UserID *int64
-	Phone  string
+	UserID  *int64
+	Phone   string
+	Purpose userenumv1.VerificationPurpose
 }
 
 type OtpCodeResp struct {

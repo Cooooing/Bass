@@ -45,8 +45,9 @@ func NewEmailOtpUsecase(
 }
 
 type SendEmailOtpReq struct {
-	UserID *int64
-	Email  string
+	UserID  *int64
+	Email   string
+	Purpose enum.VerificationPurpose
 }
 
 type SendEmailOtpResp struct {
@@ -54,6 +55,9 @@ type SendEmailOtpResp struct {
 }
 
 func (u *EmailOtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq) (*SendEmailOtpResp, error) {
+	if req == nil || !isVerificationPurpose(req.Purpose) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	email := strings.ToLower(strings.TrimSpace(req.Email))
 
 	rateLimitState, err := u.notificationRateLimitClient.CheckEmail(ctx, email)
@@ -85,11 +89,13 @@ func (u *EmailOtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq
 	}
 	key := &repo.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypeEmail,
+		Purpose: req.Purpose,
 		Account: email,
 		UserID:  req.UserID,
 	}
 	if err := u.authCacheRepo.SaveCode(ctx, &model.VerificationCode{
 		Type:        enum.VerificationTypeEmail,
+		Purpose:     req.Purpose,
 		Account:     email,
 		UserID:      req.UserID,
 		Code:        code,
@@ -128,27 +134,34 @@ func (u *EmailOtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq
 }
 
 type VerifyEmailOtpReq struct {
-	UserID *int64
-	Email  string
-	Code   string
+	UserID  *int64
+	Email   string
+	Code    string
+	Purpose enum.VerificationPurpose
 }
 
 func (u *EmailOtpUsecase) VerifyEmailOtp(ctx context.Context, req *VerifyEmailOtpReq) error {
+	if req == nil || !isVerificationPurpose(req.Purpose) {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
 	email := strings.ToLower(strings.TrimSpace(req.Email))
 	key := &repo.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypeEmail,
+		Purpose: req.Purpose,
 		Account: email,
 		UserID:  req.UserID,
 	}
-	row, err := u.authCacheRepo.GetCode(ctx, key)
+	consumed, err := u.authCacheRepo.ConsumeCode(ctx, key, req.Code)
 	if err != nil {
 		return err
 	}
-	if row == nil || row.ExpiresAt == nil || !row.ExpiresAt.After(time.Now()) || row.Attempts >= row.MaxAttempts || !strings.EqualFold(row.Code, strings.TrimSpace(req.Code)) {
-		if row != nil && row.Attempts < row.MaxAttempts {
-			_, _ = u.authCacheRepo.IncrCodeAttempts(ctx, key)
-		}
+	if !consumed {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_VERIFICATION_CODE_INVALID_OR_EXPIRED)
 	}
-	return u.authCacheRepo.DeleteCode(ctx, key)
+	return nil
+}
+
+func isVerificationPurpose(purpose enum.VerificationPurpose) bool {
+	_, ok := enum.VerificationPurposeMap.ToProto(purpose)
+	return ok
 }

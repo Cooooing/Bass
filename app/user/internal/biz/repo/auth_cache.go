@@ -12,6 +12,7 @@ import (
 type AuthCacheRepo interface {
 	SaveCode(ctx context.Context, code *model.VerificationCode, ttl time.Duration) error
 	GetCode(ctx context.Context, req *VerificationCodeKeyReq) (*model.VerificationCode, error)
+	ConsumeCode(ctx context.Context, req *VerificationCodeKeyReq, code string) (bool, error)
 	IncrCodeAttempts(ctx context.Context, req *VerificationCodeKeyReq) (int64, error)
 	DeleteCode(ctx context.Context, req *VerificationCodeKeyReq) error
 
@@ -31,6 +32,7 @@ type AuthCacheRepo interface {
 
 type VerificationCodeKeyReq struct {
 	Type    enum.VerificationType
+	Purpose enum.VerificationPurpose
 	Account string
 	UserID  *int64
 }

@@ -17,6 +17,20 @@ service AuthService {
   rpc CheckRegistrationAvailability(CheckRegistrationAvailability.Req) returns (CheckRegistrationAvailability.Resp) {
     option (google.api.http) = {get: "/v1/user/auth/register-availability"};
   }
+  // 发起密码找回。
+  rpc StartPasswordReset(StartPasswordReset.Req) returns (StartPasswordReset.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/auth/password-reset/start"
+      body: "*"
+    };
+  }
+  // 完成密码找回。
+  rpc CompletePasswordReset(CompletePasswordReset.Req) returns (CompletePasswordReset.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/auth/password-reset/complete"
+      body: "*"
+    };
+  }
   // 注册账号。
   rpc Register(Register.Req) returns (Register.Resp) {
     option (google.api.http) = {
@@ -77,6 +91,48 @@ message CheckRegistrationAvailability {
     // 手机号是否可继续用于注册
     optional bool phone_can_register = 3;
   }
+}
+
+// 发起密码找回。
+message StartPasswordReset {
+  // 请求参数。
+  message Req {
+    // 联合字段。
+    oneof identifier {
+      // 已绑定邮箱
+      string email = 1;
+      // 已绑定手机号
+      string phone = 2;
+    }
+  }
+  // 响应结果。
+  message Resp {}
+}
+
+// 完成密码找回。
+message CompletePasswordReset {
+  // 请求参数。
+  message Req {
+    // 联合字段。
+    oneof identifier {
+      // 已绑定邮箱
+      string email = 1;
+      // 已绑定手机号
+      string phone = 2;
+    }
+    // 找回验证码
+    string code = 3;
+    // 新密码
+    string new_password = 4;
+    // 已启用 TOTP 时必须提供的验证码
+    string totp_code = 5;
+    option (gnostic.openapi.v3.schema) = {
+      required: "code"
+      required: "new_password"
+    };
+  }
+  // 响应结果。
+  message Resp {}
 }
 
 // 注册账号。

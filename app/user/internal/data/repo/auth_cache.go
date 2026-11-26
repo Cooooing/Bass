@@ -36,8 +36,8 @@ func NewAuthCacheRepo(
 ) repo.AuthCacheRepo {
 	return &AuthCacheRepo{
 		redisClient:     redisClient,
-		authOtpGuestKey: "user:auth:otp:{type:%s}:guest:{account:%s}",
-		authOtpUserKey:  "user:auth:otp:{type:%s}:user:{user_id:%d}:account:{account:%s}",
+		authOtpGuestKey: "user:auth:otp:{purpose:%s}:type:{type:%s}:guest:{account:%s}",
+		authOtpUserKey:  "user:auth:otp:{purpose:%s}:type:{type:%s}:user:{user_id:%d}:account:{account:%s}",
 
 		authRefreshSessionKey:  "user:auth:refresh:{realm:%s}:{session_id:%s}",
 		authRefreshSessionHead: "user:auth:refresh:{realm:%s}:",
@@ -49,9 +49,9 @@ func NewAuthCacheRepo(
 
 func (r *AuthCacheRepo) authCodeRedisKey(req *repo.VerificationCodeKeyReq) string {
 	if req.UserID != nil {
-		return fmt.Sprintf(r.authOtpUserKey, req.Type.String(), *req.UserID, req.Account)
+		return fmt.Sprintf(r.authOtpUserKey, req.Purpose.String(), req.Type.String(), *req.UserID, req.Account)
 	}
-	return fmt.Sprintf(r.authOtpGuestKey, req.Type.String(), req.Account)
+	return fmt.Sprintf(r.authOtpGuestKey, req.Purpose.String(), req.Type.String(), req.Account)
 }
 
 func (r *AuthCacheRepo) authRefreshSessionRedisKey(realm commonenum.LoginRealm, sessionID string) string {
@@ -88,6 +88,7 @@ func (r *AuthCacheRepo) SaveCode(ctx context.Context, code *model.VerificationCo
 	}
 	key := r.authCodeRedisKey(&repo.VerificationCodeKeyReq{
 		Type:    code.Type,
+		Purpose: code.Purpose,
 		Account: code.Account,
 		UserID:  code.UserID,
 	})
@@ -101,6 +102,8 @@ func (r *AuthCacheRepo) SaveCode(ctx context.Context, code *model.VerificationCo
 		key,
 		"type",
 		code.Type.String(),
+		"purpose",
+		code.Purpose.String(),
 		"account",
 		code.Account,
 		"user_id",
@@ -147,6 +150,7 @@ func (r *AuthCacheRepo) GetCode(ctx context.Context, req *repo.VerificationCodeK
 	}
 	out := &model.VerificationCode{
 		Type:        enum.VerificationType(values["type"]),
+		Purpose:     enum.VerificationPurpose(values["purpose"]),
 		Account:     values["account"],
 		Code:        values["code"],
 		Attempts:    int32(attempts),
@@ -162,6 +166,35 @@ func (r *AuthCacheRepo) GetCode(ctx context.Context, req *repo.VerificationCodeK
 		out.UserID = new(userID)
 	}
 	return out, nil
+}
+
+func (r *AuthCacheRepo) ConsumeCode(ctx context.Context, req *repo.VerificationCodeKeyReq, code string) (bool, error) {
+	script := redis.NewScript(`
+local row = redis.call('HGETALL', KEYS[1])
+if #row == 0 then
+  return 0
+end
+local values = {}
+for i = 1, #row, 2 do
+  values[row[i]] = row[i + 1]
+end
+local attempts = tonumber(values['attempts']) or 0
+local max_attempts = tonumber(values['max_attempts']) or 0
+if attempts >= max_attempts then
+  return 0
+end
+if string.lower(values['code']) ~= string.lower(ARGV[1]) then
+  redis.call('HINCRBY', KEYS[1], 'attempts', 1)
+  return 0
+end
+redis.call('DEL', KEYS[1])
+return 1
+`)
+	consumed, err := script.Run(ctx, r.redisClient.Client, []string{r.authCodeRedisKey(req)}, strings.TrimSpace(code)).Int()
+	if err != nil {
+		return false, err
+	}
+	return consumed == 1, nil
 }
 
 func (r *AuthCacheRepo) IncrCodeAttempts(ctx context.Context, req *repo.VerificationCodeKeyReq) (int64, error) {

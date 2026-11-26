@@ -5,6 +5,7 @@ package common.api.app.bff_bbs.user.v1;
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "user/enum/v1/verification_purpose.proto";
 
 option go_package = "common/proto/gen/bff_bbs/user/v1;user";
 
@@ -122,7 +123,12 @@ message SendEmailOtp {
   message Req {
     // 邮箱地址
     string email = 1;
-    option (gnostic.openapi.v3.schema) = {required: "email"};
+    // 验证码用途。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 2;
+    option (gnostic.openapi.v3.schema) = {
+      required: "email"
+      required: "purpose"
+    };
   }
   // 响应结果。
   message Resp {
@@ -137,7 +143,12 @@ message SendPhoneOtp {
   message Req {
     // 手机号
     string phone = 1;
-    option (gnostic.openapi.v3.schema) = {required: "phone"};
+    // 验证码用途。
+    .common.api.app.user.enum.v1.VerificationPurpose purpose = 2;
+    option (gnostic.openapi.v3.schema) = {
+      required: "phone"
+      required: "purpose"
+    };
   }
   // 响应结果。
   message Resp {

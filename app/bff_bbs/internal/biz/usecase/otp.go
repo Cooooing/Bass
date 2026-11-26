@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	userenumv1 "common/proto/gen/user/enum/v1"
 	"context"
 
 	"bff_bbs/internal/biz/model"
@@ -87,14 +88,16 @@ type SendOtpResp struct {
 }
 
 type SendEmailOtpReq struct {
-	UserID *int64
-	Email  string
+	UserID  *int64
+	Email   string
+	Purpose userenumv1.VerificationPurpose
 }
 
 func (u *OtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq) (*SendOtpResp, error) {
 	reply, err := u.otpClient.SendEmailOtp(ctx, &repo.SendEmailOtpReq{
-		UserID: req.UserID,
-		Email:  req.Email,
+		UserID:  req.UserID,
+		Email:   req.Email,
+		Purpose: req.Purpose,
 	})
 	if err != nil {
 		return nil, err
@@ -105,14 +108,16 @@ func (u *OtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq) (*S
 }
 
 type SendPhoneOtpReq struct {
-	UserID *int64
-	Phone  string
+	UserID  *int64
+	Phone   string
+	Purpose userenumv1.VerificationPurpose
 }
 
 func (u *OtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) (*SendOtpResp, error) {
 	reply, err := u.otpClient.SendPhoneOtp(ctx, &repo.SendPhoneOtpReq{
-		UserID: req.UserID,
-		Phone:  req.Phone,
+		UserID:  req.UserID,
+		Phone:   req.Phone,
+		Purpose: req.Purpose,
 	})
 	if err != nil {
 		return nil, err

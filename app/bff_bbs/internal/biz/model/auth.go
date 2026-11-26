@@ -11,3 +11,16 @@ type CheckRegistrationAvailabilityResp struct {
 	EmailCanRegister *bool
 	PhoneCanRegister *bool
 }
+
+type PasswordResetIdentifierReq struct {
+	Email string
+	Phone string
+}
+
+type CompletePasswordResetReq struct {
+	Email    string
+	Phone    string
+	Code     string
+	Password string
+	TotpCode string
+}

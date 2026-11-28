@@ -17,6 +17,7 @@ var BizProviderSet = wire.NewSet(
 	task.NewContentFlushArticleViews,
 	task.NewContentDrawArticleLotteries,
 	task.NewContentFinishArticlePolls,
+	task.NewContentExpireArticlePins,
 	task.NewPlatformRefreshHoliday,
 	task.NewPlatformRefreshIPData,
 	ProvideTasks,
@@ -34,6 +35,7 @@ func ProvideTasks(
 	contentFlushArticleViews *task.ContentFlushArticleViews,
 	contentDrawArticleLotteries *task.ContentDrawArticleLotteries,
 	contentFinishArticlePolls *task.ContentFinishArticlePolls,
+	contentExpireArticlePins *task.ContentExpireArticlePins,
 	platformRefreshHoliday *task.PlatformRefreshHoliday,
 	platformRefreshIPData *task.PlatformRefreshIPData,
 ) map[string]task.Task {
@@ -47,6 +49,7 @@ func ProvideTasks(
 		contentFlushArticleViews.HandlerName().String():        contentFlushArticleViews,
 		contentDrawArticleLotteries.HandlerName().String():     contentDrawArticleLotteries,
 		contentFinishArticlePolls.HandlerName().String():       contentFinishArticlePolls,
+		contentExpireArticlePins.HandlerName().String():        contentExpireArticlePins,
 		platformRefreshHoliday.HandlerName().String():          platformRefreshHoliday,
 		platformRefreshIPData.HandlerName().String():           platformRefreshIPData,
 	}

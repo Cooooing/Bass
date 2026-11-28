@@ -18,6 +18,7 @@ const (
 	TaskHandlerNameContentFlushArticleViews        TaskHandlerName = "content.flush_article_views"        // 刷新文章浏览量
 	TaskHandlerNameContentDrawArticleLotteries     TaskHandlerName = "content.draw_article_lotteries"     // 开奖文章抽奖活动
 	TaskHandlerNameContentFinishArticlePolls       TaskHandlerName = "content.finish_article_polls"       // 结束文章投票活动
+	TaskHandlerNameContentExpireArticlePins        TaskHandlerName = "content.expire_article_pins"        // 到期个人文章置顶
 	TaskHandlerNamePlatformRefreshHoliday          TaskHandlerName = "platform.refresh_holiday"           // 刷新节假日数据
 	TaskHandlerNamePlatformRefreshIPData           TaskHandlerName = "platform.refresh_ip_data"           // 刷新 IP 地址数据
 )
@@ -34,6 +35,7 @@ var TaskHandlerNameMap = commonenum.NewMapping[TaskHandlerName, schedulerv1.Sche
 		TaskHandlerNameContentFlushArticleViews:        {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS},
 		TaskHandlerNameContentDrawArticleLotteries:     {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES},
 		TaskHandlerNameContentFinishArticlePolls:       {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS},
+		TaskHandlerNameContentExpireArticlePins:        {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS},
 		TaskHandlerNamePlatformRefreshHoliday:          {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY},
 		TaskHandlerNamePlatformRefreshIPData:           {Proto: schedulerv1.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA},
 	},

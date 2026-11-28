@@ -3,6 +3,7 @@ package bassdep
 
 import (
 	"go/ast"
+	"go/token"
 	"strings"
 
 	"github.com/cooooing/bass-lint-plugin/internal/project"
@@ -35,7 +36,69 @@ func (c checker) check() {
 		}
 		c.checkImports(file)
 		c.checkCalls(file)
+		c.checkServiceCount(file)
+		c.checkPackageConstants(file)
 	}
+}
+
+// 包级固定值必须归属领域枚举或配置边界；仅检查顶层声明，函数内实现常量仍允许使用。
+func (c checker) checkPackageConstants(file project.File) {
+	if file.IsLayer(project.LayerEnum) {
+		return
+	}
+	for _, declaration := range file.AST.Decls {
+		generic, ok := declaration.(*ast.GenDecl)
+		if !ok || generic.Tok != token.CONST {
+			continue
+		}
+		rules.PackageConst.Reportf(c.pass, generic.Pos())
+	}
+}
+
+// 每个协议适配器独占一个源文件；以生成的 gRPC 服务标记识别实现，避免依赖类型名称。
+func (c checker) checkServiceCount(file project.File) {
+	if !file.IsLayer(project.LayerService) {
+		return
+	}
+	count := 0
+	for _, declaration := range file.AST.Decls {
+		generic, ok := declaration.(*ast.GenDecl)
+		if !ok || generic.Tok != token.TYPE {
+			continue
+		}
+		for _, spec := range generic.Specs {
+			typeSpec, ok := spec.(*ast.TypeSpec)
+			if !ok || !c.isGRPCServiceImplementation(typeSpec.Type) {
+				continue
+			}
+			count++
+		}
+	}
+	if count > 1 {
+		rules.ServiceSingle.Reportf(c.pass, file.AST.Pos(), count)
+	}
+}
+
+func (c checker) isGRPCServiceImplementation(expression ast.Expr) bool {
+	structure, ok := expression.(*ast.StructType)
+	if !ok || structure.Fields == nil {
+		return false
+	}
+	for _, field := range structure.Fields.List {
+		if len(field.Names) != 0 || !isUnimplementedGRPCServiceServer(field.Type) {
+			continue
+		}
+		return true
+	}
+	return false
+}
+
+func isUnimplementedGRPCServiceServer(expression ast.Expr) bool {
+	selector, ok := expression.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	return strings.HasPrefix(selector.Sel.Name, "Unimplemented") && strings.HasSuffix(selector.Sel.Name, "ServiceServer")
 }
 
 func (c checker) checkImports(file project.File) {

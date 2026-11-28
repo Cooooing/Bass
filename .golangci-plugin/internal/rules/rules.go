@@ -33,6 +33,8 @@ var (
 	GoRoutine      = Rule{"BASSCONC001", "业务代码不得直接启动 goroutine；请交由 server 生命周期或受控并发组件管理"}
 	GoCancel       = Rule{"BASSCONC002", "goroutine 必须引用可取消 context、停止信号或等待组"}
 	TimeSleep      = Rule{"BASSTIME001", "业务代码不得调用 time.Sleep；请使用受控调度、重试或定时任务"}
+	ServiceSingle  = Rule{"BASSSERVICE001", "每个 internal/service 源文件只能实现一个 gRPC service，当前为 %d 个；请拆分到独立文件"}
+	PackageConst   = Rule{"BASSPKG001", "app 非 enum 包禁止声明包级 const；请使用 internal/enum、配置或函数局部变量"}
 
 	EnumSingle      = Rule{"BASSENUM001", "每个 internal/enum 文件有且仅有一个 type X string 枚举，当前为 %d 个"}
 	EnumFilename    = Rule{"BASSENUM002", "%s 必须位于 %s.go，当前文件为 %s.go"}

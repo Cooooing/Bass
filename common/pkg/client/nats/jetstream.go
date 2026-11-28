@@ -278,7 +278,7 @@ func verifyStreamSettings(actual, want jetstream.StreamConfig) error {
 	return nil
 }
 
-// subjectsCanExpand allows only an additive subject migration.
+// subjectsCanExpand 仅允许新增主题的迁移。
 func subjectsCanExpand(actual, want []string) bool {
 	if len(actual) >= len(want) {
 		return false

@@ -27,7 +27,7 @@ import (
 	"content/internal/enum"
 )
 
-// ArticlePinUsecase owns current pin projections and their immutable snapshots.
+// ArticlePinUsecase 负责当前置顶投影及不可变审计快照。
 type ArticlePinUsecase struct {
 	tx        utilent.TxFunc
 	articles  repo.ArticleRepo
@@ -214,7 +214,7 @@ func (u *ArticlePinUsecase) checkAuthor(ctx context.Context, req *ArticlePinReq)
 	return u.checkLimits(ctx, article, true)
 }
 
-// change writes an append-only snapshot and its query projection atomically.
+// change 在同一事务内写入追加式审计快照和查询投影。
 func (u *ArticlePinUsecase) change(ctx context.Context, req *ArticlePinReq, authorCancel, adminCreate, rankOnly bool) error {
 	if req == nil || req.ArticleID <= 0 || req.OperatorUserID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
@@ -353,8 +353,8 @@ func (u *ArticlePinUsecase) append(ctx context.Context, article *model.Article, 
 }
 
 func (u *ArticlePinUsecase) checkLimits(ctx context.Context, article *model.Article, author bool) error {
-	// TODO: Quotas are intentionally checked before the projection update and are not serialized across articles.
-	// Concurrent creates can temporarily exceed a positive limit; use a materialized counter or serializable transaction if strict enforcement is required.
+	// 待办：当前只在更新投影前检查配额，不对不同文章串行化；并发创建可暂时超过正数上限。
+	// 若将来需要严格配额，应引入物化计数器或可串行化事务，并处理冲突重试。
 	if u.business == nil || u.business.GetArticle() == nil {
 		return nil
 	}

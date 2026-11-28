@@ -57,7 +57,7 @@ type ArticlePin struct {
 	Duration *time.Duration
 }
 
-// IsEffectivelyPinned reports whether a pin is eligible for public display and ordering.
+// IsEffectivelyPinned 判断置顶是否可参与公开展示和排序。
 func (a *Article) IsEffectivelyPinned() bool {
 	return a != nil &&
 		a.IsPinned &&

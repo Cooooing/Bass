@@ -52,9 +52,8 @@ type SearchPublicArticlesResp struct {
 	NextCursor *string
 }
 
-// SearchPublic performs a public literal keyword search through the configured
-// search backend. It rechecks article visibility after resolving result IDs so
-// a concurrent visibility change cannot leak through a stale index result.
+// SearchPublic 通过已配置的搜索后端执行公开文章字面量检索。
+// 解析结果 ID 后重新检查文章可见性，避免并发变更使过期索引结果泄露。
 func (u *ArticleSearchUsecase) SearchPublic(
 	ctx context.Context,
 	req *SearchPublicArticlesReq,

@@ -7,7 +7,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 )
 
-// EventStream identifies an application-managed JetStream stream.
+// EventStream 标识由应用管理的 JetStream 流。
 type EventStream string
 
 const (

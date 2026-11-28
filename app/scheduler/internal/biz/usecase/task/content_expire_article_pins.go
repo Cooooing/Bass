@@ -12,7 +12,7 @@ import (
 	schedulerenum "scheduler/internal/enum"
 )
 
-// ContentExpireArticlePins clears a personal pin only when its audit version is still current.
+// ContentExpireArticlePins 仅在审计版本仍为最新时结束个人置顶。
 type ContentExpireArticlePins struct{ contentClient *rpc.ContentClient }
 
 func NewContentExpireArticlePins(contentClient *rpc.ContentClient) *ContentExpireArticlePins {

@@ -11,7 +11,7 @@ import (
 	"github.com/google/wire"
 )
 
-// BizProviderSet is the dependency provider set for biz.
+// BizProviderSet 提供业务层依赖集合。
 var BizProviderSet = wire.NewSet(
 
 	handler.NewArticleCollectedHandler,

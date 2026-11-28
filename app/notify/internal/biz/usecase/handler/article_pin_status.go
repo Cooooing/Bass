@@ -12,7 +12,7 @@ import (
 	notifytemplate "notify/template"
 )
 
-// ArticlePinStatusHandler informs an article author about a management pin change.
+// ArticlePinStatusHandler 通知作者其文章的管理置顶状态变更。
 type ArticlePinStatusHandler struct {
 	contentClientHandler
 	notifyUsecase *usecase.NotifyUsecase

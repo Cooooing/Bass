@@ -497,9 +497,7 @@ func (u *ContentArticleUsecase) GetArticle(ctx context.Context, req *GetArticleR
 	if resp == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_NOT_FOUND)
 	}
-	// A route declares the lifecycle state it serves. Do not let an author's
-	// draft become readable from a public article URL merely because the caller
-	// also owns that draft.
+	// 路由声明其服务的生命周期状态；不能仅因调用方拥有草稿，就让公开文章地址读取该草稿。
 	if req.PublishStatus != nil && resp.PublishStatus != *req.PublishStatus {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_NOT_FOUND)
 	}
@@ -524,8 +522,8 @@ func (u *ContentArticleUsecase) GetArticle(ctx context.Context, req *GetArticleR
 	return resp, nil
 }
 
-// hydrateArticleProfiles resolves display avatars only for article read models.
-// Draft writes intentionally bypass it because their response exposes no profile.
+// hydrateArticleProfiles 仅为文章读模型补充展示资料。
+// 草稿写入响应不暴露资料，因此有意跳过该步骤。
 func (u *ContentArticleUsecase) hydrateArticleProfiles(ctx context.Context, profiles []*model.AccountProfile) error {
 	assetIDs := make([]int64, 0, len(profiles))
 	seen := map[int64]struct{}{}

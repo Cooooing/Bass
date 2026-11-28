@@ -5,7 +5,7 @@ import (
 	notifyproto "common/proto/gen/notify/enum/v1"
 )
 
-// NotificationType identifies the notification template and delivery kind.
+// NotificationType 标识通知模板和投递类型。
 type NotificationType string
 
 const (

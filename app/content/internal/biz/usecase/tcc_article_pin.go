@@ -9,7 +9,7 @@ import (
 	contentv1 "common/proto/gen/content/v1"
 )
 
-// TCCArticlePinUsecase runs the content branch of a personal paid pin.
+// TCCArticlePinUsecase 执行个人付费置顶的内容服务分支。
 type TCCArticlePinUsecase struct {
 	pins   *ArticlePinUsecase
 	branch commonclient.TCCBranchExecutor

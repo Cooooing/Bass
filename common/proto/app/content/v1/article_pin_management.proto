@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package common.api.app.content.v1;
+
+import "common/v1/common.proto";
+import "content/v1/article.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/content/v1;v1";
+
+// ContentArticlePinManagementService 提供内部管理置顶能力。
+service ContentArticlePinManagementService {
+  // 创建管理置顶。
+  rpc CreateAdminArticlePin(CreateAdminArticlePin.Req) returns (CreateAdminArticlePin.Resp) {}
+  // 修改管理置顶排序。
+  rpc UpdateAdminArticlePinRank(UpdateAdminArticlePinRank.Req) returns (UpdateAdminArticlePinRank.Resp) {}
+  // 取消当前置顶。
+  rpc CancelAdminArticlePin(CancelAdminArticlePin.Req) returns (CancelAdminArticlePin.Resp) {}
+  // 分页读取文章置顶审计。
+  rpc PageArticlePinAudits(PageArticlePinAudits.Req) returns (PageArticlePinAudits.Resp) {}
+  // 分页读取当前置顶文章，可包含不可公开展示的文章。
+  rpc PageAdminPinnedArticles(PageAdminPinnedArticles.Req) returns (PageAdminPinnedArticles.Resp) {}
+}
+
+// ArticlePinAudit 是一次置顶状态变更后的不可变快照。
+message ArticlePinAudit {
+  // 审计记录 ID。
+  int64 id = 1;
+  // 所属文章 ID。
+  int64 article_id = 2;
+  // 文章内递增的置顶版本。
+  int64 version = 3;
+  // 变更后的统一排序值。
+  int32 pin_rank = 4;
+  // 变更后的置顶开始时间；取消或到期时为空。
+  google.protobuf.Timestamp pinned_at = 5;
+  // 个人付费置顶时长；管理置顶时为空。
+  google.protobuf.Duration duration = 6;
+  // 个人付费置顶的积分成本快照；管理置顶时为空。
+  optional int64 points_cost = 7;
+  // 执行本次变更的账号 ID。
+  int64 operator_user_id = 8;
+  // 管理操作填写的可选原因。
+  optional string reason = 9;
+  // 快照创建时间。
+  google.protobuf.Timestamp created_at = 10;
+}
+
+// CreateAdminArticlePin 创建或接管管理置顶。
+message CreateAdminArticlePin {
+  // 请求参数。
+  message Req {
+    // 待置顶文章 ID。
+    int64 article_id = 1;
+    // 管理操作人账号 ID。
+    int64 operator_user_id = 2;
+    // 管理指定的统一排序值。
+    int32 rank = 3;
+    // 创建或接管时填写的可选原因。
+    optional string reason = 4;
+  }
+  // 响应结果。
+  message Resp {
+    // 创建后的当前置顶状态。
+    ArticlePin pin = 1;
+  }
+}
+
+// UpdateAdminArticlePinRank 修改当前管理置顶的排序值。
+message UpdateAdminArticlePinRank {
+  // 请求参数。
+  message Req {
+    // 待改序文章 ID。
+    int64 article_id = 1;
+    // 管理操作人账号 ID。
+    int64 operator_user_id = 2;
+    // 改序后的统一排序值。
+    int32 rank = 3;
+    // 改序时填写的可选原因，仅存审计。
+    optional string reason = 4;
+  }
+  // 响应结果。
+  message Resp {
+    // 改序后的当前置顶状态。
+    ArticlePin pin = 1;
+  }
+}
+
+// CancelAdminArticlePin 取消当前个人或管理置顶。
+message CancelAdminArticlePin {
+  // 请求参数。
+  message Req {
+    // 待取消置顶的文章 ID。
+    int64 article_id = 1;
+    // 管理操作人账号 ID。
+    int64 operator_user_id = 2;
+    // 取消时填写的可选原因，并通知作者。
+    optional string reason = 3;
+  }
+  // 响应结果。
+  message Resp {}
+}
+
+// PageAdminPinnedArticles 分页读取管理视角的当前置顶文章。
+message PageAdminPinnedArticles {
+  // 请求参数。
+  message Req {
+    // 可选标签 ID。
+    optional int64 tag_id = 1;
+    // 可选领域 ID。
+    optional int64 domain_id = 2;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 3;
+    // 是否返回当前不可公开展示但尚未取消置顶的文章。
+    bool include_unavailable = 4;
+  }
+  // 响应结果。
+  message Resp {
+    // 当前页文章。
+    repeated Article rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageArticlePinAudits 分页读取单篇文章的完整置顶审计。
+message PageArticlePinAudits {
+  // 请求参数。
+  message Req {
+    // 目标文章 ID。
+    int64 article_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 响应结果。
+  message Resp {
+    // 审计版本记录，按版本倒序。
+    repeated ArticlePinAudit rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

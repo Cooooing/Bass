@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+
+option go_package = "common/proto/gen/bff_bbs/v1;v1";
+
+// SystemConfigurationService 提供社区可公开读取的业务配置聚合。
+service SystemConfigurationService {
+  // 读取当前生效的业务配置。
+  rpc GetBusinessConfiguration(GetBusinessConfiguration.Req) returns (GetBusinessConfiguration.Resp) {
+    option (google.api.http) = {
+      post: "/v1/system/configuration"
+      body: "*"
+    };
+  }
+}
+
+// GetBusinessConfiguration 返回按领域组织的通用业务配置。
+message GetBusinessConfiguration {
+  // 请求参数。
+  message Req {}
+  // 响应结果。
+  message Resp {
+    // 内容业务配置。
+    ContentBusinessConfiguration content = 1;
+  }
+}
+
+// ContentBusinessConfiguration 是内容领域公开的业务配置聚合。
+message ContentBusinessConfiguration {
+  // 文章业务配置。
+  ArticleBusinessConfiguration article = 1;
+  // 评论业务配置。
+  CommentBusinessConfiguration comment = 2;
+}
+
+// ArticleBusinessConfiguration 是文章的通用业务配置。
+message ArticleBusinessConfiguration {
+  // 感谢文章时转赠的积分数量。
+  int64 thank_points = 1;
+  // 发布含打赏区文章时扣除的积分数量。
+  int64 reward_setup_points = 2;
+  // 个人文章置顶的单个计费单位积分价格。
+  int64 pin_points = 3;
+  // 个人文章置顶的单个计费单位时长。
+  google.protobuf.Duration pin_duration = 4;
+  // 个人置顶默认排序值。
+  int32 author_pin_default_rank = 5;
+  // 全站有效置顶上限，非正数表示不限制。
+  int32 pin_total_limit = 6;
+  // 单个领域有效置顶上限，非正数表示不限制。
+  int32 pin_domain_limit = 7;
+  // 单个标签有效置顶上限，非正数表示不限制。
+  int32 pin_tag_limit = 8;
+  // 单个作者有效个人置顶上限，非正数表示不限制。
+  int32 author_pin_limit = 9;
+  // 单次个人置顶允许的最大时长，非正数表示不限制。
+  google.protobuf.Duration pin_max_duration = 10;
+}
+
+// CommentBusinessConfiguration 是评论的通用业务配置。
+message CommentBusinessConfiguration {
+  // 感谢评论时转赠的积分数量。
+  int64 thank_points = 1;
+}

@@ -68,6 +68,14 @@ message FinishArticlePollTaskPayload {
   google.protobuf.Timestamp ends_at = 2;
 }
 
+// ExpireArticlePinTaskPayload 是个人文章置顶到期任务参数。
+message ExpireArticlePinTaskPayload {
+  // 文章 ID。
+  int64 article_id = 1;
+  // 创建个人置顶时的审计版本。
+  int64 pin_version = 2;
+}
+
 // RefreshHolidayTaskPayload 是节假日缓存刷新任务参数。
 message RefreshHolidayTaskPayload {
   // 刷新起始日期；为空时使用当天

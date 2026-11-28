@@ -7,6 +7,7 @@ import "bff_bbs/user/enum/v1/account.proto";
 import "common/v1/common.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "common/proto/gen/bff_bbs/content/v1;content";
@@ -192,6 +193,22 @@ service ArticleService {
   rpc RewardArticle(RewardArticle.Req) returns (RewardArticle.Resp) {
     option (google.api.http) = {
       post: "/v1/content/article/reward"
+      body: "*"
+    };
+  }
+
+  // 创建当前账号文章的付费限时置顶。
+  rpc CreateAuthorArticlePin(CreateAuthorArticlePin.Req) returns (CreateAuthorArticlePin.Resp) {
+    option (google.api.http) = {
+      post: "/v1/content/article/pin/create"
+      body: "*"
+    };
+  }
+
+  // 取消当前账号文章的个人置顶，不退款。
+  rpc CancelAuthorArticlePin(CancelAuthorArticlePin.Req) returns (CancelAuthorArticlePin.Resp) {
+    option (google.api.http) = {
+      post: "/v1/content/article/pin/cancel"
       body: "*"
     };
   }
@@ -622,6 +639,40 @@ message RewardArticle {
 }
 
 // 协议消息。
+message CreateAuthorArticlePin {
+  // 请求参数。
+  message Req {
+    // 必填，文章 ID。
+    int64 article_id = 1;
+    // 必填，置顶时长，必须是计费单位的整数倍。
+    google.protobuf.Duration duration = 2;
+    option (gnostic.openapi.v3.schema) = {
+      required: "article_id"
+      required: "duration"
+    };
+  }
+  // 响应结果。
+  message Resp {
+    // 确认后的当前置顶状态。
+    ArticlePin pin = 1;
+    // 本次确认的积分成本。
+    int64 points_cost = 2;
+  }
+}
+
+// 协议消息。
+message CancelAuthorArticlePin {
+  // 请求参数。
+  message Req {
+    // 必填，文章 ID。
+    int64 article_id = 1;
+    option (gnostic.openapi.v3.schema) = {required: "article_id"};
+  }
+  // 响应结果。
+  message Resp {}
+}
+
+// 协议消息。
 message ArticleViewerActionState {
   // 是否已点赞
   bool liked = 1;
@@ -743,6 +794,8 @@ message ArticleListItem {
   repeated ArticleTag tags = 35;
   // 文章所属领域
   repeated ArticleDomain domains = 36;
+  // 当前文章置顶信息
+  ArticlePin pin = 37;
   // 创建账号 ID
   optional int64 created_by = 1002;
   // 更新账号 ID
@@ -827,6 +880,8 @@ message ArticleDetail {
   ArticlePoll poll = 39;
   // 抽奖详情
   ArticleLottery lottery = 40;
+  // 当前文章置顶信息
+  ArticlePin pin = 41;
   // 创建账号 ID
   optional int64 created_by = 1002;
   // 更新账号 ID
@@ -835,6 +890,18 @@ message ArticleDetail {
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
+}
+
+// ArticlePin 表示当前文章置顶状态。
+message ArticlePin {
+  // 是否处于有效置顶状态。
+  bool is_pinned = 1;
+  // 统一排序值。
+  int32 rank = 2;
+  // 置顶开始时间。
+  google.protobuf.Timestamp pinned_at = 3;
+  // 个人置顶时长。
+  google.protobuf.Duration duration = 4;
 }
 
 // 协议消息。

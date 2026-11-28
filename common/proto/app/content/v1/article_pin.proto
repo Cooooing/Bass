@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package common.api.app.content.v1;
+
+import "common/v1/common.proto";
+import "content/v1/access.proto";
+import "content/v1/article.proto";
+import "google/protobuf/duration.proto";
+
+option go_package = "common/proto/gen/content/v1;v1";
+
+// ContentArticlePinService 提供普通作者文章置顶能力。
+service ContentArticlePinService {
+  // 创建个人付费置顶。
+  rpc CreateAuthorArticlePin(CreateAuthorArticlePin.Req) returns (CreateAuthorArticlePin.Resp) {}
+  // 取消个人置顶。
+  rpc CancelAuthorArticlePin(CancelAuthorArticlePin.Req) returns (CancelAuthorArticlePin.Resp) {}
+  // 分页读取当前可公开展示的置顶文章。
+  rpc PagePinnedArticles(PagePinnedArticles.Req) returns (PagePinnedArticles.Resp) {}
+  // 到期个人置顶。
+  rpc ExpireAuthorArticlePin(ExpireAuthorArticlePin.Req) returns (ExpireAuthorArticlePin.Resp) {}
+}
+
+// CreateAuthorArticlePin 发起作者个人付费置顶。
+message CreateAuthorArticlePin {
+  // 请求参数。
+  message Req {
+    // 待置顶文章 ID。
+    int64 article_id = 1;
+    // 必须为文章作者的访问上下文。
+    ContentAccess access = 2;
+    // 本次购买的置顶时长，必须为正整数分钟；积分按计费单位向上取整。
+    google.protobuf.Duration duration = 3;
+  }
+  // 响应结果。
+  message Resp {
+    // Confirm 后的当前置顶状态。
+    ArticlePin pin = 1;
+    // 本次确认的积分成本快照。
+    int64 points_cost = 2;
+  }
+}
+
+// CancelAuthorArticlePin 取消作者当前个人置顶且不退款。
+message CancelAuthorArticlePin {
+  // 请求参数。
+  message Req {
+    // 待取消置顶的文章 ID。
+    int64 article_id = 1;
+    // 必须为文章作者的访问上下文。
+    ContentAccess access = 2;
+  }
+  // 响应结果。
+  message Resp {}
+}
+
+// ExpireAuthorArticlePin 由调度任务结束仍为指定版本的个人置顶。
+message ExpireAuthorArticlePin {
+  // 请求参数。
+  message Req {
+    // 待检查文章 ID。
+    int64 article_id = 1;
+    // 创建个人置顶时的审计版本。
+    int64 version = 2;
+  }
+  // 响应结果。
+  message Resp {}
+}
+
+// PagePinnedArticles 分页读取当前可公开展示的置顶文章。
+message PagePinnedArticles {
+  // 请求参数。
+  message Req {
+    // 可选标签 ID。
+    optional int64 tag_id = 1;
+    // 可选领域 ID。
+    optional int64 domain_id = 2;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 3;
+  }
+  // 响应结果。
+  message Resp {
+    // 当前页文章。
+    repeated Article rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

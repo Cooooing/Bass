@@ -73,6 +73,10 @@ enum EventSubject {
   EVENT_SUBJECT_ARTICLE_LOTTERY_DRAWN = 2011;
   // 事件主题：content.article.rewarded。
   EVENT_SUBJECT_ARTICLE_REWARDED = 2019;
+  // 事件主题：content.article.admin_pinned。
+  EVENT_SUBJECT_ARTICLE_ADMIN_PINNED = 2020;
+  // 事件主题：content.article.admin_unpinned。
+  EVENT_SUBJECT_ARTICLE_ADMIN_UNPINNED = 2021;
 
   // 内容评论事件（2100-2199）
   // 事件主题：content.comment.published。
@@ -241,6 +245,10 @@ message Event {
     ArticleLotteryDrawnPayload article_lottery_drawn = 2011;
     // 协议字段。
     ArticleRewardedPayload article_rewarded = 2019;
+    // 协议字段。
+    ArticleAdminPinnedPayload article_admin_pinned = 2020;
+    // 协议字段。
+    ArticleAdminUnpinnedPayload article_admin_unpinned = 2021;
     // 协议字段。
     CommentPublishedPayload comment_published = 2101;
     // 协议字段。

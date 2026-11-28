@@ -5,6 +5,7 @@ package common.api.app.content.v1;
 import "common/v1/common.proto";
 import "content/enum/v1/article.proto";
 import "content/v1/access.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "common/proto/gen/content/v1;v1";
@@ -780,6 +781,8 @@ message Article {
   ArticlePoll poll = 38;
   // 抽奖详情
   ArticleLottery lottery = 39;
+  // 当前文章置顶信息
+  ArticlePin pin = 40;
   // 创建账号 ID
   optional int64 created_by = 1002;
   // 更新账号 ID
@@ -788,6 +791,18 @@ message Article {
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
+}
+
+// ArticlePin 表示文章当前置顶状态。
+message ArticlePin {
+  // 是否处于有效置顶状态。
+  bool is_pinned = 1;
+  // 统一排序值。
+  int32 rank = 2;
+  // 置顶开始时间。
+  google.protobuf.Timestamp pinned_at = 3;
+  // 个人置顶时长。
+  google.protobuf.Duration duration = 4;
 }
 
 // 协议消息。

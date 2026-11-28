@@ -35,6 +35,26 @@ message ArticleRewardedPayload {
 }
 
 // 协议消息。
+message ArticleAdminPinnedPayload {
+  // 协议字段。
+  int64 article_id = 1;
+  // 协议字段。
+  int64 operator_user_id = 2;
+  // 管理置顶时填写的可选原因。
+  optional string reason = 3;
+}
+
+// 协议消息。
+message ArticleAdminUnpinnedPayload {
+  // 协议字段。
+  int64 article_id = 1;
+  // 协议字段。
+  int64 operator_user_id = 2;
+  // 协议字段。
+  optional string reason = 3;
+}
+
+// 协议消息。
 message ArticleCollectedPayload {
   // 协议字段。
   int64 sender_id = 1;

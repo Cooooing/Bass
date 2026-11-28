@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package common.api.app.content.v1;
+
+import "google/protobuf/duration.proto";
+
+option go_package = "common/proto/gen/content/v1;v1";
+
+// TCCArticlePinService 提供个人文章付费置顶 TCC 分支。
+service TCCArticlePinService {
+  // Try 只校验作者、文章资格与配额，不写置顶中间状态。
+  rpc Try(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
+  // Confirm 写入个人置顶快照、查询投影及到期任务。
+  rpc Confirm(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
+  // Cancel 不写 Content 置顶事实。
+  rpc Cancel(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
+}
+
+// TCCArticlePin 是个人付费置顶分支的稳定请求快照。
+message TCCArticlePin {
+  // 请求参数。
+  message Req {
+    // 待置顶文章 ID。
+    int64 article_id = 1;
+    // 文章作者账号 ID。
+    int64 user_id = 2;
+    // 本次冻结并扣除的积分成本。
+    int64 points = 3;
+    // 本次个人置顶有效时长。
+    google.protobuf.Duration duration = 4;
+    // 作者置顶使用的服务端默认排序值。
+    int32 rank = 5;
+  }
+  // 响应结果。
+  message Resp {}
+}

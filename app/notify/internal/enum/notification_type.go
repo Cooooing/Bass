@@ -28,6 +28,8 @@ const (
 	NotificationTypeContentArticleMention                 NotificationType = "content_article_mention"                   // 文章提及通知
 	NotificationTypeContentPostscriptMention              NotificationType = "content_postscript_mention"                // 附言提及通知
 	NotificationTypeContentArticleReward                  NotificationType = "content_article_reward"                    // 文章打赏通知
+	NotificationTypeContentArticleAdminPinned             NotificationType = "content_article_admin_pinned"              // 管理置顶通知
+	NotificationTypeContentArticleAdminUnpinned           NotificationType = "content_article_admin_unpinned"            // 管理取消置顶通知
 	NotificationTypeContentCommentPublish                 NotificationType = "content_comment_publish"                   // 评论发布通知
 	NotificationTypeContentCommentLike                    NotificationType = "content_comment_like"                      // 评论点赞通知
 	NotificationTypeContentCommentThank                   NotificationType = "content_comment_thank"                     // 评论感谢通知
@@ -59,6 +61,8 @@ var NotificationTypeMap = commonenum.NewMapping[NotificationType, notifyproto.No
 	NotificationTypeContentArticleMention:                 {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_ARTICLE_MENTIONED},
 	NotificationTypeContentPostscriptMention:              {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED},
 	NotificationTypeContentArticleReward:                  {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_ARTICLE_REWARDED},
+	NotificationTypeContentArticleAdminPinned:             {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED},
+	NotificationTypeContentArticleAdminUnpinned:           {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED},
 	NotificationTypeContentCommentPublish:                 {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_COMMENT_PUBLISHED},
 	NotificationTypeContentCommentLike:                    {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_COMMENT_LIKED},
 	NotificationTypeContentCommentThank:                   {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_COMMENT_THANKED},

@@ -65,7 +65,7 @@ func (c *Client) EnsureStream(ctx context.Context, spec StreamSpec) error {
 	if err != nil {
 		return err
 	}
-	_, err = c.js.Stream(ctx, spec.Name)
+	stream, err := c.js.Stream(ctx, spec.Name)
 	if errors.Is(err, jetstream.ErrStreamNotFound) {
 		_, err = c.js.CreateStream(ctx, want)
 		if err == nil {
@@ -77,6 +77,24 @@ func (c *Client) EnsureStream(ctx context.Context, spec StreamSpec) error {
 		return c.verifyStream(ctx, want)
 	}
 	if err != nil {
+		return err
+	}
+	info, err := stream.Info(ctx)
+	if err != nil {
+		return err
+	}
+	actual := info.Config
+	if err = verifyStreamSettings(actual, want); err != nil {
+		return err
+	}
+	if slices.Equal(actual.Subjects, want.Subjects) {
+		return nil
+	}
+	if !subjectsCanExpand(actual.Subjects, want.Subjects) {
+		return fmt.Errorf("stream %s subjects differ", want.Name)
+	}
+	actual.Subjects = slices.Clone(want.Subjects)
+	if _, err = c.js.UpdateStream(ctx, actual); err != nil {
 		return err
 	}
 	return c.verifyStream(ctx, want)
@@ -105,8 +123,29 @@ func (c *Client) Consume(ctx context.Context, spec ConsumerSpec, handler Message
 	if err != nil {
 		return nil, err
 	}
-	if err = c.verifyConsumerConfig(info.Config, want); err != nil {
+	actual := info.Config
+	if err = verifyConsumerSettings(actual, want); err != nil {
 		return nil, err
+	}
+	if !slices.Equal(actual.FilterSubjects, want.FilterSubjects) {
+		if !subjectsCanExpand(actual.FilterSubjects, want.FilterSubjects) {
+			return nil, fmt.Errorf("consumer %s subject filters differ", want.Durable)
+		}
+		actual.FilterSubjects = slices.Clone(want.FilterSubjects)
+		if _, err = c.js.UpdateConsumer(ctx, spec.Stream, actual); err != nil {
+			return nil, err
+		}
+		consumer, err = c.js.Consumer(ctx, spec.Stream, spec.Durable)
+		if err != nil {
+			return nil, err
+		}
+		info, err = consumer.Info(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if err = c.verifyConsumerConfig(info.Config, want); err != nil {
+			return nil, err
+		}
 	}
 	opts := []jetstream.PullConsumeOpt{
 		jetstream.PullMaxMessages(int(consumerConfig.GetPullMaxMessages())),
@@ -214,6 +253,16 @@ func (c *Client) verifyStream(ctx context.Context, want jetstream.StreamConfig) 
 		return err
 	}
 	actual := info.Config
+	if err = verifyStreamSettings(actual, want); err != nil {
+		return err
+	}
+	if !slices.Equal(actual.Subjects, want.Subjects) {
+		return fmt.Errorf("stream %s subjects differ", want.Name)
+	}
+	return nil
+}
+
+func verifyStreamSettings(actual, want jetstream.StreamConfig) error {
 	switch {
 	case actual.Retention != want.Retention:
 		return fmt.Errorf("stream %s retention differs", want.Name)
@@ -225,10 +274,25 @@ func (c *Client) verifyStream(ctx context.Context, want jetstream.StreamConfig) 
 		return fmt.Errorf("stream %s message TTL setting differs", want.Name)
 	case actual.AllowRollup != want.AllowRollup:
 		return fmt.Errorf("stream %s rollup setting differs", want.Name)
-	case !slices.Equal(actual.Subjects, want.Subjects):
-		return fmt.Errorf("stream %s subjects differ", want.Name)
 	}
 	return nil
+}
+
+// subjectsCanExpand allows only an additive subject migration.
+func subjectsCanExpand(actual, want []string) bool {
+	if len(actual) >= len(want) {
+		return false
+	}
+	wantSet := make(map[string]struct{}, len(want))
+	for _, subject := range want {
+		wantSet[subject] = struct{}{}
+	}
+	for _, subject := range actual {
+		if _, ok := wantSet[subject]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *Client) consumerConfig(spec ConsumerSpec) (jetstream.ConsumerConfig, *common.NatsConsumer, error) {
@@ -269,6 +333,16 @@ func (c *Client) consumerConfig(spec ConsumerSpec) (jetstream.ConsumerConfig, *c
 }
 
 func (*Client) verifyConsumerConfig(actual, want jetstream.ConsumerConfig) error {
+	if err := verifyConsumerSettings(actual, want); err != nil {
+		return err
+	}
+	if !slices.Equal(actual.FilterSubjects, want.FilterSubjects) {
+		return fmt.Errorf("consumer %s subject filters differ", want.Durable)
+	}
+	return nil
+}
+
+func verifyConsumerSettings(actual, want jetstream.ConsumerConfig) error {
 	switch {
 	case actual.AckPolicy != want.AckPolicy:
 		return fmt.Errorf("consumer %s ack policy differs", want.Durable)
@@ -280,8 +354,6 @@ func (*Client) verifyConsumerConfig(actual, want jetstream.ConsumerConfig) error
 		return fmt.Errorf("consumer %s max ack pending differs", want.Durable)
 	case actual.FilterSubject != want.FilterSubject:
 		return fmt.Errorf("consumer %s subject filter differs", want.Durable)
-	case !slices.Equal(actual.FilterSubjects, want.FilterSubjects):
-		return fmt.Errorf("consumer %s subject filters differ", want.Durable)
 	}
 	return nil
 }

@@ -88,6 +88,7 @@ func (*Consumer) eventGroups() []eventGroup {
 			consumerSubjects: []string{
 				commonenum.EventSubjectContentArticlePublish.String(), commonenum.EventSubjectContentArticleLike.String(),
 				commonenum.EventSubjectContentArticleThank.String(), commonenum.EventSubjectContentArticleReward.String(),
+				commonenum.EventSubjectContentArticleAdminPinned.String(), commonenum.EventSubjectContentArticleAdminUnpinned.String(),
 				commonenum.EventSubjectContentArticleCollect.String(), commonenum.EventSubjectContentArticleWatch.String(),
 				commonenum.EventSubjectContentArticleAcceptAnswer.String(), commonenum.EventSubjectContentArticlePostscriptAdd.String(),
 				commonenum.EventSubjectContentArticleLotteryWon.String(), commonenum.EventSubjectContentArticleLotteryDrawn.String(),

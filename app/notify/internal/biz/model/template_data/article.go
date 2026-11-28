@@ -42,3 +42,10 @@ type ArticleWatchActivity struct {
 }
 
 func (ArticleWatchActivity) notificationTemplateData() {}
+
+type ArticlePinStatus struct {
+	Article Article
+	Reason  string
+}
+
+func (ArticlePinStatus) notificationTemplateData() {}

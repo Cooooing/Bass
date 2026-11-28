@@ -29,6 +29,8 @@ const (
 	EventSubjectContentArticleLike           EventSubject = "content.article.liked"
 	EventSubjectContentArticleThank          EventSubject = "content.article.thanked"
 	EventSubjectContentArticleReward         EventSubject = "content.article.rewarded"
+	EventSubjectContentArticleAdminPinned    EventSubject = "content.article.admin_pinned"
+	EventSubjectContentArticleAdminUnpinned  EventSubject = "content.article.admin_unpinned"
 	EventSubjectContentArticleCollect        EventSubject = "content.article.collected"
 	EventSubjectContentArticleWatch          EventSubject = "content.article.watched"
 	EventSubjectContentArticleAcceptAnswer   EventSubject = "content.article.accepted_answer"
@@ -74,6 +76,8 @@ var EventSubjectMap = NewMapping[EventSubject, event.EventSubject](map[EventSubj
 	EventSubjectContentArticleLike:           {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_LIKED},
 	EventSubjectContentArticleThank:          {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_THANKED},
 	EventSubjectContentArticleReward:         {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_REWARDED},
+	EventSubjectContentArticleAdminPinned:    {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_ADMIN_PINNED},
+	EventSubjectContentArticleAdminUnpinned:  {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_ADMIN_UNPINNED},
 	EventSubjectContentArticleCollect:        {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_COLLECTED},
 	EventSubjectContentArticleWatch:          {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_WATCHED},
 	EventSubjectContentArticleAcceptAnswer:   {Proto: event.EventSubject_EVENT_SUBJECT_ARTICLE_ACCEPTED_ANSWER},

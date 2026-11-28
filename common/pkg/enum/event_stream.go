@@ -63,6 +63,8 @@ var eventStreams = map[EventStream]EventStreamConfig{
 			EventSubjectContentArticleLike.String(),
 			EventSubjectContentArticleThank.String(),
 			EventSubjectContentArticleReward.String(),
+			EventSubjectContentArticleAdminPinned.String(),
+			EventSubjectContentArticleAdminUnpinned.String(),
 			EventSubjectContentArticleCollect.String(),
 			EventSubjectContentArticleWatch.String(),
 			EventSubjectContentArticleAcceptAnswer.String(),

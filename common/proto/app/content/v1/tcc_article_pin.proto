@@ -8,17 +8,16 @@ option go_package = "common/proto/gen/content/v1;v1";
 
 // TCCArticlePinService 提供个人文章付费置顶 TCC 分支。
 service TCCArticlePinService {
-  // Try 只校验作者、文章资格与配额，不写置顶中间状态。
+  // 尝试阶段只校验作者、文章资格与配额，不写置顶中间状态。
   rpc Try(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
-  // Confirm 写入个人置顶快照、查询投影及到期任务。
+  // 确认阶段写入个人置顶快照、查询投影及到期任务。
   rpc Confirm(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
-  // Cancel 不写 Content 置顶事实。
+  // 取消阶段不写入内容置顶事实。
   rpc Cancel(TCCArticlePin.Req) returns (TCCArticlePin.Resp) {}
 }
 
 // TCCArticlePin 是个人付费置顶分支的稳定请求快照。
 message TCCArticlePin {
-  // 请求参数。
   message Req {
     // 待置顶文章 ID。
     int64 article_id = 1;
@@ -31,6 +30,5 @@ message TCCArticlePin {
     // 作者置顶使用的服务端默认排序值。
     int32 rank = 5;
   }
-  // 响应结果。
   message Resp {}
 }

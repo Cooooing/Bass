@@ -19,7 +19,6 @@ service TCCPointsService {
 
 // TCCPoints 表示积分变动的 TCC 分支请求与响应。
 message TCCPoints {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -32,8 +31,6 @@ message TCCPoints {
     // 账户范围内的幂等键
     optional string idempotency_key = 5;
   }
-
-  // 响应结果。
   message Resp {
     // 当前积分账户
     EconomyAccount account = 1;

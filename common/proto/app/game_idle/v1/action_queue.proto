@@ -19,25 +19,17 @@ service ActionQueueService {
   // 服务方法。
   rpc ClearActionQueue(ClearActionQueue.Req) returns (ClearActionQueue.Resp) {}
 }
-
-// 协议消息。
 message ListActionQueue {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
-
-  // 响应结果。
   message Resp {
     // 行动队列
     ActionQueue queue = 1;
   }
 }
-
-// 协议消息。
 message AddAction {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -48,14 +40,9 @@ message AddAction {
     // 插入位置，从 0 开始；空值表示追加到队尾
     optional int32 position = 4;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message MoveAction {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -64,46 +51,30 @@ message MoveAction {
     // 目标位置，从 0 开始
     int32 target_position = 3;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message RemoveAction {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
     // 移除位置，从 0 开始
     int32 position = 2;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ClearActionQueue {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ActionQueue {
   // 角色 ID
   int64 character_id = 1;
   // 有序行动列表
   repeated ActionQueueItem items = 2;
 }
-
-// 协议消息。
 message ActionQueueItem {
   // 行动编码
   string action_id = 1;

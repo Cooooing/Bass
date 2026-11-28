@@ -16,7 +16,6 @@ service TCCGlobalChatTopicService {
 
 // TCCSetGlobalChatTopic 表示话题设置 TCC 分支的完整业务参数。
 message TCCGlobalChatTopic {
-  // 请求参数。
   message Req {
     // IM 预分配的话题记录 ID，仅用于 TCC 分支关联。
     int64 topic_id = 1;
@@ -27,6 +26,5 @@ message TCCGlobalChatTopic {
     // 本次设置消耗的积分。
     int64 points_cost = 4;
   }
-  // 响应结果。
   message Resp {}
 }

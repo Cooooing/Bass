@@ -87,17 +87,12 @@ service ContentArticleService {
   // 分页查询文章
   rpc PageArticles(PageArticles.Req) returns (PageArticles.Resp) {}
 }
-
-// 协议消息。
 message CreateDraftArticle {
-  // 请求参数。
   message Req {
     // 草稿内容
     Article article = 1;
     // 访问上下文
     ContentAccess access = 2;
-
-    // 协议消息。
     message Article {
       // 标题
       string title = 1;
@@ -119,16 +114,12 @@ message CreateDraftArticle {
       ArticleLotteryDraft lottery = 9;
     }
   }
-  // 响应结果。
   message Resp {
     // 已创建草稿的文章 ID
     int64 article_id = 1;
   }
 }
-
-// 协议消息。
 message UpdateDraftArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -136,8 +127,6 @@ message UpdateDraftArticle {
     Article article = 2;
     // 访问上下文
     ContentAccess access = 3;
-
-    // 协议消息。
     message Article {
       // 标题
       string title = 1;
@@ -159,16 +148,12 @@ message UpdateDraftArticle {
       ArticleLotteryDraft lottery = 9;
     }
   }
-  // 响应结果。
   message Resp {
     // 已保存草稿的文章 ID
     int64 article_id = 1;
   }
 }
-
-// 协议消息。
 message PublishArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -179,65 +164,45 @@ message PublishArticle {
     // 作者发布或设置定时时的城市快照
     optional string city = 4;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message CancelPublishArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message DiscardDraftArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message MakePrivateArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message MakePublicArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ArchiveArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -246,13 +211,11 @@ message ArchiveArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
 
 // SetPinnedArticleComment 定义作者设置或取消文章置顶评论的命令。
 message SetPinnedArticleComment {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -261,28 +224,17 @@ message SetPinnedArticleComment {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message AcceptArticleAnswer {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 article_id = 1;
-    // 协议字段。
     int64 comment_id = 2;
-    // 协议字段。
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnarchiveArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -291,13 +243,9 @@ message UnarchiveArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message HideArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -306,13 +254,9 @@ message HideArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnhideArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -321,13 +265,9 @@ message UnhideArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message LockArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -336,13 +276,9 @@ message LockArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnlockArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -351,13 +287,9 @@ message UnlockArticle {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message LikeArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -366,16 +298,12 @@ message LikeArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否已点赞
     bool liked = 1;
   }
 }
-
-// 协议消息。
 message ThankArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -384,16 +312,12 @@ message ThankArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否已感谢
     bool thanked = 1;
   }
 }
-
-// 协议消息。
 message CollectArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -402,16 +326,12 @@ message CollectArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否已收藏
     bool collected = 1;
   }
 }
-
-// 协议消息。
 message WatchArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -420,32 +340,24 @@ message WatchArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否已关注
     bool watched = 1;
   }
 }
-
-// 协议消息。
 message RewardArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否已完成打赏
     bool rewarded = 1;
   }
 }
-
-// 协议消息。
 message ViewArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -458,13 +370,9 @@ message ViewArticle {
     // 浏览器指纹
     optional string browser_fingerprint = 5;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message PageArticleViewHistory {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -473,18 +381,14 @@ message PageArticleViewHistory {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
-  // 响应结果。
   message Resp {
-    // 协议字段。
     repeated ArticleViewHistoryItem rows = 1;
-    // 协议字段。
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
 
 // PageCollectedArticles 分页读取当前账号仍可公开展示的收藏文章。
 message PageCollectedArticles {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -493,7 +397,6 @@ message PageCollectedArticles {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
-  // 响应结果。
   message Resp {
     // 按收藏时间倒序的文章
     repeated Article rows = 1;
@@ -504,7 +407,6 @@ message PageCollectedArticles {
 
 // PageWatchedArticles 分页读取当前账号仍可公开展示的关注文章。
 message PageWatchedArticles {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -513,7 +415,6 @@ message PageWatchedArticles {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
-  // 响应结果。
   message Resp {
     // 按关注时间倒序的文章
     repeated Article rows = 1;
@@ -521,23 +422,17 @@ message PageWatchedArticles {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
-
-// 协议消息。
 message ArticleViewHistoryItem {
   // 当前仍可展示的文章
   Article article = 1;
   // 最近浏览时间
   google.protobuf.Timestamp viewed_at = 2;
 }
-
-// 协议消息。
 message FlushArticleViews {
-  // 请求参数。
   message Req {
     // 刷新数量上限
     int32 limit = 1;
   }
-  // 响应结果。
   message Resp {
     // 已刷新文章数
     int32 flushed = 1;
@@ -546,32 +441,25 @@ message FlushArticleViews {
 
 // CountCollectedArticles 统计账号当前有效的文章收藏数量。
 message CountCollectedArticles {
-  // 请求参数。
   message Req {
     // 待统计账号 ID。
     int64 user_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 当前有效收藏数量。
     int32 count = 1;
   }
 }
-
-// 协议消息。
 message MapArticleViewerActionStates {
-  // 请求参数。
   message Req {
     // 文章 ID 列表
     repeated int64 article_ids = 1;
     // 用户账号 ID
     int64 user_id = 2;
   }
-  // 响应结果。
   message Resp {
     // 互动状态映射
     map<int64, ArticleViewerActionState> states = 1;
-    // 协议消息。
     message ArticleViewerActionState {
       // 是否已点赞
       bool liked = 1;
@@ -586,84 +474,61 @@ message MapArticleViewerActionStates {
     }
   }
 }
-
-// 协议消息。
 message ListArticleWatchers {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 当前关注文章的账号 ID
     repeated int64 user_ids = 1;
   }
 }
-
-// 协议消息。
 message ListArticlePollParticipants {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 投票参与账号 ID
     repeated int64 user_ids = 1;
   }
 }
-
-// 协议消息。
 message ListArticleLotteryParticipants {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 抽奖参与账号 ID
     repeated int64 user_ids = 1;
   }
 }
-
-// 协议消息。
 message GetArticle {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {
     // 文章详情
     Article article = 1;
   }
 }
-
-// 协议消息。
 message ListArticles {
-  // 请求参数。
   message Req {
     // 查询参数
     ArticleQueryParams query = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {
     // 文章列表
     repeated Article rows = 1;
   }
 }
-
-// 协议消息。
 message PageArticles {
-  // 请求参数。
   message Req {
     // 查询参数
     ArticleQueryParams query = 1;
@@ -672,7 +537,6 @@ message PageArticles {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 文章列表
     repeated Article rows = 1;
@@ -680,8 +544,6 @@ message PageArticles {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
-
-// 协议消息。
 message ArticleQueryParams {
   // 标签 ID
   optional int64 tag_id = 1;
@@ -724,8 +586,6 @@ message ArticleQueryParams {
   // 发布时城市快照
   optional string published_city = 25;
 }
-
-// 协议消息。
 message Article {
   // 文章 ID
   int64 id = 1;
@@ -804,8 +664,6 @@ message ArticlePin {
   // 个人置顶时长。
   google.protobuf.Duration duration = 4;
 }
-
-// 协议消息。
 message ArticlePollDraft {
   // 投票选项
   repeated string options = 1;
@@ -814,8 +672,6 @@ message ArticlePollDraft {
   // 每人最多选择数
   int32 max_choices = 3;
 }
-
-// 协议消息。
 message ArticlePoll {
   // 截止时间
   google.protobuf.Timestamp ends_at = 1;
@@ -832,8 +688,6 @@ message ArticlePoll {
   // 所有选项累计票数
   int64 total_vote_count = 7;
 }
-
-// 协议消息。
 message ArticlePollOption {
   // 选项 ID
   int64 id = 1;
@@ -842,10 +696,7 @@ message ArticlePollOption {
   // 可见时的票数
   int32 vote_count = 3;
 }
-
-// 协议消息。
 message VoteArticlePoll {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -854,32 +705,23 @@ message VoteArticlePoll {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message FinishArticlePoll {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 原计划截止时间
     google.protobuf.Timestamp ends_at = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ArticleLotteryDraft {
   // 奖项配置
   repeated ArticleLotteryPrizeDraft prizes = 1;
   // 开奖时间
   google.protobuf.Timestamp draw_at = 2;
 }
-
-// 协议消息。
 message ArticleLotteryPrizeDraft {
   // 奖项名称
   string name = 1;
@@ -888,8 +730,6 @@ message ArticleLotteryPrizeDraft {
   // 中奖名额
   int32 winner_limit = 3;
 }
-
-// 协议消息。
 message ArticleLottery {
   // 开奖时间
   google.protobuf.Timestamp draw_at = 1;
@@ -902,8 +742,6 @@ message ArticleLottery {
   // 奖项和中奖结果
   repeated ArticleLotteryPrize prizes = 5;
 }
-
-// 协议消息。
 message ArticleLotteryPrize {
   // 奖项 ID
   int64 id = 1;
@@ -916,10 +754,7 @@ message ArticleLotteryPrize {
   // 按抽取顺序的中奖账号 ID
   repeated int64 winner_user_ids = 5;
 }
-
-// 协议消息。
 message EnterArticleLottery {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -928,19 +763,14 @@ message EnterArticleLottery {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message DrawArticleLottery {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 原计划开奖时间
     google.protobuf.Timestamp draw_at = 2;
   }
-  // 响应结果。
   message Resp {}
 }

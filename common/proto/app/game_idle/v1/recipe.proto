@@ -9,12 +9,7 @@ service RecipeService {
   // 服务方法。
   rpc RefreshRecipes(RefreshRecipes.Req) returns (RefreshRecipes.Resp) {}
 }
-
-// 协议消息。
 message RefreshRecipes {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {}
 }

@@ -62,9 +62,7 @@ service OtpService {
 
 // 开始启用 TOTP。
 message BeginEnableTotp {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // TOTP 绑定 URL
     string url = 1;
@@ -75,35 +73,28 @@ message BeginEnableTotp {
 
 // 确认启用 TOTP。
 message ConfirmEnableTotp {
-  // 请求参数。
   message Req {
     // TOTP 验证码
     string code = 1;
     option (gnostic.openapi.v3.schema) = {required: "code"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 关闭 TOTP。
 message DisableTotp {
-  // 请求参数。
   message Req {
     // TOTP 验证码
     string code = 1;
     option (gnostic.openapi.v3.schema) = {required: "code"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 获取当前账号 TOTP 状态。
 message GetCurrentTotp {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Totp {
       // 账号 ID
       int64 user_id = 1;
@@ -119,7 +110,6 @@ message GetCurrentTotp {
 
 // 发送邮箱 OTP。
 message SendEmailOtp {
-  // 请求参数。
   message Req {
     // 邮箱地址
     string email = 1;
@@ -130,7 +120,6 @@ message SendEmailOtp {
       required: "purpose"
     };
   }
-  // 响应结果。
   message Resp {
     // 非生产环境返回验证码，生产环境为空
     optional string code = 1;
@@ -139,7 +128,6 @@ message SendEmailOtp {
 
 // 发送手机 OTP。
 message SendPhoneOtp {
-  // 请求参数。
   message Req {
     // 手机号
     string phone = 1;
@@ -150,7 +138,6 @@ message SendPhoneOtp {
       required: "purpose"
     };
   }
-  // 响应结果。
   message Resp {
     // 非生产环境返回验证码，生产环境为空
     optional string code = 1;

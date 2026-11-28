@@ -22,8 +22,6 @@ service RealtimeHubService {
   // 消费一次性客户端建连凭证。
   rpc ConsumeRealtimeTicket(ConsumeRealtimeTicket.Req) returns (ConsumeRealtimeTicket.Resp) {}
 }
-
-// 协议消息。
 message NodeToHub {
   // 联合字段。
   oneof payload {
@@ -39,8 +37,6 @@ message NodeToHub {
     RenewConnection renew_connection = 5;
   }
 }
-
-// 协议消息。
 message RegisterNode {
   // node 运行实例标识。
   string node_id = 1;
@@ -49,8 +45,6 @@ message RegisterNode {
   // node 所属集群。
   .common.api.app.realtime_hub.enum.v1.NodeGroup group = 3;
 }
-
-// 协议消息。
 message BindConnection {
   // 实时域。
   string realm = 1;
@@ -59,8 +53,6 @@ message BindConnection {
   // node 内客户端连接标识。
   string connection_id = 3;
 }
-
-// 协议消息。
 message UnbindConnection {
   // 实时域。
   string realm = 1;
@@ -69,8 +61,6 @@ message UnbindConnection {
   // node 内客户端连接标识。
   string connection_id = 3;
 }
-
-// 协议消息。
 message RenewConnection {
   // 实时域。
   string realm = 1;
@@ -79,11 +69,7 @@ message RenewConnection {
   // node 内客户端连接标识。
   string connection_id = 3;
 }
-
-// 协议消息。
 message Heartbeat {}
-
-// 协议消息。
 message HubToNode {
   // 联合字段。
   oneof payload {
@@ -93,8 +79,6 @@ message HubToNode {
     Control control = 2;
   }
 }
-
-// 协议消息。
 message Delivery {
   // 接收账号 ID。
   int64 user_id = 1;
@@ -114,14 +98,10 @@ message Delivery {
     GlobalChatTopicDelivery global_chat_topic = 7;
   }
 }
-
-// 协议消息。
 message NotificationDelivery {
   // 站内信 ID。
   int64 notification_id = 1;
 }
-
-// 协议消息。
 message PrivateChatMessageDelivery {
   // 私聊消息 ID。
   int64 message_id = 1;
@@ -136,8 +116,6 @@ message PrivateChatMessageDelivery {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message GlobalChatMessageDelivery {
   // 全局聊天室消息 ID。
   int64 message_id = 1;
@@ -150,8 +128,6 @@ message GlobalChatMessageDelivery {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message GlobalChatBarrageDelivery {
   // 全局聊天室弹幕 ID。
   int64 barrage_id = 1;
@@ -162,8 +138,6 @@ message GlobalChatBarrageDelivery {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message GlobalChatTopicDelivery {
   // 全局聊天室话题记录 ID。
   int64 topic_id = 1;
@@ -174,8 +148,6 @@ message GlobalChatTopicDelivery {
   // 话题设置时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message Control {
   // 联合字段。
   oneof payload {
@@ -185,22 +157,16 @@ message Control {
     ConnectionBound connection_bound = 2;
   }
 }
-
-// 协议消息。
 message CloseConnection {
   // 要关闭的 node 内连接标识。
   string connection_id = 1;
   // 关闭原因。
   string reason = 2;
 }
-
-// 协议消息。
 message ConnectionBound {
   // 已绑定的 node 内客户端连接标识。
   string connection_id = 1;
 }
-
-// 协议消息。
 message HubControl {
   // 实时域。
   string realm = 1;
@@ -209,47 +175,35 @@ message HubControl {
   // 下发控制内容。
   Control control = 3;
 }
-
-// 协议消息。
 message QueryRealtimeOnline {
-  // 请求参数。
   message Req {
     // 实时域。
     string realm = 1;
     // 待查询的账号 ID 列表。
     repeated int64 user_ids = 2;
   }
-  // 响应结果。
   message Resp {
     // 账号 ID 到是否至少存在一条有效实时连接的映射。
     map<int64, bool> online_statuses = 1;
   }
 }
-
-// 协议消息。
 message ListRealtimeOnlineUsers {
-  // 请求参数。
   message Req {
     // 实时域。
     string realm = 1;
   }
-  // 响应结果。
   message Resp {
     // 全部在线账号 ID。
     repeated int64 user_ids = 1;
   }
 }
-
-// 协议消息。
 message IssueRealtimeTicket {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // 实时域。
     string realm = 2;
   }
-  // 响应结果。
   message Resp {
     // 一次性建连凭证。
     string ticket = 1;
@@ -257,17 +211,13 @@ message IssueRealtimeTicket {
     int64 expires_in_seconds = 2;
   }
 }
-
-// 协议消息。
 message ConsumeRealtimeTicket {
-  // 请求参数。
   message Req {
     // 实时域。
     string realm = 1;
     // 一次性建连凭证。
     string ticket = 2;
   }
-  // 响应结果。
   message Resp {
     // 已认证账号 ID。
     int64 user_id = 1;

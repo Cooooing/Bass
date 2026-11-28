@@ -30,10 +30,7 @@ service SchedulerDelayedTaskService {
   // 分页查询延迟任务执行记录。
   rpc PageSchedulerDelayedTaskExecutionRecords(PageSchedulerDelayedTaskExecutionRecords.Req) returns (PageSchedulerDelayedTaskExecutionRecords.Resp) {}
 }
-
-// 协议消息。
 message UpsertSchedulerDelayedTask {
-  // 请求参数。
   message Req {
     // 延迟任务 ID，创建时为空。
     int64 id = 1;
@@ -54,34 +51,25 @@ message UpsertSchedulerDelayedTask {
     // 过期判断秒数；空值表示不过期。
     optional int32 stale_after_seconds = 9;
   }
-  // 响应结果。
   message Resp {
     // 延迟任务配置。
     DelayedTask row = 1;
   }
 }
-
-// 协议消息。
 message GetSchedulerDelayedTask {
-  // 请求参数。
   message Req {
     // 延迟任务 ID。
     int64 id = 1;
     // 代码内任务处理器，未传 ID 时使用。
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
   }
-  // 响应结果。
   message Resp {
     // 延迟任务配置。
     DelayedTask row = 1;
   }
 }
-
-// 协议消息。
 message PageSchedulerDelayedTasks {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message Query {
       // 延迟任务 ID 列表。
       repeated int64 ids = 1;
@@ -97,7 +85,6 @@ message PageSchedulerDelayedTasks {
     // 查询条件。
     Query query = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 1;
@@ -105,12 +92,8 @@ message PageSchedulerDelayedTasks {
     repeated DelayedTask rows = 2;
   }
 }
-
-// 协议消息。
 message ListSchedulerAvailableDelayedTasks {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message Query {
       // 搜索关键字。
       optional string keyword = 1;
@@ -118,9 +101,7 @@ message ListSchedulerAvailableDelayedTasks {
     // 查询条件。
     Query query = 1;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message AvailableTask {
       // 代码内任务处理器。
       .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
@@ -133,10 +114,7 @@ message ListSchedulerAvailableDelayedTasks {
     repeated AvailableTask rows = 1;
   }
 }
-
-// 协议消息。
 message ScheduleSchedulerDelayedTask {
-  // 请求参数。
   message Req {
     // 代码内任务处理器。
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
@@ -149,32 +127,24 @@ message ScheduleSchedulerDelayedTask {
     // 业务对象关联键，用于替换未完成执行
     string business_key = 5;
   }
-  // 响应结果。
   message Resp {
     // 执行记录。
     DelayedTaskExecutionRecord row = 1;
   }
 }
-
-// 协议消息。
 message TriggerSchedulerDelayedTask {
-  // 请求参数。
   message Req {
     // 代码内任务处理器。
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
     // 手动触发参数，空值使用空对象。
     string payload = 2;
   }
-  // 响应结果。
   message Resp {
     // 执行记录。
     DelayedTaskExecutionRecord row = 1;
   }
 }
-
-// 协议消息。
 message CancelSchedulerDelayedTaskExecution {
-  // 请求参数。
   message Req {
     // 执行记录 ID。
     int64 id = 1;
@@ -183,18 +153,13 @@ message CancelSchedulerDelayedTaskExecution {
     // 业务对象关联键，取消其未完成执行。
     string business_key = 3;
   }
-  // 响应结果。
   message Resp {
     // 执行记录。
     DelayedTaskExecutionRecord row = 1;
   }
 }
-
-// 协议消息。
 message PageSchedulerDelayedTaskExecutionRecords {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message Query {
       // 延迟任务 ID。
       optional int64 delayed_task_id = 1;
@@ -210,7 +175,6 @@ message PageSchedulerDelayedTaskExecutionRecords {
     // 查询条件。
     Query query = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 1;
@@ -218,8 +182,6 @@ message PageSchedulerDelayedTaskExecutionRecords {
     repeated DelayedTaskExecutionRecord rows = 2;
   }
 }
-
-// 协议消息。
 message DelayedTask {
   // 延迟任务 ID。
   int64 id = 1;
@@ -246,8 +208,6 @@ message DelayedTask {
   // 更新时间。
   google.protobuf.Timestamp updated_at = 1001;
 }
-
-// 协议消息。
 message DelayedTaskExecutionRecord {
   // 执行记录 ID。
   int64 id = 1;

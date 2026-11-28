@@ -13,10 +13,7 @@ service ContentMoonbreezeService {
   // 服务方法。
   rpc PageMoonbreezes(PageMoonbreezes.Req) returns (PageMoonbreezes.Resp) {}
 }
-
-// 协议消息。
 message CreateMoonbreeze {
-  // 请求参数。
   message Req {
     // 动态正文
     string content = 1;
@@ -25,16 +22,11 @@ message CreateMoonbreeze {
     // 发布时城市快照
     optional string city = 3;
   }
-  // 响应结果。
   message Resp {
-    // 协议字段。
     Moonbreeze moonbreeze = 1;
   }
 }
-
-// 协议消息。
 message PageMoonbreezes {
-  // 请求参数。
   message Req {
     // 作者账号 ID；空表示全部作者
     repeated int64 author_ids = 1;
@@ -45,27 +37,17 @@ message PageMoonbreezes {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 4;
   }
-  // 响应结果。
   message Resp {
-    // 协议字段。
     repeated Moonbreeze rows = 1;
     // 下一页游标
     optional string next_cursor = 2;
   }
 }
-
-// 协议消息。
 message Moonbreeze {
-  // 协议字段。
   int64 id = 1;
-  // 协议字段。
   string content = 2;
-  // 协议字段。
   int64 author_id = 3;
-  // 协议字段。
   optional string city = 4;
-  // 协议字段。
   google.protobuf.Timestamp created_at = 1000;
-  // 协议字段。
   google.protobuf.Timestamp updated_at = 1001;
 }

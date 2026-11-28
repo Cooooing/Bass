@@ -83,7 +83,6 @@ message RenderMakerBadge {
   }
   // Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
   message Resp {
-    // 协议字段。
     .common.api.app.common.v1.ImageResp raw_body = 1;
   }
 }
@@ -97,7 +96,6 @@ message RenderPublishedBadge {
   }
   // Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
   message Resp {
-    // 协议字段。
     .common.api.app.common.v1.ImageResp raw_body = 1;
   }
 }
@@ -138,7 +136,6 @@ message UpsertBadgeDraft {
 
 // ListBadgeDrafts 表示草稿箱查询。
 message ListBadgeDrafts {
-  // 请求参数。
   message Req {}
   // Resp 返回草稿行。
   message Resp {

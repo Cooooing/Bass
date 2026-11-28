@@ -15,8 +15,6 @@ enum RelationType {
   // 拉黑
   RELATION_TYPE_BLOCK = 2;
 }
-
-// 协议消息。
 message Relation {
   // 关系 ID
   int64 id = 1;

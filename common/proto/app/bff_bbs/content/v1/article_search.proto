@@ -18,10 +18,7 @@ service ArticleSearchService {
     };
   }
 }
-
-// 协议消息。
 message SearchArticles {
-  // 请求参数。
   message Req {
     // 必填，搜索词
     string query = 1;
@@ -31,7 +28,6 @@ message SearchArticles {
     uint32 size = 3;
     option (gnostic.openapi.v3.schema) = {required: "query"};
   }
-  // 响应结果。
   message Resp {
     // 文章列表
     repeated ArticleListItem rows = 1;

@@ -16,7 +16,6 @@ service TCCArticleRewardService {
 
 // TCCArticleReward 表示文章打赏的 TCC 分支请求与响应。
 message TCCArticleReward {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -27,6 +26,5 @@ message TCCArticleReward {
     // 成交积分价格快照
     int64 points = 4;
   }
-  // 响应结果。
   message Resp {}
 }

@@ -11,29 +11,17 @@ service ItemService {
   // 服务方法。
   rpc RefreshItems(RefreshItems.Req) returns (RefreshItems.Resp) {}
 }
-
-// 协议消息。
 message ListItems {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {
     // 物品列表
     repeated Item rows = 1;
   }
 }
-
-// 协议消息。
 message RefreshItems {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message Item {
   // 物品编码
   string item_id = 1;

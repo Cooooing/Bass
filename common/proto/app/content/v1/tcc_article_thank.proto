@@ -16,7 +16,6 @@ service TCCArticleThankService {
 
 // TCCArticleThank 表示文章感谢 TCC 分支请求与响应。
 message TCCArticleThank {
-  // 请求参数。
   message Req {
     // 被感谢文章 ID
     int64 article_id = 1;
@@ -27,6 +26,5 @@ message TCCArticleThank {
     // 本次转赠积分数量
     int64 points = 4;
   }
-  // 响应结果。
   message Resp {}
 }

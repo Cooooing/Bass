@@ -28,11 +28,8 @@ service PreferencesService {
 
 // 获取当前账号的偏好设置。
 message GetCurrentPreferences {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Preference {
       // 账号 ID
       int64 user_id = 1;
@@ -52,7 +49,6 @@ message GetCurrentPreferences {
 
 // 更新当前账号的偏好设置。
 message UpdateCurrentPreferences {
-  // 请求参数。
   message Req {
     // 时区
     optional string timezone = 2;
@@ -63,9 +59,7 @@ message UpdateCurrentPreferences {
     // 界面语言
     optional .common.api.app.common.enums.v1.Language language = 7;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Preference {
       // 账号 ID
       int64 user_id = 1;

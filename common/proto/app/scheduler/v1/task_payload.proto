@@ -59,8 +59,6 @@ message DrawArticleLotteryTaskPayload {
   // 原计划开奖时间
   google.protobuf.Timestamp draw_at = 2;
 }
-
-// 协议消息。
 message FinishArticlePollTaskPayload {
   // 文章 ID
   int64 article_id = 1;

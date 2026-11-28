@@ -20,50 +20,35 @@ service CharacterService {
   // 服务方法。
   rpc PingCharacter(PingCharacter.Req) returns (PingCharacter.Resp) {}
 }
-
-// 协议消息。
 message CreateCharacter {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
     // 角色名称
     string name = 2;
   }
-
-  // 响应结果。
   message Resp {
     // 角色
     Character row = 1;
   }
 }
-
-// 协议消息。
 message GetCharacter {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
     // 角色 ID
     int64 character_id = 2;
   }
-
-  // 响应结果。
   message Resp {
     // 角色列表
     repeated Character rows = 1;
   }
 }
-
-// 协议消息。
 message OnlineCharacter {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 2;
   }
-
-  // 响应结果。
   message Resp {
     // 角色在线会话 ID
     string session_id = 1;
@@ -71,10 +56,7 @@ message OnlineCharacter {
     int64 expires_in_seconds = 2;
   }
 }
-
-// 协议消息。
 message OfflineCharacter {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -83,29 +65,20 @@ message OfflineCharacter {
     // 是否心跳超时下线
     bool timeout = 3;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message PingCharacter {
-  // 请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
     // 角色在线会话 ID
     string session_id = 2;
   }
-
-  // 响应结果。
   message Resp {
     // 剩余有效秒数
     int64 expires_in_seconds = 1;
   }
 }
-
-// 协议消息。
 message Character {
   // 角色 ID
   int64 id = 1;

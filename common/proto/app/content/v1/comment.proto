@@ -38,10 +38,7 @@ service ContentCommentService {
   // 查询文章最后正常评论映射
   rpc MapArticleLastComments(MapArticleLastComments.Req) returns (MapArticleLastComments.Resp) {}
 }
-
-// 协议消息。
 message CreateComment {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -52,9 +49,7 @@ message CreateComment {
     // 访问上下文
     ContentAccess access = 4;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -94,10 +89,7 @@ message CreateComment {
     Comment comment = 1;
   }
 }
-
-// 协议消息。
 message HideComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -106,13 +98,9 @@ message HideComment {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnhideComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -121,13 +109,9 @@ message UnhideComment {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message LockComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -136,13 +120,9 @@ message LockComment {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnlockComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -151,13 +131,9 @@ message UnlockComment {
     // 操作原因
     optional string reason = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message LikeComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -166,16 +142,12 @@ message LikeComment {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否点赞
     bool liked = 1;
   }
 }
-
-// 协议消息。
 message ThankComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -184,18 +156,13 @@ message ThankComment {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
     // 是否感谢
     bool thanked = 1;
   }
 }
-
-// 协议消息。
 message ListComments {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message CommentQueryParams {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -225,9 +192,7 @@ message ListComments {
     // 访问上下文
     ContentAccess access = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -267,12 +232,8 @@ message ListComments {
     repeated Comment rows = 1;
   }
 }
-
-// 协议消息。
 message PageComments {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message CommentQueryParams {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -304,9 +265,7 @@ message PageComments {
     // 访问上下文
     ContentAccess access = 3;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -348,19 +307,14 @@ message PageComments {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
-
-// 协议消息。
 message MapCommentViewerActionStates {
-  // 请求参数。
   message Req {
     // 评论 ID 列表
     repeated int64 comment_ids = 1;
     // 用户 ID
     int64 user_id = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message State {
       // 是否点赞
       bool liked = 1;
@@ -371,10 +325,7 @@ message MapCommentViewerActionStates {
     map<int64, State> states = 1;
   }
 }
-
-// 协议消息。
 message ListCommentReplyPreviews {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -393,17 +344,13 @@ message ListCommentReplyPreviews {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_user_ids = 10;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message CommentReplyPreview {
       // 父级评论 ID
       int64 parent_id = 1;
       // 回复列表
       repeated Comment rows = 2;
     }
-
-    // 协议消息。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -443,19 +390,14 @@ message ListCommentReplyPreviews {
     repeated CommentReplyPreview rows = 1;
   }
 }
-
-// 协议消息。
 message MapArticleLastComments {
-  // 请求参数。
   message Req {
     // 文章 ID
     repeated int64 article_ids = 1;
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_user_ids = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;

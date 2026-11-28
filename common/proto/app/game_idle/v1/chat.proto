@@ -14,10 +14,7 @@ service ChatService {
   // 服务方法。
   rpc ListChatMessages(ListChatMessages.Req) returns (ListChatMessages.Resp) {}
 }
-
-// 协议消息。
 message SendChatMessage {
-  // 请求参数。
   message Req {
     // 发送角色 ID
     int64 character_id = 1;
@@ -30,17 +27,12 @@ message SendChatMessage {
     // 消息内容
     string content = 5;
   }
-
-  // 响应结果。
   message Resp {
     // 消息
     ChatMessage row = 1;
   }
 }
-
-// 协议消息。
 message ListChatMessages {
-  // 请求参数。
   message Req {
     // 频道类型
     common.api.app.game_idle.enum.v1.ChatChannelType channel_type = 1;
@@ -51,15 +43,11 @@ message ListChatMessages {
     // 查询数量
     int32 size = 4;
   }
-
-  // 响应结果。
   message Resp {
     // 消息列表
     repeated ChatMessage rows = 1;
   }
 }
-
-// 协议消息。
 message ChatMessage {
   // 自增 ID
   int64 id = 1;

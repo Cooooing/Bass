@@ -39,13 +39,10 @@ service DomainService {
 
 // 创建领域。
 message CreateDomain {
-  // 请求参数。
   message Req {
     // 领域信息
     Domain domain = 1;
     option (gnostic.openapi.v3.schema) = {required: "domain"};
-
-    // 协议消息。
     message Domain {
       // 稳定编码
       string code = 1;
@@ -69,13 +66,9 @@ message CreateDomain {
       };
     }
   }
-
-  // 响应结果。
   message Resp {
     // 领域信息
     Domain domain = 1;
-
-    // 协议消息。
     message Domain {
       // 领域 ID
       int64 id = 1;
@@ -109,7 +102,6 @@ message CreateDomain {
 
 // 更新领域。
 message UpdateDomain {
-  // 请求参数。
   message Req {
     // 领域 ID
     int64 domain_id = 1;
@@ -119,8 +111,6 @@ message UpdateDomain {
       required: "domain_id"
       required: "domain"
     };
-
-    // 协议消息。
     message Domain {
       // 稳定编码
       string code = 1;
@@ -144,13 +134,9 @@ message UpdateDomain {
       };
     }
   }
-
-  // 响应结果。
   message Resp {
     // 领域信息
     Domain domain = 1;
-
-    // 协议消息。
     message Domain {
       // 领域 ID
       int64 id = 1;
@@ -184,14 +170,11 @@ message UpdateDomain {
 
 // 查询领域列表。
 message ListDomains {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
     // 查询条件
     DomainQuery query = 2;
-
-    // 协议消息。
     message DomainQuery {
       // 领域 ID 列表
       repeated int64 ids = 1;
@@ -211,15 +194,11 @@ message ListDomains {
       optional bool is_nav = 8;
     }
   }
-
-  // 响应结果。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
     // 领域列表
     repeated Domain rows = 2;
-
-    // 协议消息。
     message Domain {
       // 领域 ID
       int64 id = 1;

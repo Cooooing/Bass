@@ -63,13 +63,10 @@ service TagService {
 
 // 创建标签。
 message CreateTag {
-  // 请求参数。
   message Req {
     // 标签信息
     Tag tag = 1;
     option (gnostic.openapi.v3.schema) = {required: "tag"};
-
-    // 协议消息。
     message Tag {
       // 稳定编码
       string code = 1;
@@ -91,13 +88,9 @@ message CreateTag {
       };
     }
   }
-
-  // 响应结果。
   message Resp {
     // 标签信息
     Tag tag = 1;
-
-    // 协议消息。
     message Tag {
       // 标签 ID
       int64 id = 1;
@@ -131,7 +124,6 @@ message CreateTag {
 
 // 更新标签。
 message UpdateTag {
-  // 请求参数。
   message Req {
     // 标签 ID
     int64 tag_id = 1;
@@ -141,8 +133,6 @@ message UpdateTag {
       required: "tag_id"
       required: "tag"
     };
-
-    // 协议消息。
     message Tag {
       // 稳定编码
       string code = 1;
@@ -164,13 +154,9 @@ message UpdateTag {
       };
     }
   }
-
-  // 响应结果。
   message Resp {
     // 标签信息
     Tag tag = 1;
-
-    // 协议消息。
     message Tag {
       // 标签 ID
       int64 id = 1;
@@ -204,7 +190,6 @@ message UpdateTag {
 
 // 绑定文章标签。
 message BindArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -215,14 +200,11 @@ message BindArticleTags {
       required: "tag_ids"
     };
   }
-
-  // 响应结果。
   message Resp {}
 }
 
 // 解绑文章标签。
 message UnbindArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -233,26 +215,19 @@ message UnbindArticleTags {
       required: "tag_ids"
     };
   }
-
-  // 响应结果。
   message Resp {}
 }
 
 // 查询文章标签列表。
 message ListArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
-
-  // 响应结果。
   message Resp {
     // 标签列表
     repeated Tag rows = 1;
-
-    // 协议消息。
     message Tag {
       // 标签 ID
       int64 id = 1;
@@ -286,14 +261,11 @@ message ListArticleTags {
 
 // 查询标签列表。
 message ListTags {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
     // 查询条件
     TagQuery query = 2;
-
-    // 协议消息。
     message TagQuery {
       // 标签 ID 列表
       repeated int64 ids = 1;
@@ -311,15 +283,11 @@ message ListTags {
       optional int64 domain_id = 7;
     }
   }
-
-  // 响应结果。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
     // 标签列表
     repeated Tag rows = 2;
-
-    // 协议消息。
     message Tag {
       // 标签 ID
       int64 id = 1;

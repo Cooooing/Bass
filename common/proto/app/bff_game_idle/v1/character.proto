@@ -26,35 +26,23 @@ service CharacterService {
     };
   }
 }
-
-// 协议消息。
 message CreateCharacter {
-  // 请求参数。
   message Req {
     // 角色名称
     string name = 1;
   }
-
-  // 响应结果。
   message Resp {
     // 角色
     Character row = 1;
   }
 }
-
-// 协议消息。
 message ListCharacter {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {
     // 角色列表
     repeated Character rows = 1;
   }
 }
-
-// 协议消息。
 message Character {
   // 角色 ID
   int64 id = 1;

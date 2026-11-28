@@ -16,12 +16,8 @@ service RealtimeService {
     };
   }
 }
-
-// 协议消息。
 message CreateRealtimeTicket {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 一次性 SSE 建连凭证。
     string ticket = 1;

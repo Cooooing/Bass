@@ -29,8 +29,6 @@ service AccountService {
   // 生成默认头像
   rpc AvatarAccount(AvatarAccount.Req) returns (AvatarAccount.Resp) {}
 }
-
-// 协议消息。
 message AccountBasic {
   // 账号 ID
   int64 id = 1;
@@ -59,8 +57,6 @@ message AccountBasic {
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
 }
-
-// 协议消息。
 message AccountContact {
   // 账号 ID
   int64 user_id = 1;
@@ -69,25 +65,19 @@ message AccountContact {
   // 手机号
   optional string phone = 3;
 }
-
-// 协议消息。
 message AccountInfo {
   // 账号基础资料
   AccountBasic basic = 1;
   // 账号联系方式
   AccountContact contact = 2;
 }
-
-// 协议消息。
 message GetAccount {
-  // 请求参数。
   message Req {
     // 账号 ID；name 未传时必填
     int64 user_id = 1;
     // 账号名；传入时优先于 user_id
     optional string name = 2;
   }
-  // 响应结果。
   message Resp {
     // 账号完整资料
     AccountInfo account = 1;
@@ -95,12 +85,8 @@ message GetAccount {
     optional google.protobuf.Timestamp last_success_login_at = 2;
   }
 }
-
-// 协议消息。
 message ListAccounts {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message AccountQuery {
       // 账号 ID 列表
       repeated int64 user_ids = 1;
@@ -112,18 +98,13 @@ message ListAccounts {
     // 查询条件
     AccountQuery query = 1;
   }
-  // 响应结果。
   message Resp {
     // 账号列表
     repeated AccountInfo rows = 1;
   }
 }
-
-// 协议消息。
 message MapAccounts {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message AccountQuery {
       // 账号 ID 列表
       repeated int64 user_ids = 1;
@@ -135,16 +116,12 @@ message MapAccounts {
     // 查询条件
     AccountQuery query = 1;
   }
-  // 响应结果。
   message Resp {
     // 账号映射
     map<int64, AccountInfo> accounts = 1;
   }
 }
-
-// 协议消息。
 message SearchMentionAccounts {
-  // 请求参数。
   message Req {
     // 用户名或昵称搜索词，可为空。
     string query = 1;
@@ -153,7 +130,6 @@ message SearchMentionAccounts {
     // 不返回的账号 ID。
     repeated int64 excluded_user_ids = 3;
   }
-  // 响应结果。
   message Resp {
     // 可提及账号。
     repeated AccountBasic rows = 1;
@@ -161,10 +137,7 @@ message SearchMentionAccounts {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
-
-// 协议消息。
 message UpdateProfileAccount {
-  // 请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -181,16 +154,12 @@ message UpdateProfileAccount {
     // MBTI 类型，空字符串表示清除
     optional string mbti = 7;
   }
-  // 响应结果。
   message Resp {
     // 更新后的账号资料
     AccountBasic account = 1;
   }
 }
-
-// 协议消息。
 message UpdatePasswordAccount {
-  // 请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -199,13 +168,9 @@ message UpdatePasswordAccount {
     // 新密码
     string new_password = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UpdateEmailAccount {
-  // 请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -214,13 +179,9 @@ message UpdateEmailAccount {
     // 邮箱 OTP
     string code = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UpdatePhoneAccount {
-  // 请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -229,20 +190,15 @@ message UpdatePhoneAccount {
     // 手机 OTP
     string code = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message AvatarAccount {
-  // 请求参数。
   message Req {
     // 账号名
     string name = 1;
   }
   // Resp 通过 raw_body 返回头像原始字节及内容类型。
   message Resp {
-    // 协议字段。
     .common.api.app.common.v1.ImageResp raw_body = 1;
   }
 }

@@ -13,10 +13,7 @@ service TCCGlobalChatBarrageService {
   // 取消待确认弹幕。
   rpc Cancel(TCCGlobalChatBarrage.Req) returns (TCCGlobalChatBarrage.Resp) {}
 }
-
-// 协议消息。
 message TCCGlobalChatBarrage {
-  // 请求参数。
   message Req {
     // IM 预分配的弹幕记录 ID，仅用于 TCC 分支关联。
     int64 barrage_id = 1;
@@ -27,6 +24,5 @@ message TCCGlobalChatBarrage {
     // 本次消耗积分。
     int64 points_cost = 4;
   }
-  // 响应结果。
   message Resp {}
 }

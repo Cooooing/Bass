@@ -15,7 +15,6 @@ service ContentStatisticsService {
 
 // BatchCountContentUserBehaviors 批量统计内容领域内的原始行为数量。
 message BatchCountContentUserBehaviors {
-  // 请求参数。
   message Req {
     // 待统计的账号 ID。
     repeated int64 user_ids = 1;
@@ -26,9 +25,7 @@ message BatchCountContentUserBehaviors {
     // 纳入统计的互动状态。
     repeated .common.api.app.content.enum.v1.ContentActionStatus action_statuses = 4;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message UserBehaviorCount {
       // 账号 ID。
       int64 user_id = 1;

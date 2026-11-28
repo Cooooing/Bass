@@ -65,8 +65,6 @@ service PrivateChatService {
     };
   }
 }
-
-// 协议消息。
 message PrivateChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -85,8 +83,6 @@ message PrivateChatMessage {
   // 撤回时间。
   google.protobuf.Timestamp revoked_at = 1001;
 }
-
-// 协议消息。
 message PrivateChatSession {
   // 对端账号 ID。
   int64 peer_user_id = 1;
@@ -105,8 +101,6 @@ message PrivateChatSession {
   // 对端展示资料。
   PrivateChatMember peer = 8;
 }
-
-// 协议消息。
 message PrivateChatMember {
   // 账号 ID。
   int64 user_id = 1;
@@ -119,15 +113,11 @@ message PrivateChatMember {
   // 是否存在有效实时连接。
   bool online = 5;
 }
-
-// 协议消息。
 message ListPrivateChatSessions {
-  // 请求参数。
   message Req {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -135,10 +125,7 @@ message ListPrivateChatSessions {
     repeated PrivateChatSession rows = 2;
   }
 }
-
-// 协议消息。
 message ListPrivateChatMessages {
-  // 请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
@@ -147,7 +134,6 @@ message ListPrivateChatMessages {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 3;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -155,21 +141,14 @@ message ListPrivateChatMessages {
     repeated PrivateChatMessage rows = 2;
   }
 }
-
-// 协议消息。
 message CountPrivateChatUnread {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 未读消息总数。
     uint32 count = 1;
   }
 }
-
-// 协议消息。
 message SendPrivateChatMessage {
-  // 请求参数。
   message Req {
     // 接收账号 ID。
     int64 receiver_id = 1;
@@ -178,62 +157,45 @@ message SendPrivateChatMessage {
     // 原始 Markdown 内容。
     string content = 3;
   }
-  // 响应结果。
   message Resp {
     // 消息。
     PrivateChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message RevokePrivateChatMessage {
-  // 请求参数。
   message Req {
     // 消息 ID。
     int64 message_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 已撤回消息。
     PrivateChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message MarkPrivateChatSessionRead {
-  // 请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 最后已读消息 ID。
     int64 message_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message SetPrivateChatSessionMuted {
-  // 请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 是否免打扰。
     bool muted = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message SetPrivateChatSessionPinned {
-  // 请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 是否置顶。
     bool pinned = 2;
   }
-  // 响应结果。
   message Resp {}
 }

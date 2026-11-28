@@ -11,10 +11,7 @@ service ContentArticleSearchService {
   // 服务方法。
   rpc SearchPublicArticles(SearchPublicArticles.Req) returns (SearchPublicArticles.Resp) {}
 }
-
-// 协议消息。
 message SearchPublicArticles {
-  // 请求参数。
   message Req {
     // 搜索词
     string query = 1;
@@ -25,7 +22,6 @@ message SearchPublicArticles {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 4;
   }
-  // 响应结果。
   message Resp {
     // 公开文章
     repeated Article rows = 1;

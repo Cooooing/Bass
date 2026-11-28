@@ -29,201 +29,111 @@ service RelationService {
   // 查询与账号存在任一方向拉黑关系的账号。
   rpc ListBlockedCounterparts(ListBlockedCounterparts.Req) returns (ListBlockedCounterparts.Resp) {}
 }
-
-// 协议消息。
 message FollowRelation {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 actor_id = 1;
-    // 协议字段。
     int64 target_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnfollowRelation {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 actor_id = 1;
-    // 协议字段。
     int64 target_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message BlockRelation {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 actor_id = 1;
-    // 协议字段。
     int64 target_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnblockRelation {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 actor_id = 1;
-    // 协议字段。
     int64 target_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ListFollowingRelations {
-  // 请求参数。
   message Req {
-    // 协议字段。
     .common.api.app.common.v1.PageReq page = 1;
-    // 协议字段。
     int64 user_id = 2;
-    // 协议字段。
     repeated int64 excluded_user_ids = 3;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Relation {
-      // 协议字段。
       int64 id = 1;
-      // 协议字段。
       .common.api.app.user.enum.v1.RelationType type = 2;
-      // 协议字段。
       int64 actor_id = 3;
-      // 协议字段。
       int64 target_id = 4;
-      // 协议字段。
       google.protobuf.Timestamp created_at = 1000;
-      // 协议字段。
       google.protobuf.Timestamp updated_at = 1001;
     }
-    // 协议字段。
     .common.api.app.common.v1.PageResp page = 1;
-    // 协议字段。
     repeated Relation rows = 2;
   }
 }
-
-// 协议消息。
 message ListFollowersRelations {
-  // 请求参数。
   message Req {
-    // 协议字段。
     .common.api.app.common.v1.PageReq page = 1;
-    // 协议字段。
     int64 user_id = 2;
-    // 协议字段。
     repeated int64 excluded_user_ids = 3;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Relation {
-      // 协议字段。
       int64 id = 1;
-      // 协议字段。
       .common.api.app.user.enum.v1.RelationType type = 2;
-      // 协议字段。
       int64 actor_id = 3;
-      // 协议字段。
       int64 target_id = 4;
-      // 协议字段。
       google.protobuf.Timestamp created_at = 1000;
-      // 协议字段。
       google.protobuf.Timestamp updated_at = 1001;
     }
-    // 协议字段。
     .common.api.app.common.v1.PageResp page = 1;
-    // 协议字段。
     repeated Relation rows = 2;
   }
 }
-
-// 协议消息。
 message ListBlockedRelations {
-  // 请求参数。
   message Req {
-    // 协议字段。
     .common.api.app.common.v1.PageReq page = 1;
-    // 协议字段。
     int64 user_id = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Relation {
-      // 协议字段。
       int64 id = 1;
-      // 协议字段。
       .common.api.app.user.enum.v1.RelationType type = 2;
-      // 协议字段。
       int64 actor_id = 3;
-      // 协议字段。
       int64 target_id = 4;
-      // 协议字段。
       google.protobuf.Timestamp created_at = 1000;
-      // 协议字段。
       google.protobuf.Timestamp updated_at = 1001;
     }
-    // 协议字段。
     .common.api.app.common.v1.PageResp page = 1;
-    // 协议字段。
     repeated Relation rows = 2;
   }
 }
-
-// 协议消息。
 message MapRelationStatuses {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 actor_id = 1;
-    // 协议字段。
     repeated int64 target_ids = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message RelationStatus {
-      // 协议字段。
       int64 target_id = 1;
-      // 协议字段。
       bool following = 2;
-      // 协议字段。
       bool followed_by = 3;
-      // 协议字段。
       bool blocking = 4;
-      // 协议字段。
       bool blocked_by = 5;
     }
-    // 协议字段。
     map<int64, RelationStatus> statuses = 1;
   }
 }
-
-// 协议消息。
 message ListBlockedCounterparts {
-  // 请求参数。
   message Req {
-    // 协议字段。
     int64 user_id = 1;
   }
-  // 响应结果。
   message Resp {
-    // 协议字段。
     repeated int64 user_ids = 1;
   }
 }

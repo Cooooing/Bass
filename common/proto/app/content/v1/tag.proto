@@ -29,17 +29,12 @@ service ContentTagService {
   // 分页查询标签。
   rpc PageTags(PageTags.Req) returns (PageTags.Resp) {}
 }
-
-// 协议消息。
 message BatchCreateTags {
-  // 请求参数。
   message Req {
     // 标签列表。
     repeated Tag tags = 1;
     // 操作用户 ID。
     int64 user_id = 2;
-
-    // 协议消息。
     message Tag {
       // 领域 ID。
       optional int64 domain_id = 1;
@@ -57,10 +52,7 @@ message BatchCreateTags {
       int32 sort = 7;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -94,10 +86,7 @@ message BatchCreateTags {
     repeated Tag rows = 1;
   }
 }
-
-// 协议消息。
 message UpdateTag {
-  // 请求参数。
   message Req {
     // 标签 ID。
     int64 tag_id = 1;
@@ -105,8 +94,6 @@ message UpdateTag {
     Tag tag = 2;
     // 操作用户 ID。
     int64 user_id = 3;
-
-    // 协议消息。
     message Tag {
       // 领域 ID。
       optional int64 domain_id = 1;
@@ -124,10 +111,7 @@ message UpdateTag {
       int32 sort = 7;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -161,10 +145,7 @@ message UpdateTag {
     Tag tag = 1;
   }
 }
-
-// 协议消息。
 message BindArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID。
     int64 article_id = 1;
@@ -175,14 +156,9 @@ message BindArticleTags {
     // 是否管理端操作。
     bool manager = 4;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnbindArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID。
     int64 article_id = 1;
@@ -193,22 +169,14 @@ message UnbindArticleTags {
     // 是否管理端操作。
     bool manager = 4;
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ListArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID。
     int64 article_id = 1;
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -242,22 +210,16 @@ message ListArticleTags {
     repeated Tag rows = 1;
   }
 }
-
-// 协议消息。
 message MapTags {
-  // 请求参数。
   message Req {
     // 标签 ID 列表。
     repeated int64 tag_ids = 1;
     // 标签状态过滤。
     optional .common.api.app.content.enum.v1.TagStatus status = 2;
   }
-  // 响应结果。
   message Resp {
     // 标签 ID 到标签的映射。
     map<int64, Tag> tags = 1;
-
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -276,28 +238,20 @@ message MapTags {
     }
   }
 }
-
-// 协议消息。
 message MapArticleTags {
-  // 请求参数。
   message Req {
     // 文章 ID 列表。
     repeated int64 article_ids = 1;
     // 标签状态过滤。
     optional .common.api.app.content.enum.v1.TagStatus status = 2;
   }
-  // 响应结果。
   message Resp {
     // 文章 ID 到标签列表的映射。
     map<int64, Tags> article_tags = 1;
-
-    // 协议消息。
     message Tags {
       // 标签列表。
       repeated Tag rows = 1;
     }
-
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -316,15 +270,10 @@ message MapArticleTags {
     }
   }
 }
-
-// 协议消息。
 message ListTags {
-  // 请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
-
-    // 协议消息。
     message Query {
       // 标签 ID 列表。
       repeated int64 ids = 1;
@@ -342,10 +291,7 @@ message ListTags {
       optional string code = 7;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;
@@ -379,17 +325,12 @@ message ListTags {
     repeated Tag rows = 1;
   }
 }
-
-// 协议消息。
 message PageTags {
-  // 请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
     // 分页参数。
     optional .common.api.app.common.v1.PageReq page = 2;
-
-    // 协议消息。
     message Query {
       // 标签 ID 列表。
       repeated int64 ids = 1;
@@ -407,10 +348,7 @@ message PageTags {
       optional string code = 7;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Tag {
       // 标签 ID。
       int64 id = 1;

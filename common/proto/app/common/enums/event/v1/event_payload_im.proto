@@ -6,8 +6,6 @@ import "google/protobuf/timestamp.proto";
 import "im/enum/v1/im_message_type.proto";
 
 option go_package = "common/proto/gen/common/enums/event/v1;event";
-
-// 协议消息。
 message IMPrivateChatMessageCreatedPayload {
   // 私聊消息 ID。
   int64 message_id = 1;
@@ -22,8 +20,6 @@ message IMPrivateChatMessageCreatedPayload {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message IMGlobalChatMessageCreatedPayload {
   // 全局聊天室消息 ID。
   int64 message_id = 1;
@@ -36,8 +32,6 @@ message IMGlobalChatMessageCreatedPayload {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message IMGlobalChatBarrageCreatedPayload {
   // 全局聊天室弹幕 ID。
   int64 barrage_id = 1;
@@ -48,8 +42,6 @@ message IMGlobalChatBarrageCreatedPayload {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message IMGlobalChatTopicUpdatedPayload {
   // 全局聊天室话题记录 ID。
   int64 topic_id = 1;

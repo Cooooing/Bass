@@ -72,38 +72,27 @@ message EconomyRecord {
   // 创建时间
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message GetEconomyAccount {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 积分账户
     EconomyAccount account = 1;
   }
 }
-
-// 协议消息。
 message MapEconomyAccounts {
-  // 请求参数。
   message Req {
     // 用户 ID 列表
     repeated int64 user_ids = 1;
   }
-  // 响应结果。
   message Resp {
     // 积分账户映射
     map<int64, EconomyAccount> accounts = 1;
   }
 }
-
-// 协议消息。
 message AddEconomyPoints {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -116,7 +105,6 @@ message AddEconomyPoints {
     // 账户范围内的幂等键
     optional string idempotency_key = 5;
   }
-  // 响应结果。
   message Resp {
     // 最新账户
     EconomyAccount account = 1;
@@ -124,10 +112,7 @@ message AddEconomyPoints {
     EconomyRecord record = 2;
   }
 }
-
-// 协议消息。
 message DeductEconomyPoints {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -140,7 +125,6 @@ message DeductEconomyPoints {
     // 账户范围内的幂等键
     optional string idempotency_key = 5;
   }
-  // 响应结果。
   message Resp {
     // 最新账户
     EconomyAccount account = 1;
@@ -148,10 +132,7 @@ message DeductEconomyPoints {
     EconomyRecord record = 2;
   }
 }
-
-// 协议消息。
 message TransferEconomyPoints {
-  // 请求参数。
   message Req {
     // 转出用户 ID
     int64 from_user_id = 1;
@@ -168,7 +149,6 @@ message TransferEconomyPoints {
     // 转出与转入账户的幂等键
     optional string idempotency_key = 7;
   }
-  // 响应结果。
   message Resp {
     // 转出账户
     EconomyAccount from_account = 1;
@@ -180,10 +160,7 @@ message TransferEconomyPoints {
     EconomyRecord in_record = 4;
   }
 }
-
-// 协议消息。
 message ListEconomyRecords {
-  // 请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -196,7 +173,6 @@ message ListEconomyRecords {
     // 流水类型文案的展示语言
     .common.api.app.common.enums.v1.Language language = 5;
   }
-  // 响应结果。
   message Resp {
     // 流水列表
     repeated EconomyRecord rows = 1;

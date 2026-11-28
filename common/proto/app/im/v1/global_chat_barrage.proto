@@ -14,8 +14,6 @@ service IMGlobalChatBarrageService {
   // 分页查询全局聊天室弹幕。
   rpc ListGlobalChatBarrages(ListGlobalChatBarrages.Req) returns (ListGlobalChatBarrages.Resp) {}
 }
-
-// 协议消息。
 message GlobalChatBarrage {
   // 弹幕 ID。
   int64 id = 1;
@@ -28,33 +26,25 @@ message GlobalChatBarrage {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message SendGlobalChatBarrage {
-  // 请求参数。
   message Req {
     // 发送账号 ID。
     int64 user_id = 1;
     // 原始弹幕内容。
     string content = 2;
   }
-  // 响应结果。
   message Resp {
     // 已发布的弹幕。
     GlobalChatBarrage barrage = 1;
   }
 }
-
-// 协议消息。
 message ListGlobalChatBarrages {
-  // 请求参数。
   message Req {
     // 按发送账号筛选。
     optional int64 user_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;

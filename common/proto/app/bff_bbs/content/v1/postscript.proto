@@ -26,10 +26,7 @@ service PostscriptService {
     };
   }
 }
-
-// 协议消息。
 message AddPostscript {
-  // 请求参数。
   message Req {
     // 必填，文章 ID。
     int64 article_id = 1;
@@ -40,22 +37,17 @@ message AddPostscript {
       required: "content"
     };
   }
-  // 响应结果。
   message Resp {
     // 创建后的文章附言。
     ArticlePostscript postscript = 1;
   }
 }
-
-// 协议消息。
 message ListPostscripts {
-  // 请求参数。
   message Req {
     // 必填，文章 ID。
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
-  // 响应结果。
   message Resp {
     // 文章附言列表。
     repeated ArticlePostscript rows = 1;

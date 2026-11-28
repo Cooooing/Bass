@@ -37,14 +37,12 @@ message UserLivenessDetail {
 
 // GetUserLiveness 查询指定业务日的活跃度。
 message GetUserLiveness {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // 待查询业务日。
     google.protobuf.Timestamp date = 2;
   }
-  // 响应结果。
   message Resp {
     // 实际查询的业务日。
     google.protobuf.Timestamp date = 1;
@@ -67,14 +65,12 @@ message GetUserLiveness {
 
 // ClaimUserLivenessReward 领取指定已结算业务日的活跃奖励。
 message ClaimUserLivenessReward {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // 待领取奖励的业务日。
     google.protobuf.Timestamp date = 2;
   }
-  // 响应结果。
   message Resp {
     // 本次领取的活跃奖励积分。
     int64 reward_points = 1;
@@ -85,14 +81,12 @@ message ClaimUserLivenessReward {
 
 // SettleUserLiveness 结算一个业务日的活跃度；达到阈值时由内部签到用例自动处理签到。
 message SettleUserLiveness {
-  // 请求参数。
   message Req {
     // 待结算业务日。
     google.protobuf.Timestamp date = 1;
     // 单次读取并统计的账号数量。
     int32 page_size = 2;
   }
-  // 响应结果。
   message Resp {
     // 成功结算活跃度的账号数。
     int32 settled_users = 1;

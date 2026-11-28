@@ -28,33 +28,25 @@ service OtpService {
   // 校验手机 OTP。
   rpc VerifyPhoneOtp(VerifyPhoneOtp.Req) returns (VerifyPhoneOtp.Resp) {}
 }
-
-// 协议消息。
 message ValidateTotp {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
-  // 响应结果。
   message Resp {
     // 是否校验通过。
     bool verified = 1;
   }
 }
-
-// 协议消息。
 message BeginEnableTotp {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 应用中展示的账号名。
     string account_name = 2;
   }
-  // 响应结果。
   message Resp {
     // TOTP 绑定 URL。
     string url = 1;
@@ -62,43 +54,30 @@ message BeginEnableTotp {
     bytes qr_code = 2;
   }
 }
-
-// 协议消息。
 message ConfirmEnableTotp {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message DisableTotp {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message GetTotp {
-  // 请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Totp {
       // 账号 ID。
       int64 user_id = 1;
@@ -111,10 +90,7 @@ message GetTotp {
     Totp totp = 1;
   }
 }
-
-// 协议消息。
 message SendEmailOtp {
-  // 请求参数。
   message Req {
     // 邮箱地址。
     string email = 1;
@@ -123,16 +99,12 @@ message SendEmailOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
-  // 响应结果。
   message Resp {
     // 非生产环境返回验证码，生产环境为空。
     optional string code = 1;
   }
 }
-
-// 协议消息。
 message VerifyEmailOtp {
-  // 请求参数。
   message Req {
     // 邮箱地址。
     string email = 1;
@@ -143,13 +115,9 @@ message VerifyEmailOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message SendPhoneOtp {
-  // 请求参数。
   message Req {
     // 手机号。
     string phone = 1;
@@ -158,16 +126,12 @@ message SendPhoneOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
-  // 响应结果。
   message Resp {
     // 非生产环境返回验证码，生产环境为空。
     optional string code = 1;
   }
 }
-
-// 协议消息。
 message VerifyPhoneOtp {
-  // 请求参数。
   message Req {
     // 手机号。
     string phone = 1;
@@ -178,6 +142,5 @@ message VerifyPhoneOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
-  // 响应结果。
   message Resp {}
 }

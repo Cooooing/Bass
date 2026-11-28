@@ -25,8 +25,6 @@ service IMGlobalChatService {
   // 管理员解除账号禁言。
   rpc UnmuteGlobalChatUser(UnmuteGlobalChatUser.Req) returns (UnmuteGlobalChatUser.Resp) {}
 }
-
-// 协议消息。
 message GlobalChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -62,9 +60,7 @@ message GlobalChatTopic {
 
 // GetGlobalChatTopic 查询当前已发布话题。
 message GetGlobalChatTopic {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 当前话题；未设置时为空。
     GlobalChatTopic topic = 1;
@@ -73,23 +69,18 @@ message GetGlobalChatTopic {
 
 // SetGlobalChatTopic 设置一个新的全局聊天室话题。
 message SetGlobalChatTopic {
-  // 请求参数。
   message Req {
     // 设置账号 ID。
     int64 user_id = 1;
     // 话题内容。
     string content = 2;
   }
-  // 响应结果。
   message Resp {
     // 成功发布的话题记录。
     GlobalChatTopic topic = 1;
   }
 }
-
-// 协议消息。
 message SendGlobalChatMessage {
-  // 请求参数。
   message Req {
     // 发送账号 ID。
     int64 sender_id = 1;
@@ -98,16 +89,12 @@ message SendGlobalChatMessage {
     // 原始 Markdown 内容。
     string content = 3;
   }
-  // 响应结果。
   message Resp {
     // 已创建或幂等返回的消息。
     GlobalChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message RevokeGlobalChatMessage {
-  // 请求参数。
   message Req {
     // 操作账号 ID。
     int64 user_id = 1;
@@ -116,23 +103,18 @@ message RevokeGlobalChatMessage {
     // 是否以管理员权限操作。
     bool administrator = 3;
   }
-  // 响应结果。
   message Resp {
     // 已撤回消息。
     GlobalChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message ListGlobalChatMessages {
-  // 请求参数。
   message Req {
     // 向前分页游标消息 ID，0 表示最新。
     int64 before_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -140,10 +122,7 @@ message ListGlobalChatMessages {
     repeated GlobalChatMessage rows = 2;
   }
 }
-
-// 协议消息。
 message MuteGlobalChatUser {
-  // 请求参数。
   message Req {
     // 操作管理员账号 ID。
     int64 operator_user_id = 1;
@@ -154,19 +133,14 @@ message MuteGlobalChatUser {
     // 禁言原因。
     optional string reason = 4;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message UnmuteGlobalChatUser {
-  // 请求参数。
   message Req {
     // 操作管理员账号 ID。
     int64 operator_user_id = 1;
     // 解除禁言账号 ID。
     int64 user_id = 2;
   }
-  // 响应结果。
   message Resp {}
 }

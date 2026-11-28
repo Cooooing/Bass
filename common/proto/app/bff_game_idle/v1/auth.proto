@@ -26,10 +26,7 @@ service AuthService {
     };
   }
 }
-
-// 协议消息。
 message RegisterAccount {
-  // 请求参数。
   message Req {
     // 邮箱
     string email = 1;
@@ -40,14 +37,9 @@ message RegisterAccount {
       required: "password"
     };
   }
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message LoginAccount {
-  // 请求参数。
   message Req {
     // 邮箱
     string email = 1;
@@ -58,8 +50,6 @@ message LoginAccount {
       required: "password"
     };
   }
-
-  // 响应结果。
   message Resp {
     // 访问令牌
     string access_token = 1;

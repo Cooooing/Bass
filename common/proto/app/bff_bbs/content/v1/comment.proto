@@ -74,7 +74,6 @@ service CommentService {
 
 // 分页查询评论楼层。
 message ListCommentThreads {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -86,14 +85,11 @@ message ListCommentThreads {
     optional int32 reply_preview_limit = 4;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message PinnedComment {
       // 独立置顶评论线程
       CommentThread thread = 1;
     }
-    // 协议消息。
     message CommentThread {
       // 顶层评论
       CommentListItem root = 1;
@@ -104,8 +100,6 @@ message ListCommentThreads {
       // 是否还有更多回复
       bool has_more_replies = 4;
     }
-
-    // 协议消息。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -148,8 +142,6 @@ message ListCommentThreads {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -176,16 +168,12 @@ message ListCommentThreads {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
-
-    // 协议消息。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -225,7 +213,6 @@ message ListCommentThreads {
 
 // 分页查询评论回复。
 message ListCommentReplies {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -240,9 +227,7 @@ message ListCommentReplies {
       required: "parent_id"
     };
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -285,8 +270,6 @@ message ListCommentReplies {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -313,16 +296,12 @@ message ListCommentReplies {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
-
-    // 协议消息。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -358,7 +337,6 @@ message ListCommentReplies {
 
 // 分页查询评论时间线。
 message ListCommentTimeline {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -368,9 +346,7 @@ message ListCommentTimeline {
     optional .common.api.app.bff_bbs.content.enum.v1.CommentOrder order = 3;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -413,8 +389,6 @@ message ListCommentTimeline {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -441,16 +415,12 @@ message ListCommentTimeline {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
-
-    // 协议消息。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -486,7 +456,6 @@ message ListCommentTimeline {
 
 // 创建评论。
 message CreateComment {
-  // 请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -499,9 +468,7 @@ message CreateComment {
       required: "content"
     };
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message CommentDetail {
       // 评论 ID
       int64 id = 1;
@@ -544,8 +511,6 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -572,8 +537,6 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -600,8 +563,6 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
@@ -615,9 +576,7 @@ message CreateComment {
 
 // 分页查询评论列表。
 message ListComments {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message CommentQuery {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -643,9 +602,7 @@ message ListComments {
     // 查询条件
     CommentQuery query = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -688,8 +645,6 @@ message ListComments {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -716,16 +671,12 @@ message ListComments {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-
-    // 协议消息。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
-
-    // 协议消息。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -761,7 +712,6 @@ message ListComments {
 
 // 点赞或取消点赞评论。
 message LikeComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -772,7 +722,6 @@ message LikeComment {
       required: "active"
     };
   }
-  // 响应结果。
   message Resp {
     // 是否已点赞
     bool liked = 1;
@@ -781,13 +730,11 @@ message LikeComment {
 
 // 感谢评论，确认后不可撤销。
 message ThankComment {
-  // 请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
     option (gnostic.openapi.v3.schema) = {required: "id"};
   }
-  // 响应结果。
   message Resp {
     // 是否已感谢
     bool thanked = 1;

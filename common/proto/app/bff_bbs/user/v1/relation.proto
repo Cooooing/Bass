@@ -78,60 +78,50 @@ service RelationService {
 
 // 当前账号关注目标账号。
 message FollowRelation {
-  // 请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 当前账号取消关注目标账号。
 message UnfollowRelation {
-  // 请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 当前账号拉黑目标账号。
 message BlockRelation {
-  // 请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 当前账号取消拉黑目标账号。
 message UnblockRelation {
-  // 请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
-  // 响应结果。
   message Resp {}
 }
 
 // 分页查询当前账号关注的账号列表。
 message ListFollowingRelations {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
-  // 响应结果。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -142,12 +132,10 @@ message ListFollowingRelations {
 
 // 分页查询当前账号的粉丝账号列表。
 message ListFollowersRelations {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
-  // 响应结果。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -158,12 +146,10 @@ message ListFollowersRelations {
 
 // 分页查询当前账号拉黑的账号列表。
 message ListBlockedRelations {
-  // 请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
-  // 响应结果。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -174,15 +160,12 @@ message ListBlockedRelations {
 
 // 查询当前账号与目标账号之间的关系。
 message GetStatusRelation {
-  // 请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message RelationStatus {
       // 目标账号 ID
       int64 target_id = 1;

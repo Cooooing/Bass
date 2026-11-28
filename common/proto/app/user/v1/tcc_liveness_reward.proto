@@ -18,13 +18,11 @@ service TCCLivenessRewardService {
 
 // TCCLivenessReward 表示一次活跃奖励领取的 TCC 分支参数。
 message TCCLivenessReward {
-  // 请求参数。
   message Req {
     // 领取账号 ID。
     int64 user_id = 1;
     // 已结算的业务日。
     google.protobuf.Timestamp date = 2;
   }
-  // 响应结果。
   message Resp {}
 }

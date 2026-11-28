@@ -27,11 +27,8 @@ service PrivacySettingService {
 
 // 获取当前账号的隐私设置。
 message GetCurrentPrivacySetting {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message PrivacySetting {
       // 账号 ID
       int64 user_id = 1;
@@ -59,7 +56,6 @@ message GetCurrentPrivacySetting {
 
 // 更新当前账号的隐私设置。
 message UpdateCurrentPrivacySetting {
-  // 请求参数。
   message Req {
     // 是否公开积分
     optional bool public_points = 1;
@@ -78,9 +74,7 @@ message UpdateCurrentPrivacySetting {
     // 是否公开清风明月列表
     optional bool public_moonbreeze_list = 8;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message PrivacySetting {
       // 账号 ID
       int64 user_id = 1;

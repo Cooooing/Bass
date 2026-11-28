@@ -11,29 +11,17 @@ service RegionService {
   // 服务方法。
   rpc RefreshRegions(RefreshRegions.Req) returns (RefreshRegions.Resp) {}
 }
-
-// 协议消息。
 message ListRegions {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {
     // 区域列表
     repeated Region rows = 1;
   }
 }
-
-// 协议消息。
 message RefreshRegions {
-  // 请求参数。
   message Req {}
-
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message Region {
   // 区域编码
   string region_id = 1;

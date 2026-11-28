@@ -21,17 +21,12 @@ service ContentDomainService {
   // 分页查询领域。
   rpc PageDomains(PageDomains.Req) returns (PageDomains.Resp) {}
 }
-
-// 协议消息。
 message BatchCreateDomains {
-  // 请求参数。
   message Req {
     // 领域列表。
     repeated Domain domains = 1;
     // 操作用户 ID。
     int64 user_id = 2;
-
-    // 协议消息。
     message Domain {
       // 稳定编码。
       string code = 1;
@@ -51,10 +46,7 @@ message BatchCreateDomains {
       int32 sort = 8;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -88,17 +80,12 @@ message BatchCreateDomains {
     repeated Domain rows = 1;
   }
 }
-
-// 协议消息。
 message UpdateDomain {
-  // 请求参数。
   message Req {
     // 领域信息。
     Domain domain = 1;
     // 操作用户 ID。
     int64 user_id = 2;
-
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -120,10 +107,7 @@ message UpdateDomain {
       int32 sort = 9;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -157,22 +141,16 @@ message UpdateDomain {
     Domain domain = 1;
   }
 }
-
-// 协议消息。
 message MapDomains {
-  // 请求参数。
   message Req {
     // 领域 ID 列表。
     repeated int64 domain_ids = 1;
     // 领域状态过滤。
     optional .common.api.app.content.enum.v1.DomainStatus status = 2;
   }
-  // 响应结果。
   message Resp {
     // 领域 ID 到领域的映射。
     map<int64, Domain> domains = 1;
-
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -191,15 +169,10 @@ message MapDomains {
     }
   }
 }
-
-// 协议消息。
 message ListDomains {
-  // 请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
-
-    // 协议消息。
     message Query {
       // 领域 ID 列表。
       repeated int64 ids = 1;
@@ -219,10 +192,7 @@ message ListDomains {
       optional bool is_nav = 8;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -256,17 +226,12 @@ message ListDomains {
     repeated Domain rows = 1;
   }
 }
-
-// 协议消息。
 message PageDomains {
-  // 请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
-
-    // 协议消息。
     message Query {
       // 领域 ID 列表。
       repeated int64 ids = 1;
@@ -286,10 +251,7 @@ message PageDomains {
       optional bool is_nav = 8;
     }
   }
-
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Domain {
       // 领域 ID。
       int64 id = 1;

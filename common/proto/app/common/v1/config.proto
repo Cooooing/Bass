@@ -5,8 +5,6 @@ package common.api.app.common.v1;
 import "google/protobuf/duration.proto";
 
 option go_package = "common/proto/gen/common/v1;common";
-
-// 协议消息。
 message Server {
   // 服务名称
   string name = 1;
@@ -15,16 +13,12 @@ message Server {
   // 运行模式: dev, prod
   string mode = 3;
 }
-
-// 协议消息。
 message Bootstrap {
   // 服务基本信息
   Server server = 1;
-  // 协议消息。
   message Config {
     // 用于从 Consul KV 加载配置
     Consul consul = 1;
-    // 协议消息。
     message Consul {
       // Consul 地址，格式 host:port
       string address = 1;
@@ -38,7 +32,6 @@ message Bootstrap {
   }
   // 配置加载来源
   Config config = 2;
-  // 协议消息。
   message Log {
     // 日志级别: debug, info, warn, error, fatal, panic
     string level = 1;
@@ -46,8 +39,6 @@ message Bootstrap {
   // 日志配置
   Log log = 3;
 }
-
-// 协议消息。
 message Trace {
   // 是否导出链路数据
   bool enable_otel = 1;
@@ -58,14 +49,10 @@ message Trace {
   // 采样率，范围 0-1
   double sampler = 4;
 }
-
-// 协议消息。
 message Observability {
   // 是否暴露 Prometheus 指标
   bool enable_metrics = 1;
 }
-
-// 协议消息。
 message HTTP {
   // 网络类型: tcp
   string network = 1;
@@ -76,8 +63,6 @@ message HTTP {
   // 请求超时
   google.protobuf.Duration timeout = 4;
 }
-
-// 协议消息。
 message GRPC {
   // 网络类型: tcp
   string network = 1;
@@ -88,8 +73,6 @@ message GRPC {
   // 请求超时
   google.protobuf.Duration timeout = 4;
 }
-
-// 协议消息。
 message Database {
   // 数据库驱动: postgres, mysql
   string driver = 1;
@@ -104,8 +87,6 @@ message Database {
   // SQL 日志采样率，0-1
   double sample_rate = 6;
 }
-
-// 协议消息。
 message Redis {
   // 地址，格式 host:port
   string addr = 1;
@@ -130,8 +111,6 @@ message Redis {
   // 连接最大存活时间
   google.protobuf.Duration conn_max_life_time = 11;
 }
-
-// 协议消息。
 message Consul {
   // 地址，格式 host:port
   string address = 1;
@@ -142,8 +121,6 @@ message Consul {
   // 连接超时
   google.protobuf.Duration dial_timeout = 4;
 }
-
-// 协议消息。
 message Nats {
   // 连接主机
   string host = 1;
@@ -170,8 +147,6 @@ message Nats {
   // Core NATS 订阅积压限制
   NatsCoreSubscription core_subscription = 12;
 }
-
-// 协议消息。
 message NatsConsumer {
   // 未确认消息的重投等待时间
   google.protobuf.Duration ack_wait = 1;
@@ -182,16 +157,12 @@ message NatsConsumer {
   // 单次拉取等待时间
   google.protobuf.Duration pull_expiry = 4;
 }
-
-// 协议消息。
 message NatsCoreSubscription {
   // 单订阅最大待处理消息数
   int64 max_pending_messages = 1;
   // 单订阅最大待处理字节数
   int64 max_pending_bytes = 2;
 }
-
-// 协议消息。
 message DTM {
   // gRPC 接入地址
   string grpc_endpoint = 1;
@@ -202,8 +173,6 @@ message DTM {
   // 重试间隔
   google.protobuf.Duration retry_interval = 4;
 }
-
-// 协议消息。
 message TimeWheel {
   // 时间轮 tick 间隔
   google.protobuf.Duration interval = 1;
@@ -212,8 +181,6 @@ message TimeWheel {
   // 到期任务执行协程池
   WorkerPool worker_pool = 3;
 }
-
-// 协议消息。
 message WorkerPool {
   // 常驻 worker 数量
   uint32 core_size = 1;
@@ -226,13 +193,9 @@ message WorkerPool {
   // 队列满时是否立即返回错误
   bool nonblocking = 5;
 }
-
-// 协议消息。
 message Alert {
   // 飞书 Webhook 告警通道配置
   LarkWebhook lark_webhook = 1;
-
-  // 协议消息。
   message LarkWebhook {
     // 飞书 Webhook 基础地址
     string base_url = 1;
@@ -244,8 +207,6 @@ message Alert {
     google.protobuf.Duration timeout = 4;
   }
 }
-
-// 协议消息。
 message Event {
   // 生产者 outbox 投递配置
   Outbox outbox = 1;
@@ -253,8 +214,6 @@ message Event {
   Inbox inbox = 2;
   // 死信告警配置
   DeadLetter dead_letter = 3;
-
-  // 协议消息。
   message Outbox {
     // 最大投递重试次数
     int32 max_retry = 1;
@@ -269,16 +228,12 @@ message Event {
     // 空闲轮询最大间隔
     google.protobuf.Duration max_poll_interval = 6;
   }
-
-  // 协议消息。
   message Inbox {
     // 最大处理尝试次数
     int32 max_retry = 1;
     // processing 状态超时时间
     google.protobuf.Duration processing_timeout = 2;
   }
-
-  // 协议消息。
   message DeadLetter {
     // 是否启用死信告警
     bool enable_alert = 1;

@@ -191,91 +191,50 @@ message Event {
   google.protobuf.Timestamp timestamp = 3;
   // 业务数据与 subject 对应。
   oneof payload {
-    // 协议字段。
     UserFollowPayload user_follow = 1001;
-    // 协议字段。
     UserUnfollowPayload user_unfollow = 1002;
-    // 协议字段。
     UserRegisterPayload user_register = 1003;
-    // 协议字段。
     UserLoginPayload user_login = 1004;
-    // 协议字段。
     UserLogoutPayload user_logout = 1005;
-    // 协议字段。
     UserEmailVerificationCodePayload user_email_verification_code = 1006;
-    // 协议字段。
     UserPhoneVerificationCodePayload user_phone_verification_code = 1007;
-    // 协议字段。
     UserBlockPayload user_block = 1010;
-    // 协议字段。
     UserUnblockPayload user_unblock = 1011;
-    // 协议字段。
     UserTotpEnablePayload user_totp_enable = 1012;
-    // 协议字段。
     UserTotpDisablePayload user_totp_disable = 1013;
-    // 协议字段。
     UserAccountCancelledPayload user_account_cancelled = 1014;
-    // 协议字段。
     UserAccountBannedPayload user_account_banned = 1015;
-    // 协议字段。
     UserAccountUnbannedPayload user_account_unbanned = 1016;
-    // 协议字段。
     UserCheckinCompletedPayload user_checkin_completed = 1017;
-    // 协议字段。
     ArticlePublishedPayload article_published = 2001;
-    // 协议字段。
     ArticleLikedPayload article_liked = 2002;
-    // 协议字段。
     ArticleThankedPayload article_thanked = 2003;
-    // 协议字段。
     ArticleCollectedPayload article_collected = 2004;
-    // 协议字段。
     ArticleWatchedPayload article_watched = 2005;
-    // 协议字段。
     ArticleAcceptedAnswerPayload article_accepted_answer = 2006;
-    // 协议字段。
     ArticlePostscriptAddedPayload article_postscript_added = 2007;
-    // 协议字段。
     ArticleStatusUpdatedPayload article_status_updated = 2008;
-    // 协议字段。
     ArticleLotteryWonPayload article_lottery_won = 2009;
-    // 协议字段。
     ArticlePollEndedPayload article_poll_ended = 2010;
-    // 协议字段。
     ArticleLotteryDrawnPayload article_lottery_drawn = 2011;
-    // 协议字段。
     ArticleRewardedPayload article_rewarded = 2019;
-    // 协议字段。
+    // 管理置顶文章事件负载。
     ArticleAdminPinnedPayload article_admin_pinned = 2020;
-    // 协议字段。
+    // 管理取消文章置顶事件负载。
     ArticleAdminUnpinnedPayload article_admin_unpinned = 2021;
-    // 协议字段。
     CommentPublishedPayload comment_published = 2101;
-    // 协议字段。
     CommentLikedPayload comment_liked = 2102;
-    // 协议字段。
     CommentThankedPayload comment_thanked = 2103;
-    // 协议字段。
     CommentStatusUpdatedPayload comment_status_updated = 2104;
-    // 协议字段。
     IMPrivateChatMessageCreatedPayload im_private_chat_message_created = 3001;
-    // 协议字段。
     IMGlobalChatMessageCreatedPayload im_global_chat_message_created = 3002;
-    // 协议字段。
     IMGlobalChatBarrageCreatedPayload im_global_chat_barrage_created = 3004;
-    // 协议字段。
     IMGlobalChatTopicUpdatedPayload im_global_chat_topic_updated = 3005;
-    // 协议字段。
     GameIdleChatMessagePayload game_idle_chat_message = 5001;
-    // 协议字段。
     GameIdleCloseSessionPayload game_idle_close_session = 5002;
-    // 协议字段。
     GameIdleActionCompletedPayload game_idle_action_completed = 5003;
-    // 协议字段。
     GameIdleAbilityLeveledUpPayload game_idle_ability_leveled_up = 5004;
-    // 协议字段。
     GameIdleActionQueueUpdatedPayload game_idle_action_queue_updated = 5005;
-    // 协议字段。
     NotifyStationMessagesCreatedPayload notify_station_messages_created = 6001;
   }
 }

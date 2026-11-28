@@ -52,10 +52,7 @@ service AssetService {
     };
   }
 }
-
-// 协议消息。
 message PrepareMarkdownImageUpload {
-  // 请求参数。
   message Req {
     // 文件 SHA-256，小写十六进制。
     string hash = 1;
@@ -69,7 +66,6 @@ message PrepareMarkdownImageUpload {
       required: "size"
     };
   }
-  // 响应结果。
   message Resp {
     // 已存在资源的 ID。
     optional int64 asset_id = 1;
@@ -79,16 +75,12 @@ message PrepareMarkdownImageUpload {
     map<string, string> form_fields = 3;
   }
 }
-
-// 协议消息。
 message CompleteMarkdownImageUpload {
-  // 请求参数。
   message Req {
     // 文件 SHA-256；回调尚未入库时返回可重试的未找到错误。
     string hash = 1;
     option (gnostic.openapi.v3.schema) = {required: "hash"};
   }
-  // 响应结果。
   message Resp {
     // 已确认资源的 ID。
     int64 asset_id = 1;
@@ -96,10 +88,7 @@ message CompleteMarkdownImageUpload {
     string image_url = 2;
   }
 }
-
-// 协议消息。
 message PrepareBadgeImageUpload {
-  // 请求参数。
   message Req {
     // 文件 SHA-256，小写十六进制。
     string hash = 1;
@@ -113,7 +102,6 @@ message PrepareBadgeImageUpload {
       required: "size"
     };
   }
-  // 响应结果。
   message Resp {
     // 已存在资源的 ID。
     optional int64 asset_id = 1;
@@ -123,16 +111,12 @@ message PrepareBadgeImageUpload {
     map<string, string> form_fields = 3;
   }
 }
-
-// 协议消息。
 message CompleteBadgeImageUpload {
-  // 请求参数。
   message Req {
     // 文件 SHA-256；回调尚未入库时返回可重试的未找到错误。
     string hash = 1;
     option (gnostic.openapi.v3.schema) = {required: "hash"};
   }
-  // 响应结果。
   message Resp {
     // 已确认资源的 ID。
     int64 asset_id = 1;

@@ -68,8 +68,6 @@ service GlobalChatService {
     };
   }
 }
-
-// 协议消息。
 message GlobalChatMember {
   // 账号 ID。
   int64 user_id = 1;
@@ -80,8 +78,6 @@ message GlobalChatMember {
   // 头像地址。
   optional string avatar_url = 4;
 }
-
-// 协议消息。
 message GlobalChatOnlineMember {
   // 在线账号 ID。
   int64 user_id = 1;
@@ -92,8 +88,6 @@ message GlobalChatOnlineMember {
   // 头像地址。
   optional string avatar_url = 4;
 }
-
-// 协议消息。
 message GlobalChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -112,8 +106,6 @@ message GlobalChatMessage {
   // 撤回时间。
   google.protobuf.Timestamp revoked_at = 1001;
 }
-
-// 协议消息。
 message GlobalChatTopic {
   // 话题记录 ID。
   int64 id = 1;
@@ -126,8 +118,6 @@ message GlobalChatTopic {
   // 话题设置时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message GlobalChatBarrage {
   // 弹幕 ID。
   int64 id = 1;
@@ -142,17 +132,13 @@ message GlobalChatBarrage {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
-
-// 协议消息。
 message ListGlobalChatMessages {
-  // 请求参数。
   message Req {
     // 向前分页游标。
     int64 before_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -160,97 +146,69 @@ message ListGlobalChatMessages {
     repeated GlobalChatMessage rows = 2;
   }
 }
-
-// 协议消息。
 message GetGlobalChatTopic {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 当前话题；未设置时为空。
     GlobalChatTopic topic = 1;
   }
 }
-
-// 协议消息。
 message SetGlobalChatTopic {
-  // 请求参数。
   message Req {
     // 话题内容。
     string content = 1;
   }
-  // 响应结果。
   message Resp {
     // 话题记录。
     GlobalChatTopic topic = 1;
   }
 }
-
-// 协议消息。
 message SendGlobalChatMessage {
-  // 请求参数。
   message Req {
     // 客户端幂等消息 ID。
     string client_message_id = 1;
     // 原始 Markdown 内容。
     string content = 2;
   }
-  // 响应结果。
   message Resp {
     // 消息。
     GlobalChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message RevokeGlobalChatMessage {
-  // 请求参数。
   message Req {
     // 消息 ID。
     int64 message_id = 1;
   }
-  // 响应结果。
   message Resp {
     // 已撤回消息。
     GlobalChatMessage message = 1;
   }
 }
-
-// 协议消息。
 message ListGlobalChatOnlineMembers {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 在线成员列表。
     repeated GlobalChatOnlineMember rows = 1;
   }
 }
-
-// 协议消息。
 message SendGlobalChatBarrage {
-  // 请求参数。
   message Req {
     // 原始弹幕内容。
     string content = 1;
   }
-  // 响应结果。
   message Resp {
     // 已发布的弹幕。
     GlobalChatBarrage barrage = 1;
   }
 }
-
-// 协议消息。
 message ListGlobalChatBarrages {
-  // 请求参数。
   message Req {
     // 按发送账号筛选；仅管理端可用。
     optional int64 user_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
-  // 响应结果。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;

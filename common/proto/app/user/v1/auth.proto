@@ -38,19 +38,14 @@ service AuthService {
   // 批量解封账号
   rpc UnbanAccounts(UnbanAccounts.Req) returns (UnbanAccounts.Resp) {}
 }
-
-// 协议消息。
 message Register {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message EmailCredential {
       // 邮箱地址
       string email = 1;
       // 邮箱 OTP
       string code = 2;
     }
-    // 协议消息。
     message PhoneCredential {
       // 手机号
       string phone = 1;
@@ -75,13 +70,9 @@ message Register {
       PhoneCredential phone_credential = 11;
     }
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message CheckRegistrationAvailability {
-  // 请求参数。
   message Req {
     // 待检查的账号名
     optional string name = 1;
@@ -90,7 +81,6 @@ message CheckRegistrationAvailability {
     // 待检查的手机号
     optional string phone = 3;
   }
-  // 响应结果。
   message Resp {
     // 账号名是否可用
     optional bool name_available = 1;
@@ -100,10 +90,7 @@ message CheckRegistrationAvailability {
     optional bool phone_can_register = 3;
   }
 }
-
-// 协议消息。
 message StartPasswordReset {
-  // 请求参数。
   message Req {
     // 联合字段。
     oneof identifier {
@@ -113,13 +100,9 @@ message StartPasswordReset {
       string phone = 2;
     }
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message CompletePasswordReset {
-  // 请求参数。
   message Req {
     // 联合字段。
     oneof identifier {
@@ -135,15 +118,10 @@ message CompletePasswordReset {
     // 已启用 TOTP 时必须提供的验证码
     string totp_code = 5;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message Login {
-  // 请求参数。
   message Req {
-    // 协议消息。
     message ClientInfo {
       // 客户端 IP
       string ip = 1;
@@ -166,7 +144,6 @@ message Login {
       // 应用版本
       string app_version = 10;
     }
-    // 协议消息。
     message PasswordCredential {
       // 账号名、邮箱或手机号
       string account = 1;
@@ -175,14 +152,12 @@ message Login {
       // TOTP 验证码
       string code = 3;
     }
-    // 协议消息。
     message EmailCredential {
       // 邮箱地址
       string email = 1;
       // 邮箱 OTP
       string code = 2;
     }
-    // 协议消息。
     message PhoneCredential {
       // 手机号
       string phone = 1;
@@ -207,16 +182,13 @@ message Login {
       PhoneCredential phone_credential = 12;
     }
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message Account {
       // 基础资料
       AccountBasic basic = 1;
       // 联系方式
       AccountContact contact = 2;
     }
-    // 协议消息。
     message AccountBasic {
       // 账号 ID
       int64 id = 1;
@@ -243,7 +215,6 @@ message Login {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
-    // 协议消息。
     message AccountContact {
       // 账号 ID
       int64 user_id = 1;
@@ -266,17 +237,13 @@ message Login {
     Account account = 6;
   }
 }
-
-// 协议消息。
 message RefreshToken {
-  // 请求参数。
   message Req {
     // 刷新令牌
     string refresh_token = 1;
     // 登录域
     .common.api.app.common.enums.v1.LoginRealm realm = 2;
   }
-  // 响应结果。
   message Resp {
     // 新的访问令牌
     string access_token = 1;
@@ -290,32 +257,23 @@ message RefreshToken {
     google.protobuf.Timestamp session_expires_at = 5;
   }
 }
-
-// 协议消息。
 message Logout {
-  // 请求参数。
   message Req {
     // 访问令牌
     string access_token = 1;
     // 登录域
     .common.api.app.common.enums.v1.LoginRealm realm = 2;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message ParseToken {
-  // 请求参数。
   message Req {
     // 访问令牌
     string access_token = 1;
     // 登录域
     .common.api.app.common.enums.v1.LoginRealm realm = 2;
   }
-  // 响应结果。
   message Resp {
-    // 协议消息。
     message TokenUser {
       // 账号 ID
       int64 id = 1;
@@ -336,10 +294,7 @@ message ParseToken {
     TokenUser user = 1;
   }
 }
-
-// 协议消息。
 message CancelAccount {
-  // 请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -348,13 +303,9 @@ message CancelAccount {
     // TOTP 验证码
     string code = 3;
   }
-  // 响应结果。
   message Resp {}
 }
-
-// 协议消息。
 message BanAccount {
-  // 请求参数。
   message Req {
     // 被封禁账号 ID
     int64 user_id = 1;
@@ -369,20 +320,15 @@ message BanAccount {
     // 封禁截止时间
     optional google.protobuf.Timestamp banned_until = 6;
   }
-  // 响应结果。
   message Resp {
     // 封禁记录 ID
     int64 ban_record_id = 1;
   }
 }
-
-// 协议消息。
 message UnbanAccounts {
-  // 请求参数。
   message Req {
     // 账号 ID 列表
     repeated int64 user_ids = 1;
   }
-  // 响应结果。
   message Resp {}
 }

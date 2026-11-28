@@ -14,7 +14,6 @@ service IMStatisticsService {
 
 // BatchCountGlobalChatMessages 批量统计全局聊天室消息数量。
 message BatchCountGlobalChatMessages {
-  // 请求参数。
   message Req {
     // 待统计的发送账号 ID。
     repeated int64 user_ids = 1;
@@ -23,12 +22,9 @@ message BatchCountGlobalChatMessages {
     // 统计终点，不含。
     google.protobuf.Timestamp end = 3;
   }
-  // 响应结果。
   message Resp {
     // 各账号的聊天室消息数量。
     repeated UserMessageCount rows = 1;
-
-    // 协议消息。
     message UserMessageCount {
       // 发送账号 ID。
       int64 user_id = 1;

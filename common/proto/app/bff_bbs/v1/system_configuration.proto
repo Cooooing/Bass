@@ -20,9 +20,7 @@ service SystemConfigurationService {
 
 // GetBusinessConfiguration 返回按领域组织的通用业务配置。
 message GetBusinessConfiguration {
-  // 请求参数。
   message Req {}
-  // 响应结果。
   message Resp {
     // 内容业务配置。
     ContentBusinessConfiguration content = 1;

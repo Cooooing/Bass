@@ -18,7 +18,6 @@ service TCCArticlePublishService {
 
 // TCCArticlePublish 表示文章发布 TCC 分支的完整业务参数。
 message TCCArticlePublish {
-  // 请求参数。
   message Req {
     // 文章 ID。
     int64 article_id = 1;
@@ -31,6 +30,5 @@ message TCCArticlePublish {
     // 实际发布时间。
     google.protobuf.Timestamp published_at = 5;
   }
-  // 响应结果。
   message Resp {}
 }

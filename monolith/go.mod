@@ -4,6 +4,7 @@ go 1.27.0
 
 require (
 	bff_bbs v0.0.0
+	bff_bbs_admin v0.0.0
 	common v0.0.0
 	content v0.0.0
 	economy v0.0.0-00010101000000-000000000000
@@ -149,6 +150,8 @@ require (
 )
 
 replace bff_bbs => ../app/bff_bbs
+
+replace bff_bbs_admin => ../app/bff_bbs_admin
 
 replace common => ../common
 

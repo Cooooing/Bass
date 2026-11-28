@@ -122,6 +122,7 @@ modules:
       totp:
         temporary_secret_ttl: 300s
   bff_bbs: {}
+  bff_bbs_admin: {}
   content:
     article:
       published_edit_window: 600s

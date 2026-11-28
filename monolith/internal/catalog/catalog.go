@@ -2,6 +2,7 @@ package catalog
 
 import (
 	bffbbsmodule "bff_bbs/module"
+	bffbbsadminmodule "bff_bbs_admin/module"
 	commonmodule "common/pkg/module"
 	contentmodule "content/module"
 	economymodule "economy/module"
@@ -16,6 +17,7 @@ import (
 // Descriptors 声明单体当前装配的业务模块。
 var Descriptors = []commonmodule.Descriptor{
 	Named("bff_bbs", bffbbsmodule.Descriptor()),
+	Named("bff_bbs_admin", bffbbsadminmodule.Descriptor()),
 	Named("content", contentmodule.Descriptor()),
 	Named("economy", economymodule.Descriptor()),
 	Named("im", immodule.Descriptor()),

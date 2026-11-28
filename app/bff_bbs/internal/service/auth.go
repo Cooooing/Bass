@@ -92,7 +92,7 @@ func (s *AuthService) StartPasswordReset(ctx context.Context, req *bbsuserv1.Sta
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resetReq := &model.PasswordResetIdentifierReq{}
-	switch identifier := req.Identifier.(type) {
+	switch identifier := req.GetIdentifier().(type) {
 	case *bbsuserv1.StartPasswordReset_Req_Email:
 		email, err := s.normalizeEmail(identifier.Email)
 		if err != nil {
@@ -109,8 +109,7 @@ func (s *AuthService) StartPasswordReset(ctx context.Context, req *bbsuserv1.Sta
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	if err := s.authUsecase.StartPasswordReset(ctx, resetReq); err != nil {
-		// Older user-service instances can still surface an account-not-found error.
-		// Keep the public reset endpoint opaque while those instances are rolling forward.
+		// 旧版用户服务实例仍可能返回账号不存在；升级期间保持公开重置入口不暴露账号状态。
 		if code, ok := apperror.BusinessCode(err); ok && code == cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND {
 			return &bbsuserv1.StartPasswordReset_Resp{}, nil
 		}
@@ -131,7 +130,7 @@ func (s *AuthService) CompletePasswordReset(ctx context.Context, req *bbsuserv1.
 		return nil, err
 	}
 	resetReq := &model.CompletePasswordResetReq{Code: code, Password: req.GetNewPassword(), TotpCode: strings.TrimSpace(req.GetTotpCode())}
-	switch identifier := req.Identifier.(type) {
+	switch identifier := req.GetIdentifier().(type) {
 	case *bbsuserv1.CompletePasswordReset_Req_Email:
 		email, err := s.normalizeEmail(identifier.Email)
 		if err != nil {

@@ -95,7 +95,7 @@ func (s *AuthService) StartPasswordReset(ctx context.Context, req *v1.StartPassw
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resetReq := &usecase.StartPasswordResetReq{}
-	switch identifier := req.Identifier.(type) {
+	switch identifier := req.GetIdentifier().(type) {
 	case *v1.StartPasswordReset_Req_Email:
 		email := strings.ToLower(strings.TrimSpace(identifier.Email))
 		if !s.validateEmail(email) {
@@ -122,7 +122,7 @@ func (s *AuthService) CompletePasswordReset(ctx context.Context, req *v1.Complet
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resetReq := &usecase.CompletePasswordResetReq{Code: strings.TrimSpace(req.GetCode()), Password: req.GetNewPassword(), TotpCode: strings.TrimSpace(req.GetTotpCode())}
-	switch identifier := req.Identifier.(type) {
+	switch identifier := req.GetIdentifier().(type) {
 	case *v1.CompletePasswordReset_Req_Email:
 		email := strings.ToLower(strings.TrimSpace(identifier.Email))
 		if !s.validateEmail(email) {

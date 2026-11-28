@@ -63,5 +63,13 @@ business:
   article:
     thank_points: 20
     reward_setup_points: 20
+    pin_points: 100
+    pin_duration: 1800s
+    pin_max_duration: 86400s
+    author_pin_default_rank: 0
+    pin_total_limit: 0
+    pin_domain_limit: 0
+    pin_tag_limit: 0
+    author_pin_limit: 1
   comment:
     thank_points: 20

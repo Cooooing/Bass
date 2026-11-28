@@ -21,6 +21,7 @@ type ArticleRepo interface {
 	ConfirmPublish(ctx context.Context, req *ArticleConfirmPublishReq) error
 	CancelPublish(ctx context.Context, articleID int64) error
 	UpdatePinnedComment(ctx context.Context, req *ArticleUpdatePinnedCommentReq) error
+	UpdatePinProjection(ctx context.Context, req *ArticleUpdatePinProjectionReq) error
 	AddStats(ctx context.Context, req *ArticleAddStatsReq) error
 	ReplaceTags(ctx context.Context, req *ArticleReplaceTagsReq) error
 	BindTags(ctx context.Context, req *ArticleTagBindReq) ([]int64, error)
@@ -33,6 +34,17 @@ type ArticleRepo interface {
 	Map(ctx context.Context, req *ArticleGetReq) (map[int64]*model.Article, error)
 	Count(ctx context.Context, req *ArticleGetReq) (int, error)
 	Page(ctx context.Context, req *ArticleGetReq) (*ArticlePageResp, error)
+}
+
+type ArticleUpdatePinProjectionReq struct {
+	ArticleID         int64
+	ExpectedIsPinned  bool
+	ExpectedPinRank   int32
+	ExpectedUpdatedAt *time.Time
+	IsPinned          bool
+	PinRank           int32
+	PinStartedAt      *time.Time
+	UpdatedBy         int64
 }
 
 type ArticleUpdatePublishStatusReq struct {

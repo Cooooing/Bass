@@ -10,4 +10,5 @@ type DelayedTaskClient interface {
 	CancelPublishScheduledArticle(ctx context.Context, articleID int64) error
 	RegisterLotteryDraw(ctx context.Context, articleID int64, drawAt time.Time) error
 	RegisterPollFinish(ctx context.Context, articleID int64, endsAt time.Time) error
+	RegisterExpireArticlePin(ctx context.Context, articleID, version int64, expiresAt time.Time) error
 }

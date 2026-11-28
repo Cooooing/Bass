@@ -771,6 +771,7 @@ func (s *ArticleService) articleViewHistoryArticle(row *model.Article) *v1.Artic
 		AcceptedCommentId: row.AcceptedCommentID,
 		Poll:              s.articlePoll(row.Poll),
 		Lottery:           s.articleLottery(row.Lottery),
+		Pin:               articlePinProto(row),
 	}
 	if row.CreatedAt != nil {
 		article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -893,6 +894,7 @@ func (s *ArticleService) GetArticle(ctx context.Context, req *v1.GetArticle_Req)
 		AcceptedCommentId: row.AcceptedCommentID,
 		Poll:              s.articlePoll(row.Poll),
 		Lottery:           s.articleLottery(row.Lottery),
+		Pin:               articlePinProto(row),
 	}
 	if row.CreatedAt != nil {
 		article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -960,6 +962,7 @@ func (s *ArticleService) ListArticles(ctx context.Context, req *v1.ListArticles_
 			ReplyCount:    row.ReplyCount,
 			CreatedBy:     row.CreatedBy,
 			UpdatedBy:     row.UpdatedBy,
+			Pin:           articlePinProto(row),
 		}
 		if row.CreatedAt != nil {
 			article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -1029,6 +1032,7 @@ func (s *ArticleService) PageArticles(ctx context.Context, req *v1.PageArticles_
 			ReplyCount:    row.ReplyCount,
 			CreatedBy:     row.CreatedBy,
 			UpdatedBy:     row.UpdatedBy,
+			Pin:           articlePinProto(row),
 		}
 		if row.CreatedAt != nil {
 			article.CreatedAt = timestamppb.New(*row.CreatedAt)

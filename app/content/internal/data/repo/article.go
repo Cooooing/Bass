@@ -76,6 +76,9 @@ func (r *ArticleRepo) Save(ctx context.Context, article *model.Article) (*model.
 		Statement:     save.Statement,
 		Commentable:   save.Commentable,
 		PinnedID:      save.PinnedCommentID,
+		IsPinned:      save.IsPinned,
+		PinRank:       save.PinRank,
+		PinStartedAt:  save.PinStartedAt,
 		PublishedAt:   save.PublishedAt,
 		PublishedCity: save.PublishedCity,
 		EditedAt:      save.EditedAt,
@@ -129,6 +132,9 @@ func (r *ArticleRepo) Update(ctx context.Context, article *model.Article) (*mode
 		Statement:     save.Statement,
 		Commentable:   save.Commentable,
 		PinnedID:      save.PinnedCommentID,
+		IsPinned:      save.IsPinned,
+		PinRank:       save.PinRank,
+		PinStartedAt:  save.PinStartedAt,
 		PublishedAt:   save.PublishedAt,
 		PublishedCity: save.PublishedCity,
 		EditedAt:      save.EditedAt,
@@ -273,6 +279,40 @@ func (r *ArticleRepo) UpdatePinnedComment(ctx context.Context, req *repo.Article
 	}
 	return update.Exec(ctx)
 }
+
+func (r *ArticleRepo) UpdatePinProjection(ctx context.Context, req *repo.ArticleUpdatePinProjectionReq) error {
+	if req == nil || req.ExpectedUpdatedAt == nil {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
+	}
+	if req.IsPinned && req.PinStartedAt == nil {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
+	}
+	update := r.getClient(ctx).Article.Update().
+		Where(
+			articleent.IDEQ(req.ArticleID),
+			articleent.DeletedAtIsNil(),
+			articleent.IsPinnedEQ(req.ExpectedIsPinned),
+			articleent.PinRankEQ(req.ExpectedPinRank),
+			articleent.UpdatedAtEQ(*req.ExpectedUpdatedAt),
+		).
+		SetIsPinned(req.IsPinned).
+		SetPinRank(req.PinRank).
+		SetUpdatedBy(req.UpdatedBy)
+	if req.PinStartedAt != nil {
+		update.SetPinStartedAt(*req.PinStartedAt)
+	} else {
+		update.ClearPinStartedAt()
+	}
+	updated, err := update.Save(ctx)
+	if err != nil {
+		return err
+	}
+	if updated != 1 {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
+	}
+	return nil
+}
+
 func (r *ArticleRepo) AddStats(ctx context.Context, req *repo.ArticleAddStatsReq) error {
 	articleID := req.ArticleID
 	stats := req.Stats
@@ -475,6 +515,9 @@ func (r *ArticleRepo) Get(ctx context.Context, req *repo.ArticleGetReq) (*model.
 		Statement:     a.Statement,
 		Commentable:   a.Commentable,
 		PinnedID:      a.PinnedCommentID,
+		IsPinned:      a.IsPinned,
+		PinRank:       a.PinRank,
+		PinStartedAt:  a.PinStartedAt,
 		PublishedAt:   a.PublishedAt,
 		PublishedCity: a.PublishedCity,
 		EditedAt:      a.EditedAt,
@@ -515,6 +558,9 @@ func (r *ArticleRepo) List(ctx context.Context, req *repo.ArticleGetReq) ([]*mod
 			Statement:     item.Statement,
 			Commentable:   item.Commentable,
 			PinnedID:      item.PinnedCommentID,
+			IsPinned:      item.IsPinned,
+			PinRank:       item.PinRank,
+			PinStartedAt:  item.PinStartedAt,
 			PublishedAt:   item.PublishedAt,
 			PublishedCity: item.PublishedCity,
 			EditedAt:      item.EditedAt,
@@ -581,6 +627,9 @@ func (r *ArticleRepo) Page(ctx context.Context, req *repo.ArticleGetReq) (*repo.
 			Statement:     item.Statement,
 			Commentable:   item.Commentable,
 			PinnedID:      item.PinnedCommentID,
+			IsPinned:      item.IsPinned,
+			PinRank:       item.PinRank,
+			PinStartedAt:  item.PinStartedAt,
 			PublishedAt:   item.PublishedAt,
 			PublishedCity: item.PublishedCity,
 			EditedAt:      item.EditedAt,
@@ -613,12 +662,24 @@ func (r *ArticleRepo) getQuery(query *gen.ArticleQuery, req *repo.ArticleGetReq)
 	if req == nil {
 		req = &repo.ArticleGetReq{}
 	}
+	if req.Filter == nil || !req.Filter.SkipPinOrder {
+		query = r.orderByEffectivePin(query)
+	}
 	query = r.applyArticleFilter(query, req.Filter)
 	query = r.applyArticleScope(query, req.Scope)
 	if req.Filter == nil || req.Filter.Order == nil {
-		return query.Order(gen.Desc(articleent.FieldCreatedAt))
+		query = query.Order(gen.Desc(articleent.FieldCreatedAt))
 	}
-	return query
+	return query.Order(gen.Desc(articleent.FieldID))
+}
+
+func (*ArticleRepo) orderByEffectivePin(query *gen.ArticleQuery) *gen.ArticleQuery {
+	return query.Order(
+		articleent.ByRestriction(sql.OrderDesc()),
+		articleent.ByIsPinned(sql.OrderDesc()),
+		articleent.ByPinRank(sql.OrderDesc()),
+		articleent.ByPinStartedAt(sql.OrderDesc(), sql.OrderNullsLast()),
+	)
 }
 
 func (r *ArticleRepo) applyArticleFilter(query *gen.ArticleQuery, filter *model.ArticleFilter) *gen.ArticleQuery {
@@ -686,6 +747,9 @@ func (r *ArticleRepo) applyArticleFilter(query *gen.ArticleQuery, filter *model.
 		} else {
 			query = query.Where(articleent.PublishedAtIsNil())
 		}
+	}
+	if filter.IsPinned != nil {
+		query = query.Where(articleent.IsPinnedEQ(*filter.IsPinned))
 	}
 	if filter.Order != nil {
 		switch *filter.Order {

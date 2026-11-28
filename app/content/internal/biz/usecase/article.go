@@ -317,6 +317,7 @@ func (d *ArticleUsecase) pageActionArticles(ctx context.Context, access *model.C
 	restriction := enum.ContentRestrictionNone
 	articles, err := d.articleRepo.Map(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
 		ArticleIDs:        articleIDs,
+		SkipPinOrder:      true,
 		PublishStatus:     &publishStatus,
 		Visibility:        &visibility,
 		Restriction:       &restriction,
@@ -330,6 +331,9 @@ func (d *ArticleUsecase) pageActionArticles(ctx context.Context, access *model.C
 		if record != nil && articles[record.ArticleID] != nil {
 			rows = append(rows, articles[record.ArticleID])
 		}
+	}
+	if _, err = d.attachPins(ctx, rows); err != nil {
+		return nil, err
 	}
 	return &ArticlePageResp{Rows: rows, Page: actions.Page}, nil
 }
@@ -534,6 +538,7 @@ func (d *ArticleUsecase) PageViewHistory(
 	restriction := enum.ContentRestrictionNone
 	articles, err := d.articleRepo.Map(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
 		ArticleIDs:        articleIDs,
+		SkipPinOrder:      true,
 		PublishStatus:     &publishStatus,
 		Visibility:        &visibility,
 		Restriction:       &restriction,
@@ -548,6 +553,13 @@ func (d *ArticleUsecase) PageViewHistory(
 			continue
 		}
 		rows = append(rows, &ArticleViewHistoryRow{Article: articles[row.ArticleID], ViewedAt: row.ViewedAt})
+	}
+	articleRows := make([]*model.Article, 0, len(rows))
+	for _, row := range rows {
+		articleRows = append(articleRows, row.Article)
+	}
+	if _, err = d.attachPins(ctx, articleRows); err != nil {
+		return nil, err
 	}
 	return &ArticleViewHistoryPageResp{Rows: rows, Page: history.Page}, nil
 }
@@ -1475,6 +1487,9 @@ func (d *ArticleUsecase) GetByAccess(ctx context.Context, req *ArticleGetByAcces
 			return nil, err
 		}
 	}
+	if _, err = d.attachPins(ctx, []*model.Article{article}); err != nil {
+		return nil, err
+	}
 	return article, nil
 }
 
@@ -1491,7 +1506,12 @@ func (d *ArticleUsecase) ListByAccess(ctx context.Context, req *ArticleListByAcc
 	if err != nil {
 		return nil, err
 	}
-	return d.articleRepo.List(ctx, &repo.ArticleGetReq{Filter: req.Filter, Scope: scope})
+	filter := articleReadFilter(req.Filter, req.Access)
+	rows, err := d.articleRepo.List(ctx, &repo.ArticleGetReq{Filter: filter, Scope: scope})
+	if err != nil {
+		return nil, err
+	}
+	return d.attachPins(ctx, rows)
 }
 
 type ArticlePageByAccessReq struct {
@@ -1508,11 +1528,27 @@ func (d *ArticleUsecase) PageByAccess(ctx context.Context, req *ArticlePageByAcc
 	if err != nil {
 		return nil, err
 	}
-	pageResp, err := d.articleRepo.Page(ctx, &repo.ArticleGetReq{Page: req.Page, Filter: req.Filter, Scope: scope})
+	filter := articleReadFilter(req.Filter, req.Access)
+	pageResp, err := d.articleRepo.Page(ctx, &repo.ArticleGetReq{Page: req.Page, Filter: filter, Scope: scope})
 	if err != nil {
 		return nil, err
 	}
-	return &ArticlePageResp{Rows: pageResp.Rows, Page: pageResp.Page}, nil
+	rows, err := d.attachPins(ctx, pageResp.Rows)
+	if err != nil {
+		return nil, err
+	}
+	return &ArticlePageResp{Rows: rows, Page: pageResp.Page}, nil
+}
+
+func articleReadFilter(source *model.ArticleFilter, access *model.ContentAccess) *model.ArticleFilter {
+	filter := &model.ArticleFilter{}
+	if source != nil {
+		*filter = *source
+	}
+	if access != nil && (access.Scope == enum.ContentAccessScopeAuthor || access.Scope == enum.ContentAccessScopeAdmin || access.Scope == enum.ContentAccessScopeInternalTask) {
+		filter.SkipPinOrder = true
+	}
+	return filter
 }
 
 type ArticleListReq struct {
@@ -1536,7 +1572,7 @@ func (d *ArticleUsecase) List(ctx context.Context, req *ArticleListReq) ([]*mode
 	if req == nil {
 		req = &ArticleListReq{}
 	}
-	return d.articleRepo.List(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
+	rows, err := d.articleRepo.List(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
 		TagID:           req.TagID,
 		DomainID:        req.DomainID,
 		ArticleIDs:      req.ArticleIDs,
@@ -1552,6 +1588,10 @@ func (d *ArticleUsecase) List(ctx context.Context, req *ArticleListReq) ([]*mode
 		PublishedAtEnd:  req.PublishedAtEnd,
 		Scheduled:       req.Scheduled,
 	}})
+	if err != nil {
+		return nil, err
+	}
+	return d.attachPins(ctx, rows)
 }
 
 type ArticlePageReq struct {
@@ -1600,7 +1640,23 @@ func (d *ArticleUsecase) Page(ctx context.Context, req *ArticlePageReq) (*Articl
 	if err != nil {
 		return nil, err
 	}
-	return &ArticlePageResp{Rows: pageResp.Rows, Page: pageResp.Page}, nil
+	rows, err := d.attachPins(ctx, pageResp.Rows)
+	if err != nil {
+		return nil, err
+	}
+	return &ArticlePageResp{Rows: rows, Page: pageResp.Page}, nil
+}
+
+func (*ArticleUsecase) attachPins(_ context.Context, rows []*model.Article) ([]*model.Article, error) {
+	if len(rows) == 0 {
+		return rows, nil
+	}
+	for _, row := range rows {
+		if row.IsEffectivelyPinned() {
+			row.Pin = &model.ArticlePin{PinnedAt: row.PinStartedAt}
+		}
+	}
+	return rows, nil
 }
 
 type ArticleMapViewerActionStatesReq struct {

@@ -24,6 +24,7 @@ const (
 	EconomyRecordTypeArticleThankExpense       EconomyRecordType = "article_thank_expense"        // EconomyRecordTypeArticleThankExpense 表示文章感谢支出
 	EconomyRecordTypeCommentThankExpense       EconomyRecordType = "comment_thank_expense"        // EconomyRecordTypeCommentThankExpense 表示评论感谢支出
 	EconomyRecordTypeArticleRewardSetupExpense EconomyRecordType = "article_reward_setup_expense" // EconomyRecordTypeArticleRewardSetupExpense 表示启用文章打赏区支出
+	EconomyRecordTypeArticlePinExpense         EconomyRecordType = "article_pin_expense"          // EconomyRecordTypeArticlePinExpense 表示个人文章置顶支出
 	EconomyRecordTypeCheckinStreakReward       EconomyRecordType = "checkin_streak_reward"        // EconomyRecordTypeCheckinStreakReward 表示连续签到奖励
 	EconomyRecordTypeLivenessReward            EconomyRecordType = "liveness_reward"              // EconomyRecordTypeLivenessReward 表示活跃度奖励
 	EconomyRecordTypeAccountTransferOut        EconomyRecordType = "account_transfer_out"         // EconomyRecordTypeAccountTransferOut 表示用户转账支出
@@ -44,6 +45,7 @@ var EconomyRecordTypeMap = commonenum.NewMapping[EconomyRecordType, v1.EconomyRe
 	EconomyRecordTypeArticleThankExpense:       {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_ARTICLE_THANK_EXPENSE},
 	EconomyRecordTypeCommentThankExpense:       {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_COMMENT_THANK_EXPENSE},
 	EconomyRecordTypeArticleRewardSetupExpense: {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_ARTICLE_REWARD_SETUP_EXPENSE},
+	EconomyRecordTypeArticlePinExpense:         {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_ARTICLE_PIN_EXPENSE},
 	EconomyRecordTypeCheckinStreakReward:       {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_CHECKIN_STREAK_REWARD},
 	EconomyRecordTypeLivenessReward:            {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_LIVENESS_REWARD},
 	EconomyRecordTypeAccountTransferOut:        {Proto: v1.EconomyRecordType_ECONOMY_RECORD_TYPE_ACCOUNT_TRANSFER_OUT},
@@ -58,7 +60,7 @@ func (e EconomyRecordType) Direction() (EconomyRecordDirection, error) {
 	switch e {
 	case EconomyRecordTypeSignInReward, EconomyRecordTypeArticleThankReward, EconomyRecordTypeCommentThankReward, EconomyRecordTypeArticleRewardIn, EconomyRecordTypeAdminAdd, EconomyRecordTypeCheckinStreakReward, EconomyRecordTypeLivenessReward, EconomyRecordTypeAccountTransferIn:
 		return EconomyRecordDirectionIncome, nil
-	case EconomyRecordTypeArticleRewardOut, EconomyRecordTypeAdminDeduct, EconomyRecordTypeGlobalChatTopicExpense, EconomyRecordTypeGlobalChatBarrageExpense, EconomyRecordTypeArticleThankExpense, EconomyRecordTypeCommentThankExpense, EconomyRecordTypeArticleRewardSetupExpense, EconomyRecordTypeAccountTransferOut:
+	case EconomyRecordTypeArticleRewardOut, EconomyRecordTypeAdminDeduct, EconomyRecordTypeGlobalChatTopicExpense, EconomyRecordTypeGlobalChatBarrageExpense, EconomyRecordTypeArticleThankExpense, EconomyRecordTypeCommentThankExpense, EconomyRecordTypeArticleRewardSetupExpense, EconomyRecordTypeArticlePinExpense, EconomyRecordTypeAccountTransferOut:
 		return EconomyRecordDirectionExpense, nil
 	default:
 		return "", apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_RECORD_TYPE_INVALID)
@@ -99,6 +101,8 @@ func (e EconomyRecordType) Label(language commonenums.Language) string {
 		labels = map[commonenums.Language]string{commonenums.Language_LANGUAGE_ZH_CN: "帖子打赏", commonenums.Language_LANGUAGE_ZH_TW: "文章打賞", commonenums.Language_LANGUAGE_EN: "Article reward"}
 	case EconomyRecordTypeArticleRewardSetupExpense:
 		labels = map[commonenums.Language]string{commonenums.Language_LANGUAGE_ZH_CN: "启用打赏区", commonenums.Language_LANGUAGE_ZH_TW: "啟用打賞區", commonenums.Language_LANGUAGE_EN: "Enable reward section"}
+	case EconomyRecordTypeArticlePinExpense:
+		labels = map[commonenums.Language]string{commonenums.Language_LANGUAGE_ZH_CN: "文章置顶", commonenums.Language_LANGUAGE_ZH_TW: "文章置頂", commonenums.Language_LANGUAGE_EN: "Article pin"}
 	case EconomyRecordTypeGlobalChatTopicExpense:
 		labels = map[commonenums.Language]string{commonenums.Language_LANGUAGE_ZH_CN: "设置聊天室话题", commonenums.Language_LANGUAGE_ZH_TW: "設定聊天室話題", commonenums.Language_LANGUAGE_EN: "Set chat topic"}
 	case EconomyRecordTypeGlobalChatBarrageExpense:

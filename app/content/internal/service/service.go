@@ -9,7 +9,10 @@ import (
 var ServiceProviderSet = wire.NewSet(
 	ProvideServices,
 	NewCommonSystemService,
+	NewSystemConfigurationService,
 	NewArticleService,
+	NewArticlePinService,
+	NewArticlePinManagementService,
 	NewStatisticsService,
 	NewArticleSearchService,
 	NewPostscriptService,
@@ -20,13 +23,17 @@ var ServiceProviderSet = wire.NewSet(
 	NewMoonbreezeService,
 	NewTCCArticleThankService,
 	NewTCCArticleRewardService,
+	NewTCCArticlePinService,
 	NewTCCArticlePublishService,
 	NewTCCCommentThankService,
 )
 
 func ProvideServices(
 	commonSystemService *CommonSystemService,
+	systemConfigurationService *SystemConfigurationService,
 	articleService *ArticleService,
+	articlePinService *ArticlePinService,
+	articlePinManagementService *ArticlePinManagementService,
 	statisticsService *StatisticsService,
 	articleSearchService *ArticleSearchService,
 	postscriptService *PostscriptService,
@@ -37,12 +44,16 @@ func ProvideServices(
 	moonbreezeService *MoonbreezeService,
 	tccArticleThankService *TCCArticleThankService,
 	tccArticleRewardService *TCCArticleRewardService,
+	tccArticlePinService *TCCArticlePinService,
 	tccArticlePublishService *TCCArticlePublishService,
 	tccCommentThankService *TCCCommentThankService,
 ) []server.Service {
 	return []server.Service{
 		commonSystemService,
+		systemConfigurationService,
 		articleService,
+		articlePinService,
+		articlePinManagementService,
 		statisticsService,
 		articleSearchService,
 		postscriptService,
@@ -53,6 +64,7 @@ func ProvideServices(
 		moonbreezeService,
 		tccArticleThankService,
 		tccArticleRewardService,
+		tccArticlePinService,
 		tccArticlePublishService,
 		tccCommentThankService,
 	}

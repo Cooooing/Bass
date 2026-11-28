@@ -45,6 +45,9 @@ func (Article) Fields() []ent.Field {
 		field.String("statement").Comment("创作声明").Nillable().Optional(),
 		field.Bool("commentable").Comment("是否允许评论").Default(true),
 		field.Int64("pinned_comment_id").Comment("作者手动置顶的评论 ID").Nillable().Optional(),
+		field.Bool("is_pinned").Comment("当前是否处于有效文章置顶状态").Default(false),
+		field.Int32("pin_rank").Comment("当前文章置顶排序值").Default(0),
+		field.Time("pin_started_at").Comment("当前有效文章置顶开始时间").Nillable().Optional(),
 		field.Time("published_at").Comment("发布时间").Nillable().Optional(),
 		field.String("published_city").Comment("发布时城市快照").MaxLen(128).Nillable().Optional(),
 		field.Time("edited_at").Comment("内容编辑时间").Nillable().Optional(),
@@ -69,8 +72,16 @@ func (Article) Mixin() []ent.Mixin {
 
 func (Article) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("created_by", "publish_status", "visibility", "restriction", "published_at", "id").
-			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
+		index.Fields("publish_status", "visibility", "restriction", "is_pinned", "pin_rank", "pin_started_at", "created_at", "id").
+			Annotations(
+				entsql.IndexWhere("deleted_at IS NULL"),
+				entsql.DescColumns("restriction", "is_pinned", "pin_rank", "pin_started_at", "created_at"),
+			),
+		index.Fields("created_by", "publish_status", "visibility", "restriction", "is_pinned", "pin_rank", "pin_started_at", "created_at", "id").
+			Annotations(
+				entsql.IndexWhere("deleted_at IS NULL"),
+				entsql.DescColumns("restriction", "is_pinned", "pin_rank", "pin_started_at", "created_at"),
+			),
 	}
 }
 

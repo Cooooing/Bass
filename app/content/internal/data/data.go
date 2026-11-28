@@ -36,6 +36,7 @@ var ModuleProviderSet = wire.NewSet(
 	ProvideNats,
 	client.ProvideTx,
 	repo.NewArticleRepo,
+	repo.NewArticlePinAuditRepo,
 	repo.NewStatisticsRepo,
 	repo.NewArticleQARepo,
 	repo.NewArticlePollRepo,

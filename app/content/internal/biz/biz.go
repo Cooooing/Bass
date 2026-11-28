@@ -8,12 +8,15 @@ import (
 
 // BizProviderSet 提供 biz 层依赖集合
 var BizProviderSet = wire.NewSet(
+	usecase.NewSystemConfigurationUsecase,
 	usecase.NewArticleAccessUsecase,
 	usecase.NewArticleSearchUsecase,
 	usecase.NewCommentAccessUsecase,
 	usecase.NewArticleThankUsecase,
 	usecase.NewTCCArticleThankUsecase,
 	usecase.NewArticleRewardUsecase,
+	usecase.NewArticlePinUsecase,
+	usecase.NewTCCArticlePinUsecase,
 	usecase.NewTCCArticleRewardUsecase,
 	usecase.NewTCCArticlePublishUsecase,
 	usecase.NewCommentThankUsecase,

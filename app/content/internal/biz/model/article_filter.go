@@ -25,4 +25,6 @@ type ArticleFilter struct {
 	Type              *enum.ArticleType
 	PublishedAtEnd    *time.Time
 	Scheduled         *bool
+	IsPinned          *bool
+	SkipPinOrder      bool
 }

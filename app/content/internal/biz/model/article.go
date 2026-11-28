@@ -27,6 +27,10 @@ type Article struct {
 	Statement         *string
 	Commentable       bool
 	PinnedID          *int64
+	IsPinned          bool
+	PinRank           int32
+	PinStartedAt      *time.Time
+	Pin               *ArticlePin
 	AcceptedCommentID *int64
 	Poll              *ArticlePoll
 	Lottery           *ArticleLottery
@@ -45,6 +49,22 @@ type Article struct {
 	CreatedBy         *int64
 	UpdatedBy         *int64
 	DeletedAt         *time.Time
+}
+
+// ArticlePin 表示文章当前置顶快照。
+type ArticlePin struct {
+	PinnedAt *time.Time
+	Duration *time.Duration
+}
+
+// IsEffectivelyPinned reports whether a pin is eligible for public display and ordering.
+func (a *Article) IsEffectivelyPinned() bool {
+	return a != nil &&
+		a.IsPinned &&
+		a.PinStartedAt != nil &&
+		a.PublishStatus == enum.ArticlePublishStatusPublished &&
+		a.Visibility == enum.ArticleVisibilityPublic &&
+		a.Restriction == enum.ContentRestrictionNone
 }
 
 func (a *Article) FormatContent() {

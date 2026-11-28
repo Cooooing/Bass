@@ -2,6 +2,7 @@ syntax = "proto3";
 package kratos.api.content.config.v1;
 
 import "common/v1/config.proto";
+import "google/protobuf/duration.proto";
 
 option go_package = "content/internal/config;config";
 
@@ -44,6 +45,22 @@ message Business {
     int64 thank_points = 3;
     // 发布含打赏区文章时扣除的积分数量。
     int64 reward_setup_points = 4;
+    // 个人文章置顶积分价格。
+    int64 pin_points = 5;
+    // 个人文章置顶时长。
+    google.protobuf.Duration pin_duration = 6;
+    // 个人文章置顶默认排序值。
+    int32 author_pin_default_rank = 7;
+    // 全站有效置顶上限，非正数表示不限制。
+    int32 pin_total_limit = 8;
+    // 单个领域有效置顶上限，非正数表示不限制。
+    int32 pin_domain_limit = 9;
+    // 单个标签有效置顶上限，非正数表示不限制。
+    int32 pin_tag_limit = 10;
+    // 单个作者有效个人置顶上限，非正数表示不限制。
+    int32 author_pin_limit = 11;
+    // 单次个人置顶允许的最大时长，非正数表示不限制。
+    google.protobuf.Duration pin_max_duration = 12;
   }
   // Comment 配置。
   message Comment {

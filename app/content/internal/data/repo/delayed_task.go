@@ -71,6 +71,15 @@ func (c *DelayedTaskClient) RegisterPollFinish(ctx context.Context, articleID in
 	return err
 }
 
+func (c *DelayedTaskClient) RegisterExpireArticlePin(ctx context.Context, articleID, version int64, expiresAt time.Time) error {
+	payload, err := commonscheduler.MarshalPayload(&schedulerv1.ExpireArticlePinTaskPayload{ArticleId: articleID, PinVersion: version})
+	if err != nil {
+		return err
+	}
+	_, err = c.schedulerClient.DelayedTask.ScheduleSchedulerDelayedTask(ctx, &schedulerv1.ScheduleSchedulerDelayedTask_Req{HandlerName: schedulerv1enum.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS, Payload: payload, ScheduledAt: timestamppb.New(expiresAt), IdempotencyKey: uuid.NewString(), BusinessKey: "content.article.pin.expire:" + strconv.FormatInt(articleID, 10) + ":" + strconv.FormatInt(version, 10)})
+	return err
+}
+
 func (*DelayedTaskClient) publishScheduledArticleBusinessKey(articleID int64) string {
 	return "content.article.publish:" + strconv.FormatInt(articleID, 10)
 }

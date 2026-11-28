@@ -16,6 +16,7 @@ service TCCCommentThankService {
 
 // TCCCommentThank 表示评论感谢 TCC 分支请求与响应。
 message TCCCommentThank {
+  // TCC评论感谢 的请求参数。
   message Req {
     // 被感谢评论 ID
     int64 comment_id = 1;
@@ -26,5 +27,6 @@ message TCCCommentThank {
     // 本次转赠积分数量
     int64 points = 4;
   }
+  // TCC评论感谢 的响应数据。
   message Resp {}
 }

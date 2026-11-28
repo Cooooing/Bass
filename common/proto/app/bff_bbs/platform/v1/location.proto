@@ -19,8 +19,11 @@ service LocationService {
 
 // 按当前请求来源 IP 获取地理数据。
 message GetCurrentLocation {
+  // 获取当前位置 的请求参数。
   message Req {}
+  // 获取当前位置 的响应数据。
   message Resp {
+    // 获取当前位置 操作使用的 位置 数据。
     message Location {
       // 国家或地区
       optional string country = 1;

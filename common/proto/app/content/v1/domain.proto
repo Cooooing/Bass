@@ -21,12 +21,17 @@ service ContentDomainService {
   // 分页查询领域。
   rpc PageDomains(PageDomains.Req) returns (PageDomains.Resp) {}
 }
+
+// 批量创建Domains 的数据结构。
 message BatchCreateDomains {
+  // 批量创建Domains 的请求参数。
   message Req {
     // 领域列表。
     repeated Domain domains = 1;
     // 操作用户 ID。
     int64 user_id = 2;
+
+    // 批量创建Domains 操作使用的 领域 数据。
     message Domain {
       // 稳定编码。
       string code = 1;
@@ -46,7 +51,10 @@ message BatchCreateDomains {
       int32 sort = 8;
     }
   }
+
+  // 批量创建Domains 的响应数据。
   message Resp {
+    // 批量创建Domains 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -80,12 +88,17 @@ message BatchCreateDomains {
     repeated Domain rows = 1;
   }
 }
+
+// 更新领域 的数据结构。
 message UpdateDomain {
+  // 更新领域 的请求参数。
   message Req {
     // 领域信息。
     Domain domain = 1;
     // 操作用户 ID。
     int64 user_id = 2;
+
+    // 更新领域 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -107,7 +120,10 @@ message UpdateDomain {
       int32 sort = 9;
     }
   }
+
+  // 更新领域 的响应数据。
   message Resp {
+    // 更新领域 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -141,16 +157,22 @@ message UpdateDomain {
     Domain domain = 1;
   }
 }
+
+// 批量查询Domains 的数据结构。
 message MapDomains {
+  // 批量查询Domains 的请求参数。
   message Req {
     // 领域 ID 列表。
     repeated int64 domain_ids = 1;
     // 领域状态过滤。
     optional .common.api.app.content.enum.v1.DomainStatus status = 2;
   }
+  // 批量查询Domains 的响应数据。
   message Resp {
     // 领域 ID 到领域的映射。
     map<int64, Domain> domains = 1;
+
+    // 批量查询Domains 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -169,10 +191,15 @@ message MapDomains {
     }
   }
 }
+
+// 查询Domains 的数据结构。
 message ListDomains {
+  // 查询Domains 的请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
+
+    // 查询Domains 操作使用的 查询 数据。
     message Query {
       // 领域 ID 列表。
       repeated int64 ids = 1;
@@ -192,7 +219,10 @@ message ListDomains {
       optional bool is_nav = 8;
     }
   }
+
+  // 查询Domains 的响应数据。
   message Resp {
+    // 查询Domains 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;
@@ -226,12 +256,17 @@ message ListDomains {
     repeated Domain rows = 1;
   }
 }
+
+// 分页查询Domains 的数据结构。
 message PageDomains {
+  // 分页查询Domains 的请求参数。
   message Req {
     // 查询条件。
     Query query = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
+
+    // 分页查询Domains 操作使用的 查询 数据。
     message Query {
       // 领域 ID 列表。
       repeated int64 ids = 1;
@@ -251,7 +286,10 @@ message PageDomains {
       optional bool is_nav = 8;
     }
   }
+
+  // 分页查询Domains 的响应数据。
   message Resp {
+    // 分页查询Domains 操作使用的 领域 数据。
     message Domain {
       // 领域 ID。
       int64 id = 1;

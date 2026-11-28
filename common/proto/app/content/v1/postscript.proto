@@ -15,7 +15,10 @@ service ContentPostscriptService {
   // 查询文章附言列表
   rpc ListPostscripts(ListPostscripts.Req) returns (ListPostscripts.Resp) {}
 }
+
+// 新增后记 的数据结构。
 message AddPostscript {
+  // 新增后记 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -24,23 +27,30 @@ message AddPostscript {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 新增后记 的响应数据。
   message Resp {
     // 创建后的附言
     Postscript postscript = 1;
   }
 }
+
+// 查询Postscripts 的数据结构。
 message ListPostscripts {
+  // 查询Postscripts 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // 查询Postscripts 的响应数据。
   message Resp {
     // 附言列表
     repeated Postscript rows = 1;
   }
 }
+
+// 后记 的数据结构。
 message Postscript {
   // 附言 ID
   int64 id = 1;

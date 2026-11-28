@@ -13,8 +13,12 @@ service CommonSystemService {
     option (google.api.http) = {get: "/v1/system/health"};
   }
 }
+
+// HealthSystem 的数据结构。
 message HealthSystem {
+  // HealthSystem 的请求参数。
   message Req {}
+  // HealthSystem 的响应数据。
   message Resp {
     // 响应消息。
     string message = 1;

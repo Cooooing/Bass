@@ -29,111 +29,201 @@ service RelationService {
   // 查询与账号存在任一方向拉黑关系的账号。
   rpc ListBlockedCounterparts(ListBlockedCounterparts.Req) returns (ListBlockedCounterparts.Resp) {}
 }
+
+// 关注关系 的数据结构。
 message FollowRelation {
+  // 关注关系 的请求参数。
   message Req {
+    // actor_id。
     int64 actor_id = 1;
+    // 目标编号。
     int64 target_id = 2;
   }
+  // 关注关系 的响应数据。
   message Resp {}
 }
+
+// 取消关注关系 的数据结构。
 message UnfollowRelation {
+  // 取消关注关系 的请求参数。
   message Req {
+    // actor_id。
     int64 actor_id = 1;
+    // 目标编号。
     int64 target_id = 2;
   }
+  // 取消关注关系 的响应数据。
   message Resp {}
 }
+
+// 屏蔽关系 的数据结构。
 message BlockRelation {
+  // 屏蔽关系 的请求参数。
   message Req {
+    // actor_id。
     int64 actor_id = 1;
+    // 目标编号。
     int64 target_id = 2;
   }
+  // 屏蔽关系 的响应数据。
   message Resp {}
 }
+
+// 取消屏蔽关系 的数据结构。
 message UnblockRelation {
+  // 取消屏蔽关系 的请求参数。
   message Req {
+    // actor_id。
     int64 actor_id = 1;
+    // 目标编号。
     int64 target_id = 2;
   }
+  // 取消屏蔽关系 的响应数据。
   message Resp {}
 }
+
+// 查询FollowingRelations 的数据结构。
 message ListFollowingRelations {
+  // 查询FollowingRelations 的请求参数。
   message Req {
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
+    // 用户账号编号。
     int64 user_id = 2;
+    // excluded_user_ids。
     repeated int64 excluded_user_ids = 3;
   }
+  // 查询FollowingRelations 的响应数据。
   message Resp {
+    // 查询FollowingRelations 操作使用的 关系 数据。
     message Relation {
+      // 唯一编号。
       int64 id = 1;
+      // 类型。
       .common.api.app.user.enum.v1.RelationType type = 2;
+      // actor_id。
       int64 actor_id = 3;
+      // 目标编号。
       int64 target_id = 4;
+      // 创建时间。
       google.protobuf.Timestamp created_at = 1000;
+      // 更新时间。
       google.protobuf.Timestamp updated_at = 1001;
     }
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated Relation rows = 2;
   }
 }
+
+// 查询FollowersRelations 的数据结构。
 message ListFollowersRelations {
+  // 查询FollowersRelations 的请求参数。
   message Req {
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
+    // 用户账号编号。
     int64 user_id = 2;
+    // excluded_user_ids。
     repeated int64 excluded_user_ids = 3;
   }
+  // 查询FollowersRelations 的响应数据。
   message Resp {
+    // 查询FollowersRelations 操作使用的 关系 数据。
     message Relation {
+      // 唯一编号。
       int64 id = 1;
+      // 类型。
       .common.api.app.user.enum.v1.RelationType type = 2;
+      // actor_id。
       int64 actor_id = 3;
+      // 目标编号。
       int64 target_id = 4;
+      // 创建时间。
       google.protobuf.Timestamp created_at = 1000;
+      // 更新时间。
       google.protobuf.Timestamp updated_at = 1001;
     }
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated Relation rows = 2;
   }
 }
+
+// 查询BlockedRelations 的数据结构。
 message ListBlockedRelations {
+  // 查询BlockedRelations 的请求参数。
   message Req {
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
+    // 用户账号编号。
     int64 user_id = 2;
   }
+  // 查询BlockedRelations 的响应数据。
   message Resp {
+    // 查询BlockedRelations 操作使用的 关系 数据。
     message Relation {
+      // 唯一编号。
       int64 id = 1;
+      // 类型。
       .common.api.app.user.enum.v1.RelationType type = 2;
+      // actor_id。
       int64 actor_id = 3;
+      // 目标编号。
       int64 target_id = 4;
+      // 创建时间。
       google.protobuf.Timestamp created_at = 1000;
+      // 更新时间。
       google.protobuf.Timestamp updated_at = 1001;
     }
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated Relation rows = 2;
   }
 }
+
+// 批量查询关系Statuses 的数据结构。
 message MapRelationStatuses {
+  // 批量查询关系Statuses 的请求参数。
   message Req {
+    // actor_id。
     int64 actor_id = 1;
+    // 目标编号列表。
     repeated int64 target_ids = 2;
   }
+  // 批量查询关系Statuses 的响应数据。
   message Resp {
+    // 批量查询关系Statuses 操作使用的 关系状态 数据。
     message RelationStatus {
+      // 目标编号。
       int64 target_id = 1;
+      // following。
       bool following = 2;
+      // followed_by。
       bool followed_by = 3;
+      // blocking。
       bool blocking = 4;
+      // blocked_by。
       bool blocked_by = 5;
     }
+    // statuses。
     map<int64, RelationStatus> statuses = 1;
   }
 }
+
+// 查询BlockedCounterparts 的数据结构。
 message ListBlockedCounterparts {
+  // 查询BlockedCounterparts 的请求参数。
   message Req {
+    // 用户账号编号。
     int64 user_id = 1;
   }
+  // 查询BlockedCounterparts 的响应数据。
   message Resp {
+    // 用户账号编号列表。
     repeated int64 user_ids = 1;
   }
 }

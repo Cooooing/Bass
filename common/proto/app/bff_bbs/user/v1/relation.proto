@@ -78,50 +78,60 @@ service RelationService {
 
 // 当前账号关注目标账号。
 message FollowRelation {
+  // 关注关系 的请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
+  // 关注关系 的响应数据。
   message Resp {}
 }
 
 // 当前账号取消关注目标账号。
 message UnfollowRelation {
+  // 取消关注关系 的请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
+  // 取消关注关系 的响应数据。
   message Resp {}
 }
 
 // 当前账号拉黑目标账号。
 message BlockRelation {
+  // 屏蔽关系 的请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
+  // 屏蔽关系 的响应数据。
   message Resp {}
 }
 
 // 当前账号取消拉黑目标账号。
 message UnblockRelation {
+  // 取消屏蔽关系 的请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
+  // 取消屏蔽关系 的响应数据。
   message Resp {}
 }
 
 // 分页查询当前账号关注的账号列表。
 message ListFollowingRelations {
+  // 查询FollowingRelations 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询FollowingRelations 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -132,10 +142,12 @@ message ListFollowingRelations {
 
 // 分页查询当前账号的粉丝账号列表。
 message ListFollowersRelations {
+  // 查询FollowersRelations 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询FollowersRelations 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -146,10 +158,12 @@ message ListFollowersRelations {
 
 // 分页查询当前账号拉黑的账号列表。
 message ListBlockedRelations {
+  // 查询BlockedRelations 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询BlockedRelations 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -160,12 +174,15 @@ message ListBlockedRelations {
 
 // 查询当前账号与目标账号之间的关系。
 message GetStatusRelation {
+  // 获取状态关系 的请求参数。
   message Req {
     // 目标账号 ID
     int64 target_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "target_id"};
   }
+  // 获取状态关系 的响应数据。
   message Resp {
+    // 获取状态关系 操作使用的 关系状态 数据。
     message RelationStatus {
       // 目标账号 ID
       int64 target_id = 1;

@@ -74,6 +74,7 @@ service CommentService {
 
 // 分页查询评论楼层。
 message ListCommentThreads {
+  // 查询评论Threads 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -85,11 +86,14 @@ message ListCommentThreads {
     optional int32 reply_preview_limit = 4;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 查询评论Threads 的响应数据。
   message Resp {
+    // 查询评论Threads 操作使用的 置顶评论 数据。
     message PinnedComment {
       // 独立置顶评论线程
       CommentThread thread = 1;
     }
+    // 查询评论Threads 操作使用的 评论Thread 数据。
     message CommentThread {
       // 顶层评论
       CommentListItem root = 1;
@@ -100,6 +104,8 @@ message ListCommentThreads {
       // 是否还有更多回复
       bool has_more_replies = 4;
     }
+
+    // 查询评论Threads 操作使用的 评论查询物品 数据。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -142,6 +148,8 @@ message ListCommentThreads {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Threads 操作使用的 账号资料 数据。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -168,12 +176,16 @@ message ListCommentThreads {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Threads 操作使用的 评论Viewer操作State 数据。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
+
+    // 查询评论Threads 操作使用的 文章Brief 数据。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -213,6 +225,7 @@ message ListCommentThreads {
 
 // 分页查询评论回复。
 message ListCommentReplies {
+  // 查询评论Replies 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -227,7 +240,9 @@ message ListCommentReplies {
       required: "parent_id"
     };
   }
+  // 查询评论Replies 的响应数据。
   message Resp {
+    // 查询评论Replies 操作使用的 评论查询物品 数据。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -270,6 +285,8 @@ message ListCommentReplies {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Replies 操作使用的 账号资料 数据。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -296,12 +313,16 @@ message ListCommentReplies {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Replies 操作使用的 评论Viewer操作State 数据。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
+
+    // 查询评论Replies 操作使用的 文章Brief 数据。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -337,6 +358,7 @@ message ListCommentReplies {
 
 // 分页查询评论时间线。
 message ListCommentTimeline {
+  // 查询评论Timeline 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -346,7 +368,9 @@ message ListCommentTimeline {
     optional .common.api.app.bff_bbs.content.enum.v1.CommentOrder order = 3;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 查询评论Timeline 的响应数据。
   message Resp {
+    // 查询评论Timeline 操作使用的 评论查询物品 数据。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -389,6 +413,8 @@ message ListCommentTimeline {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Timeline 操作使用的 账号资料 数据。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -415,12 +441,16 @@ message ListCommentTimeline {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询评论Timeline 操作使用的 评论Viewer操作State 数据。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
+
+    // 查询评论Timeline 操作使用的 文章Brief 数据。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -456,6 +486,7 @@ message ListCommentTimeline {
 
 // 创建评论。
 message CreateComment {
+  // 创建评论 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -468,7 +499,9 @@ message CreateComment {
       required: "content"
     };
   }
+  // 创建评论 的响应数据。
   message Resp {
+    // 创建评论 操作使用的 评论Detail 数据。
     message CommentDetail {
       // 评论 ID
       int64 id = 1;
@@ -511,6 +544,8 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 创建评论 操作使用的 账号资料 数据。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -537,6 +572,8 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 创建评论 操作使用的 文章Brief 数据。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -563,6 +600,8 @@ message CreateComment {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 创建评论 操作使用的 评论Viewer操作State 数据。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
@@ -576,7 +615,9 @@ message CreateComment {
 
 // 分页查询评论列表。
 message ListComments {
+  // 查询Comments 的请求参数。
   message Req {
+    // 查询Comments 操作使用的 评论查询 数据。
     message CommentQuery {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -602,7 +643,9 @@ message ListComments {
     // 查询条件
     CommentQuery query = 2;
   }
+  // 查询Comments 的响应数据。
   message Resp {
+    // 查询Comments 操作使用的 评论查询物品 数据。
     message CommentListItem {
       // 评论 ID
       int64 id = 1;
@@ -645,6 +688,8 @@ message ListComments {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询Comments 操作使用的 账号资料 数据。
     message AccountProfile {
       // 账号 ID
       int64 id = 1;
@@ -671,12 +716,16 @@ message ListComments {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 查询Comments 操作使用的 评论Viewer操作State 数据。
     message CommentViewerActionState {
       // 是否已点赞
       bool liked = 1;
       // 是否已感谢
       bool thanked = 2;
     }
+
+    // 查询Comments 操作使用的 文章Brief 数据。
     message ArticleBrief {
       // 文章 ID
       int64 id = 1;
@@ -712,6 +761,7 @@ message ListComments {
 
 // 点赞或取消点赞评论。
 message LikeComment {
+  // 点赞评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -722,6 +772,7 @@ message LikeComment {
       required: "active"
     };
   }
+  // 点赞评论 的响应数据。
   message Resp {
     // 是否已点赞
     bool liked = 1;
@@ -730,11 +781,13 @@ message LikeComment {
 
 // 感谢评论，确认后不可撤销。
 message ThankComment {
+  // 感谢评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
     option (gnostic.openapi.v3.schema) = {required: "id"};
   }
+  // 感谢评论 的响应数据。
   message Resp {
     // 是否已感谢
     bool thanked = 1;

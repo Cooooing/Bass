@@ -5,12 +5,16 @@ package common.api.app.common.v1;
 import "google/protobuf/timestamp.proto";
 
 option go_package = "common/proto/gen/common/v1;common";
+
+// 分页请求 的数据结构。
 message PageReq {
   // 页码
   int64 page = 1;
   // 页大小
   int64 size = 2;
 }
+
+// 分页响应 的数据结构。
 message PageResp {
   // 总数
   int64 total = 1;
@@ -19,24 +23,32 @@ message PageResp {
   // 页大小
   int64 size = 3;
 }
+
+// TimeRange 的数据结构。
 message TimeRange {
   // 开始
   google.protobuf.Timestamp start = 1;
   // 结束
   google.protobuf.Timestamp end = 2;
 }
+
+// 32 位整数范围 的数据结构。
 message Int32Range {
   // 开始
   optional int32 start = 1;
   // 结束
   optional int32 end = 2;
 }
+
+// 64 位整数范围 的数据结构。
 message Int64Range {
   // 开始
   optional int64 start = 1;
   // 结束
   optional int64 end = 2;
 }
+
+// 图片响应 的数据结构。
 message ImageResp {
   // 图片数据
   bytes data = 1;

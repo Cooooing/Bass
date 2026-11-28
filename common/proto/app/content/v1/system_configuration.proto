@@ -14,7 +14,9 @@ service ContentSystemConfigurationService {
 
 // GetBusinessConfiguration 返回按内容领域组织的通用业务配置。
 message GetBusinessConfiguration {
+  // 获取BusinessConfiguration 的请求参数。
   message Req {}
+  // 获取BusinessConfiguration 的响应数据。
   message Resp {
     // 内容业务配置。
     ContentBusinessConfiguration content = 1;

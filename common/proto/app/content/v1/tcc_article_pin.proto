@@ -18,6 +18,7 @@ service TCCArticlePinService {
 
 // TCCArticlePin 是个人付费置顶分支的稳定请求快照。
 message TCCArticlePin {
+  // 文章置顶 TCC 分支的请求参数。
   message Req {
     // 待置顶文章 ID。
     int64 article_id = 1;
@@ -30,5 +31,6 @@ message TCCArticlePin {
     // 作者置顶使用的服务端默认排序值。
     int32 rank = 5;
   }
+  // 文章置顶 TCC 分支的响应数据。
   message Resp {}
 }

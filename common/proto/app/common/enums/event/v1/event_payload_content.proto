@@ -3,19 +3,34 @@ syntax = "proto3";
 package common.api.app.common.enums.event.v1;
 
 option go_package = "common/proto/gen/common/enums/event/v1;event";
+
+// 文章PublishedPayload 的数据结构。
 message ArticlePublishedPayload {
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章LikedPayload 的数据结构。
 message ArticleLikedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章ThankedPayload 的数据结构。
 message ArticleThankedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章RewardedPayload 的数据结构。
 message ArticleRewardedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
 
@@ -38,62 +53,121 @@ message ArticleAdminUnpinnedPayload {
   // 管理取消置顶时填写的可选原因。
   optional string reason = 3;
 }
+
+// 文章CollectedPayload 的数据结构。
 message ArticleCollectedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章WatchedPayload 的数据结构。
 message ArticleWatchedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章AcceptedAnswerPayload 的数据结构。
 message ArticleAcceptedAnswerPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
+  // 评论编号。
   int64 comment_id = 4;
 }
+
+// 文章LotteryWonPayload 的数据结构。
 message ArticleLotteryWonPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
+  // 奖品编号。
   int64 prize_id = 4;
+  // 获奖者账号编号。
   int64 winner_id = 5;
 }
+
+// 文章投票EndedPayload 的数据结构。
 message ArticlePollEndedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章LotteryDrawnPayload 的数据结构。
 message ArticleLotteryDrawnPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
 }
+
+// 文章后记AddedPayload 的数据结构。
 message ArticlePostscriptAddedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
+  // 后记编号。
   int64 postscript_id = 4;
 }
+
+// 文章状态UpdatedPayload 的数据结构。
 message ArticleStatusUpdatedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 文章编号。
   int64 article_id = 3;
+  // action。
   string action = 5;
+  // 发布状态。
   string publish_status = 6;
+  // 可见性。
   string visibility = 7;
+  // 内容限制状态。
   string restriction = 8;
+  // 原因说明。
   optional string reason = 9;
 }
+
+// 评论PublishedPayload 的数据结构。
 message CommentPublishedPayload {
+  // 评论编号。
   int64 comment_id = 3;
 }
+
+// 评论LikedPayload 的数据结构。
 message CommentLikedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 评论编号。
   int64 comment_id = 3;
 }
+
+// 评论ThankedPayload 的数据结构。
 message CommentThankedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 评论编号。
   int64 comment_id = 3;
 }
+
+// 评论状态UpdatedPayload 的数据结构。
 message CommentStatusUpdatedPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // 评论编号。
   int64 comment_id = 3;
+  // action。
   string action = 5;
+  // 内容限制状态。
   string restriction = 6;
+  // 原因说明。
   optional string reason = 7;
 }

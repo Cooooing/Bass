@@ -38,7 +38,10 @@ service ContentCommentService {
   // 查询文章最后正常评论映射
   rpc MapArticleLastComments(MapArticleLastComments.Req) returns (MapArticleLastComments.Resp) {}
 }
+
+// 创建评论 的数据结构。
 message CreateComment {
+  // 创建评论 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -49,7 +52,9 @@ message CreateComment {
     // 访问上下文
     ContentAccess access = 4;
   }
+  // 创建评论 的响应数据。
   message Resp {
+    // 创建评论 操作使用的 评论 数据。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -89,7 +94,10 @@ message CreateComment {
     Comment comment = 1;
   }
 }
+
+// 隐藏评论 的数据结构。
 message HideComment {
+  // 隐藏评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -98,9 +106,13 @@ message HideComment {
     // 操作原因
     optional string reason = 3;
   }
+  // 隐藏评论 的响应数据。
   message Resp {}
 }
+
+// 取消隐藏评论 的数据结构。
 message UnhideComment {
+  // 取消隐藏评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -109,9 +121,13 @@ message UnhideComment {
     // 操作原因
     optional string reason = 3;
   }
+  // 取消隐藏评论 的响应数据。
   message Resp {}
 }
+
+// 锁定评论 的数据结构。
 message LockComment {
+  // 锁定评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -120,9 +136,13 @@ message LockComment {
     // 操作原因
     optional string reason = 3;
   }
+  // 锁定评论 的响应数据。
   message Resp {}
 }
+
+// 解锁评论 的数据结构。
 message UnlockComment {
+  // 解锁评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -131,9 +151,13 @@ message UnlockComment {
     // 操作原因
     optional string reason = 3;
   }
+  // 解锁评论 的响应数据。
   message Resp {}
 }
+
+// 点赞评论 的数据结构。
 message LikeComment {
+  // 点赞评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -142,12 +166,16 @@ message LikeComment {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 点赞评论 的响应数据。
   message Resp {
     // 是否点赞
     bool liked = 1;
   }
 }
+
+// 感谢评论 的数据结构。
 message ThankComment {
+  // 感谢评论 的请求参数。
   message Req {
     // 评论 ID
     int64 id = 1;
@@ -156,13 +184,18 @@ message ThankComment {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 感谢评论 的响应数据。
   message Resp {
     // 是否感谢
     bool thanked = 1;
   }
 }
+
+// 查询Comments 的数据结构。
 message ListComments {
+  // 查询Comments 的请求参数。
   message Req {
+    // 查询Comments 操作使用的 评论查询Params 数据。
     message CommentQueryParams {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -192,7 +225,9 @@ message ListComments {
     // 访问上下文
     ContentAccess access = 2;
   }
+  // 查询Comments 的响应数据。
   message Resp {
+    // 查询Comments 操作使用的 评论 数据。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -232,8 +267,12 @@ message ListComments {
     repeated Comment rows = 1;
   }
 }
+
+// 分页查询Comments 的数据结构。
 message PageComments {
+  // 分页查询Comments 的请求参数。
   message Req {
+    // 分页查询Comments 操作使用的 评论查询Params 数据。
     message CommentQueryParams {
       // 评论 ID
       optional int64 comment_id = 1;
@@ -265,7 +304,9 @@ message PageComments {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 分页查询Comments 的响应数据。
   message Resp {
+    // 分页查询Comments 操作使用的 评论 数据。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -307,14 +348,19 @@ message PageComments {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// 批量查询评论Viewer操作States 的数据结构。
 message MapCommentViewerActionStates {
+  // 批量查询评论Viewer操作States 的请求参数。
   message Req {
     // 评论 ID 列表
     repeated int64 comment_ids = 1;
     // 用户 ID
     int64 user_id = 2;
   }
+  // 批量查询评论Viewer操作States 的响应数据。
   message Resp {
+    // 批量查询评论Viewer操作States 操作使用的 State 数据。
     message State {
       // 是否点赞
       bool liked = 1;
@@ -325,7 +371,10 @@ message MapCommentViewerActionStates {
     map<int64, State> states = 1;
   }
 }
+
+// 查询评论ReplyPreviews 的数据结构。
 message ListCommentReplyPreviews {
+  // 查询评论ReplyPreviews 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -344,13 +393,17 @@ message ListCommentReplyPreviews {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_user_ids = 10;
   }
+  // 查询评论ReplyPreviews 的响应数据。
   message Resp {
+    // 查询评论ReplyPreviews 操作使用的 评论ReplyPreview 数据。
     message CommentReplyPreview {
       // 父级评论 ID
       int64 parent_id = 1;
       // 回复列表
       repeated Comment rows = 2;
     }
+
+    // 查询评论ReplyPreviews 操作使用的 评论 数据。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;
@@ -390,14 +443,19 @@ message ListCommentReplyPreviews {
     repeated CommentReplyPreview rows = 1;
   }
 }
+
+// 批量查询文章LastComments 的数据结构。
 message MapArticleLastComments {
+  // 批量查询文章LastComments 的请求参数。
   message Req {
     // 文章 ID
     repeated int64 article_ids = 1;
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_user_ids = 2;
   }
+  // 批量查询文章LastComments 的响应数据。
   message Resp {
+    // 批量查询文章LastComments 操作使用的 评论 数据。
     message Comment {
       // 创建时间
       google.protobuf.Timestamp created_at = 1000;

@@ -11,14 +11,23 @@ service NotifyRateLimitService {
   // 查询通知通道收件目标是否已被限流。
   rpc CheckNotificationRateLimit(CheckNotificationRateLimit.Req) returns (CheckNotificationRateLimit.Resp) {}
 }
+
+// 检查通知RateLimit 的数据结构。
 message CheckNotificationRateLimit {
+  // 检查通知RateLimit 的请求参数。
   message Req {
+    // 通知通道。
     .common.api.app.notify.enum.v1.NotificationChannel channel = 1;
+    // recipient。
     string recipient = 2;
   }
+  // 检查通知RateLimit 的响应数据。
   message Resp {
+    // limited。
     bool limited = 1;
+    // retry_after_seconds。
     int64 retry_after_seconds = 2;
+    // remaining_count。
     int64 remaining_count = 3;
   }
 }

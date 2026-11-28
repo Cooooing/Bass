@@ -65,6 +65,8 @@ service PrivateChatService {
     };
   }
 }
+
+// 私聊聊天消息 的数据结构。
 message PrivateChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -83,6 +85,8 @@ message PrivateChatMessage {
   // 撤回时间。
   google.protobuf.Timestamp revoked_at = 1001;
 }
+
+// 私聊聊天会话 的数据结构。
 message PrivateChatSession {
   // 对端账号 ID。
   int64 peer_user_id = 1;
@@ -101,6 +105,8 @@ message PrivateChatSession {
   // 对端展示资料。
   PrivateChatMember peer = 8;
 }
+
+// 私聊聊天成员 的数据结构。
 message PrivateChatMember {
   // 账号 ID。
   int64 user_id = 1;
@@ -113,11 +119,15 @@ message PrivateChatMember {
   // 是否存在有效实时连接。
   bool online = 5;
 }
+
+// 查询私聊聊天Sessions 的数据结构。
 message ListPrivateChatSessions {
+  // 查询私聊聊天Sessions 的请求参数。
   message Req {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询私聊聊天Sessions 的响应数据。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -125,7 +135,10 @@ message ListPrivateChatSessions {
     repeated PrivateChatSession rows = 2;
   }
 }
+
+// 查询私聊聊天Messages 的数据结构。
 message ListPrivateChatMessages {
+  // 查询私聊聊天Messages 的请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
@@ -134,6 +147,7 @@ message ListPrivateChatMessages {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 3;
   }
+  // 查询私聊聊天Messages 的响应数据。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -141,14 +155,21 @@ message ListPrivateChatMessages {
     repeated PrivateChatMessage rows = 2;
   }
 }
+
+// 统计私聊聊天Unread 的数据结构。
 message CountPrivateChatUnread {
+  // 统计私聊聊天Unread 的请求参数。
   message Req {}
+  // 统计私聊聊天Unread 的响应数据。
   message Resp {
     // 未读消息总数。
     uint32 count = 1;
   }
 }
+
+// 发送私聊聊天消息 的数据结构。
 message SendPrivateChatMessage {
+  // 发送私聊聊天消息 的请求参数。
   message Req {
     // 接收账号 ID。
     int64 receiver_id = 1;
@@ -157,45 +178,62 @@ message SendPrivateChatMessage {
     // 原始 Markdown 内容。
     string content = 3;
   }
+  // 发送私聊聊天消息 的响应数据。
   message Resp {
     // 消息。
     PrivateChatMessage message = 1;
   }
 }
+
+// 撤回私聊聊天消息 的数据结构。
 message RevokePrivateChatMessage {
+  // 撤回私聊聊天消息 的请求参数。
   message Req {
     // 消息 ID。
     int64 message_id = 1;
   }
+  // 撤回私聊聊天消息 的响应数据。
   message Resp {
     // 已撤回消息。
     PrivateChatMessage message = 1;
   }
 }
+
+// Mark私聊聊天会话已读 的数据结构。
 message MarkPrivateChatSessionRead {
+  // Mark私聊聊天会话已读 的请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 最后已读消息 ID。
     int64 message_id = 2;
   }
+  // Mark私聊聊天会话已读 的响应数据。
   message Resp {}
 }
+
+// 设置私聊聊天会话Muted 的数据结构。
 message SetPrivateChatSessionMuted {
+  // 设置私聊聊天会话Muted 的请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 是否免打扰。
     bool muted = 2;
   }
+  // 设置私聊聊天会话Muted 的响应数据。
   message Resp {}
 }
+
+// 设置私聊聊天会话置顶 的数据结构。
 message SetPrivateChatSessionPinned {
+  // 设置私聊聊天会话置顶 的请求参数。
   message Req {
     // 对端账号 ID。
     int64 peer_user_id = 1;
     // 是否置顶。
     bool pinned = 2;
   }
+  // 设置私聊聊天会话置顶 的响应数据。
   message Resp {}
 }

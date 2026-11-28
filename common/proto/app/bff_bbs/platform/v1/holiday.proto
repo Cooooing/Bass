@@ -18,8 +18,12 @@ service HolidayService {
     };
   }
 }
+
+// 获取当前Holiday 的数据结构。
 message GetCurrentHoliday {
+  // 获取当前Holiday 的请求参数。
   message Req {}
+  // 获取当前Holiday 的响应数据。
   message Resp {
     // 当前日期。
     google.protobuf.Timestamp date = 1;

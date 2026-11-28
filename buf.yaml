@@ -12,6 +12,7 @@ deps:
 lint:
   use:
     - STANDARD
+    - COMMENTS
     - STABLE_PACKAGE_NO_IMPORT_UNSTABLE
   except:
     # 模块根位于 common.api.app 命名空间之后，Buf 不支持声明该 package 前缀。

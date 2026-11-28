@@ -3,7 +3,11 @@ syntax = "proto3";
 package common.api.app.common.enums.event.v1;
 
 option go_package = "common/proto/gen/common/enums/event/v1;event";
+
+// NotifyStationMessagesCreatedPayload 的数据结构。
 message NotifyStationMessagesCreatedPayload {
+  // 通知编号。
   int64 notification_id = 1;
+  // receiver_ids。
   repeated int64 receiver_ids = 2;
 }

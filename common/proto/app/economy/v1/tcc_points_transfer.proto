@@ -19,6 +19,7 @@ service TCCPointsTransferService {
 
 // TCCPointsTransfer 表示积分转移的 TCC 分支请求与响应。
 message TCCPointsTransfer {
+  // TCCPoints转移 的请求参数。
   message Req {
     // 转出用户 ID
     int64 from_user_id = 1;
@@ -35,6 +36,8 @@ message TCCPointsTransfer {
     // 转出与转入账户的幂等键
     optional string idempotency_key = 7;
   }
+
+  // TCCPoints转移 的响应数据。
   message Resp {
     // 转出账户
     EconomyAccount from_account = 1;

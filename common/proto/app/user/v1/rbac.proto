@@ -24,7 +24,10 @@ service RbacService {
   // 校验账号权限。
   rpc CheckRbacPermission(CheckRbacPermission.Req) returns (CheckRbacPermission.Resp) {}
 }
+
+// 新增或更新Rbac角色 的数据结构。
 message UpsertRbacRole {
+  // 新增或更新Rbac角色 的请求参数。
   message Req {
     // 角色 ID，0 表示新增
     int64 id = 1;
@@ -41,7 +44,9 @@ message UpsertRbacRole {
     // 是否启用，未传默认启用
     optional bool enabled = 7;
   }
+  // 新增或更新Rbac角色 的响应数据。
   message Resp {
+    // 新增或更新Rbac角色 操作使用的 角色 数据。
     message Role {
       // 角色 ID
       int64 id = 1;
@@ -66,7 +71,10 @@ message UpsertRbacRole {
     Role row = 1;
   }
 }
+
+// 新增或更新Rbac权限 的数据结构。
 message UpsertRbacPermission {
+  // 新增或更新Rbac权限 的请求参数。
   message Req {
     // 权限 ID，0 表示新增
     int64 id = 1;
@@ -81,7 +89,9 @@ message UpsertRbacPermission {
     // 是否启用，未传默认启用
     optional bool enabled = 6;
   }
+  // 新增或更新Rbac权限 的响应数据。
   message Resp {
+    // 新增或更新Rbac权限 操作使用的 权限 数据。
     message Permission {
       // 权限 ID
       int64 id = 1;
@@ -104,7 +114,10 @@ message UpsertRbacPermission {
     Permission row = 1;
   }
 }
+
+// 绑定Rbac角色权限 的数据结构。
 message BindRbacRolePermission {
+  // 绑定Rbac角色权限 的请求参数。
   message Req {
     // 角色 ID
     int64 role_id = 1;
@@ -113,9 +126,13 @@ message BindRbacRolePermission {
     // 操作人账号 ID
     int64 operator_id = 3;
   }
+  // 绑定Rbac角色权限 的响应数据。
   message Resp {}
 }
+
+// 解绑Rbac角色权限 的数据结构。
 message UnbindRbacRolePermission {
+  // 解绑Rbac角色权限 的请求参数。
   message Req {
     // 角色 ID
     int64 role_id = 1;
@@ -124,9 +141,13 @@ message UnbindRbacRolePermission {
     // 操作人账号 ID
     int64 operator_id = 3;
   }
+  // 解绑Rbac角色权限 的响应数据。
   message Resp {}
 }
+
+// GrantRbac角色 的数据结构。
 message GrantRbacRole {
+  // GrantRbac角色 的请求参数。
   message Req {
     // 被授权账号 ID
     int64 user_id = 1;
@@ -137,9 +158,13 @@ message GrantRbacRole {
     // 授权过期时间，空表示永久
     optional google.protobuf.Timestamp expires_at = 4;
   }
+  // GrantRbac角色 的响应数据。
   message Resp {}
 }
+
+// 撤回Rbac角色 的数据结构。
 message RevokeRbacRole {
+  // 撤回Rbac角色 的请求参数。
   message Req {
     // 被撤权账号 ID
     int64 user_id = 1;
@@ -148,9 +173,13 @@ message RevokeRbacRole {
     // 操作人账号 ID
     int64 operator_id = 3;
   }
+  // 撤回Rbac角色 的响应数据。
   message Resp {}
 }
+
+// 检查Rbac权限 的数据结构。
 message CheckRbacPermission {
+  // 检查Rbac权限 的请求参数。
   message Req {
     // 账号 ID
     int64 user_id = 1;
@@ -159,6 +188,7 @@ message CheckRbacPermission {
     // 权限编码
     string permission_code = 3;
   }
+  // 检查Rbac权限 的响应数据。
   message Resp {
     // 是否允许
     bool allowed = 1;

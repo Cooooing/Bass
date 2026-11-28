@@ -13,7 +13,10 @@ service OutboxService {
   // 批量投递可抢占的 outbox 事件。
   rpc PublishOutboxEvents(PublishOutboxEvents.Req) returns (PublishOutboxEvents.Resp) {}
 }
+
+// 发布Outbox事件 的数据结构。
 message PublishOutboxEvent {
+  // 发布Outbox事件 的请求参数。
   message Req {
     // Outbox 事件 ID。
     int64 id = 1;
@@ -22,6 +25,7 @@ message PublishOutboxEvent {
     // 最大投递重试次数。
     int32 max_retry = 3;
   }
+  // 发布Outbox事件 的响应数据。
   message Resp {
     // 是否投递成功。
     bool published = 1;
@@ -29,7 +33,10 @@ message PublishOutboxEvent {
     bool skipped = 2;
   }
 }
+
+// 发布OutboxEvents 的数据结构。
 message PublishOutboxEvents {
+  // 发布OutboxEvents 的请求参数。
   message Req {
     // 本批次最大投递数量。
     int32 limit = 1;
@@ -38,6 +45,7 @@ message PublishOutboxEvents {
     // 最大投递重试次数。
     int32 max_retry = 3;
   }
+  // 发布OutboxEvents 的响应数据。
   message Resp {
     // 已抢占事件数量。
     int32 claimed = 1;

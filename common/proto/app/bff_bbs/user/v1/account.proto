@@ -116,6 +116,8 @@ service AccountService {
     option (google.api.http) = {get: "/v1/user/account/avatar"};
   }
 }
+
+// 账号资料 的数据结构。
 message AccountProfile {
   // 账号 ID
   int64 id = 1;
@@ -146,40 +148,72 @@ message AccountProfile {
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
 }
+
+// 资料Visibility 的数据结构。
 message ProfileVisibility {
+  // article_list。
   bool article_list = 1;
+  // comment_list。
   bool comment_list = 2;
+  // follower_list。
   bool follower_list = 3;
+  // following_list。
   bool following_list = 4;
+  // moonbreeze_list。
   bool moonbreeze_list = 5;
 }
+
+// 资料关系 的数据结构。
 message ProfileRelation {
+  // following。
   bool following = 1;
+  // followed_by。
   bool followed_by = 2;
+  // blocking。
   bool blocking = 3;
+  // blocked_by。
   bool blocked_by = 4;
 }
+
+// 资料位置 的数据结构。
 message ProfileLocation {
+  // country。
   optional string country = 1;
+  // province。
   optional string province = 2;
+  // 城市名称。
   optional string city = 3;
 }
+
+// 资料 的数据结构。
 message Profile {
+  // 账号信息。
   AccountProfile account = 1;
+  // background_url。
   optional string background_url = 2;
+  // location。
   ProfileLocation location = 3;
+  // last_success_login_at。
   google.protobuf.Timestamp last_success_login_at = 4;
+  // 可见性。
   ProfileVisibility visibility = 5;
+  // viewer_relation。
   ProfileRelation viewer_relation = 6;
   // 仅本人或允许公开在线状态的账号返回。
   optional bool online = 7;
   // 仅本人或允许公开积分的账号返回。
   optional int64 points = 8;
 }
+
+// 账号资料查询物品 的数据结构。
 message AccountProfileListItem {
+  // 账号信息。
   AccountProfile account = 1;
+  // viewer_relation。
   ProfileRelation viewer_relation = 2;
 }
+
+// 账号Contact 的数据结构。
 message AccountContact {
   // 账号 ID
   int64 user_id = 1;
@@ -188,9 +222,14 @@ message AccountContact {
   // 手机号
   optional string phone = 3;
 }
+
+// 获取当前账号 的数据结构。
 message GetCurrentAccount {
+  // 获取当前账号 的请求参数。
   message Req {}
+  // 获取当前账号 的响应数据。
   message Resp {
+    // 获取当前账号 操作使用的 当前账号 数据。
     message CurrentAccount {
       // 账号展示资料
       AccountProfile profile = 1;
@@ -203,19 +242,25 @@ message GetCurrentAccount {
     CurrentAccount account = 1;
   }
 }
+
+// 获取资料 的数据结构。
 message GetProfile {
+  // 获取资料 的请求参数。
   message Req {
     // 账号名，必填
     string name = 1;
     option (gnostic.openapi.v3.schema) = {required: "name"};
   }
+  // 获取资料 的响应数据。
   message Resp {
+    // 用户资料。
     Profile profile = 1;
   }
 }
 
 // ListPointRecords 查询账号公开的积分流水。
 message ListPointRecords {
+  // 查询积分Records 的请求参数。
   message Req {
     // 账号名，必填
     string name = 1;
@@ -223,7 +268,9 @@ message ListPointRecords {
     .common.api.app.common.v1.PageReq page = 2;
     option (gnostic.openapi.v3.schema) = {required: "name"};
   }
+  // 查询积分Records 的响应数据。
   message Resp {
+    // 查询积分Records 操作使用的 积分记录 数据。
     message PointRecord {
       // 记录创建时间
       google.protobuf.Timestamp created_at = 1;
@@ -242,35 +289,55 @@ message ListPointRecords {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// 查询Following 的数据结构。
 message ListFollowing {
+  // 查询Following 的请求参数。
   message Req {
+    // 名称。
     string name = 1;
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
     option (gnostic.openapi.v3.schema) = {required: "name"};
   }
+  // 查询Following 的响应数据。
   message Resp {
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated AccountProfileListItem rows = 2;
   }
 }
+
+// 查询Followers 的数据结构。
 message ListFollowers {
+  // 查询Followers 的请求参数。
   message Req {
+    // 名称。
     string name = 1;
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
     option (gnostic.openapi.v3.schema) = {required: "name"};
   }
+  // 查询Followers 的响应数据。
   message Resp {
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated AccountProfileListItem rows = 2;
   }
 }
+
+// 搜索MentionAccounts 的数据结构。
 message SearchMentionAccounts {
+  // 搜索MentionAccounts 的请求参数。
   message Req {
     // 用户名或昵称搜索词，可为空。
     string query = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
+  // 搜索MentionAccounts 的响应数据。
   message Resp {
     // 最多五个可提及账号候选。
     repeated AccountProfile rows = 1;
@@ -278,7 +345,10 @@ message SearchMentionAccounts {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// 更新资料账号 的数据结构。
 message UpdateProfileAccount {
+  // 更新资料账号 的请求参数。
   message Req {
     // 昵称，选填
     optional string nickname = 1;
@@ -289,6 +359,7 @@ message UpdateProfileAccount {
     // MBTI 类型，选填；空字符串表示清除
     optional string mbti = 4;
   }
+  // 更新资料账号 的响应数据。
   message Resp {
     // 更新后的账号资料
     AccountProfile profile = 1;
@@ -304,7 +375,10 @@ enum ProfileImagePurpose {
   // 枚举值。
   PROFILE_IMAGE_PURPOSE_BACKGROUND = 2;
 }
+
+// Prepare资料图片上传账号 的数据结构。
 message PrepareProfileImageUploadAccount {
+  // Prepare资料图片上传账号 的请求参数。
   message Req {
     // 图片用途，必填；仅用于 BFF 业务校验
     ProfileImagePurpose purpose = 1;
@@ -321,16 +395,22 @@ message PrepareProfileImageUploadAccount {
       required: "size"
     };
   }
+  // Prepare资料图片上传账号 的响应数据。
   message Resp {
     // 已存在时直接返回
     optional int64 asset_id = 1;
     // 新资源的 MinIO multipart POST 地址
     string upload_url = 2;
+    // form_fields。
     map<string, string> form_fields = 3;
   }
 }
+
+// 完成资料图片上传账号 的数据结构。
 message CompleteProfileImageUploadAccount {
+  // 完成资料图片上传账号 的请求参数。
   message Req {
+    // purpose。
     ProfileImagePurpose purpose = 1;
     // 文件 SHA-256；回调尚未入库时返回可重试错误
     string hash = 2;
@@ -339,12 +419,18 @@ message CompleteProfileImageUploadAccount {
       required: "hash"
     };
   }
+  // 完成资料图片上传账号 的响应数据。
   message Resp {
+    // 用户资料。
     AccountProfile profile = 1;
+    // image_url。
     string image_url = 2;
   }
 }
+
+// 更新密码账号 的数据结构。
 message UpdatePasswordAccount {
+  // 更新密码账号 的请求参数。
   message Req {
     // 旧密码，必填
     string old_password = 1;
@@ -355,9 +441,13 @@ message UpdatePasswordAccount {
       required: "new_password"
     };
   }
+  // 更新密码账号 的响应数据。
   message Resp {}
 }
+
+// 更新邮箱账号 的数据结构。
 message UpdateEmailAccount {
+  // 更新邮箱账号 的请求参数。
   message Req {
     // 新邮箱地址，必填
     string email = 1;
@@ -368,9 +458,13 @@ message UpdateEmailAccount {
       required: "code"
     };
   }
+  // 更新邮箱账号 的响应数据。
   message Resp {}
 }
+
+// 更新Phone账号 的数据结构。
 message UpdatePhoneAccount {
+  // 更新Phone账号 的请求参数。
   message Req {
     // 新手机号，必填
     string phone = 1;
@@ -381,10 +475,15 @@ message UpdatePhoneAccount {
       required: "code"
     };
   }
+  // 更新Phone账号 的响应数据。
   message Resp {}
 }
+
+// 获取账号积分 的数据结构。
 message GetAccountEconomy {
+  // 获取账号积分 的请求参数。
   message Req {}
+  // 获取账号积分 的响应数据。
   message Resp {
     // 当前积分
     int64 balance = 1;
@@ -397,6 +496,7 @@ message GetAccountEconomy {
 
 // TransferAccountPoints 转移当前账号的积分。
 message TransferAccountPoints {
+  // 转移账号Points 的请求参数。
   message Req {
     // 收款账号名，必填
     string target_name = 1;
@@ -412,12 +512,16 @@ message TransferAccountPoints {
       required: "idempotency_key"
     };
   }
+  // 转移账号Points 的响应数据。
   message Resp {
     // 转账后的当前积分
     int64 balance = 1;
   }
 }
+
+// 查询账号积分Records 的数据结构。
 message ListAccountEconomyRecords {
+  // 查询账号积分Records 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -426,7 +530,9 @@ message ListAccountEconomyRecords {
     // 流水类型
     optional .common.api.app.economy.enum.v1.EconomyRecordType record_type = 3;
   }
+  // 查询账号积分Records 的响应数据。
   message Resp {
+    // 查询账号积分Records 操作使用的 记录 数据。
     message Record {
       // 流水 ID
       int64 id = 1;
@@ -453,7 +559,10 @@ message ListAccountEconomyRecords {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// Avatar账号 的数据结构。
 message AvatarAccount {
+  // Avatar账号 的请求参数。
   message Req {
     // 账号名，必填
     string name = 1;
@@ -461,6 +570,7 @@ message AvatarAccount {
   }
   // Resp 通过 raw_body 返回头像原始字节及内容类型。
   message Resp {
+    // raw_body。
     .common.api.app.common.v1.ImageResp raw_body = 1;
   }
 }

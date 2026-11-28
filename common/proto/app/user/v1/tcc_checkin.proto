@@ -18,6 +18,7 @@ service TCCCheckinService {
 
 // TCCCheckin 表示一次自动签到及连签奖励的 TCC 分支参数。
 message TCCCheckin {
+  // TCCCheckin 的请求参数。
   message Req {
     // 签到账号 ID。
     int64 user_id = 1;
@@ -32,5 +33,6 @@ message TCCCheckin {
     // 本次签到后的最长连续签到天数。
     int32 longest_streak = 6;
   }
+  // TCCCheckin 的响应数据。
   message Resp {}
 }

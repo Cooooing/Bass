@@ -9,16 +9,23 @@ service CharacterAbilityService {
   // 服务方法。
   rpc GetCharacterAbility(GetCharacterAbility.Req) returns (GetCharacterAbility.Resp) {}
 }
+
+// 获取角色Ability 的数据结构。
 message GetCharacterAbility {
+  // 获取角色Ability 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
+
+  // 获取角色Ability 的响应数据。
   message Resp {
     // 能力列表
     repeated CharacterAbility rows = 1;
   }
 }
+
+// 角色Ability 的数据结构。
 message CharacterAbility {
   // 能力编码
   string ability_id = 1;

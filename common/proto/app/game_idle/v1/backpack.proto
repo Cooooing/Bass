@@ -9,18 +9,25 @@ service BackpackService {
   // 服务方法。
   rpc GetBackpack(GetBackpack.Req) returns (GetBackpack.Resp) {}
 }
+
+// 获取Backpack 的数据结构。
 message GetBackpack {
+  // 获取Backpack 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
     // 物品编码，为空时返回全部
     repeated string item_ids = 2;
   }
+
+  // 获取Backpack 的响应数据。
   message Resp {
     // 背包物品
     repeated CharacterItem rows = 1;
   }
 }
+
+// 角色物品 的数据结构。
 message CharacterItem {
   // 物品编码
   string item_id = 1;

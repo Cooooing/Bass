@@ -64,11 +64,16 @@ service WebSocketService {
     };
   }
 }
+
+// 创建WebSocketTicket 的数据结构。
 message CreateWebSocketTicket {
+  // 创建WebSocketTicket 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
+
+  // 创建WebSocketTicket 的响应数据。
   message Resp {
     // 角色 ID
     int64 character_id = 1;
@@ -93,13 +98,20 @@ message WebSocketCommand {
 message WebSocketCommandPayload {
   // 联合字段。
   oneof data {
+    // chat_message_send。
     ChatMessageSendWebSocketPayload chat_message_send = 1;
+    // action_add。
     ActionAddWebSocketPayload action_add = 4;
+    // action_move。
     ActionMoveWebSocketPayload action_move = 5;
+    // action_remove。
     ActionRemoveWebSocketPayload action_remove = 6;
+    // action_detail_get。
     ActionDetailGetWebSocketPayload action_detail_get = 7;
   }
 }
+
+// 聊天消息发送WebSocketPayload 的数据结构。
 message ChatMessageSendWebSocketPayload {
   // 频道类型
   string channel_type = 1;
@@ -110,6 +122,8 @@ message ChatMessageSendWebSocketPayload {
   // 消息内容
   string content = 4;
 }
+
+// 操作新增WebSocketPayload 的数据结构。
 message ActionAddWebSocketPayload {
   // 行动编码
   string action_id = 1;
@@ -118,16 +132,22 @@ message ActionAddWebSocketPayload {
   // 插入位置，从 0 开始；空值表示追加到队尾
   optional int32 position = 3;
 }
+
+// 操作MoveWebSocketPayload 的数据结构。
 message ActionMoveWebSocketPayload {
   // 当前位置，从 0 开始
   int32 current_position = 1;
   // 目标位置，从 0 开始
   int32 target_position = 2;
 }
+
+// 操作移除WebSocketPayload 的数据结构。
 message ActionRemoveWebSocketPayload {
   // 移除位置，从 0 开始
   int32 position = 1;
 }
+
+// 操作Detail获取WebSocketPayload 的数据结构。
 message ActionDetailGetWebSocketPayload {
   // 行动编码
   string action_id = 1;

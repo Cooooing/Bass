@@ -28,25 +28,33 @@ service OtpService {
   // 校验手机 OTP。
   rpc VerifyPhoneOtp(VerifyPhoneOtp.Req) returns (VerifyPhoneOtp.Resp) {}
 }
+
+// 校验Totp 的数据结构。
 message ValidateTotp {
+  // 校验Totp 的请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
+  // 校验Totp 的响应数据。
   message Resp {
     // 是否校验通过。
     bool verified = 1;
   }
 }
+
+// Begin启用Totp 的数据结构。
 message BeginEnableTotp {
+  // Begin启用Totp 的请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 应用中展示的账号名。
     string account_name = 2;
   }
+  // Begin启用Totp 的响应数据。
   message Resp {
     // TOTP 绑定 URL。
     string url = 1;
@@ -54,30 +62,43 @@ message BeginEnableTotp {
     bytes qr_code = 2;
   }
 }
+
+// 确认启用Totp 的数据结构。
 message ConfirmEnableTotp {
+  // 确认启用Totp 的请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
+  // 确认启用Totp 的响应数据。
   message Resp {}
 }
+
+// DisableTotp 的数据结构。
 message DisableTotp {
+  // DisableTotp 的请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
     // TOTP 验证码。
     string code = 2;
   }
+  // DisableTotp 的响应数据。
   message Resp {}
 }
+
+// 获取Totp 的数据结构。
 message GetTotp {
+  // 获取Totp 的请求参数。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
   }
+  // 获取Totp 的响应数据。
   message Resp {
+    // 获取Totp 操作使用的 Totp 数据。
     message Totp {
       // 账号 ID。
       int64 user_id = 1;
@@ -90,7 +111,10 @@ message GetTotp {
     Totp totp = 1;
   }
 }
+
+// 发送邮箱Otp 的数据结构。
 message SendEmailOtp {
+  // 发送邮箱Otp 的请求参数。
   message Req {
     // 邮箱地址。
     string email = 1;
@@ -99,12 +123,16 @@ message SendEmailOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
+  // 发送邮箱Otp 的响应数据。
   message Resp {
     // 非生产环境返回验证码，生产环境为空。
     optional string code = 1;
   }
 }
+
+// 验证邮箱Otp 的数据结构。
 message VerifyEmailOtp {
+  // 验证邮箱Otp 的请求参数。
   message Req {
     // 邮箱地址。
     string email = 1;
@@ -115,9 +143,13 @@ message VerifyEmailOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
+  // 验证邮箱Otp 的响应数据。
   message Resp {}
 }
+
+// 发送PhoneOtp 的数据结构。
 message SendPhoneOtp {
+  // 发送PhoneOtp 的请求参数。
   message Req {
     // 手机号。
     string phone = 1;
@@ -126,12 +158,16 @@ message SendPhoneOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 3;
   }
+  // 发送PhoneOtp 的响应数据。
   message Resp {
     // 非生产环境返回验证码，生产环境为空。
     optional string code = 1;
   }
 }
+
+// 验证PhoneOtp 的数据结构。
 message VerifyPhoneOtp {
+  // 验证PhoneOtp 的请求参数。
   message Req {
     // 手机号。
     string phone = 1;
@@ -142,5 +178,6 @@ message VerifyPhoneOtp {
     // 验证码用途，必须明确指定。
     .common.api.app.user.enum.v1.VerificationPurpose purpose = 4;
   }
+  // 验证PhoneOtp 的响应数据。
   message Resp {}
 }

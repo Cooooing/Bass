@@ -73,6 +73,7 @@ service AuthService {
 
 // 注册字段可用性预检。
 message CheckRegistrationAvailability {
+  // 检查RegistrationAvailability 的请求参数。
   message Req {
     // 待检查的账号名
     optional string name = 1;
@@ -81,6 +82,7 @@ message CheckRegistrationAvailability {
     // 待检查的手机号
     optional string phone = 3;
   }
+  // 检查RegistrationAvailability 的响应数据。
   message Resp {
     // 账号名是否可用
     optional bool name_available = 1;
@@ -93,6 +95,7 @@ message CheckRegistrationAvailability {
 
 // 发起密码找回。
 message StartPasswordReset {
+  // 开始密码Reset 的请求参数。
   message Req {
     // 联合字段。
     oneof identifier {
@@ -102,11 +105,13 @@ message StartPasswordReset {
       string phone = 2;
     }
   }
+  // 开始密码Reset 的响应数据。
   message Resp {}
 }
 
 // 完成密码找回。
 message CompletePasswordReset {
+  // 完成密码Reset 的请求参数。
   message Req {
     // 联合字段。
     oneof identifier {
@@ -126,18 +131,23 @@ message CompletePasswordReset {
       required: "new_password"
     };
   }
+  // 完成密码Reset 的响应数据。
   message Resp {}
 }
 
 // 注册账号。
 message Register {
+  // 注册 的请求参数。
   message Req {
+    // 注册 操作使用的 邮箱Credential 数据。
     message EmailCredential {
       // 邮箱地址
       string email = 1;
       // 邮箱 OTP
       string code = 2;
     }
+
+    // 注册 操作使用的 PhoneCredential 数据。
     message PhoneCredential {
       // 手机号
       string phone = 1;
@@ -167,12 +177,15 @@ message Register {
       PhoneCredential phone_credential = 11;
     }
   }
+  // 注册 的响应数据。
   message Resp {}
 }
 
 // 登录账号。
 message Login {
+  // 登录 的请求参数。
   message Req {
+    // 登录 操作使用的 密码Credential 数据。
     message PasswordCredential {
       // 账号名、邮箱或手机号
       string account = 1;
@@ -181,12 +194,16 @@ message Login {
       // 账号启用 TOTP 时作为 TOTP code
       string code = 3;
     }
+
+    // 登录 操作使用的 邮箱Credential 数据。
     message EmailCredential {
       // 邮箱地址
       string email = 1;
       // 邮箱 OTP
       string code = 2;
     }
+
+    // 登录 操作使用的 PhoneCredential 数据。
     message PhoneCredential {
       // 手机号
       string phone = 1;
@@ -208,13 +225,17 @@ message Login {
       PhoneCredential phone_credential = 12;
     }
   }
+  // 登录 的响应数据。
   message Resp {
+    // 登录 操作使用的 账号 数据。
     message Account {
       // 基础信息
       AccountBasic basic = 1;
       // 联系方式
       AccountContact contact = 2;
     }
+
+    // 登录 操作使用的 账号Basic 数据。
     message AccountBasic {
       // 账号 ID
       int64 id = 1;
@@ -241,6 +262,8 @@ message Login {
       // 更新时间
       google.protobuf.Timestamp updated_at = 1001;
     }
+
+    // 登录 操作使用的 账号Contact 数据。
     message AccountContact {
       // 账号 ID
       int64 user_id = 1;
@@ -267,11 +290,13 @@ message Login {
 
 // 刷新登录令牌。
 message RefreshToken {
+  // 刷新令牌 的请求参数。
   message Req {
     // 刷新令牌
     string refresh_token = 1;
     option (gnostic.openapi.v3.schema) = {required: "refresh_token"};
   }
+  // 刷新令牌 的响应数据。
   message Resp {
     // 新的访问令牌
     string access_token = 1;
@@ -288,12 +313,15 @@ message RefreshToken {
 
 // 退出登录。
 message Logout {
+  // 登出 的请求参数。
   message Req {}
+  // 登出 的响应数据。
   message Resp {}
 }
 
 // 注销账号。
 message CancelAccount {
+  // 取消账号 的请求参数。
   message Req {
     // 当前密码
     string password = 1;
@@ -301,5 +329,6 @@ message CancelAccount {
     string code = 2;
     option (gnostic.openapi.v3.schema) = {required: "password"};
   }
+  // 取消账号 的响应数据。
   message Resp {}
 }

@@ -191,50 +191,91 @@ message Event {
   google.protobuf.Timestamp timestamp = 3;
   // 业务数据与 subject 对应。
   oneof payload {
+    // user_follow。
     UserFollowPayload user_follow = 1001;
+    // user_unfollow。
     UserUnfollowPayload user_unfollow = 1002;
+    // user_register。
     UserRegisterPayload user_register = 1003;
+    // user_login。
     UserLoginPayload user_login = 1004;
+    // user_logout。
     UserLogoutPayload user_logout = 1005;
+    // user_email_verification_code。
     UserEmailVerificationCodePayload user_email_verification_code = 1006;
+    // user_phone_verification_code。
     UserPhoneVerificationCodePayload user_phone_verification_code = 1007;
+    // user_block。
     UserBlockPayload user_block = 1010;
+    // user_unblock。
     UserUnblockPayload user_unblock = 1011;
+    // user_totp_enable。
     UserTotpEnablePayload user_totp_enable = 1012;
+    // user_totp_disable。
     UserTotpDisablePayload user_totp_disable = 1013;
+    // user_account_cancelled。
     UserAccountCancelledPayload user_account_cancelled = 1014;
+    // user_account_banned。
     UserAccountBannedPayload user_account_banned = 1015;
+    // user_account_unbanned。
     UserAccountUnbannedPayload user_account_unbanned = 1016;
+    // user_checkin_completed。
     UserCheckinCompletedPayload user_checkin_completed = 1017;
+    // article_published。
     ArticlePublishedPayload article_published = 2001;
+    // article_liked。
     ArticleLikedPayload article_liked = 2002;
+    // article_thanked。
     ArticleThankedPayload article_thanked = 2003;
+    // article_collected。
     ArticleCollectedPayload article_collected = 2004;
+    // article_watched。
     ArticleWatchedPayload article_watched = 2005;
+    // article_accepted_answer。
     ArticleAcceptedAnswerPayload article_accepted_answer = 2006;
+    // article_postscript_added。
     ArticlePostscriptAddedPayload article_postscript_added = 2007;
+    // article_status_updated。
     ArticleStatusUpdatedPayload article_status_updated = 2008;
+    // article_lottery_won。
     ArticleLotteryWonPayload article_lottery_won = 2009;
+    // article_poll_ended。
     ArticlePollEndedPayload article_poll_ended = 2010;
+    // article_lottery_drawn。
     ArticleLotteryDrawnPayload article_lottery_drawn = 2011;
+    // article_rewarded。
     ArticleRewardedPayload article_rewarded = 2019;
     // 管理置顶文章事件负载。
     ArticleAdminPinnedPayload article_admin_pinned = 2020;
     // 管理取消文章置顶事件负载。
     ArticleAdminUnpinnedPayload article_admin_unpinned = 2021;
+    // comment_published。
     CommentPublishedPayload comment_published = 2101;
+    // comment_liked。
     CommentLikedPayload comment_liked = 2102;
+    // comment_thanked。
     CommentThankedPayload comment_thanked = 2103;
+    // comment_status_updated。
     CommentStatusUpdatedPayload comment_status_updated = 2104;
+    // im_private_chat_message_created。
     IMPrivateChatMessageCreatedPayload im_private_chat_message_created = 3001;
+    // im_global_chat_message_created。
     IMGlobalChatMessageCreatedPayload im_global_chat_message_created = 3002;
+    // im_global_chat_barrage_created。
     IMGlobalChatBarrageCreatedPayload im_global_chat_barrage_created = 3004;
+    // im_global_chat_topic_updated。
     IMGlobalChatTopicUpdatedPayload im_global_chat_topic_updated = 3005;
+    // game_idle_chat_message。
     GameIdleChatMessagePayload game_idle_chat_message = 5001;
+    // game_idle_close_session。
     GameIdleCloseSessionPayload game_idle_close_session = 5002;
+    // game_idle_action_completed。
     GameIdleActionCompletedPayload game_idle_action_completed = 5003;
+    // game_idle_ability_leveled_up。
     GameIdleAbilityLeveledUpPayload game_idle_ability_leveled_up = 5004;
+    // game_idle_action_queue_updated。
     GameIdleActionQueueUpdatedPayload game_idle_action_queue_updated = 5005;
+    // notify_station_messages_created。
     NotifyStationMessagesCreatedPayload notify_station_messages_created = 6001;
   }
 }

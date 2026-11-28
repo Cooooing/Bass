@@ -19,61 +19,97 @@ service PlatformAssetService {
   // 服务方法。
   rpc BlockAsset(BlockAsset.Req) returns (BlockAsset.Resp) {}
 }
+
+// 资源 的数据结构。
 message Asset {
+  // 唯一编号。
   int64 id = 1;
   // SHA-256 小写十六进制摘要。
   string hash = 2;
+  // 地址。
   string url = 3;
+  // MIME 类型。
   string mime_type = 4;
+  // 每页数量。
   int64 size = 5;
+  // 状态。
   .common.api.app.platform.enum.v1.AssetStatus status = 6;
 }
 
 // asset_id 存在时表示摘要对应资源已存在，无需上传；否则客户端将返回的 multipart 表单直接提交至 MinIO。
 message PrepareDirectAssetUpload {
+  // PrepareDirect资源上传 的请求参数。
   message Req {
     // SHA-256 小写十六进制摘要。
     string hash = 1;
+    // MIME 类型。
     string mime_type = 2;
+    // 每页数量。
     int64 size = 3;
     // 认证后的上传者，用于审计和限流。
     int64 upload_by_user_id = 4;
   }
+  // PrepareDirect资源上传 的响应数据。
   message Resp {
+    // 资源编号。
     optional int64 asset_id = 1;
+    // upload_url。
     string upload_url = 2;
+    // form_fields。
     map<string, string> form_fields = 3;
   }
 }
+
+// 获取Available资源ByHash 的数据结构。
 message GetAvailableAssetByHash {
+  // 获取Available资源ByHash 的请求参数。
   message Req {
+    // 内容哈希值。
     string hash = 1;
   }
+  // 获取Available资源ByHash 的响应数据。
   message Resp {
+    // asset。
     Asset asset = 1;
   }
 }
+
+// Resolve公开Assets 的数据结构。
 message ResolvePublicAssets {
+  // Resolve公开Assets 的请求参数。
   message Req {
+    // asset_ids。
     repeated int64 asset_ids = 1;
   }
+  // Resolve公开Assets 的响应数据。
   message Resp {
+    // urls。
     map<int64, string> urls = 1;
   }
 }
+
+// 校验Available资源 的数据结构。
 message ValidateAvailableAsset {
+  // 校验Available资源 的请求参数。
   message Req {
+    // 资源编号。
     int64 asset_id = 1;
   }
+  // 校验Available资源 的响应数据。
   message Resp {}
 }
 
 // Block 是内部治理命令，仅变更全局资源可用性；各业务领域仍拥有自己的引用关系。
 message BlockAsset {
+  // 屏蔽资源 的请求参数。
   message Req {
+    // 资源编号。
     int64 asset_id = 1;
+    // 原因说明。
     optional string reason = 2;
+    // 操作人账号编号。
     int64 operator_user_id = 3;
   }
+  // 屏蔽资源 的响应数据。
   message Resp {}
 }

@@ -49,6 +49,7 @@ message ArticlePinAudit {
 
 // CreateAdminArticlePin 创建或接管管理置顶。
 message CreateAdminArticlePin {
+  // 创建管理文章置顶的请求参数。
   message Req {
     // 待置顶文章 ID。
     int64 article_id = 1;
@@ -59,6 +60,7 @@ message CreateAdminArticlePin {
     // 创建或接管时填写的可选原因。
     optional string reason = 4;
   }
+  // 创建管理文章置顶的响应数据。
   message Resp {
     // 创建后的当前置顶状态。
     ArticlePin pin = 1;
@@ -67,6 +69,7 @@ message CreateAdminArticlePin {
 
 // UpdateAdminArticlePinRank 修改当前管理置顶的排序值。
 message UpdateAdminArticlePinRank {
+  // 更新管理文章置顶排序的请求参数。
   message Req {
     // 待改序文章 ID。
     int64 article_id = 1;
@@ -77,6 +80,7 @@ message UpdateAdminArticlePinRank {
     // 改序时填写的可选原因，仅存审计。
     optional string reason = 4;
   }
+  // 更新管理文章置顶排序的响应数据。
   message Resp {
     // 改序后的当前置顶状态。
     ArticlePin pin = 1;
@@ -85,6 +89,7 @@ message UpdateAdminArticlePinRank {
 
 // CancelAdminArticlePin 取消当前个人或管理置顶。
 message CancelAdminArticlePin {
+  // 取消管理文章置顶的请求参数。
   message Req {
     // 待取消置顶的文章 ID。
     int64 article_id = 1;
@@ -93,11 +98,13 @@ message CancelAdminArticlePin {
     // 取消时填写的可选原因，并通知作者。
     optional string reason = 3;
   }
+  // 取消管理文章置顶的响应数据。
   message Resp {}
 }
 
 // PageAdminPinnedArticles 分页读取管理视角的当前置顶文章。
 message PageAdminPinnedArticles {
+  // 分页查询管理置顶文章的请求参数。
   message Req {
     // 可选标签 ID。
     optional int64 tag_id = 1;
@@ -108,6 +115,7 @@ message PageAdminPinnedArticles {
     // 是否返回当前不可公开展示但尚未取消置顶的文章。
     bool include_unavailable = 4;
   }
+  // 分页查询管理置顶文章的响应数据。
   message Resp {
     // 当前页文章。
     repeated Article rows = 1;
@@ -118,12 +126,14 @@ message PageAdminPinnedArticles {
 
 // PageArticlePinAudits 分页读取单篇文章的完整置顶审计。
 message PageArticlePinAudits {
+  // 分页查询文章置顶审计的请求参数。
   message Req {
     // 目标文章 ID。
     int64 article_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
+  // 分页查询文章置顶审计的响应数据。
   message Resp {
     // 审计版本记录，按版本倒序。
     repeated ArticlePinAudit rows = 1;

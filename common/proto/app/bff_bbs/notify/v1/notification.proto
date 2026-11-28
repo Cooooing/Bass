@@ -39,11 +39,14 @@ service NotificationService {
 
 // 分页查询通知列表。
 message ListNotifications {
+  // 查询Notifications 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询Notifications 的响应数据。
   message Resp {
+    // 查询Notifications 操作使用的 通知 数据。
     message Notification {
       // 通知 ID
       int64 id = 1;
@@ -73,11 +76,13 @@ message ListNotifications {
 
 // 标记通知为已读。
 message MarkReadNotification {
+  // Mark已读通知 的请求参数。
   message Req {
     // 通知 ID 列表
     repeated int64 ids = 1;
     option (gnostic.openapi.v3.schema) = {required: "ids"};
   }
+  // Mark已读通知 的响应数据。
   message Resp {
     // 成功标记的通知数量
     int32 count = 1;
@@ -86,7 +91,9 @@ message MarkReadNotification {
 
 // 统计未读通知数量。
 message CountUnreadNotifications {
+  // 统计UnreadNotifications 的请求参数。
   message Req {}
+  // 统计UnreadNotifications 的响应数据。
   message Resp {
     // 未读通知数量
     int64 count = 1;

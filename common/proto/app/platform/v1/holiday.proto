@@ -14,8 +14,12 @@ service PlatformHolidayService {
   // 从外部数据源按范围刷新节假日状态。
   rpc RefreshHoliday(RefreshHoliday.Req) returns (RefreshHoliday.Resp) {}
 }
+
+// 获取当前Holiday 的数据结构。
 message GetCurrentHoliday {
+  // 获取当前Holiday 的请求参数。
   message Req {}
+  // 获取当前Holiday 的响应数据。
   message Resp {
     // 当前日期。
     google.protobuf.Timestamp date = 1;
@@ -31,12 +35,16 @@ message GetCurrentHoliday {
     int32 days_remaining = 6;
   }
 }
+
+// 刷新Holiday 的数据结构。
 message RefreshHoliday {
+  // 刷新Holiday 的请求参数。
   message Req {
     // 刷新起始日期；两个日期都为空时使用当天。
     google.protobuf.Timestamp start = 1;
     // 刷新结束日期；为空时等于起始日期。
     google.protobuf.Timestamp end = 2;
   }
+  // 刷新Holiday 的响应数据。
   message Resp {}
 }

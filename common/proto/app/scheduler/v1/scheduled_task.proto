@@ -28,7 +28,10 @@ service SchedulerScheduledTaskService {
   // 取消执行中的定时任务记录。
   rpc CancelSchedulerScheduledTaskExecution(CancelSchedulerScheduledTaskExecution.Req) returns (CancelSchedulerScheduledTaskExecution.Resp) {}
 }
+
+// 新增或更新SchedulerScheduled任务 的数据结构。
 message UpsertSchedulerScheduledTask {
+  // 新增或更新SchedulerScheduled任务 的请求参数。
   message Req {
     // 定时任务 ID，创建时为空。
     int64 id = 1;
@@ -55,25 +58,34 @@ message UpsertSchedulerScheduledTask {
     // 过期判断秒数；空值表示不过期。
     optional int32 stale_after_seconds = 12;
   }
+  // 新增或更新SchedulerScheduled任务 的响应数据。
   message Resp {
     // 定时任务配置。
     ScheduledTask row = 1;
   }
 }
+
+// 获取SchedulerScheduled任务 的数据结构。
 message GetSchedulerScheduledTask {
+  // 获取SchedulerScheduled任务 的请求参数。
   message Req {
     // 定时任务 ID。
     int64 id = 1;
     // 代码内任务处理器，未传 ID 时使用。
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
   }
+  // 获取SchedulerScheduled任务 的响应数据。
   message Resp {
     // 定时任务配置。
     ScheduledTask row = 1;
   }
 }
+
+// 分页查询SchedulerScheduledTasks 的数据结构。
 message PageSchedulerScheduledTasks {
+  // 分页查询SchedulerScheduledTasks 的请求参数。
   message Req {
+    // 分页查询SchedulerScheduledTasks 操作使用的 查询 数据。
     message Query {
       // 定时任务 ID 列表。
       repeated int64 ids = 1;
@@ -89,6 +101,7 @@ message PageSchedulerScheduledTasks {
     // 查询条件。
     Query query = 2;
   }
+  // 分页查询SchedulerScheduledTasks 的响应数据。
   message Resp {
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 1;
@@ -96,8 +109,12 @@ message PageSchedulerScheduledTasks {
     repeated ScheduledTask rows = 2;
   }
 }
+
+// 查询SchedulerAvailableScheduledTasks 的数据结构。
 message ListSchedulerAvailableScheduledTasks {
+  // 查询SchedulerAvailableScheduledTasks 的请求参数。
   message Req {
+    // 查询SchedulerAvailableScheduledTasks 操作使用的 查询 数据。
     message Query {
       // 搜索关键字。
       optional string keyword = 1;
@@ -105,7 +122,9 @@ message ListSchedulerAvailableScheduledTasks {
     // 查询条件。
     Query query = 1;
   }
+  // 查询SchedulerAvailableScheduledTasks 的响应数据。
   message Resp {
+    // 查询SchedulerAvailableScheduledTasks 操作使用的 Available任务 数据。
     message AvailableTask {
       // 代码内任务处理器。
       .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
@@ -118,8 +137,12 @@ message ListSchedulerAvailableScheduledTasks {
     repeated AvailableTask rows = 1;
   }
 }
+
+// 分页查询SchedulerScheduled任务ExecutionRecords 的数据结构。
 message PageSchedulerScheduledTaskExecutionRecords {
+  // 分页查询SchedulerScheduled任务ExecutionRecords 的请求参数。
   message Req {
+    // 分页查询SchedulerScheduled任务ExecutionRecords 操作使用的 查询 数据。
     message Query {
       // 执行记录 ID 列表。
       repeated int64 ids = 1;
@@ -135,6 +158,7 @@ message PageSchedulerScheduledTaskExecutionRecords {
     // 查询条件。
     Query query = 2;
   }
+  // 分页查询SchedulerScheduled任务ExecutionRecords 的响应数据。
   message Resp {
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 1;
@@ -142,28 +166,38 @@ message PageSchedulerScheduledTaskExecutionRecords {
     repeated ScheduledTaskExecutionRecord rows = 2;
   }
 }
+
+// TriggerSchedulerScheduled任务 的数据结构。
 message TriggerSchedulerScheduledTask {
+  // TriggerSchedulerScheduled任务 的请求参数。
   message Req {
     // 代码内任务处理器。
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
     // 手动触发参数，空值使用默认参数。
     string payload = 2;
   }
+  // TriggerSchedulerScheduled任务 的响应数据。
   message Resp {
     // 执行记录。
     ScheduledTaskExecutionRecord row = 1;
   }
 }
+
+// 取消SchedulerScheduled任务Execution 的数据结构。
 message CancelSchedulerScheduledTaskExecution {
+  // 取消SchedulerScheduled任务Execution 的请求参数。
   message Req {
     // 执行记录 ID。
     int64 id = 1;
   }
+  // 取消SchedulerScheduled任务Execution 的响应数据。
   message Resp {
     // 执行记录。
     ScheduledTaskExecutionRecord row = 1;
   }
 }
+
+// Scheduled任务 的数据结构。
 message ScheduledTask {
   // 定时任务 ID。
   int64 id = 1;
@@ -196,6 +230,8 @@ message ScheduledTask {
   // 更新时间。
   google.protobuf.Timestamp updated_at = 1001;
 }
+
+// Scheduled任务Execution记录 的数据结构。
 message ScheduledTaskExecutionRecord {
   // 执行记录 ID。
   int64 id = 1;

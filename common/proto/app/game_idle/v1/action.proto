@@ -13,27 +13,44 @@ service ActionService {
   // 服务方法。
   rpc RefreshActions(RefreshActions.Req) returns (RefreshActions.Resp) {}
 }
+
+// 查询Actions 的数据结构。
 message ListActions {
+  // 查询Actions 的请求参数。
   message Req {}
+
+  // 查询Actions 的响应数据。
   message Resp {
     // 行动列表
     repeated Action rows = 1;
   }
 }
+
+// 获取操作Detail 的数据结构。
 message GetActionDetail {
+  // 获取操作Detail 的请求参数。
   message Req {
     // 行动编码
     string action_id = 1;
   }
+
+  // 获取操作Detail 的响应数据。
   message Resp {
     // 行动详情
     ActionDetail row = 1;
   }
 }
+
+// 刷新Actions 的数据结构。
 message RefreshActions {
+  // 刷新Actions 的请求参数。
   message Req {}
+
+  // 刷新Actions 的响应数据。
   message Resp {}
 }
+
+// 操作 的数据结构。
 message Action {
   // 行动编码
   string action_id = 1;
@@ -58,12 +75,16 @@ message Action {
   // 排序值
   int32 sort = 11;
 }
+
+// 操作Detail 的数据结构。
 message ActionDetail {
   // 行动基础信息
   Action action = 1;
   // 行动绑定配方
   repeated ActionRecipeDetail recipes = 2;
 }
+
+// 操作RecipeDetail 的数据结构。
 message ActionRecipeDetail {
   // 配方编码
   string recipe_id = 1;
@@ -80,6 +101,8 @@ message ActionRecipeDetail {
   // 产出物品
   repeated RecipeOutputDetail outputs = 7;
 }
+
+// RecipeInputDetail 的数据结构。
 message RecipeInputDetail {
   // 物品编码
   string item_id = 1;
@@ -90,6 +113,8 @@ message RecipeInputDetail {
   // 消耗数量
   int64 quantity = 4;
 }
+
+// RecipeOutputDetail 的数据结构。
 message RecipeOutputDetail {
   // 物品编码
   string item_id = 1;

@@ -87,12 +87,17 @@ service ContentArticleService {
   // 分页查询文章
   rpc PageArticles(PageArticles.Req) returns (PageArticles.Resp) {}
 }
+
+// 创建草稿文章 的数据结构。
 message CreateDraftArticle {
+  // 创建草稿文章 的请求参数。
   message Req {
     // 草稿内容
     Article article = 1;
     // 访问上下文
     ContentAccess access = 2;
+
+    // 创建草稿文章 操作使用的 文章 数据。
     message Article {
       // 标题
       string title = 1;
@@ -114,12 +119,16 @@ message CreateDraftArticle {
       ArticleLotteryDraft lottery = 9;
     }
   }
+  // 创建草稿文章 的响应数据。
   message Resp {
     // 已创建草稿的文章 ID
     int64 article_id = 1;
   }
 }
+
+// 更新草稿文章 的数据结构。
 message UpdateDraftArticle {
+  // 更新草稿文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -127,6 +136,8 @@ message UpdateDraftArticle {
     Article article = 2;
     // 访问上下文
     ContentAccess access = 3;
+
+    // 更新草稿文章 操作使用的 文章 数据。
     message Article {
       // 标题
       string title = 1;
@@ -148,12 +159,16 @@ message UpdateDraftArticle {
       ArticleLotteryDraft lottery = 9;
     }
   }
+  // 更新草稿文章 的响应数据。
   message Resp {
     // 已保存草稿的文章 ID
     int64 article_id = 1;
   }
 }
+
+// 发布文章 的数据结构。
 message PublishArticle {
+  // 发布文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -164,45 +179,65 @@ message PublishArticle {
     // 作者发布或设置定时时的城市快照
     optional string city = 4;
   }
+  // 发布文章 的响应数据。
   message Resp {}
 }
+
+// 取消发布文章 的数据结构。
 message CancelPublishArticle {
+  // 取消发布文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // 取消发布文章 的响应数据。
   message Resp {}
 }
+
+// Discard草稿文章 的数据结构。
 message DiscardDraftArticle {
+  // Discard草稿文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // Discard草稿文章 的响应数据。
   message Resp {}
 }
+
+// Make私聊文章 的数据结构。
 message MakePrivateArticle {
+  // Make私聊文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // Make私聊文章 的响应数据。
   message Resp {}
 }
+
+// Make公开文章 的数据结构。
 message MakePublicArticle {
+  // Make公开文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // Make公开文章 的响应数据。
   message Resp {}
 }
+
+// Archive文章 的数据结构。
 message ArchiveArticle {
+  // Archive文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -211,11 +246,13 @@ message ArchiveArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // Archive文章 的响应数据。
   message Resp {}
 }
 
 // SetPinnedArticleComment 定义作者设置或取消文章置顶评论的命令。
 message SetPinnedArticleComment {
+  // 设置置顶文章评论 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -224,17 +261,28 @@ message SetPinnedArticleComment {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 设置置顶文章评论 的响应数据。
   message Resp {}
 }
+
+// 采纳文章Answer 的数据结构。
 message AcceptArticleAnswer {
+  // 采纳文章Answer 的请求参数。
   message Req {
+    // 文章编号。
     int64 article_id = 1;
+    // 评论编号。
     int64 comment_id = 2;
+    // 访问上下文。
     ContentAccess access = 3;
   }
+  // 采纳文章Answer 的响应数据。
   message Resp {}
 }
+
+// 取消归档文章 的数据结构。
 message UnarchiveArticle {
+  // 取消归档文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -243,9 +291,13 @@ message UnarchiveArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // 取消归档文章 的响应数据。
   message Resp {}
 }
+
+// 隐藏文章 的数据结构。
 message HideArticle {
+  // 隐藏文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -254,9 +306,13 @@ message HideArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // 隐藏文章 的响应数据。
   message Resp {}
 }
+
+// 取消隐藏文章 的数据结构。
 message UnhideArticle {
+  // 取消隐藏文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -265,9 +321,13 @@ message UnhideArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // 取消隐藏文章 的响应数据。
   message Resp {}
 }
+
+// 锁定文章 的数据结构。
 message LockArticle {
+  // 锁定文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -276,9 +336,13 @@ message LockArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // 锁定文章 的响应数据。
   message Resp {}
 }
+
+// 解锁文章 的数据结构。
 message UnlockArticle {
+  // 解锁文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -287,9 +351,13 @@ message UnlockArticle {
     // 操作原因
     optional string reason = 3;
   }
+  // 解锁文章 的响应数据。
   message Resp {}
 }
+
+// 点赞文章 的数据结构。
 message LikeArticle {
+  // 点赞文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -298,12 +366,16 @@ message LikeArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 点赞文章 的响应数据。
   message Resp {
     // 是否已点赞
     bool liked = 1;
   }
 }
+
+// 感谢文章 的数据结构。
 message ThankArticle {
+  // 感谢文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -312,12 +384,16 @@ message ThankArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 感谢文章 的响应数据。
   message Resp {
     // 是否已感谢
     bool thanked = 1;
   }
 }
+
+// 收藏文章 的数据结构。
 message CollectArticle {
+  // 收藏文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -326,12 +402,16 @@ message CollectArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 收藏文章 的响应数据。
   message Resp {
     // 是否已收藏
     bool collected = 1;
   }
 }
+
+// 关注文章 的数据结构。
 message WatchArticle {
+  // 关注文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -340,24 +420,32 @@ message WatchArticle {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 关注文章 的响应数据。
   message Resp {
     // 是否已关注
     bool watched = 1;
   }
 }
+
+// 打赏文章 的数据结构。
 message RewardArticle {
+  // 打赏文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 打赏文章 的响应数据。
   message Resp {
     // 是否已完成打赏
     bool rewarded = 1;
   }
 }
+
+// 浏览文章 的数据结构。
 message ViewArticle {
+  // 浏览文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -370,9 +458,13 @@ message ViewArticle {
     // 浏览器指纹
     optional string browser_fingerprint = 5;
   }
+  // 浏览文章 的响应数据。
   message Resp {}
 }
+
+// 分页查询文章浏览History 的数据结构。
 message PageArticleViewHistory {
+  // 分页查询文章浏览History 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -381,14 +473,18 @@ message PageArticleViewHistory {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
+  // 分页查询文章浏览History 的响应数据。
   message Resp {
+    // 结果列表。
     repeated ArticleViewHistoryItem rows = 1;
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
 
 // PageCollectedArticles 分页读取当前账号仍可公开展示的收藏文章。
 message PageCollectedArticles {
+  // 分页查询Collected文章 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -397,6 +493,7 @@ message PageCollectedArticles {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
+  // 分页查询Collected文章 的响应数据。
   message Resp {
     // 按收藏时间倒序的文章
     repeated Article rows = 1;
@@ -407,6 +504,7 @@ message PageCollectedArticles {
 
 // PageWatchedArticles 分页读取当前账号仍可公开展示的关注文章。
 message PageWatchedArticles {
+  // 分页查询Watched文章 的请求参数。
   message Req {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
@@ -415,6 +513,7 @@ message PageWatchedArticles {
     // 读取侧排除的作者账号 ID
     repeated int64 excluded_author_ids = 3;
   }
+  // 分页查询Watched文章 的响应数据。
   message Resp {
     // 按关注时间倒序的文章
     repeated Article rows = 1;
@@ -422,17 +521,23 @@ message PageWatchedArticles {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// 文章浏览History物品 的数据结构。
 message ArticleViewHistoryItem {
   // 当前仍可展示的文章
   Article article = 1;
   // 最近浏览时间
   google.protobuf.Timestamp viewed_at = 2;
 }
+
+// 刷新文章Views 的数据结构。
 message FlushArticleViews {
+  // 刷新文章Views 的请求参数。
   message Req {
     // 刷新数量上限
     int32 limit = 1;
   }
+  // 刷新文章Views 的响应数据。
   message Resp {
     // 已刷新文章数
     int32 flushed = 1;
@@ -441,25 +546,32 @@ message FlushArticleViews {
 
 // CountCollectedArticles 统计账号当前有效的文章收藏数量。
 message CountCollectedArticles {
+  // 统计Collected文章 的请求参数。
   message Req {
     // 待统计账号 ID。
     int64 user_id = 1;
   }
+  // 统计Collected文章 的响应数据。
   message Resp {
     // 当前有效收藏数量。
     int32 count = 1;
   }
 }
+
+// 批量查询文章Viewer操作States 的数据结构。
 message MapArticleViewerActionStates {
+  // 批量查询文章Viewer操作States 的请求参数。
   message Req {
     // 文章 ID 列表
     repeated int64 article_ids = 1;
     // 用户账号 ID
     int64 user_id = 2;
   }
+  // 批量查询文章Viewer操作States 的响应数据。
   message Resp {
     // 互动状态映射
     map<int64, ArticleViewerActionState> states = 1;
+    // 批量查询文章Viewer操作States 操作使用的 文章Viewer操作State 数据。
     message ArticleViewerActionState {
       // 是否已点赞
       bool liked = 1;
@@ -474,61 +586,84 @@ message MapArticleViewerActionStates {
     }
   }
 }
+
+// 查询文章Watchers 的数据结构。
 message ListArticleWatchers {
+  // 查询文章Watchers 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
+  // 查询文章Watchers 的响应数据。
   message Resp {
     // 当前关注文章的账号 ID
     repeated int64 user_ids = 1;
   }
 }
+
+// 查询文章投票Participants 的数据结构。
 message ListArticlePollParticipants {
+  // 查询文章投票Participants 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
+  // 查询文章投票Participants 的响应数据。
   message Resp {
     // 投票参与账号 ID
     repeated int64 user_ids = 1;
   }
 }
+
+// 查询文章LotteryParticipants 的数据结构。
 message ListArticleLotteryParticipants {
+  // 查询文章LotteryParticipants 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
   }
+  // 查询文章LotteryParticipants 的响应数据。
   message Resp {
     // 抽奖参与账号 ID
     repeated int64 user_ids = 1;
   }
 }
+
+// 获取文章 的数据结构。
 message GetArticle {
+  // 获取文章 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // 获取文章 的响应数据。
   message Resp {
     // 文章详情
     Article article = 1;
   }
 }
+
+// 查询文章 的数据结构。
 message ListArticles {
+  // 查询文章 的请求参数。
   message Req {
     // 查询参数
     ArticleQueryParams query = 1;
     // 访问上下文
     ContentAccess access = 2;
   }
+  // 查询文章 的响应数据。
   message Resp {
     // 文章列表
     repeated Article rows = 1;
   }
 }
+
+// 分页查询文章 的数据结构。
 message PageArticles {
+  // 分页查询文章 的请求参数。
   message Req {
     // 查询参数
     ArticleQueryParams query = 1;
@@ -537,6 +672,7 @@ message PageArticles {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 分页查询文章 的响应数据。
   message Resp {
     // 文章列表
     repeated Article rows = 1;
@@ -544,6 +680,8 @@ message PageArticles {
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
+
+// 文章查询Params 的数据结构。
 message ArticleQueryParams {
   // 标签 ID
   optional int64 tag_id = 1;
@@ -586,6 +724,8 @@ message ArticleQueryParams {
   // 发布时城市快照
   optional string published_city = 25;
 }
+
+// 文章 的数据结构。
 message Article {
   // 文章 ID
   int64 id = 1;
@@ -664,6 +804,8 @@ message ArticlePin {
   // 个人置顶时长。
   google.protobuf.Duration duration = 4;
 }
+
+// 文章投票草稿 的数据结构。
 message ArticlePollDraft {
   // 投票选项
   repeated string options = 1;
@@ -672,6 +814,8 @@ message ArticlePollDraft {
   // 每人最多选择数
   int32 max_choices = 3;
 }
+
+// 文章投票 的数据结构。
 message ArticlePoll {
   // 截止时间
   google.protobuf.Timestamp ends_at = 1;
@@ -688,6 +832,8 @@ message ArticlePoll {
   // 所有选项累计票数
   int64 total_vote_count = 7;
 }
+
+// 文章投票Option 的数据结构。
 message ArticlePollOption {
   // 选项 ID
   int64 id = 1;
@@ -696,7 +842,10 @@ message ArticlePollOption {
   // 可见时的票数
   int32 vote_count = 3;
 }
+
+// 投票文章投票 的数据结构。
 message VoteArticlePoll {
+  // 投票文章投票 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -705,23 +854,32 @@ message VoteArticlePoll {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 投票文章投票 的响应数据。
   message Resp {}
 }
+
+// 结束文章投票 的数据结构。
 message FinishArticlePoll {
+  // 结束文章投票 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 原计划截止时间
     google.protobuf.Timestamp ends_at = 2;
   }
+  // 结束文章投票 的响应数据。
   message Resp {}
 }
+
+// 文章Lottery草稿 的数据结构。
 message ArticleLotteryDraft {
   // 奖项配置
   repeated ArticleLotteryPrizeDraft prizes = 1;
   // 开奖时间
   google.protobuf.Timestamp draw_at = 2;
 }
+
+// 文章LotteryPrize草稿 的数据结构。
 message ArticleLotteryPrizeDraft {
   // 奖项名称
   string name = 1;
@@ -730,6 +888,8 @@ message ArticleLotteryPrizeDraft {
   // 中奖名额
   int32 winner_limit = 3;
 }
+
+// 文章Lottery 的数据结构。
 message ArticleLottery {
   // 开奖时间
   google.protobuf.Timestamp draw_at = 1;
@@ -742,6 +902,8 @@ message ArticleLottery {
   // 奖项和中奖结果
   repeated ArticleLotteryPrize prizes = 5;
 }
+
+// 文章LotteryPrize 的数据结构。
 message ArticleLotteryPrize {
   // 奖项 ID
   int64 id = 1;
@@ -754,7 +916,10 @@ message ArticleLotteryPrize {
   // 按抽取顺序的中奖账号 ID
   repeated int64 winner_user_ids = 5;
 }
+
+// 报名文章Lottery 的数据结构。
 message EnterArticleLottery {
+  // 报名文章Lottery 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -763,14 +928,19 @@ message EnterArticleLottery {
     // 访问上下文
     ContentAccess access = 3;
   }
+  // 报名文章Lottery 的响应数据。
   message Resp {}
 }
+
+// 开奖文章Lottery 的数据结构。
 message DrawArticleLottery {
+  // 开奖文章Lottery 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
     // 原计划开奖时间
     google.protobuf.Timestamp draw_at = 2;
   }
+  // 开奖文章Lottery 的响应数据。
   message Resp {}
 }

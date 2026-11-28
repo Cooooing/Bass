@@ -3,79 +3,155 @@ syntax = "proto3";
 package common.api.app.common.enums.event.v1;
 
 option go_package = "common/proto/gen/common/enums/event/v1;event";
+
+// 用户邮箱VerificationCodePayload 的数据结构。
 message UserEmailVerificationCodePayload {
+  // 邮箱地址。
   string email = 1;
+  // 验证码。
   string code = 2;
+  // expires_seconds。
   int64 expires_seconds = 3;
 }
+
+// 用户PhoneVerificationCodePayload 的数据结构。
 message UserPhoneVerificationCodePayload {
+  // 手机号码。
   string phone = 1;
+  // 验证码。
   string code = 2;
+  // expires_seconds。
   int64 expires_seconds = 3;
 }
+
+// 用户注册Payload 的数据结构。
 message UserRegisterPayload {
+  // 用户账号编号。
   int64 user_id = 1;
 }
+
+// 用户登录Payload 的数据结构。
 message UserLoginPayload {
+  // 用户账号编号。
   int64 user_id = 1;
+  // 名称。
   string name = 2;
+  // 账号信息。
   string account = 3;
+  // IP 地址。
   string ip = 4;
+  // user_agent。
   string user_agent = 5;
+  // realm。
   string realm = 9;
+  // login_type。
   string login_type = 10;
+  // 会话编号。
   string session_id = 11;
+  // app_name。
   string app_name = 12;
+  // app_version。
   string app_version = 13;
+  // client_type。
   string client_type = 14;
+  // device_type。
   string device_type = 15;
 }
+
+// 用户登出Payload 的数据结构。
 message UserLogoutPayload {
+  // 用户账号编号。
   int64 user_id = 1;
+  // 名称。
   string name = 2;
+  // 会话编号。
   string session_id = 3;
+  // realm。
   string realm = 4;
 }
+
+// 用户关注Payload 的数据结构。
 message UserFollowPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // followed_id。
   int64 followed_id = 3;
 }
+
+// 用户取消关注Payload 的数据结构。
 message UserUnfollowPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // followed_id。
   int64 followed_id = 3;
 }
+
+// 用户屏蔽Payload 的数据结构。
 message UserBlockPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // blocked_id。
   int64 blocked_id = 3;
 }
+
+// 用户取消屏蔽Payload 的数据结构。
 message UserUnblockPayload {
+  // 发送者账号编号。
   int64 sender_id = 1;
+  // unblocked_id。
   int64 unblocked_id = 3;
 }
+
+// 用户Totp启用Payload 的数据结构。
 message UserTotpEnablePayload {
+  // 用户账号编号。
   int64 user_id = 1;
 }
+
+// 用户TotpDisablePayload 的数据结构。
 message UserTotpDisablePayload {
+  // 用户账号编号。
   int64 user_id = 1;
 }
+
+// 用户账号CancelledPayload 的数据结构。
 message UserAccountCancelledPayload {
+  // 用户账号编号。
   int64 user_id = 1;
 }
+
+// 用户账号BannedPayload 的数据结构。
 message UserAccountBannedPayload {
+  // 用户账号编号。
   int64 user_id = 1;
+  // operator_id。
   int64 operator_id = 2;
+  // operator_realm。
   string operator_realm = 3;
+  // ban_record_id。
   int64 ban_record_id = 4;
+  // 原因说明。
   string reason = 5;
+  // banned_until_unix_seconds。
   int64 banned_until_unix_seconds = 6;
 }
+
+// 用户账号UnbannedPayload 的数据结构。
 message UserAccountUnbannedPayload {
+  // 用户账号编号。
   int64 user_id = 1;
+  // ban_record_id。
   int64 ban_record_id = 2;
 }
+
+// 用户CheckinCompletedPayload 的数据结构。
 message UserCheckinCompletedPayload {
+  // 用户账号编号。
   int64 user_id = 1;
+  // checkin_record_id。
   int64 checkin_record_id = 2;
+  // local_date。
   string local_date = 3;
+  // current_streak。
   int32 current_streak = 4;
 }

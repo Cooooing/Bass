@@ -13,37 +13,65 @@ service PreferencesService {
   // 更新账号偏好设置；缺省扩展表使用 upsert 创建。
   rpc UpdatePreferences(UpdatePreferences.Req) returns (UpdatePreferences.Resp) {}
 }
+
+// 获取Preferences 的数据结构。
 message GetPreferences {
+  // 获取Preferences 的请求参数。
   message Req {
+    // 用户账号编号。
     int64 user_id = 1;
   }
+  // 获取Preferences 的响应数据。
   message Resp {
+    // 获取Preferences 操作使用的 Preferences 数据。
     message Preferences {
+      // 用户账号编号。
       int64 user_id = 1;
+      // 时区。
       optional string timezone = 3;
+      // 主题。
       optional string theme = 4;
+      // mobile_theme。
       optional string mobile_theme = 5;
+      // 语言。
       .common.api.app.common.enums.v1.Language language = 8;
     }
+    // preferences。
     Preferences preferences = 1;
   }
 }
+
+// 更新Preferences 的数据结构。
 message UpdatePreferences {
+  // 更新Preferences 的请求参数。
   message Req {
+    // 用户账号编号。
     int64 user_id = 1;
+    // 时区。
     optional string timezone = 2;
+    // 主题。
     optional string theme = 3;
+    // mobile_theme。
     optional string mobile_theme = 4;
+    // 语言。
     optional .common.api.app.common.enums.v1.Language language = 7;
   }
+  // 更新Preferences 的响应数据。
   message Resp {
+    // 更新Preferences 操作使用的 Preferences 数据。
     message Preferences {
+      // 用户账号编号。
       int64 user_id = 1;
+      // 时区。
       optional string timezone = 3;
+      // 主题。
       optional string theme = 4;
+      // mobile_theme。
       optional string mobile_theme = 5;
+      // 语言。
       .common.api.app.common.enums.v1.Language language = 8;
     }
+    // preferences。
     Preferences preferences = 1;
   }
 }

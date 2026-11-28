@@ -13,11 +13,15 @@ service PlatformIPResolutionService {
   // 从 OSS 更新本地 IP 数据。
   rpc UpdateIPDataFromOSS(UpdateIPDataFromOSS.Req) returns (UpdateIPDataFromOSS.Resp) {}
 }
+
+// ResolveIP 的数据结构。
 message ResolveIP {
+  // ResolveIP 的请求参数。
   message Req {
     // IP 地址。
     string ip = 1;
   }
+  // ResolveIP 的响应数据。
   message Resp {
     // 国家。
     string country = 1;
@@ -33,11 +37,19 @@ message ResolveIP {
     string ip = 6;
   }
 }
+
+// 更新IPDataFromSource 的数据结构。
 message UpdateIPDataFromSource {
+  // 更新IPDataFromSource 的请求参数。
   message Req {}
+  // 更新IPDataFromSource 的响应数据。
   message Resp {}
 }
+
+// 更新IPDataFromOSS 的数据结构。
 message UpdateIPDataFromOSS {
+  // 更新IPDataFromOSS 的请求参数。
   message Req {}
+  // 更新IPDataFromOSS 的响应数据。
   message Resp {}
 }

@@ -25,7 +25,9 @@ service LivenessService {
 
 // GetLiveness 查询当前业务日实时活跃度。
 message GetLiveness {
+  // 获取Liveness 的请求参数。
   message Req {}
+  // 获取Liveness 的响应数据。
   message Resp {
     // 当前活跃度总分。
     int32 score = 1;
@@ -38,7 +40,9 @@ message GetLiveness {
 
 // ClaimYesterdayLivenessReward 领取前一业务日的活跃奖励。
 message ClaimYesterdayLivenessReward {
+  // ClaimYesterdayLiveness打赏 的请求参数。
   message Req {}
+  // ClaimYesterdayLiveness打赏 的响应数据。
   message Resp {
     // 本次领取的积分。
     int64 reward_points = 1;

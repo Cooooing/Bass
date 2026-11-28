@@ -118,10 +118,12 @@ message EmojiItem {
 
 // ListEmojiGroups 查询当前账号的全部表情分组。
 message ListEmojiGroups {
+  // 查询EmojiGroups 的请求参数。
   message Req {
     // 按表情别名进行的模糊查询。
     string query = 1;
   }
+  // 查询EmojiGroups 的响应数据。
   message Resp {
     // 表情分组列表。
     repeated EmojiGroup rows = 1;
@@ -130,10 +132,12 @@ message ListEmojiGroups {
 
 // CreateEmojiGroup 创建当前账号的表情分组。
 message CreateEmojiGroup {
+  // 创建EmojiGroup 的请求参数。
   message Req {
     // 新分组名称。
     string name = 1;
   }
+  // 创建EmojiGroup 的响应数据。
   message Resp {
     // 已创建分组。
     EmojiGroup group = 1;
@@ -142,12 +146,14 @@ message CreateEmojiGroup {
 
 // RenameEmojiGroup 重命名当前账号的表情分组。
 message RenameEmojiGroup {
+  // RenameEmojiGroup 的请求参数。
   message Req {
     // 待修改分组 ID。
     int64 group_id = 1;
     // 新分组名称。
     string name = 2;
   }
+  // RenameEmojiGroup 的响应数据。
   message Resp {
     // 已重命名分组。
     EmojiGroup group = 1;
@@ -156,15 +162,18 @@ message RenameEmojiGroup {
 
 // DeleteEmojiGroup 删除当前账号的表情分组。
 message DeleteEmojiGroup {
+  // 删除EmojiGroup 的请求参数。
   message Req {
     // 待删除分组 ID。
     int64 group_id = 1;
   }
+  // 删除EmojiGroup 的响应数据。
   message Resp {}
 }
 
 // AddEmojiItem 向当前账号的分组加入图片资产。
 message AddEmojiItem {
+  // 新增Emoji物品 的请求参数。
   message Req {
     // 可选目标分组 ID；缺省时加入默认分组。
     optional int64 group_id = 1;
@@ -173,6 +182,7 @@ message AddEmojiItem {
     // 可选表情别名。
     string name = 3;
   }
+  // 新增Emoji物品 的响应数据。
   message Resp {
     // 已添加表情项。
     EmojiItem item = 1;
@@ -181,21 +191,25 @@ message AddEmojiItem {
 
 // DeleteEmojiItem 删除当前账号的一个表情项。
 message DeleteEmojiItem {
+  // 删除Emoji物品 的请求参数。
   message Req {
     // 待删除表情项 ID。
     int64 item_id = 1;
   }
+  // 删除Emoji物品 的响应数据。
   message Resp {}
 }
 
 // MoveEmojiItem 将当前账号的表情项移动到同一账号的目标分组。
 message MoveEmojiItem {
+  // MoveEmoji物品 的请求参数。
   message Req {
     // 待移动表情项 ID。
     int64 item_id = 1;
     // 目标分组 ID。
     int64 group_id = 2;
   }
+  // MoveEmoji物品 的响应数据。
   message Resp {
     // 已移动表情项。
     EmojiItem item = 1;
@@ -204,12 +218,14 @@ message MoveEmojiItem {
 
 // RenameEmojiItem 修改当前账号表情项的别名。
 message RenameEmojiItem {
+  // RenameEmoji物品 的请求参数。
   message Req {
     // 待重命名表情项 ID。
     int64 item_id = 1;
     // 新表情别名。
     string name = 2;
   }
+  // RenameEmoji物品 的响应数据。
   message Resp {
     // 已重命名表情项。
     EmojiItem item = 1;
@@ -218,30 +234,36 @@ message RenameEmojiItem {
 
 // ReorderEmojiGroups 按完整 ID 序列重排当前账号的分组。
 message ReorderEmojiGroups {
+  // ReorderEmojiGroups 的请求参数。
   message Req {
     // 按最终展示顺序排列的完整分组 ID 序列。
     repeated int64 group_ids = 1;
   }
+  // ReorderEmojiGroups 的响应数据。
   message Resp {}
 }
 
 // ReorderEmojiItems 按完整 ID 序列重排当前账号一个分组内的表情。
 message ReorderEmojiItems {
+  // ReorderEmojiItems 的请求参数。
   message Req {
     // 可选目标分组 ID；为空时重排未分组表情。
     optional int64 group_id = 1;
     // 按最终展示顺序排列的完整表情项 ID 序列。
     repeated int64 item_ids = 2;
   }
+  // ReorderEmojiItems 的响应数据。
   message Resp {}
 }
 
 // CreateEmojiShare 生成当前账号分组的短期分享码。
 message CreateEmojiShare {
+  // 创建EmojiShare 的请求参数。
   message Req {
     // 待分享分组 ID。
     int64 group_id = 1;
   }
+  // 创建EmojiShare 的响应数据。
   message Resp {
     // 高熵分享码。
     string code = 1;
@@ -252,10 +274,12 @@ message CreateEmojiShare {
 
 // ImportEmojiShare 从分享码新建当前账号的表情分组。
 message ImportEmojiShare {
+  // ImportEmojiShare 的请求参数。
   message Req {
     // 待导入分享码。
     string code = 1;
   }
+  // ImportEmojiShare 的响应数据。
   message Resp {
     // 新建的导入分组。
     EmojiGroup group = 1;

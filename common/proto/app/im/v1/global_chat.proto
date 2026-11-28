@@ -25,6 +25,8 @@ service IMGlobalChatService {
   // 管理员解除账号禁言。
   rpc UnmuteGlobalChatUser(UnmuteGlobalChatUser.Req) returns (UnmuteGlobalChatUser.Resp) {}
 }
+
+// 全局聊天消息 的数据结构。
 message GlobalChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -60,7 +62,9 @@ message GlobalChatTopic {
 
 // GetGlobalChatTopic 查询当前已发布话题。
 message GetGlobalChatTopic {
+  // 获取全局聊天话题 的请求参数。
   message Req {}
+  // 获取全局聊天话题 的响应数据。
   message Resp {
     // 当前话题；未设置时为空。
     GlobalChatTopic topic = 1;
@@ -69,18 +73,23 @@ message GetGlobalChatTopic {
 
 // SetGlobalChatTopic 设置一个新的全局聊天室话题。
 message SetGlobalChatTopic {
+  // 设置全局聊天话题 的请求参数。
   message Req {
     // 设置账号 ID。
     int64 user_id = 1;
     // 话题内容。
     string content = 2;
   }
+  // 设置全局聊天话题 的响应数据。
   message Resp {
     // 成功发布的话题记录。
     GlobalChatTopic topic = 1;
   }
 }
+
+// 发送全局聊天消息 的数据结构。
 message SendGlobalChatMessage {
+  // 发送全局聊天消息 的请求参数。
   message Req {
     // 发送账号 ID。
     int64 sender_id = 1;
@@ -89,12 +98,16 @@ message SendGlobalChatMessage {
     // 原始 Markdown 内容。
     string content = 3;
   }
+  // 发送全局聊天消息 的响应数据。
   message Resp {
     // 已创建或幂等返回的消息。
     GlobalChatMessage message = 1;
   }
 }
+
+// 撤回全局聊天消息 的数据结构。
 message RevokeGlobalChatMessage {
+  // 撤回全局聊天消息 的请求参数。
   message Req {
     // 操作账号 ID。
     int64 user_id = 1;
@@ -103,18 +116,23 @@ message RevokeGlobalChatMessage {
     // 是否以管理员权限操作。
     bool administrator = 3;
   }
+  // 撤回全局聊天消息 的响应数据。
   message Resp {
     // 已撤回消息。
     GlobalChatMessage message = 1;
   }
 }
+
+// 查询全局聊天Messages 的数据结构。
 message ListGlobalChatMessages {
+  // 查询全局聊天Messages 的请求参数。
   message Req {
     // 向前分页游标消息 ID，0 表示最新。
     int64 before_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
+  // 查询全局聊天Messages 的响应数据。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -122,7 +140,10 @@ message ListGlobalChatMessages {
     repeated GlobalChatMessage rows = 2;
   }
 }
+
+// Mute全局聊天用户 的数据结构。
 message MuteGlobalChatUser {
+  // Mute全局聊天用户 的请求参数。
   message Req {
     // 操作管理员账号 ID。
     int64 operator_user_id = 1;
@@ -133,14 +154,19 @@ message MuteGlobalChatUser {
     // 禁言原因。
     optional string reason = 4;
   }
+  // Mute全局聊天用户 的响应数据。
   message Resp {}
 }
+
+// Unmute全局聊天用户 的数据结构。
 message UnmuteGlobalChatUser {
+  // Unmute全局聊天用户 的请求参数。
   message Req {
     // 操作管理员账号 ID。
     int64 operator_user_id = 1;
     // 解除禁言账号 ID。
     int64 user_id = 2;
   }
+  // Unmute全局聊天用户 的响应数据。
   message Resp {}
 }

@@ -68,6 +68,8 @@ service GlobalChatService {
     };
   }
 }
+
+// 全局聊天成员 的数据结构。
 message GlobalChatMember {
   // 账号 ID。
   int64 user_id = 1;
@@ -78,6 +80,8 @@ message GlobalChatMember {
   // 头像地址。
   optional string avatar_url = 4;
 }
+
+// 全局聊天Online成员 的数据结构。
 message GlobalChatOnlineMember {
   // 在线账号 ID。
   int64 user_id = 1;
@@ -88,6 +92,8 @@ message GlobalChatOnlineMember {
   // 头像地址。
   optional string avatar_url = 4;
 }
+
+// 全局聊天消息 的数据结构。
 message GlobalChatMessage {
   // 消息 ID。
   int64 id = 1;
@@ -106,6 +112,8 @@ message GlobalChatMessage {
   // 撤回时间。
   google.protobuf.Timestamp revoked_at = 1001;
 }
+
+// 全局聊天话题 的数据结构。
 message GlobalChatTopic {
   // 话题记录 ID。
   int64 id = 1;
@@ -118,6 +126,8 @@ message GlobalChatTopic {
   // 话题设置时间。
   google.protobuf.Timestamp created_at = 1000;
 }
+
+// 全局聊天Barrage 的数据结构。
 message GlobalChatBarrage {
   // 弹幕 ID。
   int64 id = 1;
@@ -132,13 +142,17 @@ message GlobalChatBarrage {
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
+
+// 查询全局聊天Messages 的数据结构。
 message ListGlobalChatMessages {
+  // 查询全局聊天Messages 的请求参数。
   message Req {
     // 向前分页游标。
     int64 before_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
+  // 查询全局聊天Messages 的响应数据。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;
@@ -146,69 +160,97 @@ message ListGlobalChatMessages {
     repeated GlobalChatMessage rows = 2;
   }
 }
+
+// 获取全局聊天话题 的数据结构。
 message GetGlobalChatTopic {
+  // 获取全局聊天话题 的请求参数。
   message Req {}
+  // 获取全局聊天话题 的响应数据。
   message Resp {
     // 当前话题；未设置时为空。
     GlobalChatTopic topic = 1;
   }
 }
+
+// 设置全局聊天话题 的数据结构。
 message SetGlobalChatTopic {
+  // 设置全局聊天话题 的请求参数。
   message Req {
     // 话题内容。
     string content = 1;
   }
+  // 设置全局聊天话题 的响应数据。
   message Resp {
     // 话题记录。
     GlobalChatTopic topic = 1;
   }
 }
+
+// 发送全局聊天消息 的数据结构。
 message SendGlobalChatMessage {
+  // 发送全局聊天消息 的请求参数。
   message Req {
     // 客户端幂等消息 ID。
     string client_message_id = 1;
     // 原始 Markdown 内容。
     string content = 2;
   }
+  // 发送全局聊天消息 的响应数据。
   message Resp {
     // 消息。
     GlobalChatMessage message = 1;
   }
 }
+
+// 撤回全局聊天消息 的数据结构。
 message RevokeGlobalChatMessage {
+  // 撤回全局聊天消息 的请求参数。
   message Req {
     // 消息 ID。
     int64 message_id = 1;
   }
+  // 撤回全局聊天消息 的响应数据。
   message Resp {
     // 已撤回消息。
     GlobalChatMessage message = 1;
   }
 }
+
+// 查询全局聊天OnlineMembers 的数据结构。
 message ListGlobalChatOnlineMembers {
+  // 查询全局聊天OnlineMembers 的请求参数。
   message Req {}
+  // 查询全局聊天OnlineMembers 的响应数据。
   message Resp {
     // 在线成员列表。
     repeated GlobalChatOnlineMember rows = 1;
   }
 }
+
+// 发送全局聊天Barrage 的数据结构。
 message SendGlobalChatBarrage {
+  // 发送全局聊天Barrage 的请求参数。
   message Req {
     // 原始弹幕内容。
     string content = 1;
   }
+  // 发送全局聊天Barrage 的响应数据。
   message Resp {
     // 已发布的弹幕。
     GlobalChatBarrage barrage = 1;
   }
 }
+
+// 查询全局聊天Barrages 的数据结构。
 message ListGlobalChatBarrages {
+  // 查询全局聊天Barrages 的请求参数。
   message Req {
     // 按发送账号筛选；仅管理端可用。
     optional int64 user_id = 1;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
+  // 查询全局聊天Barrages 的响应数据。
   message Resp {
     // 分页信息。
     .common.api.app.common.v1.PageResp page = 1;

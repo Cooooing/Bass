@@ -23,6 +23,7 @@ service ContentArticlePinService {
 
 // CreateAuthorArticlePin 发起作者个人付费置顶。
 message CreateAuthorArticlePin {
+  // 创建作者文章置顶的请求参数。
   message Req {
     // 待置顶文章 ID。
     int64 article_id = 1;
@@ -31,6 +32,7 @@ message CreateAuthorArticlePin {
     // 本次购买的置顶时长，必须为正整数分钟；积分按计费单位向上取整。
     google.protobuf.Duration duration = 3;
   }
+  // 创建作者文章置顶的响应数据。
   message Resp {
     // 确认后的当前置顶状态。
     ArticlePin pin = 1;
@@ -41,28 +43,33 @@ message CreateAuthorArticlePin {
 
 // CancelAuthorArticlePin 取消作者当前个人置顶且不退款。
 message CancelAuthorArticlePin {
+  // 取消作者文章置顶的请求参数。
   message Req {
     // 待取消置顶的文章 ID。
     int64 article_id = 1;
     // 必须为文章作者的访问上下文。
     ContentAccess access = 2;
   }
+  // 取消作者文章置顶的响应数据。
   message Resp {}
 }
 
 // ExpireAuthorArticlePin 由调度任务结束仍为指定版本的个人置顶。
 message ExpireAuthorArticlePin {
+  // 结束作者文章置顶的请求参数。
   message Req {
     // 待检查文章 ID。
     int64 article_id = 1;
     // 创建个人置顶时的审计版本。
     int64 version = 2;
   }
+  // 结束作者文章置顶的响应数据。
   message Resp {}
 }
 
 // PagePinnedArticles 分页读取当前可公开展示的置顶文章。
 message PagePinnedArticles {
+  // 分页查询置顶文章的请求参数。
   message Req {
     // 可选标签 ID。
     optional int64 tag_id = 1;
@@ -71,6 +78,7 @@ message PagePinnedArticles {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 3;
   }
+  // 分页查询置顶文章的响应数据。
   message Resp {
     // 当前页文章。
     repeated Article rows = 1;

@@ -72,27 +72,38 @@ message EconomyRecord {
   // 创建时间
   google.protobuf.Timestamp created_at = 1000;
 }
+
+// 获取积分账号 的数据结构。
 message GetEconomyAccount {
+  // 获取积分账号 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
   }
+  // 获取积分账号 的响应数据。
   message Resp {
     // 积分账户
     EconomyAccount account = 1;
   }
 }
+
+// 批量查询积分Accounts 的数据结构。
 message MapEconomyAccounts {
+  // 批量查询积分Accounts 的请求参数。
   message Req {
     // 用户 ID 列表
     repeated int64 user_ids = 1;
   }
+  // 批量查询积分Accounts 的响应数据。
   message Resp {
     // 积分账户映射
     map<int64, EconomyAccount> accounts = 1;
   }
 }
+
+// 新增积分Points 的数据结构。
 message AddEconomyPoints {
+  // 新增积分Points 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -105,6 +116,7 @@ message AddEconomyPoints {
     // 账户范围内的幂等键
     optional string idempotency_key = 5;
   }
+  // 新增积分Points 的响应数据。
   message Resp {
     // 最新账户
     EconomyAccount account = 1;
@@ -112,7 +124,10 @@ message AddEconomyPoints {
     EconomyRecord record = 2;
   }
 }
+
+// Deduct积分Points 的数据结构。
 message DeductEconomyPoints {
+  // Deduct积分Points 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -125,6 +140,7 @@ message DeductEconomyPoints {
     // 账户范围内的幂等键
     optional string idempotency_key = 5;
   }
+  // Deduct积分Points 的响应数据。
   message Resp {
     // 最新账户
     EconomyAccount account = 1;
@@ -132,7 +148,10 @@ message DeductEconomyPoints {
     EconomyRecord record = 2;
   }
 }
+
+// 转移积分Points 的数据结构。
 message TransferEconomyPoints {
+  // 转移积分Points 的请求参数。
   message Req {
     // 转出用户 ID
     int64 from_user_id = 1;
@@ -149,6 +168,7 @@ message TransferEconomyPoints {
     // 转出与转入账户的幂等键
     optional string idempotency_key = 7;
   }
+  // 转移积分Points 的响应数据。
   message Resp {
     // 转出账户
     EconomyAccount from_account = 1;
@@ -160,7 +180,10 @@ message TransferEconomyPoints {
     EconomyRecord in_record = 4;
   }
 }
+
+// 查询积分Records 的数据结构。
 message ListEconomyRecords {
+  // 查询积分Records 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
@@ -173,6 +196,7 @@ message ListEconomyRecords {
     // 流水类型文案的展示语言
     .common.api.app.common.enums.v1.Language language = 5;
   }
+  // 查询积分Records 的响应数据。
   message Resp {
     // 流水列表
     repeated EconomyRecord rows = 1;

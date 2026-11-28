@@ -213,11 +213,16 @@ service ArticleService {
     };
   }
 }
+
+// 创建草稿文章 的数据结构。
 message CreateDraftArticle {
+  // 创建草稿文章 的请求参数。
   message Req {
     // 必填，草稿内容
     Article article = 1;
     option (gnostic.openapi.v3.schema) = {required: "article"};
+
+    // 创建草稿文章 操作使用的 文章 数据。
     message Article {
       // 必填，标题
       string title = 1;
@@ -244,12 +249,16 @@ message CreateDraftArticle {
       };
     }
   }
+  // 创建草稿文章 的响应数据。
   message Resp {
     // 已创建草稿的文章 ID
     int64 article_id = 1;
   }
 }
+
+// 更新草稿文章 的数据结构。
 message UpdateDraftArticle {
+  // 更新草稿文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -259,6 +268,8 @@ message UpdateDraftArticle {
       required: "article_id"
       required: "article"
     };
+
+    // 更新草稿文章 操作使用的 文章 数据。
     message Article {
       // 必填，标题
       string title = 1;
@@ -285,12 +296,16 @@ message UpdateDraftArticle {
       };
     }
   }
+  // 更新草稿文章 的响应数据。
   message Resp {
     // 已保存草稿的文章 ID
     int64 article_id = 1;
   }
 }
+
+// 发布文章 的数据结构。
 message PublishArticle {
+  // 发布文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -298,25 +313,37 @@ message PublishArticle {
     optional google.protobuf.Timestamp scheduled_at = 2;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 发布文章 的响应数据。
   message Resp {}
 }
+
+// 取消发布文章 的数据结构。
 message CancelPublishArticle {
+  // 取消发布文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 取消发布文章 的响应数据。
   message Resp {}
 }
+
+// Discard草稿文章 的数据结构。
 message DiscardDraftArticle {
+  // Discard草稿文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // Discard草稿文章 的响应数据。
   message Resp {}
 }
+
+// Archive文章 的数据结构。
 message ArchiveArticle {
+  // Archive文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -324,11 +351,13 @@ message ArchiveArticle {
     optional string reason = 2;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // Archive文章 的响应数据。
   message Resp {}
 }
 
 // SetPinnedArticleComment 定义设置或取消文章置顶评论的请求。
 message SetPinnedArticleComment {
+  // 设置置顶文章评论 的请求参数。
   message Req {
     // 文章 ID
     int64 article_id = 1;
@@ -336,9 +365,13 @@ message SetPinnedArticleComment {
     optional int64 comment_id = 2;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 设置置顶文章评论 的响应数据。
   message Resp {}
 }
+
+// 采纳文章Answer 的数据结构。
 message AcceptArticleAnswer {
+  // 采纳文章Answer 的请求参数。
   message Req {
     // 问答文章 ID
     int64 article_id = 1;
@@ -349,14 +382,20 @@ message AcceptArticleAnswer {
       required: "comment_id"
     };
   }
+  // 采纳文章Answer 的响应数据。
   message Resp {}
 }
+
+// 查询文章 的数据结构。
 message ListArticles {
+  // 查询文章 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
     // 可选，查询条件
     ArticleQuery query = 2;
+
+    // 查询文章 操作使用的 文章查询 数据。
     message ArticleQuery {
       // 可选，标签 ID
       optional int64 tag_id = 1;
@@ -384,6 +423,7 @@ message ListArticles {
       optional bool scheduled = 16;
     }
   }
+  // 查询文章 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -391,7 +431,10 @@ message ListArticles {
     repeated ArticleListItem rows = 2;
   }
 }
+
+// 获取文章 的数据结构。
 message GetArticle {
+  // 获取文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -399,16 +442,21 @@ message GetArticle {
     optional .common.api.app.bff_bbs.content.enum.v1.ArticlePublishStatus publish_status = 2;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 获取文章 的响应数据。
   message Resp {
     // 文章详情
     ArticleDetail article = 1;
   }
 }
+
+// 查询Nearby文章 的数据结构。
 message ListNearbyArticles {
+  // 查询Nearby文章 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询Nearby文章 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -416,11 +464,15 @@ message ListNearbyArticles {
     repeated ArticleListItem rows = 2;
   }
 }
+
+// 查询Following文章 的数据结构。
 message ListFollowingArticles {
+  // 查询Following文章 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 查询Following文章 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -431,10 +483,12 @@ message ListFollowingArticles {
 
 // PageCollectedArticles 分页读取当前账号收藏的文章。
 message PageCollectedArticles {
+  // 分页查询Collected文章 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 分页查询Collected文章 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -445,10 +499,12 @@ message PageCollectedArticles {
 
 // PageWatchedArticles 分页读取当前账号关注的文章。
 message PageWatchedArticles {
+  // 分页查询Watched文章 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 分页查询Watched文章 的响应数据。
   message Resp {
     // 分页结果
     .common.api.app.common.v1.PageResp page = 1;
@@ -456,32 +512,45 @@ message PageWatchedArticles {
     repeated ArticleListItem rows = 2;
   }
 }
+
+// 分页查询文章浏览History 的数据结构。
 message PageArticleViewHistory {
+  // 分页查询文章浏览History 的请求参数。
   message Req {
     // 可选，分页参数
     .common.api.app.common.v1.PageReq page = 1;
   }
+  // 分页查询文章浏览History 的响应数据。
   message Resp {
+    // 结果列表。
     repeated ArticleViewHistoryItem rows = 1;
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 2;
   }
 }
 
 // CountCollectedArticles 统计当前账号收藏的文章数量。
 message CountCollectedArticles {
+  // 统计Collected文章 的请求参数。
   message Req {}
+  // 统计Collected文章 的响应数据。
   message Resp {
     // 当前收藏文章数量。
     int32 count = 1;
   }
 }
+
+// 文章浏览History物品 的数据结构。
 message ArticleViewHistoryItem {
   // 当前仍可展示的文章
   ArticleListItem article = 1;
   // 最近浏览时间
   google.protobuf.Timestamp viewed_at = 2;
 }
+
+// 点赞文章 的数据结构。
 message LikeArticle {
+  // 点赞文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -492,23 +561,31 @@ message LikeArticle {
       required: "active"
     };
   }
+  // 点赞文章 的响应数据。
   message Resp {
     // 是否已点赞
     bool liked = 1;
   }
 }
+
+// 感谢文章 的数据结构。
 message ThankArticle {
+  // 感谢文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 感谢文章 的响应数据。
   message Resp {
     // 是否已感谢
     bool thanked = 1;
   }
 }
+
+// 收藏文章 的数据结构。
 message CollectArticle {
+  // 收藏文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -519,12 +596,16 @@ message CollectArticle {
       required: "active"
     };
   }
+  // 收藏文章 的响应数据。
   message Resp {
     // 是否已收藏
     bool collected = 1;
   }
 }
+
+// 关注文章 的数据结构。
 message WatchArticle {
+  // 关注文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -535,17 +616,22 @@ message WatchArticle {
       required: "active"
     };
   }
+  // 关注文章 的响应数据。
   message Resp {
     // 是否已关注
     bool watched = 1;
   }
 }
+
+// 打赏文章 的数据结构。
 message RewardArticle {
+  // 打赏文章 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 打赏文章 的响应数据。
   message Resp {
     // 是否已完成打赏
     bool rewarded = 1;
@@ -554,6 +640,7 @@ message RewardArticle {
 
 // CreateAuthorArticlePin 创建当前账号文章的付费限时置顶。
 message CreateAuthorArticlePin {
+  // 创建作者文章置顶的请求参数。
   message Req {
     // 必填，文章 ID。
     int64 article_id = 1;
@@ -564,6 +651,7 @@ message CreateAuthorArticlePin {
       required: "duration"
     };
   }
+  // 创建作者文章置顶的响应数据。
   message Resp {
     // 确认后的当前置顶状态。
     ArticlePin pin = 1;
@@ -574,13 +662,17 @@ message CreateAuthorArticlePin {
 
 // CancelAuthorArticlePin 取消当前账号文章的个人置顶，不退款。
 message CancelAuthorArticlePin {
+  // 取消作者文章置顶的请求参数。
   message Req {
     // 必填，文章 ID。
     int64 article_id = 1;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 取消作者文章置顶的响应数据。
   message Resp {}
 }
+
+// 文章Viewer操作State 的数据结构。
 message ArticleViewerActionState {
   // 是否已点赞
   bool liked = 1;
@@ -593,6 +685,8 @@ message ArticleViewerActionState {
   // 是否已关注
   bool watched = 5;
 }
+
+// 文章后记 的数据结构。
 message ArticlePostscript {
   // 附言 ID
   int64 id = 1;
@@ -613,6 +707,8 @@ message ArticlePostscript {
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
 }
+
+// 账号资料 的数据结构。
 message AccountProfile {
   // 账号 ID
   int64 id = 1;
@@ -639,6 +735,8 @@ message AccountProfile {
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
 }
+
+// 文章查询物品 的数据结构。
 message ArticleListItem {
   // 文章 ID
   int64 id = 1;
@@ -707,6 +805,8 @@ message ArticleListItem {
   // 更新时间
   google.protobuf.Timestamp updated_at = 1001;
 }
+
+// 文章Detail 的数据结构。
 message ArticleDetail {
   // 文章 ID
   int64 id = 1;
@@ -803,6 +903,8 @@ message ArticlePin {
   // 个人置顶时长。
   google.protobuf.Duration duration = 4;
 }
+
+// 文章投票草稿 的数据结构。
 message ArticlePollDraft {
   // 投票选项
   repeated string options = 1;
@@ -811,6 +913,8 @@ message ArticlePollDraft {
   // 每人最多选择数
   int32 max_choices = 3;
 }
+
+// 文章投票 的数据结构。
 message ArticlePoll {
   // 截止时间
   google.protobuf.Timestamp ends_at = 1;
@@ -827,6 +931,8 @@ message ArticlePoll {
   // 所有选项累计票数
   int64 total_vote_count = 7;
 }
+
+// 文章投票Option 的数据结构。
 message ArticlePollOption {
   // 选项 ID
   int64 id = 1;
@@ -835,7 +941,10 @@ message ArticlePollOption {
   // 可见时的票数
   int32 vote_count = 3;
 }
+
+// 投票文章投票 的数据结构。
 message VoteArticlePoll {
+  // 投票文章投票 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -846,14 +955,19 @@ message VoteArticlePoll {
       required: "option_ids"
     };
   }
+  // 投票文章投票 的响应数据。
   message Resp {}
 }
+
+// 文章Lottery草稿 的数据结构。
 message ArticleLotteryDraft {
   // 奖项配置
   repeated ArticleLotteryPrizeDraft prizes = 1;
   // 开奖时间
   google.protobuf.Timestamp draw_at = 2;
 }
+
+// 文章LotteryPrize草稿 的数据结构。
 message ArticleLotteryPrizeDraft {
   // 奖项名称
   string name = 1;
@@ -862,6 +976,8 @@ message ArticleLotteryPrizeDraft {
   // 中奖名额
   int32 winner_limit = 3;
 }
+
+// 文章Lottery 的数据结构。
 message ArticleLottery {
   // 开奖时间
   google.protobuf.Timestamp draw_at = 1;
@@ -874,6 +990,8 @@ message ArticleLottery {
   // 奖项和中奖结果
   repeated ArticleLotteryPrize prizes = 5;
 }
+
+// 文章LotteryPrize 的数据结构。
 message ArticleLotteryPrize {
   // 奖项 ID
   int64 id = 1;
@@ -886,7 +1004,10 @@ message ArticleLotteryPrize {
   // 按抽取顺序的中奖账号资料
   repeated AccountProfile winner_users = 5;
 }
+
+// 报名文章Lottery 的数据结构。
 message EnterArticleLottery {
+  // 报名文章Lottery 的请求参数。
   message Req {
     // 必填，文章 ID
     int64 article_id = 1;
@@ -894,8 +1015,11 @@ message EnterArticleLottery {
     bool entered = 2;
     option (gnostic.openapi.v3.schema) = {required: "article_id"};
   }
+  // 报名文章Lottery 的响应数据。
   message Resp {}
 }
+
+// 文章标签 的数据结构。
 message ArticleTag {
   // 标签 ID
   int64 id = 1;
@@ -908,6 +1032,8 @@ message ArticleTag {
   // 所属领域 ID
   optional int64 domain_id = 5;
 }
+
+// 文章领域 的数据结构。
 message ArticleDomain {
   // 领域 ID
   int64 id = 1;

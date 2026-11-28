@@ -20,35 +20,50 @@ service CharacterService {
   // 服务方法。
   rpc PingCharacter(PingCharacter.Req) returns (PingCharacter.Resp) {}
 }
+
+// 创建角色 的数据结构。
 message CreateCharacter {
+  // 创建角色 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
     // 角色名称
     string name = 2;
   }
+
+  // 创建角色 的响应数据。
   message Resp {
     // 角色
     Character row = 1;
   }
 }
+
+// 获取角色 的数据结构。
 message GetCharacter {
+  // 获取角色 的请求参数。
   message Req {
     // 用户 ID
     int64 user_id = 1;
     // 角色 ID
     int64 character_id = 2;
   }
+
+  // 获取角色 的响应数据。
   message Resp {
     // 角色列表
     repeated Character rows = 1;
   }
 }
+
+// Online角色 的数据结构。
 message OnlineCharacter {
+  // Online角色 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 2;
   }
+
+  // Online角色 的响应数据。
   message Resp {
     // 角色在线会话 ID
     string session_id = 1;
@@ -56,7 +71,10 @@ message OnlineCharacter {
     int64 expires_in_seconds = 2;
   }
 }
+
+// Offline角色 的数据结构。
 message OfflineCharacter {
+  // Offline角色 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -65,20 +83,29 @@ message OfflineCharacter {
     // 是否心跳超时下线
     bool timeout = 3;
   }
+
+  // Offline角色 的响应数据。
   message Resp {}
 }
+
+// Ping角色 的数据结构。
 message PingCharacter {
+  // Ping角色 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
     // 角色在线会话 ID
     string session_id = 2;
   }
+
+  // Ping角色 的响应数据。
   message Resp {
     // 剩余有效秒数
     int64 expires_in_seconds = 1;
   }
 }
+
+// 角色 的数据结构。
 message Character {
   // 角色 ID
   int64 id = 1;

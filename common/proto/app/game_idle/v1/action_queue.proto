@@ -19,17 +19,25 @@ service ActionQueueService {
   // 服务方法。
   rpc ClearActionQueue(ClearActionQueue.Req) returns (ClearActionQueue.Resp) {}
 }
+
+// 查询操作Queue 的数据结构。
 message ListActionQueue {
+  // 查询操作Queue 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
+
+  // 查询操作Queue 的响应数据。
   message Resp {
     // 行动队列
     ActionQueue queue = 1;
   }
 }
+
+// 新增操作 的数据结构。
 message AddAction {
+  // 新增操作 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -40,9 +48,14 @@ message AddAction {
     // 插入位置，从 0 开始；空值表示追加到队尾
     optional int32 position = 4;
   }
+
+  // 新增操作 的响应数据。
   message Resp {}
 }
+
+// Move操作 的数据结构。
 message MoveAction {
+  // Move操作 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
@@ -51,30 +64,46 @@ message MoveAction {
     // 目标位置，从 0 开始
     int32 target_position = 3;
   }
+
+  // Move操作 的响应数据。
   message Resp {}
 }
+
+// 移除操作 的数据结构。
 message RemoveAction {
+  // 移除操作 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
     // 移除位置，从 0 开始
     int32 position = 2;
   }
+
+  // 移除操作 的响应数据。
   message Resp {}
 }
+
+// 清空操作Queue 的数据结构。
 message ClearActionQueue {
+  // 清空操作Queue 的请求参数。
   message Req {
     // 角色 ID
     int64 character_id = 1;
   }
+
+  // 清空操作Queue 的响应数据。
   message Resp {}
 }
+
+// 操作Queue 的数据结构。
 message ActionQueue {
   // 角色 ID
   int64 character_id = 1;
   // 有序行动列表
   repeated ActionQueueItem items = 2;
 }
+
+// 操作Queue物品 的数据结构。
 message ActionQueueItem {
   // 行动编码
   string action_id = 1;

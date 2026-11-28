@@ -18,49 +18,87 @@ service NotifyStationMessageService {
   // 查询账号未读站内信数量。
   rpc CountUnreadStationMessages(CountUnreadStationMessages.Req) returns (CountUnreadStationMessages.Resp) {}
 }
+
+// 查询StationMessages 的数据结构。
 message ListStationMessages {
+  // 查询StationMessages 的请求参数。
   message Req {
+    // 查询StationMessages 操作使用的 通知Station消息查询Params 数据。
     message NotificationStationMessageQueryParams {
+      // 编号列表。
       repeated int64 ids = 1;
+      // 通知类型。
       optional .common.api.app.notify.enum.v1.NotificationType notification_type = 2;
+      // 未读数量。
       optional bool unread = 3;
     }
+    // 用户账号编号。
     int64 user_id = 1;
+    // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
+    // 查询条件。
     NotificationStationMessageQueryParams query = 3;
   }
+  // 查询StationMessages 的响应数据。
   message Resp {
+    // 查询StationMessages 操作使用的 通知Station消息 数据。
     message NotificationStationMessage {
+      // 创建时间。
       google.protobuf.Timestamp created_at = 1000;
+      // 更新时间。
       google.protobuf.Timestamp updated_at = 1001;
+      // 唯一编号。
       int64 id = 1;
+      // event_id。
       string event_id = 2;
+      // 通知类型。
       .common.api.app.notify.enum.v1.NotificationType notification_type = 3;
+      // 接收者账号编号。
       int64 receiver_id = 4;
+      // 标题。
       string title = 5;
+      // 内容。
       string content = 6;
+      // 状态。
       .common.api.app.notify.enum.v1.NotificationChannelStatus status = 7;
+      // 阅读时间。
       optional google.protobuf.Timestamp read_at = 8;
     }
+    // 分页参数。
     .common.api.app.common.v1.PageResp page = 1;
+    // 结果列表。
     repeated NotificationStationMessage rows = 2;
   }
 }
+
+// Mark已读Station消息 的数据结构。
 message MarkReadStationMessage {
+  // Mark已读Station消息 的请求参数。
   message Req {
+    // 用户账号编号。
     int64 user_id = 1;
+    // 编号列表。
     repeated int64 ids = 2;
+    // created_time_range。
     .common.api.app.common.v1.TimeRange created_time_range = 3;
   }
+  // Mark已读Station消息 的响应数据。
   message Resp {
+    // 数量。
     int32 count = 1;
   }
 }
+
+// 统计UnreadStationMessages 的数据结构。
 message CountUnreadStationMessages {
+  // 统计UnreadStationMessages 的请求参数。
   message Req {
+    // 用户账号编号。
     int64 user_id = 1;
   }
+  // 统计UnreadStationMessages 的响应数据。
   message Resp {
+    // 数量。
     int64 count = 1;
   }
 }

@@ -9,12 +9,19 @@ service NotifyTemplateService {
   // 渲染预览通知模板。
   rpc PreviewNotificationTemplate(PreviewNotificationTemplate.Req) returns (PreviewNotificationTemplate.Resp) {}
 }
+
+// Preview通知模板 的数据结构。
 message PreviewNotificationTemplate {
+  // Preview通知模板 的请求参数。
   message Req {
+    // template。
     string template = 1;
+    // template_data_json。
     string template_data_json = 2;
   }
+  // Preview通知模板 的响应数据。
   message Resp {
+    // rendered。
     string rendered = 1;
   }
 }

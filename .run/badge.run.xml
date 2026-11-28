@@ -17,6 +17,7 @@
     <package value="badge" />
     <directory value="$PROJECT_DIR$/app/badge/cmd" />
     <filePath value="$PROJECT_DIR$/app/badge/cmd/main.go" />
+    <output_directory value="$PROJECT_DIR$/app/badge" />
     <method v="2" />
   </configuration>
 </component>

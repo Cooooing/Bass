@@ -2,6 +2,7 @@
   <configuration default="false" name="bff_game_idle" type="GoApplicationRunConfiguration" factoryName="Go Application" folderName="bff">
     <module name="bff_game_idle" />
     <working_directory value="$PROJECT_DIR$/app/bff_game_idle" />
+    <output_directory value="$PROJECT_DIR$/app/bff_game_idle" />
     <EXTENSION ID="net.ashald.envfile">
       <option name="IS_ENABLED" value="true" />
       <option name="IS_SUBST" value="false" />

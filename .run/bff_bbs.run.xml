@@ -17,6 +17,7 @@
     <package value="bff_bbs" />
     <directory value="$PROJECT_DIR$/app/bff_bbs/cmd" />
     <filePath value="$PROJECT_DIR$/app/bff_bbs/cmd/main.go" />
+    <output_directory value="$PROJECT_DIR$/app/bff_bbs" />
     <method v="2" />
   </configuration>
 </component>

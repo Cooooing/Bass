@@ -179,6 +179,17 @@ type RewardArticleReq struct {
 	ArticleID int64
 }
 
+type AuthorArticlePinReq struct {
+	UserID    int64
+	ArticleID int64
+	Duration  time.Duration
+}
+
+type AuthorArticlePinResp struct {
+	Pin        *model.ArticlePin
+	PointsCost int64
+}
+
 type ContentArticleClient interface {
 	CreateDraftArticle(ctx context.Context, req *CreateDraftArticleReq) (int64, error)
 	UpdateDraftArticle(ctx context.Context, req *UpdateDraftArticleReq) (int64, error)
@@ -203,4 +214,6 @@ type ContentArticleClient interface {
 	CountCollectedArticles(ctx context.Context, userID int64) (int32, error)
 	WatchArticle(ctx context.Context, req *WatchArticleReq) (bool, error)
 	RewardArticle(ctx context.Context, req *RewardArticleReq) (bool, error)
+	CreateAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) (*AuthorArticlePinResp, error)
+	CancelAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) error
 }

@@ -122,6 +122,14 @@ type ArticleListItem struct {
 	EditedAt          *time.Time
 	Tags              []*ArticleTag
 	Domains           []*ArticleDomain
+	Pin               *ArticlePin
+}
+
+type ArticlePin struct {
+	IsPinned bool
+	Rank     int32
+	PinnedAt *time.Time
+	Duration *time.Duration
 }
 
 type ArticleDetail struct {
@@ -166,4 +174,5 @@ type ArticleDetail struct {
 	AcceptedCommentID   *int64
 	Poll                *ArticlePoll
 	Lottery             *ArticleLottery
+	Pin                 *ArticlePin
 }

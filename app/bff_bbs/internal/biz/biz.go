@@ -15,6 +15,7 @@ var BizProviderSet = wire.NewSet(
 	usecase.NewRelationUsecase,
 	usecase.NewOtpUsecase,
 	usecase.NewLivenessUsecase,
+	usecase.NewSystemConfigurationUsecase,
 	usecase.NewContentArticleUsecase,
 	usecase.NewContentPostscriptUsecase,
 	usecase.NewContentCommentUsecase,

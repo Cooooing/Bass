@@ -14,6 +14,7 @@ import (
 
 	"bff_bbs/internal/biz/repo"
 
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/88250/lute/ast"
@@ -26,6 +27,10 @@ var _ repo.ContentArticleClient = (*ContentArticleClient)(nil)
 type ContentArticleClient struct {
 	accountProfileLoader
 	contentClient *rpc.ContentClient
+}
+
+func contentAuthorAccess(userID int64) *contentv1.ContentAccess {
+	return &contentv1.ContentAccess{Scope: contentv1enum.ContentAccessScope_CONTENT_ACCESS_SCOPE_AUTHOR, ActorUserId: new(userID)}
 }
 
 func NewContentArticleClient(
@@ -616,6 +621,19 @@ func (r *ContentArticleClient) RewardArticle(ctx context.Context, req *repo.Rewa
 	return reply.GetRewarded(), nil
 }
 
+func (r *ContentArticleClient) CreateAuthorArticlePin(ctx context.Context, req *repo.AuthorArticlePinReq) (*repo.AuthorArticlePinResp, error) {
+	response, err := r.contentClient.ArticlePin.CreateAuthorArticlePin(ctx, &contentv1.CreateAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: contentAuthorAccess(req.UserID), Duration: durationpb.New(req.Duration)})
+	if err != nil {
+		return nil, err
+	}
+	return &repo.AuthorArticlePinResp{Pin: r.articlePin(response.GetPin()), PointsCost: response.GetPointsCost()}, nil
+}
+
+func (r *ContentArticleClient) CancelAuthorArticlePin(ctx context.Context, req *repo.AuthorArticlePinReq) error {
+	_, err := r.contentClient.ArticlePin.CancelAuthorArticlePin(ctx, &contentv1.CancelAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: contentAuthorAccess(req.UserID)})
+	return err
+}
+
 func (r *ContentArticleClient) loadArticleFacts(ctx context.Context, articleIDs []int64, userID int64, excludedUserIDs []int64) (map[int64]*contentv1.MapArticleLastComments_Resp_Comment, map[int64]*model.ArticleViewerActionState, map[int64][]*model.ArticleTag, map[int64][]*model.ArticleDomain, error) {
 	if len(articleIDs) == 0 {
 		return map[int64]*contentv1.MapArticleLastComments_Resp_Comment{}, map[int64]*model.ArticleViewerActionState{}, map[int64][]*model.ArticleTag{}, map[int64][]*model.ArticleDomain{}, nil
@@ -749,6 +767,7 @@ func (r *ContentArticleClient) articleListItem(item *contentv1.Article, profiles
 		ViewerActionState: state,
 		Tags:              tags,
 		Domains:           domains,
+		Pin:               r.articlePin(item.GetPin()),
 		CreatedAt:         new(item.GetCreatedAt().AsTime()),
 		UpdatedAt:         new(item.GetUpdatedAt().AsTime()),
 	}
@@ -816,6 +835,7 @@ func (r *ContentArticleClient) articleDetail(item *contentv1.Article, profiles m
 		AcceptedCommentID:   item.AcceptedCommentId,
 		Poll:                r.articlePoll(item.GetPoll()),
 		Lottery:             r.articleLottery(item.GetLottery()),
+		Pin:                 r.articlePin(item.GetPin()),
 		CreatedAt:           new(item.GetCreatedAt().AsTime()),
 		UpdatedAt:           new(item.GetUpdatedAt().AsTime()),
 	}
@@ -840,6 +860,20 @@ func (r *ContentArticleClient) articleDetail(item *contentv1.Article, profiles m
 		}
 	}
 	return out
+}
+
+func (*ContentArticleClient) articlePin(item *contentv1.ArticlePin) *model.ArticlePin {
+	if item == nil || !item.GetIsPinned() {
+		return &model.ArticlePin{}
+	}
+	pin := &model.ArticlePin{IsPinned: true, Rank: item.GetRank()}
+	if item.GetPinnedAt() != nil {
+		pin.PinnedAt = new(item.GetPinnedAt().AsTime())
+	}
+	if item.GetDuration() != nil {
+		pin.Duration = new(item.GetDuration().AsDuration())
+	}
+	return pin
 }
 
 func (*ContentArticleClient) articlePoll(row *contentv1.ArticlePoll) *model.ArticlePoll {

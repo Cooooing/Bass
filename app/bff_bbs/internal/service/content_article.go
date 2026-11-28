@@ -19,6 +19,7 @@ import (
 
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/go-kratos/kratos/v3/transport/http"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -373,6 +374,30 @@ func (s *ContentArticleService) RewardArticle(ctx context.Context, req *bbsconte
 	return &bbscontentv1.RewardArticle_Resp{Rewarded: rewarded}, err
 }
 
+func (s *ContentArticleService) CreateAuthorArticlePin(ctx context.Context, req *bbscontentv1.CreateAuthorArticlePin_Req) (*bbscontentv1.CreateAuthorArticlePin_Resp, error) {
+	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
+	if !ok || user == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
+	}
+	if req.GetDuration() == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	result, err := s.contentArticleUsecase.CreateAuthorArticlePin(ctx, &usecase.AuthorArticlePinReq{UserID: user.ID, ArticleID: req.GetArticleId(), Duration: req.GetDuration().AsDuration()})
+	if err != nil {
+		return nil, err
+	}
+	return &bbscontentv1.CreateAuthorArticlePin_Resp{Pin: s.articlePin(result.Pin), PointsCost: result.PointsCost}, nil
+}
+
+func (s *ContentArticleService) CancelAuthorArticlePin(ctx context.Context, req *bbscontentv1.CancelAuthorArticlePin_Req) (*bbscontentv1.CancelAuthorArticlePin_Resp, error) {
+	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
+	if !ok || user == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
+	}
+	err := s.contentArticleUsecase.CancelAuthorArticlePin(ctx, &usecase.AuthorArticlePinReq{UserID: user.ID, ArticleID: req.GetArticleId()})
+	return &bbscontentv1.CancelAuthorArticlePin_Resp{}, err
+}
+
 func (s *ContentArticleService) articleListItem(row *model.ArticleListItem) *bbscontentv1.ArticleListItem {
 	if row == nil {
 		return nil
@@ -385,7 +410,7 @@ func (s *ContentArticleService) articleListItem(row *model.ArticleListItem) *bbs
 	for _, item := range row.Domains {
 		domains = append(domains, &bbscontentv1.ArticleDomain{Id: item.ID, Code: item.Code, Name: item.Name, Icon: item.Icon, Url: item.URL})
 	}
-	out := &bbscontentv1.ArticleListItem{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
+	out := &bbscontentv1.ArticleListItem{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
 	if row.LastReplyAt != nil {
 		out.LastReplyAt = timestamppb.New(*row.LastReplyAt)
 	}
@@ -420,7 +445,7 @@ func (s *ContentArticleService) articleDetail(row *model.ArticleDetail) *bbscont
 	for _, item := range row.Domains {
 		domains = append(domains, &bbscontentv1.ArticleDomain{Id: item.ID, Code: item.Code, Name: item.Name, Icon: item.Icon, Url: item.URL})
 	}
-	out := &bbscontentv1.ArticleDetail{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, RewardContent: row.RewardContent, RewardContentRender: row.RewardContentRender, RewardPoints: row.RewardPoints, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), Postscripts: postscripts, AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, City: row.City, AcceptedCommentId: row.AcceptedCommentID, Poll: s.articlePoll(row.Poll), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
+	out := &bbscontentv1.ArticleDetail{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, RewardContent: row.RewardContent, RewardContentRender: row.RewardContentRender, RewardPoints: row.RewardPoints, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), Postscripts: postscripts, AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, City: row.City, AcceptedCommentId: row.AcceptedCommentID, Poll: s.articlePoll(row.Poll), Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
 	out.Lottery = s.articleLottery(row.Lottery)
 	if row.LastReplyAt != nil {
 		out.LastReplyAt = timestamppb.New(*row.LastReplyAt)
@@ -504,6 +529,19 @@ func (s *ContentArticleService) articleViewerActionState(row *model.ArticleViewe
 		return nil
 	}
 	return &bbscontentv1.ArticleViewerActionState{Liked: row.Liked, Thanked: row.Thanked, Collected: row.Collected, Rewarded: row.Rewarded, Watched: row.Watched}
+}
+func (*ContentArticleService) articlePin(row *model.ArticlePin) *bbscontentv1.ArticlePin {
+	if row == nil {
+		return &bbscontentv1.ArticlePin{}
+	}
+	pin := &bbscontentv1.ArticlePin{IsPinned: row.IsPinned, Rank: row.Rank}
+	if row.PinnedAt != nil {
+		pin.PinnedAt = timestamppb.New(*row.PinnedAt)
+	}
+	if row.Duration != nil {
+		pin.Duration = durationpb.New(*row.Duration)
+	}
+	return pin
 }
 func (s *ContentArticleService) articlePostscript(row *model.ArticlePostscript) *bbscontentv1.ArticlePostscript {
 	if row == nil {

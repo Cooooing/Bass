@@ -43,6 +43,7 @@ var ModuleProviderSet = wire.NewSet(
 	NewRelationClient,
 	NewOtpClient,
 	NewLivenessClient,
+	NewSystemConfigurationClient,
 	NewContentArticleClient,
 	NewArticleSearchRateLimitCache,
 	NewContentPostscriptClient,

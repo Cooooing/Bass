@@ -604,6 +604,26 @@ type RewardArticleReq struct {
 	ArticleID int64
 }
 
+type AuthorArticlePinReq struct {
+	UserID    int64
+	ArticleID int64
+	Duration  time.Duration
+}
+
+func (u *ContentArticleUsecase) CreateAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) (*repo.AuthorArticlePinResp, error) {
+	if req == nil || req.UserID <= 0 || req.ArticleID <= 0 || req.Duration <= 0 {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
+	}
+	return u.contentArticleClient.CreateAuthorArticlePin(ctx, &repo.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID, Duration: req.Duration})
+}
+
+func (u *ContentArticleUsecase) CancelAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) error {
+	if req == nil || req.UserID <= 0 || req.ArticleID <= 0 {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
+	}
+	return u.contentArticleClient.CancelAuthorArticlePin(ctx, &repo.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID})
+}
+
 func (u *ContentArticleUsecase) LikeArticle(ctx context.Context, req *LikeArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err

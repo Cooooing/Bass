@@ -71,9 +71,10 @@ func (u *ArticleSearchUsecase) SearchPublic(
 		return nil, err
 	}
 	search, err := u.articleSearchRepo.SearchPublic(ctx, &repo.SearchPublicArticlesReq{
-		Query:  query,
-		Cursor: cursor,
-		Size:   u.pageSize(req.Size),
+		Query:             query,
+		Cursor:            cursor,
+		Size:              u.pageSize(req.Size),
+		ExcludedAuthorIDs: req.ExcludedAuthorIDs,
 	})
 	if err != nil {
 		return nil, err
@@ -87,10 +88,9 @@ func (u *ArticleSearchUsecase) SearchPublic(
 	published := enum.ArticlePublishStatusPublished
 	public := enum.ArticleVisibilityPublic
 	articles, err := u.articleRepo.Map(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
-		ArticleIDs:        articleIDs,
-		ExcludedAuthorIDs: req.ExcludedAuthorIDs,
-		PublishStatus:     &published,
-		Visibility:        &public,
+		ArticleIDs:    articleIDs,
+		PublishStatus: &published,
+		Visibility:    &public,
 		Restrictions: []enum.ContentRestriction{
 			enum.ContentRestrictionNone,
 			enum.ContentRestrictionLocked,
@@ -121,6 +121,7 @@ func (u *ArticleSearchUsecase) SearchPublic(
 }
 
 type ArticleSearchCursorPayload struct {
+	SortVersion        int       `json:"sort_version"`
 	QueryHash          string    `json:"query_hash"`
 	ExcludedAuthorHash string    `json:"excluded_author_hash"`
 	Rank               int       `json:"rank"`
@@ -153,6 +154,7 @@ func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, exclude
 	}
 	var cursor ArticleSearchCursorPayload
 	if err = json.Unmarshal(encoded, &cursor); err != nil ||
+		cursor.SortVersion != 3 ||
 		cursor.QueryHash != u.queryHash(query) ||
 		cursor.ExcludedAuthorHash != u.excludedAuthorHash(excludedAuthorIDs) ||
 		cursor.Rank < 0 || cursor.Rank > 2 || cursor.ArticleID <= 0 || cursor.PublishedAt.IsZero() {
@@ -170,6 +172,7 @@ func (u *ArticleSearchUsecase) encodeCursor(query string, excludedAuthorIDs []in
 		return nil
 	}
 	encoded, err := json.Marshal(ArticleSearchCursorPayload{
+		SortVersion:        3,
 		QueryHash:          u.queryHash(query),
 		ExcludedAuthorHash: u.excludedAuthorHash(excludedAuthorIDs),
 		Rank:               cursor.Rank,

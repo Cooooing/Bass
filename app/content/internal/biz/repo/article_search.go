@@ -12,9 +12,10 @@ type ArticleSearchRepo interface {
 }
 
 type SearchPublicArticlesReq struct {
-	Query  string
-	Cursor *ArticleSearchCursor
-	Size   int
+	Query             string
+	Cursor            *ArticleSearchCursor
+	Size              int
+	ExcludedAuthorIDs []int64
 }
 
 type SearchPublicArticlesResp struct {

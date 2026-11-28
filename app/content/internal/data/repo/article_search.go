@@ -2,14 +2,13 @@ package repo
 
 import (
 	"context"
-	"strings"
-	"time"
 
 	utilent "common/pkg/util/ent"
 
 	bizrepo "content/internal/biz/repo"
 	"content/internal/data/gen"
 	articleent "content/internal/data/gen/article"
+	"content/internal/data/gen/predicate"
 	"content/internal/enum"
 
 	"entgo.io/ent/dialect/sql"
@@ -17,9 +16,8 @@ import (
 
 var _ bizrepo.ArticleSearchRepo = (*PostgresArticleSearchRepo)(nil)
 
-// PostgresArticleSearchRepo implements literal public article search with
-// PostgreSQL ILIKE predicates. The deployed pg_trgm GIN indexes accelerate
-// these predicates without changing the domain-facing search contract.
+// PostgresArticleSearchRepo 使用 PostgreSQL ILIKE 实现公开文章字面量搜索；
+// 已部署的 pg_trgm GIN 索引加速查询，不改变领域搜索契约。
 type PostgresArticleSearchRepo struct {
 	db *gen.Client
 }
@@ -32,6 +30,34 @@ func (r *PostgresArticleSearchRepo) SearchPublic(
 	ctx context.Context,
 	req *bizrepo.SearchPublicArticlesReq,
 ) (*bizrepo.SearchPublicArticlesResp, error) {
+	result := &bizrepo.SearchPublicArticlesResp{Rows: make([]*bizrepo.ArticleSearchRow, 0, req.Size+1)}
+	// TODO: 当前为避免拼接 SQL 相关性排序而按匹配等级分批查询；待检索模型支持该排序后收敛为单次查询。
+	for rank := range 3 {
+		if req.Cursor != nil && rank < req.Cursor.Rank {
+			continue
+		}
+		cursor := r.cursorForRank(req.Cursor, rank)
+		rows, hasMore, err := r.searchRank(ctx, req, rank, cursor, req.Size+1-len(result.Rows))
+		if err != nil {
+			return nil, err
+		}
+		result.Rows = append(result.Rows, rows...)
+		if hasMore || len(result.Rows) > req.Size {
+			result.HasMore = true
+			result.Rows = result.Rows[:req.Size]
+			return result, nil
+		}
+	}
+	return result, nil
+}
+
+func (r *PostgresArticleSearchRepo) searchRank(
+	ctx context.Context,
+	req *bizrepo.SearchPublicArticlesReq,
+	rank int,
+	cursor *bizrepo.ArticleSearchCursor,
+	limit int,
+) ([]*bizrepo.ArticleSearchRow, bool, error) {
 	query := r.client(ctx).Article.Query().Where(
 		articleent.DeletedAtIsNil(),
 		articleent.PublishStatusEQ(articleent.PublishStatus(enum.ArticlePublishStatusPublished)),
@@ -40,39 +66,35 @@ func (r *PostgresArticleSearchRepo) SearchPublic(
 			articleent.Restriction(enum.ContentRestrictionNone),
 			articleent.Restriction(enum.ContentRestrictionLocked),
 		),
+		articleent.PublishedAtNotNil(),
+		r.rankPredicate(req.Query, rank),
+	).Order(
+		articleent.ByPublishedAt(sql.OrderDesc()),
+		articleent.ByID(sql.OrderDesc()),
 	)
-
-	pattern := "%" + r.escapeLike(req.Query) + "%"
-	query = query.Where(r.matchesLiteral(pattern))
-	if req.Cursor != nil {
-		query = query.Where(r.afterCursor(req.Query, pattern, req.Cursor))
+	if len(req.ExcludedAuthorIDs) > 0 {
+		query = query.Where(articleent.CreatedByNotIn(req.ExcludedAuthorIDs...))
 	}
-	query.Modify(r.orderByRelevance(req.Query, pattern))
-
-	limit := req.Size + 1
-	rows, err := query.Limit(limit).All(ctx)
+	if cursor != nil {
+		query = query.Where(r.afterCursor(cursor))
+	}
+	articles, err := query.Limit(limit + 1).All(ctx)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	result := &bizrepo.SearchPublicArticlesResp{HasMore: len(rows) > req.Size}
-	if result.HasMore {
-		rows = rows[:req.Size]
+	hasMore := len(articles) > limit
+	if hasMore {
+		articles = articles[:limit]
 	}
-	result.Rows = make([]*bizrepo.ArticleSearchRow, 0, len(rows))
-	for _, row := range rows {
-		var publishedAt time.Time
-		if row.PublishedAt != nil {
-			publishedAt = *row.PublishedAt
-		} else if row.CreatedAt != nil {
-			publishedAt = *row.CreatedAt
-		}
-		result.Rows = append(result.Rows, &bizrepo.ArticleSearchRow{
-			ArticleID:   row.ID,
-			Rank:        r.rank(row.Title, req.Query),
-			PublishedAt: publishedAt,
+	rows := make([]*bizrepo.ArticleSearchRow, 0, len(articles))
+	for _, article := range articles {
+		rows = append(rows, &bizrepo.ArticleSearchRow{
+			ArticleID:   article.ID,
+			Rank:        rank,
+			PublishedAt: *article.PublishedAt,
 		})
 	}
-	return result, nil
+	return rows, hasMore, nil
 }
 
 func (r *PostgresArticleSearchRepo) client(ctx context.Context) *gen.Client {
@@ -82,80 +104,31 @@ func (r *PostgresArticleSearchRepo) client(ctx context.Context) *gen.Client {
 	return r.db
 }
 
-func (*PostgresArticleSearchRepo) escapeLike(value string) string {
-	value = strings.ReplaceAll(value, `\`, `\\`)
-	value = strings.ReplaceAll(value, "%", `\%`)
-	return strings.ReplaceAll(value, "_", `\_`)
+func (*PostgresArticleSearchRepo) cursorForRank(cursor *bizrepo.ArticleSearchCursor, rank int) *bizrepo.ArticleSearchCursor {
+	if cursor == nil || cursor.Rank != rank {
+		return nil
+	}
+	return cursor
 }
 
-func (*PostgresArticleSearchRepo) matchesLiteral(pattern string) func(*sql.Selector) {
-	return func(selector *sql.Selector) {
-		selector.Where(sql.P(func(builder *sql.Builder) {
-			builder.Wrap(func(builder *sql.Builder) {
-				builder.Ident(articleent.FieldTitle).
-					WriteString(" ILIKE ").
-					Arg(pattern).
-					WriteString(" ESCAPE '\\'")
-				builder.WriteString(" OR ")
-				builder.Ident(articleent.FieldContent).
-					WriteString(" ILIKE ").
-					Arg(pattern).
-					WriteString(" ESCAPE '\\'")
-			})
-		}))
+func (*PostgresArticleSearchRepo) rankPredicate(query string, rank int) predicate.Article {
+	titleContains := articleent.TitleContainsFold(query)
+	switch rank {
+	case 0:
+		return articleent.TitleEQ(query)
+	case 1:
+		return articleent.And(titleContains, articleent.Not(articleent.TitleEQ(query)))
+	default:
+		return articleent.And(articleent.ContentContainsFold(query), articleent.Not(titleContains))
 	}
 }
 
-func (r *PostgresArticleSearchRepo) afterCursor(
-	query string,
-	pattern string,
-	cursor *bizrepo.ArticleSearchCursor,
-) func(*sql.Selector) {
-	return func(selector *sql.Selector) {
-		selector.Where(sql.P(func(builder *sql.Builder) {
-			builder.WriteByte('(')
-			r.writeRank(builder, query, pattern)
-			builder.WriteString(" > ").Arg(cursor.Rank)
-			builder.WriteString(" OR (")
-			r.writeRank(builder, query, pattern)
-			builder.WriteString(" = ").Arg(cursor.Rank)
-			builder.WriteString(" AND (")
-			builder.Ident(articleent.FieldPublishedAt).WriteString(" < ").Arg(cursor.PublishedAt)
-			builder.WriteString(" OR (")
-			builder.Ident(articleent.FieldPublishedAt).WriteString(" = ").Arg(cursor.PublishedAt)
-			builder.WriteString(" AND ").Ident(articleent.FieldID).WriteString(" < ").Arg(cursor.ArticleID)
-			builder.WriteString(")")
-			builder.WriteString("))")
-			builder.WriteString(")")
-		}))
-	}
-}
-
-func (r *PostgresArticleSearchRepo) orderByRelevance(query string, pattern string) func(*sql.Selector) {
-	return func(selector *sql.Selector) {
-		selector.OrderExpr(sql.ExprFunc(func(builder *sql.Builder) {
-			r.writeRank(builder, query, pattern)
-			builder.WriteString(" ASC")
-			builder.WriteString(", ").Ident(articleent.FieldPublishedAt).WriteString(" DESC")
-			builder.WriteString(", ").Ident(articleent.FieldID).WriteString(" DESC")
-		}))
-	}
-}
-
-func (*PostgresArticleSearchRepo) writeRank(builder *sql.Builder, query string, pattern string) {
-	builder.WriteString("CASE WHEN ")
-	builder.Ident(articleent.FieldTitle).WriteString(" = ").Arg(query)
-	builder.WriteString(" THEN 0 WHEN ")
-	builder.Ident(articleent.FieldTitle).WriteString(" ILIKE ").Arg(pattern).WriteString(" ESCAPE '\\'")
-	builder.WriteString(" THEN 1 ELSE 2 END")
-}
-
-func (*PostgresArticleSearchRepo) rank(title string, query string) int {
-	if title == query {
-		return 0
-	}
-	if strings.Contains(strings.ToLower(title), strings.ToLower(query)) {
-		return 1
-	}
-	return 2
+func (*PostgresArticleSearchRepo) afterCursor(cursor *bizrepo.ArticleSearchCursor) predicate.Article {
+	return articleent.Or(
+		articleent.PublishedAtLT(cursor.PublishedAt),
+		articleent.And(
+			articleent.PublishedAtEQ(cursor.PublishedAt),
+			articleent.IDLT(cursor.ArticleID),
+		),
+	)
 }

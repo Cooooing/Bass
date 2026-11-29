@@ -8,7 +8,8 @@ networks:
 
 services:
   tempo:
-    image: grafana/tempo:2.8.1
+    # 原镜像：grafana/tempo:2.8.1
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/tempo:2.8.1
     restart: on-failure:3
     command: [ "-config.file=/etc/tempo/tempo.yaml" ]
     volumes:
@@ -24,7 +25,8 @@ services:
     mem_limit: 256m
 
   prometheus:
-    image: prom/prometheus:v3.4.1
+    # 原镜像：prom/prometheus:v3.4.1
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/prometheus:v3.4.1
     restart: on-failure:3
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
@@ -44,14 +46,16 @@ services:
     mem_limit: 512m
 
   blackbox-exporter:
-    image: prom/blackbox-exporter:v0.27.0
+    # 原镜像：prom/blackbox-exporter:v0.27.0
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/blackbox-exporter:v0.27.0
     restart: on-failure:3
     networks:
       - bass
     mem_limit: 32m
 
   loki:
-    image: grafana/loki:3.4.2
+    # 原镜像：grafana/loki:3.4.2
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/loki:3.4.2
     restart: on-failure:3
     command: [ "-config.file=/etc/loki/loki.yaml" ]
     volumes:
@@ -67,7 +71,8 @@ services:
     mem_limit: 256m
 
   alloy:
-    image: grafana/alloy:v1.9.2
+    # 原镜像：grafana/alloy:v1.9.2
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/alloy:v1.9.2
     restart: on-failure:3
     command: [ "run", "--server.http.listen-addr=0.0.0.0:12345", "/etc/alloy/config.alloy" ]
     depends_on:
@@ -81,7 +86,8 @@ services:
     mem_limit: 128m
 
   grafana:
-    image: grafana/grafana:11.6.0
+    # 原镜像：grafana/grafana:11.6.0
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/grafana:11.6.0
     restart: on-failure:3
     depends_on:
       prometheus:

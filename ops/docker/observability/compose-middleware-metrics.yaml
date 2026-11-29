@@ -10,7 +10,8 @@ networks:
 
 services:
   postgres-exporter:
-    image: prometheuscommunity/postgres-exporter:v0.17.1
+    # 原镜像：prometheuscommunity/postgres-exporter:v0.17.1
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/postgres-exporter:v0.17.1
     restart: on-failure:3
     environment:
       DATA_SOURCE_URI: postgres:5432/${POSTGRES_DB}?sslmode=disable
@@ -21,7 +22,8 @@ services:
     mem_limit: 64m
 
   redis-exporter:
-    image: oliver006/redis_exporter:v1.74.0
+    # 原镜像：oliver006/redis_exporter:v1.74.0
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/redis_exporter:v1.74.0
     restart: on-failure:3
     environment:
       REDIS_ADDR: redis://redis:6379
@@ -31,7 +33,8 @@ services:
     mem_limit: 64m
 
   nats-exporter:
-    image: natsio/prometheus-nats-exporter:0.16.0
+    # 原镜像：natsio/prometheus-nats-exporter:0.16.0
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/prometheus-nats-exporter:0.16.0
     restart: on-failure:3
     command:
       - -varz
@@ -44,7 +47,8 @@ services:
     mem_limit: 32m
 
   consul-exporter:
-    image: prom/consul-exporter:v0.13.0
+    # 原镜像：prom/consul-exporter:v0.13.0
+    image: registry.cn-hangzhou.aliyuncs.com/docker-middleware/consul-exporter:v0.13.0
     restart: on-failure:3
     command: [ "--consul.server=consul:8500" ]
     environment:

@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"log/slog"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	channelusecase "notify/internal/biz/usecase/channel"
 	notifyenum "notify/internal/enum"
 
@@ -16,7 +17,7 @@ import (
 
 type NotifyUsecase struct {
 	log                *slog.Logger
-	userAccountRepo    repo.UserAccountRepo
+	userAccountRepo    contractrpc.UserAccountRepo
 	templateUsecase    *TemplateUsecase
 	stationUsecase     *channelusecase.StationUsecase
 	emailUsecase       *channelusecase.EmailUsecase
@@ -26,7 +27,7 @@ type NotifyUsecase struct {
 
 func NewNotifyUsecase(
 	logger *slog.Logger,
-	userAccountRepo repo.UserAccountRepo,
+	userAccountRepo contractrpc.UserAccountRepo,
 	templateUsecase *TemplateUsecase,
 	stationUsecase *channelusecase.StationUsecase,
 	emailUsecase *channelusecase.EmailUsecase,

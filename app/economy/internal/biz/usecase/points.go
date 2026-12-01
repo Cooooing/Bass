@@ -8,8 +8,9 @@ import (
 	"context"
 	"strings"
 
+	contractrepository "economy/internal/biz/contract/repository"
+
 	"economy/internal/biz/model"
-	"economy/internal/biz/repo"
 	"economy/internal/enum"
 
 	"github.com/samber/lo"
@@ -17,12 +18,12 @@ import (
 
 type PointsUsecase struct {
 	tx                     utilent.TxFunc
-	accountRepo            repo.AccountRepo
-	recordRepo             repo.RecordRepo
-	transactionNoGenerator repo.TransactionNoGenerator
+	accountRepo            contractrepository.AccountRepo
+	recordRepo             contractrepository.RecordRepo
+	transactionNoGenerator contractrepository.TransactionNoGenerator
 }
 
-func NewPointsUsecase(tx utilent.TxFunc, accountRepo repo.AccountRepo, recordRepo repo.RecordRepo, transactionNoGenerator repo.TransactionNoGenerator) *PointsUsecase {
+func NewPointsUsecase(tx utilent.TxFunc, accountRepo contractrepository.AccountRepo, recordRepo contractrepository.RecordRepo, transactionNoGenerator contractrepository.TransactionNoGenerator) *PointsUsecase {
 	return &PointsUsecase{tx: tx, accountRepo: accountRepo, recordRepo: recordRepo, transactionNoGenerator: transactionNoGenerator}
 }
 
@@ -106,7 +107,7 @@ func (u *PointsUsecase) MapAccounts(ctx context.Context, userIDs []int64) (map[i
 	if len(ids) == 0 {
 		return map[int64]*model.Account{}, nil
 	}
-	accounts, err := u.accountRepo.Map(ctx, &repo.AccountGetReq{UserIDs: ids})
+	accounts, err := u.accountRepo.Map(ctx, &contractrepository.AccountGetReq{UserIDs: ids})
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +130,7 @@ func (u *PointsUsecase) AddPoints(ctx context.Context, req *EconomyAddPointsReq)
 		if err != nil {
 			return err
 		}
-		account, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{UserID: req.UserID, BalanceDelta: req.Amount, IncomeDelta: req.Amount})
+		account, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{UserID: req.UserID, BalanceDelta: req.Amount, IncomeDelta: req.Amount})
 		if err != nil {
 			return err
 		}
@@ -153,11 +154,11 @@ func (u *PointsUsecase) DeductPoints(ctx context.Context, req *EconomyDeductPoin
 	var account *model.Account
 	var record *model.Record
 	err := u.tx(ctx, func(ctx context.Context) error {
-		before, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(req.UserID)})
+		before, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(req.UserID)})
 		if err != nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_INSUFFICIENT_BALANCE)
 		}
-		account, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{UserID: req.UserID, BalanceDelta: -req.Amount, ExpenseDelta: req.Amount, BalanceMin: new(req.Amount)})
+		account, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{UserID: req.UserID, BalanceDelta: -req.Amount, ExpenseDelta: req.Amount, BalanceMin: new(req.Amount)})
 		if err != nil {
 			return err
 		}
@@ -178,7 +179,7 @@ func (u *PointsUsecase) FreezePoints(ctx context.Context, req *EconomyFreezePoin
 	if req == nil || req.UserID <= 0 || req.Amount <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{
+	return u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{
 		UserID:       req.UserID,
 		FrozenDelta:  req.Amount,
 		AvailableMin: new(req.Amount),
@@ -189,7 +190,7 @@ func (u *PointsUsecase) UnfreezePoints(ctx context.Context, req *EconomyFreezePo
 	if req == nil || req.UserID <= 0 || req.Amount <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{
+	return u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{
 		UserID:      req.UserID,
 		FrozenDelta: -req.Amount,
 		FrozenMin:   new(req.Amount),
@@ -203,11 +204,11 @@ func (u *PointsUsecase) CommitFrozenPoints(ctx context.Context, req *EconomyComm
 	var account *model.Account
 	var record *model.Record
 	err := u.tx(ctx, func(ctx context.Context) error {
-		before, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(req.UserID)})
+		before, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(req.UserID)})
 		if err != nil {
 			return err
 		}
-		account, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{
+		account, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{
 			UserID:       req.UserID,
 			BalanceDelta: -req.Amount,
 			FrozenDelta:  -req.Amount,
@@ -255,7 +256,7 @@ func (u *PointsUsecase) TransferPoints(ctx context.Context, req *EconomyTransfer
 	var fromAccount, toAccount *model.Account
 	var outRecord, inRecord *model.Record
 	err = u.tx(ctx, func(ctx context.Context) error {
-		fromBefore, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(req.FromUserID)})
+		fromBefore, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(req.FromUserID)})
 		if err != nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_INSUFFICIENT_BALANCE)
 		}
@@ -263,11 +264,11 @@ func (u *PointsUsecase) TransferPoints(ctx context.Context, req *EconomyTransfer
 		if err != nil {
 			return err
 		}
-		fromAccount, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{UserID: req.FromUserID, BalanceDelta: -req.Amount, ExpenseDelta: req.Amount, BalanceMin: new(req.Amount)})
+		fromAccount, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{UserID: req.FromUserID, BalanceDelta: -req.Amount, ExpenseDelta: req.Amount, BalanceMin: new(req.Amount)})
 		if err != nil {
 			return err
 		}
-		toAccount, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{UserID: req.ToUserID, BalanceDelta: req.Amount, IncomeDelta: req.Amount})
+		toAccount, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{UserID: req.ToUserID, BalanceDelta: req.Amount, IncomeDelta: req.Amount})
 		if err != nil {
 			return err
 		}
@@ -296,14 +297,14 @@ func (u *PointsUsecase) existingTransfer(ctx context.Context, req *EconomyTransf
 	if req.IdempotencyKey == nil || strings.TrimSpace(*req.IdempotencyKey) == "" {
 		return nil, nil
 	}
-	outRecord, err := u.recordRepo.Get(ctx, &repo.RecordGetReq{UserID: &req.FromUserID, IdempotencyKey: req.IdempotencyKey})
+	outRecord, err := u.recordRepo.Get(ctx, &contractrepository.RecordGetReq{UserID: &req.FromUserID, IdempotencyKey: req.IdempotencyKey})
 	if err != nil {
 		if code, ok := apperror.BusinessCode(err); ok && code == cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_RECORD_NOT_FOUND {
 			return nil, nil
 		}
 		return nil, err
 	}
-	inRecord, err := u.recordRepo.Get(ctx, &repo.RecordGetReq{TransactionNo: &outRecord.TransactionNo, UserID: &req.ToUserID})
+	inRecord, err := u.recordRepo.Get(ctx, &contractrepository.RecordGetReq{TransactionNo: &outRecord.TransactionNo, UserID: &req.ToUserID})
 	if err != nil || outRecord.RecordType != req.OutRecordType || inRecord.RecordType != req.InRecordType || outRecord.Amount != req.Amount || inRecord.Amount != req.Amount || outRecord.Direction != enum.EconomyRecordDirectionExpense || inRecord.Direction != enum.EconomyRecordDirectionIncome {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_IDEMPOTENCY_CONFLICT)
 	}
@@ -325,7 +326,7 @@ func (u *PointsUsecase) CommitFrozenTransfer(ctx context.Context, req *EconomyCo
 	var fromAccount, toAccount *model.Account
 	var outRecord, inRecord *model.Record
 	err := u.tx(ctx, func(ctx context.Context) error {
-		fromBefore, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(req.FromUserID)})
+		fromBefore, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(req.FromUserID)})
 		if err != nil {
 			return err
 		}
@@ -333,7 +334,7 @@ func (u *PointsUsecase) CommitFrozenTransfer(ctx context.Context, req *EconomyCo
 		if err != nil {
 			return err
 		}
-		fromAccount, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{
+		fromAccount, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{
 			UserID:       req.FromUserID,
 			BalanceDelta: -req.Amount,
 			FrozenDelta:  -req.Amount,
@@ -344,7 +345,7 @@ func (u *PointsUsecase) CommitFrozenTransfer(ctx context.Context, req *EconomyCo
 		if err != nil {
 			return err
 		}
-		toAccount, err = u.accountRepo.UpdateBalance(ctx, &repo.AccountUpdateBalanceReq{
+		toAccount, err = u.accountRepo.UpdateBalance(ctx, &contractrepository.AccountUpdateBalanceReq{
 			UserID:       req.ToUserID,
 			BalanceDelta: req.Amount,
 			IncomeDelta:  req.Amount,
@@ -393,7 +394,7 @@ func (u *PointsUsecase) ListRecords(ctx context.Context, req *EconomyListRecords
 	if req.UserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	page, err := u.recordRepo.Page(ctx, &repo.RecordGetReq{Page: req.Page, UserID: new(req.UserID), Direction: req.Direction, RecordType: req.RecordType})
+	page, err := u.recordRepo.Page(ctx, &contractrepository.RecordGetReq{Page: req.Page, UserID: new(req.UserID), Direction: req.Direction, RecordType: req.RecordType})
 	if err != nil {
 		return nil, err
 	}

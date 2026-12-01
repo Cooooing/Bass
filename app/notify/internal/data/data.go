@@ -7,12 +7,15 @@ import (
 	"common/proto/gen/common/v1"
 	"net/http"
 
-	bizrepo "notify/internal/biz/repo"
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/config"
+	"notify/internal/data/cache"
 	"notify/internal/data/channel"
 	"notify/internal/data/client"
 	"notify/internal/data/gen"
-	"notify/internal/data/repo"
+	"notify/internal/data/repository"
+	datarpc "notify/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -39,25 +42,15 @@ var ModuleProviderSet = wire.NewSet(
 	ProvideNats,
 	wire.Value(http.DefaultClient),
 	client.ProvideTx,
-	repo.NewInboxEventRepo,
-	repo.NewNotificationRuleRepo,
-	repo.NewNotificationStationTemplateRepo,
-	repo.NewNotificationEmailTemplateRepo,
-	repo.NewNotificationTencentSMSTemplateRepo,
-	repo.NewNotificationLarkWebhookTemplateRepo,
-	repo.NewNotificationStationMessageRepo,
-	repo.NewNotificationEmailDeliveryRepo,
-	repo.NewNotificationTencentSMSDeliveryRepo,
-	repo.NewNotificationLarkWebhookDeliveryRepo,
-	repo.NewNotificationRateLimitCache,
-	repo.NewUserAccountRepo,
+	repository.ProviderSet,
+	cache.ProviderSet,
+	datarpc.ProviderSet,
 	channel.NewEmailClient,
 	channel.NewTencentSMSClient,
 	channel.NewLarkWebhookClient,
-	repo.NewContentClient,
-	wire.Bind(new(bizrepo.EmailClient), new(*channel.EmailClient)),
-	wire.Bind(new(bizrepo.TencentSMSClient), new(*channel.TencentSMSClient)),
-	wire.Bind(new(bizrepo.LarkWebhookClient), new(*channel.LarkWebhookClient)),
+	wire.Bind(new(contractrpc.EmailClient), new(*channel.EmailClient)),
+	wire.Bind(new(contractrpc.TencentSMSClient), new(*channel.TencentSMSClient)),
+	wire.Bind(new(contractrpc.LarkWebhookClient), new(*channel.LarkWebhookClient)),
 )
 
 func ProvideRedis(

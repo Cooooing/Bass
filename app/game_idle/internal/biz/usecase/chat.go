@@ -6,21 +6,22 @@ import (
 	"context"
 	"strings"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
 type ChatUsecase struct {
-	characterRepo   repo.CharacterRepo
-	chatMessageRepo repo.ChatMessageRepo
+	characterRepo   contractrepository.CharacterRepo
+	chatMessageRepo contractrepository.ChatMessageRepo
 	eventUsecase    *GameIdleEventUsecase
 	maxRuneLen      int
 }
 
 func NewChatUsecase(
-	characterRepo repo.CharacterRepo,
-	chatMessageRepo repo.ChatMessageRepo,
+	characterRepo contractrepository.CharacterRepo,
+	chatMessageRepo contractrepository.ChatMessageRepo,
 	eventUsecase *GameIdleEventUsecase,
 ) *ChatUsecase {
 	return &ChatUsecase{
@@ -85,7 +86,7 @@ func (u *ChatUsecase) List(ctx context.Context, req *ListMessagesReq) ([]*model.
 	if channelType == "" || channelID == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHAT_MESSAGE_INVALID)
 	}
-	messages, err := u.chatMessageRepo.List(ctx, &repo.ChatMessageListReq{
+	messages, err := u.chatMessageRepo.List(ctx, &contractrepository.ChatMessageListReq{
 		ChannelType: channelType,
 		ChannelID:   channelID,
 		BeforeID:    req.BeforeID,

@@ -9,28 +9,31 @@ import (
 	"strings"
 	"time"
 
+	contractcache "im/internal/biz/contract/cache"
+	contractrepository "im/internal/biz/contract/repository"
+	contractrpc "im/internal/biz/contract/rpc"
+
 	"common/pkg/apperror"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 	"im/internal/config"
 )
 
 // EmojiUsecase 管理账号表情分组及临时分享快照。
 type EmojiUsecase struct {
 	tx       utilent.TxFunc
-	groups   repo.EmojiGroupRepo
-	assets   repo.EmojiAssetClient
-	shares   repo.EmojiShareCache
+	groups   contractrepository.EmojiGroupRepo
+	assets   contractrpc.EmojiAssetClient
+	shares   contractcache.EmojiShareCache
 	shareTTL time.Duration
 }
 
 func NewEmojiUsecase(
 	tx utilent.TxFunc,
-	groups repo.EmojiGroupRepo,
-	assets repo.EmojiAssetClient,
-	shares repo.EmojiShareCache,
+	groups contractrepository.EmojiGroupRepo,
+	assets contractrpc.EmojiAssetClient,
+	shares contractcache.EmojiShareCache,
 	conf *config.Bootstrap,
 ) *EmojiUsecase {
 	shareTTL := 7 * 24 * time.Hour

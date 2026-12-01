@@ -6,14 +6,15 @@ import (
 	"common/proto/gen/common/v1"
 
 	"realtime_hub/internal/config"
-	datarepo "realtime_hub/internal/data/repo"
+	"realtime_hub/internal/data/cache"
+	"realtime_hub/internal/data/event"
 
 	"github.com/google/wire"
 )
 
 var DataProviderSet = wire.NewSet(ModuleProviderSet, commonclient.NewObservability, commonclient.NewRedisClient, nats.NewClient, commonclient.NewConsulClient, ProvideNats, ProvideConsul)
 
-var ModuleProviderSet = wire.NewSet(ProvideRedis, ProvideBusiness, datarepo.NewRegistry, datarepo.NewControlPublisher)
+var ModuleProviderSet = wire.NewSet(ProvideRedis, ProvideBusiness, cache.ProviderSet, event.ProviderSet)
 
 func ProvideRedis(config *config.Bootstrap) *common.Redis {
 	return config.GetRedis()

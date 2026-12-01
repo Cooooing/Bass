@@ -4,15 +4,16 @@ import (
 	"context"
 	"sort"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 )
 
 type MetaRegionUsecase struct {
-	regionRepo repo.MetaRegionRepo
+	regionRepo contractrepository.MetaRegionRepo
 }
 
-func NewMetaRegionUsecase(regionRepo repo.MetaRegionRepo) *MetaRegionUsecase {
+func NewMetaRegionUsecase(regionRepo contractrepository.MetaRegionRepo) *MetaRegionUsecase {
 	return &MetaRegionUsecase{
 		regionRepo: regionRepo,
 	}

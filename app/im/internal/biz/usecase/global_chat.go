@@ -5,23 +5,25 @@ import (
 	"log/slog"
 	"time"
 
+	contractevent "im/internal/biz/contract/event"
+	contractrepository "im/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonmodel "common/pkg/model"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 	"im/internal/enum"
 )
 
 type GlobalChatUsecase struct {
 	log      *slog.Logger
-	messages repo.GlobalChatMessageRepo
-	mutes    repo.GlobalChatMuteRepo
-	events   repo.RealtimeEventPublisher
+	messages contractrepository.GlobalChatMessageRepo
+	mutes    contractrepository.GlobalChatMuteRepo
+	events   contractevent.RealtimeEventPublisher
 }
 
-func NewGlobalChatUsecase(log *slog.Logger, messages repo.GlobalChatMessageRepo, mutes repo.GlobalChatMuteRepo, events repo.RealtimeEventPublisher) *GlobalChatUsecase {
+func NewGlobalChatUsecase(log *slog.Logger, messages contractrepository.GlobalChatMessageRepo, mutes contractrepository.GlobalChatMuteRepo, events contractevent.RealtimeEventPublisher) *GlobalChatUsecase {
 	return &GlobalChatUsecase{log: log, messages: messages, mutes: mutes, events: events}
 }
 

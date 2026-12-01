@@ -9,31 +9,32 @@ import (
 	"strings"
 	"time"
 
-	"bff_bbs/internal/biz/model"
+	contractcache "bff_bbs/internal/biz/contract/cache"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
-	"bff_bbs/internal/biz/repo"
+	"bff_bbs/internal/biz/model"
 )
 
 type ContentArticleUsecase struct {
-	contentArticleClient         repo.ContentArticleClient
-	assetClient                  repo.AssetClient
-	privacyClient                repo.PrivacySettingClient
-	relationClient               repo.RelationClient
-	locationClient               repo.LocationClient
-	ipResolutionClient           repo.IPResolutionClient
-	articleSearchRateLimitCache  repo.ArticleSearchRateLimitCache
+	contentArticleClient         contractrpc.ContentArticleClient
+	assetClient                  contractrpc.AssetClient
+	privacyClient                contractrpc.PrivacySettingClient
+	relationClient               contractrpc.RelationClient
+	locationClient               contractrpc.LocationClient
+	ipResolutionClient           contractrpc.IPResolutionClient
+	articleSearchRateLimitCache  contractcache.ArticleSearchRateLimitCache
 	articleSearchShortQueryLimit int64
 	articleSearchLimit           int64
 }
 
 func NewContentArticleUsecase(
-	contentArticleClient repo.ContentArticleClient,
-	assetClient repo.AssetClient,
-	privacyClient repo.PrivacySettingClient,
-	relationClient repo.RelationClient,
-	locationClient repo.LocationClient,
-	ipResolutionClient repo.IPResolutionClient,
-	articleSearchRateLimitCache repo.ArticleSearchRateLimitCache,
+	contentArticleClient contractrpc.ContentArticleClient,
+	assetClient contractrpc.AssetClient,
+	privacyClient contractrpc.PrivacySettingClient,
+	relationClient contractrpc.RelationClient,
+	locationClient contractrpc.LocationClient,
+	ipResolutionClient contractrpc.IPResolutionClient,
+	articleSearchRateLimitCache contractcache.ArticleSearchRateLimitCache,
 ) *ContentArticleUsecase {
 	return &ContentArticleUsecase{
 		contentArticleClient:         contentArticleClient,
@@ -69,7 +70,7 @@ func (u *ContentArticleUsecase) ListFollowingArticles(ctx context.Context, userI
 	}
 	var authorIDs []int64
 	for currentPage := commonmodel.DefaultPage; ; currentPage++ {
-		result, err := u.relationClient.ListFollowing(ctx, &repo.ListFollowingRelationsReq{ActorID: userID, Page: &commonmodel.PageReq{Page: currentPage, Size: 100}})
+		result, err := u.relationClient.ListFollowing(ctx, &contractrpc.ListFollowingRelationsReq{ActorID: userID, Page: &commonmodel.PageReq{Page: currentPage, Size: 100}})
 		if err != nil {
 			return nil, err
 		}
@@ -99,7 +100,7 @@ func (u *ContentArticleUsecase) PageWatchedArticles(ctx context.Context, userID 
 	return u.pageActionArticles(ctx, userID, page, u.contentArticleClient.PageWatchedArticles)
 }
 
-func (u *ContentArticleUsecase) pageActionArticles(ctx context.Context, userID int64, page *commonmodel.PageReq, query func(context.Context, int64, *commonmodel.PageReq, []int64) (*repo.ListArticlesResp, error)) (*ListArticlesResp, error) {
+func (u *ContentArticleUsecase) pageActionArticles(ctx context.Context, userID int64, page *commonmodel.PageReq, query func(context.Context, int64, *commonmodel.PageReq, []int64) (*contractrpc.ListArticlesResp, error)) (*ListArticlesResp, error) {
 	if userID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
@@ -143,7 +144,7 @@ func (u *ContentArticleUsecase) CreateDraftArticle(ctx context.Context, req *Cre
 	if req == nil || req.Article == nil {
 		return 0, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.CreateDraftArticle(ctx, &repo.CreateDraftArticleReq{UserID: req.UserID, Article: &repo.ArticleSave{Title: req.Article.Title, Content: req.Article.Content, RewardContent: req.Article.RewardContent, RewardPoints: req.Article.RewardPoints, Type: req.Article.Type, Statement: req.Article.Statement, Commentable: req.Article.Commentable, Poll: req.Article.Poll, Lottery: req.Article.Lottery}})
+	return u.contentArticleClient.CreateDraftArticle(ctx, &contractrpc.CreateDraftArticleReq{UserID: req.UserID, Article: &contractrpc.ArticleSave{Title: req.Article.Title, Content: req.Article.Content, RewardContent: req.Article.RewardContent, RewardPoints: req.Article.RewardPoints, Type: req.Article.Type, Statement: req.Article.Statement, Commentable: req.Article.Commentable, Poll: req.Article.Poll, Lottery: req.Article.Lottery}})
 }
 
 type UpdateDraftArticleReq struct {
@@ -156,7 +157,7 @@ func (u *ContentArticleUsecase) UpdateDraftArticle(ctx context.Context, req *Upd
 	if req == nil || req.Article == nil || req.ArticleID <= 0 {
 		return 0, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.UpdateDraftArticle(ctx, &repo.UpdateDraftArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Article: &repo.ArticleSave{Title: req.Article.Title, Content: req.Article.Content, RewardContent: req.Article.RewardContent, RewardPoints: req.Article.RewardPoints, Type: req.Article.Type, Statement: req.Article.Statement, Commentable: req.Article.Commentable, Poll: req.Article.Poll, Lottery: req.Article.Lottery}})
+	return u.contentArticleClient.UpdateDraftArticle(ctx, &contractrpc.UpdateDraftArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Article: &contractrpc.ArticleSave{Title: req.Article.Title, Content: req.Article.Content, RewardContent: req.Article.RewardContent, RewardPoints: req.Article.RewardPoints, Type: req.Article.Type, Statement: req.Article.Statement, Commentable: req.Article.Commentable, Poll: req.Article.Poll, Lottery: req.Article.Lottery}})
 }
 
 type VoteArticlePollReq struct {
@@ -169,7 +170,7 @@ func (u *ContentArticleUsecase) VoteArticlePoll(ctx context.Context, req *VoteAr
 	if req == nil || req.ArticleID <= 0 || len(req.OptionIDs) == 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.VoteArticlePoll(ctx, &repo.VoteArticlePollReq{UserID: req.UserID, ArticleID: req.ArticleID, OptionIDs: req.OptionIDs})
+	return u.contentArticleClient.VoteArticlePoll(ctx, &contractrpc.VoteArticlePollReq{UserID: req.UserID, ArticleID: req.ArticleID, OptionIDs: req.OptionIDs})
 }
 
 type EnterArticleLotteryReq struct {
@@ -182,7 +183,7 @@ func (u *ContentArticleUsecase) EnterArticleLottery(ctx context.Context, req *En
 	if req == nil || req.ArticleID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.EnterArticleLottery(ctx, &repo.EnterArticleLotteryReq{UserID: req.UserID, ArticleID: req.ArticleID, Entered: req.Entered})
+	return u.contentArticleClient.EnterArticleLottery(ctx, &contractrpc.EnterArticleLotteryReq{UserID: req.UserID, ArticleID: req.ArticleID, Entered: req.Entered})
 }
 
 type PublishArticleReq struct {
@@ -210,7 +211,7 @@ func (u *ContentArticleUsecase) PublishArticle(ctx context.Context, req *Publish
 			}
 		}
 	}
-	return u.contentArticleClient.PublishArticle(ctx, &repo.PublishArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, ScheduledAt: req.ScheduledAt, City: city})
+	return u.contentArticleClient.PublishArticle(ctx, &contractrpc.PublishArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, ScheduledAt: req.ScheduledAt, City: city})
 }
 
 type CancelPublishArticleReq struct {
@@ -222,7 +223,7 @@ func (u *ContentArticleUsecase) CancelPublishArticle(ctx context.Context, req *C
 	if req == nil {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.CancelPublishArticle(ctx, &repo.CancelPublishArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	return u.contentArticleClient.CancelPublishArticle(ctx, &contractrpc.CancelPublishArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 }
 
 type DiscardDraftArticleReq struct {
@@ -234,7 +235,7 @@ func (u *ContentArticleUsecase) DiscardDraftArticle(ctx context.Context, req *Di
 	if req == nil {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.DiscardDraftArticle(ctx, &repo.DiscardDraftArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	return u.contentArticleClient.DiscardDraftArticle(ctx, &contractrpc.DiscardDraftArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 }
 
 type ArchiveArticleReq struct {
@@ -247,7 +248,7 @@ func (u *ContentArticleUsecase) ArchiveArticle(ctx context.Context, req *Archive
 	if req == nil {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.ArchiveArticle(ctx, &repo.ArchiveArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Reason: req.Reason})
+	return u.contentArticleClient.ArchiveArticle(ctx, &contractrpc.ArchiveArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Reason: req.Reason})
 }
 
 type SetPinnedArticleCommentReq struct {
@@ -260,14 +261,14 @@ func (u *ContentArticleUsecase) SetPinnedArticleComment(ctx context.Context, req
 	if req == nil || req.ArticleID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.SetPinnedArticleComment(ctx, &repo.SetPinnedArticleCommentReq{UserID: req.UserID, ArticleID: req.ArticleID, CommentID: req.CommentID})
+	return u.contentArticleClient.SetPinnedArticleComment(ctx, &contractrpc.SetPinnedArticleCommentReq{UserID: req.UserID, ArticleID: req.ArticleID, CommentID: req.CommentID})
 }
 
 func (u *ContentArticleUsecase) AcceptArticleAnswer(ctx context.Context, userID, articleID, commentID int64) error {
 	if articleID <= 0 || commentID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.AcceptArticleAnswer(ctx, &repo.AcceptArticleAnswerReq{UserID: userID, ArticleID: articleID, CommentID: commentID})
+	return u.contentArticleClient.AcceptArticleAnswer(ctx, &contractrpc.AcceptArticleAnswerReq{UserID: userID, ArticleID: articleID, CommentID: commentID})
 }
 
 type ListArticlesReq struct {
@@ -310,7 +311,7 @@ type SearchArticlesResp struct {
 }
 
 type ArticleViewHistoryPageResp struct {
-	Rows []*repo.ArticleViewHistoryRow
+	Rows []*contractrpc.ArticleViewHistoryRow
 	Page *commonmodel.PageResp
 }
 
@@ -368,9 +369,9 @@ func (u *ContentArticleUsecase) ListArticles(ctx context.Context, req *ListArtic
 	if req.Page != nil {
 		page = &commonmodel.PageReq{Page: req.Page.Page, Size: req.Page.Size}
 	}
-	var query *repo.ArticleQuery
+	var query *contractrpc.ArticleQuery
 	if req.Query != nil {
-		query = &repo.ArticleQuery{TagID: req.Query.TagID, DomainID: req.Query.DomainID, AuthorID: req.Query.AuthorID, AuthorIDs: req.Query.AuthorIDs, PublishedCity: req.Query.PublishedCity, Type: req.Query.Type, Order: req.Query.Order, PublishStatus: req.Query.PublishStatus, PublishStatuses: req.Query.PublishStatuses, Visibility: req.Query.Visibility, Visibilities: req.Query.Visibilities, Scheduled: req.Query.Scheduled}
+		query = &contractrpc.ArticleQuery{TagID: req.Query.TagID, DomainID: req.Query.DomainID, AuthorID: req.Query.AuthorID, AuthorIDs: req.Query.AuthorIDs, PublishedCity: req.Query.PublishedCity, Type: req.Query.Type, Order: req.Query.Order, PublishStatus: req.Query.PublishStatus, PublishStatuses: req.Query.PublishStatuses, Visibility: req.Query.Visibility, Visibilities: req.Query.Visibilities, Scheduled: req.Query.Scheduled}
 	}
 	if query != nil {
 		excludedAuthorIDs := []int64{}
@@ -383,7 +384,7 @@ func (u *ContentArticleUsecase) ListArticles(ctx context.Context, req *ListArtic
 		}
 		query.ExcludedAuthorIDs = excludedAuthorIDs
 	}
-	resp, err := u.contentArticleClient.ListArticles(ctx, &repo.ListArticlesReq{UserID: req.UserID, Page: page, Query: query})
+	resp, err := u.contentArticleClient.ListArticles(ctx, &contractrpc.ListArticlesReq{UserID: req.UserID, Page: page, Query: query})
 	if err != nil {
 		return nil, err
 	}
@@ -415,7 +416,7 @@ func (u *ContentArticleUsecase) SearchArticles(ctx context.Context, req *SearchA
 			return nil, err
 		}
 	}
-	result, err := u.contentArticleClient.SearchArticles(ctx, &repo.SearchArticlesReq{
+	result, err := u.contentArticleClient.SearchArticles(ctx, &contractrpc.SearchArticlesReq{
 		UserID:            req.UserID,
 		ClientIP:          req.ClientIP,
 		Query:             req.Query,
@@ -466,7 +467,7 @@ func (u *ContentArticleUsecase) allowArticleSearch(ctx context.Context, req *Sea
 	if len([]rune(strings.TrimSpace(req.Query))) == 2 {
 		limit = u.articleSearchShortQueryLimit
 	}
-	allowed, err := u.articleSearchRateLimitCache.Allow(ctx, &repo.ArticleSearchRateLimitReq{
+	allowed, err := u.articleSearchRateLimitCache.Allow(ctx, &contractcache.ArticleSearchRateLimitReq{
 		Key:    principal,
 		Window: time.Minute,
 		Limit:  limit,
@@ -490,7 +491,7 @@ func (u *ContentArticleUsecase) GetArticle(ctx context.Context, req *GetArticleR
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	resp, err := u.contentArticleClient.GetArticle(ctx, &repo.GetArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	resp, err := u.contentArticleClient.GetArticle(ctx, &contractrpc.GetArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 	if err != nil {
 		return nil, err
 	}
@@ -537,10 +538,10 @@ func (u *ContentArticleUsecase) hydrateArticleProfiles(ctx context.Context, prof
 		seen[*profile.AvatarAssetID] = struct{}{}
 		assetIDs = append(assetIDs, *profile.AvatarAssetID)
 	}
-	assets := map[int64]*repo.Asset{}
+	assets := map[int64]*contractrpc.Asset{}
 	if len(assetIDs) > 0 && u.assetClient != nil {
 		var err error
-		assets, err = u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+		assets, err = u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 		if err != nil {
 			return err
 		}
@@ -574,7 +575,7 @@ func (u *ContentArticleUsecase) ViewArticle(ctx context.Context, req *ViewArticl
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return err
 	}
-	return u.contentArticleClient.ViewArticle(ctx, &repo.ViewArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, IP: req.IP, UserAgent: req.UserAgent})
+	return u.contentArticleClient.ViewArticle(ctx, &contractrpc.ViewArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, IP: req.IP, UserAgent: req.UserAgent})
 }
 
 type LikeArticleReq struct {
@@ -608,60 +609,60 @@ type AuthorArticlePinReq struct {
 	Duration  time.Duration
 }
 
-func (u *ContentArticleUsecase) CreateAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) (*repo.AuthorArticlePinResp, error) {
+func (u *ContentArticleUsecase) CreateAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) (*contractrpc.AuthorArticlePinResp, error) {
 	if req == nil || req.UserID <= 0 || req.ArticleID <= 0 || req.Duration <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.CreateAuthorArticlePin(ctx, &repo.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID, Duration: req.Duration})
+	return u.contentArticleClient.CreateAuthorArticlePin(ctx, &contractrpc.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID, Duration: req.Duration})
 }
 
 func (u *ContentArticleUsecase) CancelAuthorArticlePin(ctx context.Context, req *AuthorArticlePinReq) error {
 	if req == nil || req.UserID <= 0 || req.ArticleID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	return u.contentArticleClient.CancelAuthorArticlePin(ctx, &repo.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	return u.contentArticleClient.CancelAuthorArticlePin(ctx, &contractrpc.AuthorArticlePinReq{UserID: req.UserID, ArticleID: req.ArticleID})
 }
 
 func (u *ContentArticleUsecase) LikeArticle(ctx context.Context, req *LikeArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err
 	}
-	return u.contentArticleClient.LikeArticle(ctx, &repo.LikeArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
+	return u.contentArticleClient.LikeArticle(ctx, &contractrpc.LikeArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
 }
 
 func (u *ContentArticleUsecase) ThankArticle(ctx context.Context, req *ThankArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err
 	}
-	return u.contentArticleClient.ThankArticle(ctx, &repo.ThankArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	return u.contentArticleClient.ThankArticle(ctx, &contractrpc.ThankArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 }
 
 func (u *ContentArticleUsecase) CollectArticle(ctx context.Context, req *CollectArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err
 	}
-	return u.contentArticleClient.CollectArticle(ctx, &repo.CollectArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
+	return u.contentArticleClient.CollectArticle(ctx, &contractrpc.CollectArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
 }
 
 func (u *ContentArticleUsecase) WatchArticle(ctx context.Context, req *WatchArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err
 	}
-	return u.contentArticleClient.WatchArticle(ctx, &repo.WatchArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
+	return u.contentArticleClient.WatchArticle(ctx, &contractrpc.WatchArticleReq{UserID: req.UserID, ArticleID: req.ArticleID, Active: req.Active})
 }
 
 func (u *ContentArticleUsecase) RewardArticle(ctx context.Context, req *RewardArticleReq) (bool, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return false, err
 	}
-	return u.contentArticleClient.RewardArticle(ctx, &repo.RewardArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	return u.contentArticleClient.RewardArticle(ctx, &contractrpc.RewardArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 }
 
 func (u *ContentArticleUsecase) ensureArticleUnblocked(ctx context.Context, userID int64, articleID int64) error {
 	if userID <= 0 || articleID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_NOT_FOUND)
 	}
-	article, err := u.contentArticleClient.GetArticle(ctx, &repo.GetArticleReq{UserID: userID, ArticleID: articleID})
+	article, err := u.contentArticleClient.GetArticle(ctx, &contractrpc.GetArticleReq{UserID: userID, ArticleID: articleID})
 	if err != nil {
 		return err
 	}

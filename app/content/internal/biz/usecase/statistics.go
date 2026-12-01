@@ -4,19 +4,22 @@ import (
 	"context"
 	"time"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 )
 
 // StatisticsUsecase 提供内容领域的内部批量事实统计。
-type StatisticsUsecase struct{ repo repo.StatisticsRepo }
+type StatisticsUsecase struct {
+	repo contractrepository.StatisticsRepo
+}
 
 // NewStatisticsUsecase 创建内容统计用例。
-func NewStatisticsUsecase(repo repo.StatisticsRepo) *StatisticsUsecase {
+func NewStatisticsUsecase(repo contractrepository.StatisticsRepo) *StatisticsUsecase {
 	return &StatisticsUsecase{repo: repo}
 }
 

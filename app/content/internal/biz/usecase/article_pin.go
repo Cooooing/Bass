@@ -7,6 +7,9 @@ import (
 	"math/big"
 	"time"
 
+	contractrepository "content/internal/biz/contract/repository"
+	contractrpc "content/internal/biz/contract/rpc"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -22,7 +25,6 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/config"
 	"content/internal/enum"
 )
@@ -30,18 +32,18 @@ import (
 // ArticlePinUsecase 负责当前置顶投影及不可变审计快照。
 type ArticlePinUsecase struct {
 	tx        utilent.TxFunc
-	articles  repo.ArticleRepo
-	audits    repo.ArticlePinAuditRepo
-	outbox    repo.OutboxEventRepo
+	articles  contractrepository.ArticleRepo
+	audits    contractrepository.ArticlePinAuditRepo
+	outbox    contractrepository.OutboxEventRepo
 	publisher *OutboxUsecase
 	log       *slog.Logger
 	dtm       *commonclient.DTMClient
 	branches  *commonclient.TCCBranchCaller
 	business  *config.Business
-	delayed   repo.DelayedTaskClient
+	delayed   contractrpc.DelayedTaskClient
 }
 
-func NewArticlePinUsecase(logger *slog.Logger, tx utilent.TxFunc, articles repo.ArticleRepo, audits repo.ArticlePinAuditRepo, outbox repo.OutboxEventRepo, publisher *OutboxUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business, delayed repo.DelayedTaskClient) *ArticlePinUsecase {
+func NewArticlePinUsecase(logger *slog.Logger, tx utilent.TxFunc, articles contractrepository.ArticleRepo, audits contractrepository.ArticlePinAuditRepo, outbox contractrepository.OutboxEventRepo, publisher *OutboxUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business, delayed contractrpc.DelayedTaskClient) *ArticlePinUsecase {
 	return &ArticlePinUsecase{tx: tx, articles: articles, audits: audits, outbox: outbox, publisher: publisher, log: logger, dtm: dtm, branches: branches, business: business, delayed: delayed}
 }
 
@@ -185,7 +187,7 @@ func (u *ArticlePinUsecase) ExpireAuthor(ctx context.Context, articleID, version
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	return u.tx(ctx, func(ctx context.Context) error {
-		article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID, SkipPinOrder: true}})
+		article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID, SkipPinOrder: true}})
 		if err != nil {
 			return err
 		}
@@ -198,7 +200,7 @@ func (u *ArticlePinUsecase) ExpireAuthor(ctx context.Context, articleID, version
 }
 
 func (u *ArticlePinUsecase) checkAuthor(ctx context.Context, req *ArticlePinReq) error {
-	article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID}})
+	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID}})
 	if err != nil {
 		return err
 	}
@@ -219,7 +221,7 @@ func (u *ArticlePinUsecase) change(ctx context.Context, req *ArticlePinReq, auth
 	if req == nil || req.ArticleID <= 0 || req.OperatorUserID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	var event *repo.OutboxEvent
+	var event *contractrepository.OutboxEvent
 	err := u.tx(ctx, func(ctx context.Context) error {
 		var err error
 		event, err = u.changeTx(ctx, req, authorCancel, adminCreate, rankOnly)
@@ -234,8 +236,8 @@ func (u *ArticlePinUsecase) change(ctx context.Context, req *ArticlePinReq, auth
 	return nil
 }
 
-func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, authorCancel, adminCreate, rankOnly bool) (*repo.OutboxEvent, error) {
-	article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID, SkipPinOrder: true}})
+func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, authorCancel, adminCreate, rankOnly bool) (*contractrepository.OutboxEvent, error) {
+	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID, SkipPinOrder: true}})
 	if err != nil {
 		return nil, err
 	}
@@ -286,14 +288,14 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 	return u.saveAdminUnpinEvent(ctx, req)
 }
 
-func (u *ArticlePinUsecase) saveAdminPinEvent(ctx context.Context, req *ArticlePinReq) (*repo.OutboxEvent, error) {
+func (u *ArticlePinUsecase) saveAdminPinEvent(ctx context.Context, req *ArticlePinReq) (*contractrepository.OutboxEvent, error) {
 	if u.outbox == nil {
 		return nil, nil
 	}
 	return u.outbox.Save(ctx, &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_ADMIN_PINNED, Payload: &commonevent.Event_ArticleAdminPinned{ArticleAdminPinned: &commonevent.ArticleAdminPinnedPayload{ArticleId: req.ArticleID, OperatorUserId: req.OperatorUserID, Reason: req.Reason}}})
 }
 
-func (u *ArticlePinUsecase) saveAdminUnpinEvent(ctx context.Context, req *ArticlePinReq) (*repo.OutboxEvent, error) {
+func (u *ArticlePinUsecase) saveAdminUnpinEvent(ctx context.Context, req *ArticlePinReq) (*contractrepository.OutboxEvent, error) {
 	if u.outbox == nil {
 		return nil, nil
 	}
@@ -301,7 +303,7 @@ func (u *ArticlePinUsecase) saveAdminUnpinEvent(ctx context.Context, req *Articl
 }
 
 func (u *ArticlePinUsecase) apply(ctx context.Context, req *ArticlePinReq, points *int64, duration *time.Duration, checkLimit bool) error {
-	article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID}})
+	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &req.ArticleID}})
 	if err != nil {
 		return err
 	}
@@ -336,7 +338,7 @@ func (u *ArticlePinUsecase) append(ctx context.Context, article *model.Article, 
 	if pinned {
 		rank = req.Rank
 	}
-	if err := u.articles.UpdatePinProjection(ctx, &repo.ArticleUpdatePinProjectionReq{
+	if err := u.articles.UpdatePinProjection(ctx, &contractrepository.ArticleUpdatePinProjectionReq{
 		ArticleID:         article.ID,
 		ExpectedIsPinned:  article.IsPinned,
 		ExpectedPinRank:   article.PinRank,
@@ -375,7 +377,7 @@ func (u *ArticlePinUsecase) checkTotalPinLimit(ctx context.Context, limit int32)
 	if limit <= 0 {
 		return nil
 	}
-	count, err := u.articles.Count(ctx, &repo.ArticleGetReq{Filter: u.effectivePinnedFilter()})
+	count, err := u.articles.Count(ctx, &contractrepository.ArticleGetReq{Filter: u.effectivePinnedFilter()})
 	if err != nil {
 		return err
 	}
@@ -421,7 +423,7 @@ func (u *ArticlePinUsecase) checkTagPinLimit(ctx context.Context, tagID int64, l
 	}
 	filter := u.effectivePinnedFilter()
 	filter.TagID = &tagID
-	count, err := u.articles.Count(ctx, &repo.ArticleGetReq{Filter: filter})
+	count, err := u.articles.Count(ctx, &contractrepository.ArticleGetReq{Filter: filter})
 	if err != nil {
 		return err
 	}
@@ -437,7 +439,7 @@ func (u *ArticlePinUsecase) checkDomainPinLimit(ctx context.Context, domainID in
 	}
 	filter := u.effectivePinnedFilter()
 	filter.DomainID = &domainID
-	count, err := u.articles.Count(ctx, &repo.ArticleGetReq{Filter: filter})
+	count, err := u.articles.Count(ctx, &contractrepository.ArticleGetReq{Filter: filter})
 	if err != nil {
 		return err
 	}
@@ -481,7 +483,7 @@ func (u *ArticlePinUsecase) Current(ctx context.Context, articleID int64) (*mode
 	if articleID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID, SkipPinOrder: true}})
+	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID, SkipPinOrder: true}})
 	if err != nil {
 		return nil, err
 	}
@@ -509,7 +511,7 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int
 		filter.Visibility = &visibility
 		filter.Restriction = &restriction
 	}
-	rows, err := u.articles.Page(ctx, &repo.ArticleGetReq{Page: page, Filter: filter})
+	rows, err := u.articles.Page(ctx, &contractrepository.ArticleGetReq{Page: page, Filter: filter})
 	if err != nil {
 		return nil, err
 	}

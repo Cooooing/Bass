@@ -9,8 +9,9 @@ import (
 	"strings"
 	"time"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/config"
 	"game_idle/internal/enum"
 
@@ -18,8 +19,8 @@ import (
 )
 
 type CharacterUsecase struct {
-	characterRepo              repo.CharacterRepo
-	characterSessionRepo       repo.CharacterSessionRepo
+	characterRepo              contractrepository.CharacterRepo
+	characterSessionRepo       contractrepository.CharacterSessionRepo
 	stateUsecase               *CharacterStateUsecase
 	eventUsecase               *GameIdleEventUsecase
 	namePattern                *regexp.Regexp
@@ -31,8 +32,8 @@ type CharacterUsecase struct {
 
 func NewCharacterUsecase(
 	conf *config.Bootstrap,
-	characterRepo repo.CharacterRepo,
-	characterSessionRepo repo.CharacterSessionRepo,
+	characterRepo contractrepository.CharacterRepo,
+	characterSessionRepo contractrepository.CharacterSessionRepo,
 	stateUsecase *CharacterStateUsecase,
 	eventUsecase *GameIdleEventUsecase,
 ) *CharacterUsecase {
@@ -75,7 +76,7 @@ func (u *CharacterUsecase) Create(ctx context.Context, req *CreateCharacterReq) 
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_INVALID)
 	}
 	nameKey := strings.ToLower(req.Name)
-	sameNameRows, err := u.characterRepo.List(ctx, &repo.ListCharacterReq{
+	sameNameRows, err := u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
 		NameKey: &nameKey,
 	})
 	if err != nil {
@@ -84,7 +85,7 @@ func (u *CharacterUsecase) Create(ctx context.Context, req *CreateCharacterReq) 
 	if len(sameNameRows) > 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_NAME_TAKEN)
 	}
-	rows, err := u.characterRepo.List(ctx, &repo.ListCharacterReq{
+	rows, err := u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
 		UserID: &req.UserID,
 	})
 	if err != nil {
@@ -136,7 +137,7 @@ func (u *CharacterUsecase) Get(ctx context.Context, req *GetCharacterReq) ([]*mo
 	if req.UserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_INVALID)
 	}
-	return u.characterRepo.List(ctx, &repo.ListCharacterReq{
+	return u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
 		UserID:      &req.UserID,
 		CharacterID: &req.CharacterID,
 	})

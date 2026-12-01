@@ -3,25 +3,26 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"common/pkg/client/rpc"
 	"common/pkg/constant"
 	imv1 "common/proto/gen/im/v1"
 	realtimehubv1 "common/proto/gen/realtime_hub/v1"
 
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 type IMUsecase struct {
 	privateChat       imv1.IMPrivateChatServiceClient
 	globalChat        imv1.IMGlobalChatServiceClient
 	globalChatBarrage imv1.IMGlobalChatBarrageServiceClient
-	accounts          repo.AccountClient
-	assets            repo.AssetClient
+	accounts          contractrpc.AccountClient
+	assets            contractrpc.AssetClient
 	hub               realtimehubv1.RealtimeHubServiceClient
 }
 
-func NewIMUsecase(client *rpc.IMClient, accounts repo.AccountClient, assets repo.AssetClient, hub *rpc.RealtimeHubClient) *IMUsecase {
+func NewIMUsecase(client *rpc.IMClient, accounts contractrpc.AccountClient, assets contractrpc.AssetClient, hub *rpc.RealtimeHubClient) *IMUsecase {
 	return &IMUsecase{
 		privateChat:       client.PrivateChat,
 		globalChat:        client.GlobalChat,

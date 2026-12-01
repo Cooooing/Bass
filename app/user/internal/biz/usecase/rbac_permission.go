@@ -5,6 +5,9 @@ import (
 	"slices"
 	"strings"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
@@ -12,18 +15,17 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 type RbacPermissionUsecase struct {
 	tx             utilent.TxFunc
-	permissionRepo repo.RbacPermissionRepo
-	apiRepo        repo.RbacAPIRepo
-	authCacheRepo  repo.AuthCacheRepo
+	permissionRepo contractrepository.RbacPermissionRepo
+	apiRepo        contractrepository.RbacAPIRepo
+	authCacheRepo  contractcache.AuthCacheRepo
 }
 
-func NewRbacPermissionUsecase(tx utilent.TxFunc, permissionRepo repo.RbacPermissionRepo, apiRepo repo.RbacAPIRepo, authCacheRepo repo.AuthCacheRepo) *RbacPermissionUsecase {
+func NewRbacPermissionUsecase(tx utilent.TxFunc, permissionRepo contractrepository.RbacPermissionRepo, apiRepo contractrepository.RbacAPIRepo, authCacheRepo contractcache.AuthCacheRepo) *RbacPermissionUsecase {
 	return &RbacPermissionUsecase{tx: tx, permissionRepo: permissionRepo, apiRepo: apiRepo, authCacheRepo: authCacheRepo}
 }
 

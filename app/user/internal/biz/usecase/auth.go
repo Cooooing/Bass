@@ -14,8 +14,11 @@ import (
 	"strings"
 	"time"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+	contractrpc "user/internal/biz/contract/rpc"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/config"
 	"user/internal/enum"
 
@@ -30,19 +33,19 @@ type AuthUsecase struct {
 	conf                     *config.Bootstrap
 	logger                   *slog.Logger
 	tx                       utilent.TxFunc
-	accountRepo              repo.AccountRepo
-	prefsRepo                repo.PreferencesRepo
-	loginLogRepo             repo.LoginLogRepo
-	locationRepo             repo.LocationRepo
-	outboxRepo               repo.OutboxEventRepo
+	accountRepo              contractrepository.AccountRepo
+	prefsRepo                contractrepository.PreferencesRepo
+	loginLogRepo             contractrepository.LoginLogRepo
+	locationRepo             contractrepository.LocationRepo
+	outboxRepo               contractrepository.OutboxEventRepo
 	outboxUsecase            *OutboxUsecase
-	authCacheRepo            repo.AuthCacheRepo
+	authCacheRepo            contractcache.AuthCacheRepo
 	emailOtpUsecase          *EmailOtpUsecase
 	smsOtpUsecase            *SmsOtpUsecase
-	totpRepo                 repo.TotpRepo
-	banRecordRepo            repo.BanRecordRepo
-	ipClient                 repo.IPClient
-	delayedTaskClient        repo.DelayedTaskClient
+	totpRepo                 contractrepository.TotpRepo
+	banRecordRepo            contractrepository.BanRecordRepo
+	ipClient                 contractrpc.IPClient
+	delayedTaskClient        contractrpc.DelayedTaskClient
 	tokenUsecase             *TokenUsecase
 	rbacAuthorizationUsecase *RbacAuthorizationUsecase
 }
@@ -51,19 +54,19 @@ func NewAuthUsecase(
 	conf *config.Bootstrap,
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	accountRepo repo.AccountRepo,
-	prefsRepo repo.PreferencesRepo,
-	loginLogRepo repo.LoginLogRepo,
-	locationRepo repo.LocationRepo,
-	outboxRepo repo.OutboxEventRepo,
+	accountRepo contractrepository.AccountRepo,
+	prefsRepo contractrepository.PreferencesRepo,
+	loginLogRepo contractrepository.LoginLogRepo,
+	locationRepo contractrepository.LocationRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
-	authCacheRepo repo.AuthCacheRepo,
+	authCacheRepo contractcache.AuthCacheRepo,
 	emailOtpUsecase *EmailOtpUsecase,
 	smsOtpUsecase *SmsOtpUsecase,
-	totpRepo repo.TotpRepo,
-	banRecordRepo repo.BanRecordRepo,
-	ipClient repo.IPClient,
-	delayedTaskClient repo.DelayedTaskClient,
+	totpRepo contractrepository.TotpRepo,
+	banRecordRepo contractrepository.BanRecordRepo,
+	ipClient contractrpc.IPClient,
+	delayedTaskClient contractrpc.DelayedTaskClient,
 	tokenUsecase *TokenUsecase,
 	rbacAuthorizationUsecase *RbacAuthorizationUsecase,
 ) *AuthUsecase {
@@ -171,7 +174,7 @@ func (s *AuthUsecase) CompletePasswordReset(ctx context.Context, req *CompletePa
 	if err != nil {
 		return err
 	}
-	totpRow, err := s.totpRepo.Get(ctx, &repo.TotpGetReq{UserID: &userID})
+	totpRow, err := s.totpRepo.Get(ctx, &contractrepository.TotpGetReq{UserID: &userID})
 	if err != nil {
 		return err
 	}
@@ -189,16 +192,16 @@ func (s *AuthUsecase) CompletePasswordReset(ctx context.Context, req *CompletePa
 		return err
 	}
 	if account.Email != nil {
-		_ = s.authCacheRepo.DeleteCode(ctx, &repo.VerificationCodeKeyReq{Type: enum.VerificationTypeEmail, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Email, UserID: &userID})
+		_ = s.authCacheRepo.DeleteCode(ctx, &contractcache.VerificationCodeKeyReq{Type: enum.VerificationTypeEmail, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Email, UserID: &userID})
 	}
 	if account.Phone != nil {
-		_ = s.authCacheRepo.DeleteCode(ctx, &repo.VerificationCodeKeyReq{Type: enum.VerificationTypePhone, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Phone, UserID: &userID})
+		_ = s.authCacheRepo.DeleteCode(ctx, &contractcache.VerificationCodeKeyReq{Type: enum.VerificationTypePhone, Purpose: enum.VerificationPurposePasswordReset, Account: *account.Phone, UserID: &userID})
 	}
 	return nil
 }
 
 func (s *AuthUsecase) passwordResetAccount(ctx context.Context, verificationType enum.VerificationType, email string, phone string) (*model.Account, error) {
-	query := &repo.AccountGetReq{}
+	query := &contractrepository.AccountGetReq{}
 	if verificationType == enum.VerificationTypeEmail {
 		query.Emails = []string{email}
 	} else {
@@ -322,7 +325,7 @@ func (s *AuthUsecase) saveRegisteredAccount(ctx context.Context, account *model.
 		if err != nil {
 			return err
 		}
-		outboxEvent, err = s.outboxRepo.Save(txCtx, &repo.OutboxEventSave{Event: &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_REGISTER, Payload: &commonevent.Event_UserRegister{UserRegister: &commonevent.UserRegisterPayload{UserId: created.ID}}}})
+		outboxEvent, err = s.outboxRepo.Save(txCtx, &contractrepository.OutboxEventSave{Event: &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_REGISTER, Payload: &commonevent.Event_UserRegister{UserRegister: &commonevent.UserRegisterPayload{UserId: created.ID}}}})
 		return err
 	})
 	if err != nil {
@@ -377,7 +380,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 	sid := uuid.NewString()
 	jti := uuid.NewString()
 	sessionExpiresAt := now.Add(s.tokenUsecase.SessionTTL())
-	prefs, err := s.prefsRepo.Get(ctx, &repo.PreferencesGetReq{
+	prefs, err := s.prefsRepo.Get(ctx, &contractrepository.PreferencesGetReq{
 		UserID: new(account.ID),
 	})
 	if err != nil {
@@ -460,7 +463,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 	}
 	audit.Status = enum.LoginStatusSuccess
 	audit.SessionID = tokenPair.SessionID
-	outboxEvent, err := s.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+	outboxEvent, err := s.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 		Event: &commonevent.Event{
 			Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_LOGIN,
 			Payload: &commonevent.Event_UserLogin{
@@ -582,7 +585,7 @@ func (s *AuthUsecase) authenticatePasswordLogin(ctx context.Context, req *LoginR
 		audit.FailureReason = new(enum.LoginFailureReasonInvalidCredentials)
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_INVALID_CREDENTIALS)
 	}
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{Account: new(accountInput)})
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{Account: new(accountInput)})
 	if err != nil || account == nil {
 		if err != nil {
 			code, ok := apperror.BusinessCode(err)
@@ -600,7 +603,7 @@ func (s *AuthUsecase) authenticatePasswordLogin(ctx context.Context, req *LoginR
 		audit.FailureReason = new(enum.LoginFailureReasonInvalidCredentials)
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_INVALID_CREDENTIALS)
 	}
-	totpRow, err := s.totpRepo.Get(ctx, &repo.TotpGetReq{UserID: new(account.ID)})
+	totpRow, err := s.totpRepo.Get(ctx, &contractrepository.TotpGetReq{UserID: new(account.ID)})
 	if err != nil {
 		return nil, err
 	}
@@ -636,7 +639,7 @@ func (s *AuthUsecase) authenticatePhoneLogin(ctx context.Context, req *LoginReq,
 }
 
 func (s *AuthUsecase) authenticateVerifiedIdentifier(ctx context.Context, identifier string, audit *model.LoginLog) (*model.Account, error) {
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{Account: new(identifier)})
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{Account: new(identifier)})
 	if err != nil || account == nil {
 		if err != nil {
 			code, ok := apperror.BusinessCode(err)
@@ -702,7 +705,7 @@ func (s *AuthUsecase) loadRefreshContext(ctx context.Context, refreshToken strin
 	if session == nil || session.UserID != claims.UserID || session.Realm != realm || session.SessionExpiresAt == nil || !session.SessionExpiresAt.After(now) {
 		return nil, nil, nil, time.Time{}, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(claims.UserID),
 	})
 	if err != nil {
@@ -754,7 +757,7 @@ func (s *AuthUsecase) issueRefreshedTokens(ctx context.Context, claims *model.To
 	}
 	language := commonenums.Language_LANGUAGE_UNSPECIFIED
 	timezone := ""
-	prefs, err := s.prefsRepo.Get(ctx, &repo.PreferencesGetReq{
+	prefs, err := s.prefsRepo.Get(ctx, &contractrepository.PreferencesGetReq{
 		UserID: new(claims.UserID),
 	})
 	if err != nil {
@@ -812,7 +815,7 @@ func (s *AuthUsecase) Logout(ctx context.Context, accessToken string, realm comm
 	if err := s.authCacheRepo.DeleteSession(ctx, realm, claims.UserID, claims.SessionID); err != nil {
 		return err
 	}
-	outboxEvent, err := s.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+	outboxEvent, err := s.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 		Event: &commonevent.Event{
 			Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_LOGOUT,
 			Payload: &commonevent.Event_UserLogout{
@@ -860,7 +863,7 @@ func (s *AuthUsecase) ParseToken(ctx context.Context, accessToken string, realm 
 	if session == nil || session.UserID != claims.UserID || session.Realm != realm || session.SessionExpiresAt == nil || !session.SessionExpiresAt.After(now) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(claims.UserID)})
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(claims.UserID)})
 	if err != nil || account == nil || account.Status == nil || *account.Status != enum.AccountStatusNormal {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
@@ -895,7 +898,7 @@ type CancelAccountReq struct {
 }
 
 func (s *AuthUsecase) CancelAccount(ctx context.Context, req *CancelAccountReq) error {
-	user, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	user, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(req.UserID),
 	})
 	if err != nil {
@@ -904,7 +907,7 @@ func (s *AuthUsecase) CancelAccount(ctx context.Context, req *CancelAccountReq) 
 	if user == nil || user.Status == nil || *user.Status != enum.AccountStatusNormal || !str.VerifyPassword(user.Password, req.Password) {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_INVALID_CREDENTIALS)
 	}
-	totpRow, err := s.totpRepo.Get(ctx, &repo.TotpGetReq{
+	totpRow, err := s.totpRepo.Get(ctx, &contractrepository.TotpGetReq{
 		UserID: new(req.UserID),
 	})
 	if err != nil {
@@ -924,7 +927,7 @@ func (s *AuthUsecase) CancelAccount(ctx context.Context, req *CancelAccountReq) 
 		if err := s.authCacheRepo.DeleteUserAdminAuthorizations(ctx, req.UserID); err != nil {
 			return err
 		}
-		outboxEvent, err = s.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = s.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_ACCOUNT_CANCELLED,
 				Payload: &commonevent.Event_UserAccountCancelled{
@@ -998,7 +1001,7 @@ func (s *AuthUsecase) BanAccount(ctx context.Context, req *BanAccountReq) (*BanA
 		if req.BannedUntil != nil {
 			payload.BannedUntilUnixSeconds = req.BannedUntil.Unix()
 		}
-		outboxEvent, err = s.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = s.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_ACCOUNT_BANNED,
 				Payload: &commonevent.Event_UserAccountBanned{

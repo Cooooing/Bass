@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type AuthUsecase struct {
-	authRepo repo.AuthRepo
+	authRepo contractrpc.AuthRepo
 }
 
 func NewAuthUsecase(
-	authRepo repo.AuthRepo,
+	authRepo contractrpc.AuthRepo,
 ) *AuthUsecase {
 	return &AuthUsecase{
 		authRepo: authRepo,
@@ -25,7 +26,7 @@ type RegisterReq struct {
 }
 
 func (u *AuthUsecase) Register(ctx context.Context, req *RegisterReq) error {
-	return u.authRepo.Register(ctx, &repo.RegisterReq{
+	return u.authRepo.Register(ctx, &contractrpc.RegisterReq{
 		Password: req.Password,
 		Email:    req.Email,
 	})
@@ -37,7 +38,7 @@ type LoginReq struct {
 }
 
 func (u *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*model.LoginToken, error) {
-	return u.authRepo.Login(ctx, &repo.LoginReq{
+	return u.authRepo.Login(ctx, &contractrpc.LoginReq{
 		Email:    req.Email,
 		Password: req.Password,
 	})

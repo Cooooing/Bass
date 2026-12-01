@@ -3,9 +3,10 @@ package handler
 import (
 	"context"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -17,7 +18,7 @@ type UserRegisterHandler struct {
 }
 
 func NewUserRegisterHandler(
-	userClient repo.UserAccountRepo,
+	userClient contractrpc.UserAccountRepo,
 	notifyUsecase *usecase.NotifyUsecase,
 ) *UserRegisterHandler {
 	return &UserRegisterHandler{

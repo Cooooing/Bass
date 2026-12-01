@@ -118,13 +118,30 @@ Bass/
 
 ```text
 app/<service>/
-├─ cmd/             # 进程入口与依赖注入
-├─ configs/         # 启动与服务配置模板
-├─ internal/service/ # HTTP/gRPC 协议适配
-├─ internal/biz/     # 业务规则与事务编排
-├─ internal/data/    # 数据库、缓存、RPC 和事件实现
-└─ module/           # 服务组合
+├─ cmd/                    # 进程入口与依赖注入
+├─ configs/                # 启动与服务配置模板
+├─ internal/
+│  ├─ service/             # HTTP/gRPC 协议适配
+│  ├─ biz/
+│  │  ├─ model/            # 领域模型
+│  │  ├─ usecase/          # 业务规则与事务编排
+│  │  └─ contract/         # usecase 依赖的基础设施接口
+│  │     ├─ repository/    # 数据库契约
+│  │     ├─ cache/         # 缓存契约
+│  │     ├─ rpc/           # gRPC、HTTP 和第三方调用契约
+│  │     ├─ event/         # 消息与调度契约
+│  │     └─ storage/       # 对象存储契约
+│  └─ data/
+│     ├─ client/           # 数据库、事务等公共客户端
+│     ├─ repository/       # Ent、SQL 和 Outbox 实现
+│     ├─ cache/            # Redis 缓存、限流和短期状态实现
+│     ├─ rpc/              # gRPC、HTTP 和第三方 SDK 实现
+│     ├─ event/            # NATS 和调度适配器
+│     └─ storage/          # 对象存储实现
+└─ module/                 # 服务组合
 ```
+
+`contract` 与 `data` 按相同类别对应；某类接口只能由同类 data 适配器实现。每个实际 data 适配器目录通过同名 `.go` 文件暴露 `ProviderSet`，根 `internal/data/data.go` 只组合这些 Set 和公共基础客户端。
 
 ## 快速开始
 

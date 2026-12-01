@@ -7,8 +7,9 @@ import (
 	"fmt"
 	"time"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
@@ -93,10 +94,10 @@ func (c *CharacterActionQueueCompleteHeadCommand) CharacterStateID() int64 {
 
 // CharacterActionQueueCommandHandler 负责行动队列热状态变更，调用方只根据变更结果调度时间轮。
 type CharacterActionQueueCommandHandler struct {
-	actionQueueRepo repo.CharacterActionQueueRepo
+	actionQueueRepo contractrepository.CharacterActionQueueRepo
 }
 
-func NewCharacterActionQueueCommandHandler(actionQueueRepo repo.CharacterActionQueueRepo) *CharacterActionQueueCommandHandler {
+func NewCharacterActionQueueCommandHandler(actionQueueRepo contractrepository.CharacterActionQueueRepo) *CharacterActionQueueCommandHandler {
 	return &CharacterActionQueueCommandHandler{actionQueueRepo: actionQueueRepo}
 }
 

@@ -4,22 +4,23 @@ import (
 	"context"
 	"time"
 
+	contractrepository "im/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 )
 
 // TCCGlobalChatTopicUsecase 执行全局聊天室话题设置的 TCC 分支操作。
 type TCCGlobalChatTopicUsecase struct {
-	topics    repo.GlobalChatTopicRepo
-	mutes     repo.GlobalChatMuteRepo
+	topics    contractrepository.GlobalChatTopicRepo
+	mutes     contractrepository.GlobalChatMuteRepo
 	tccBranch commonclient.TCCBranchExecutor
 }
 
-func NewTCCGlobalChatTopicUsecase(topics repo.GlobalChatTopicRepo, mutes repo.GlobalChatMuteRepo, tccBranch commonclient.TCCBranchExecutor) *TCCGlobalChatTopicUsecase {
+func NewTCCGlobalChatTopicUsecase(topics contractrepository.GlobalChatTopicRepo, mutes contractrepository.GlobalChatMuteRepo, tccBranch commonclient.TCCBranchExecutor) *TCCGlobalChatTopicUsecase {
 	return &TCCGlobalChatTopicUsecase{topics: topics, mutes: mutes, tccBranch: tccBranch}
 }
 

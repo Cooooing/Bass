@@ -8,6 +8,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	contractcache "im/internal/biz/contract/cache"
+	contractevent "im/internal/biz/contract/event"
+	contractrepository "im/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -17,7 +21,6 @@ import (
 	imv1 "common/proto/gen/im/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 	"im/internal/config"
 	"im/internal/enum"
 
@@ -27,15 +30,15 @@ import (
 // GlobalChatTopicUsecase 处理全局聊天室话题的外部设置命令。
 type GlobalChatTopicUsecase struct {
 	log         *slog.Logger
-	topics      repo.GlobalChatTopicRepo
-	rateLimiter repo.GlobalChatTopicRateLimiter
+	topics      contractrepository.GlobalChatTopicRepo
+	rateLimiter contractcache.GlobalChatTopicRateLimiter
 	dtm         *commonclient.DTMClient
 	branches    *commonclient.TCCBranchCaller
-	events      repo.RealtimeEventPublisher
+	events      contractevent.RealtimeEventPublisher
 	business    *config.Business
 }
 
-func NewGlobalChatTopicUsecase(log *slog.Logger, topics repo.GlobalChatTopicRepo, rateLimiter repo.GlobalChatTopicRateLimiter, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, events repo.RealtimeEventPublisher, business *config.Business) *GlobalChatTopicUsecase {
+func NewGlobalChatTopicUsecase(log *slog.Logger, topics contractrepository.GlobalChatTopicRepo, rateLimiter contractcache.GlobalChatTopicRateLimiter, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, events contractevent.RealtimeEventPublisher, business *config.Business) *GlobalChatTopicUsecase {
 	return &GlobalChatTopicUsecase{log: log, topics: topics, rateLimiter: rateLimiter, dtm: dtm, branches: branches, events: events, business: business}
 }
 

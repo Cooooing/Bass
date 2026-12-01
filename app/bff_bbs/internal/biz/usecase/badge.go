@@ -3,18 +3,19 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	badgev1 "common/proto/gen/badge/v1"
 
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 // BadgePreviewUsecase 编排公开徽章预览，不涉及账号或持有关系控制。
 type BadgePreviewUsecase struct {
-	badgeRepo repo.BadgeClient
+	badgeRepo contractrpc.BadgeClient
 }
 
-func NewBadgePreviewUsecase(badgeRepo repo.BadgeClient) *BadgePreviewUsecase {
+func NewBadgePreviewUsecase(badgeRepo contractrpc.BadgeClient) *BadgePreviewUsecase {
 	return &BadgePreviewUsecase{badgeRepo: badgeRepo}
 }
 

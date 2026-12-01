@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type CharacterUsecase struct {
-	characterRepo repo.CharacterRepo
+	characterRepo contractrpc.CharacterRepo
 }
 
 func NewCharacterUsecase(
-	characterRepo repo.CharacterRepo,
+	characterRepo contractrpc.CharacterRepo,
 ) *CharacterUsecase {
 	return &CharacterUsecase{
 		characterRepo: characterRepo,
@@ -25,7 +26,7 @@ type ListCharacterReq struct {
 }
 
 func (u *CharacterUsecase) List(ctx context.Context, req *ListCharacterReq) ([]*model.Character, error) {
-	return u.characterRepo.List(ctx, &repo.ListCharacterReq{
+	return u.characterRepo.List(ctx, &contractrpc.ListCharacterReq{
 		UserID:      req.UserID,
 		CharacterID: req.CharacterID,
 	})
@@ -37,7 +38,7 @@ type CreateCharacterReq struct {
 }
 
 func (u *CharacterUsecase) Create(ctx context.Context, req *CreateCharacterReq) (*model.Character, error) {
-	return u.characterRepo.Create(ctx, &repo.CreateCharacterReq{
+	return u.characterRepo.Create(ctx, &contractrpc.CreateCharacterReq{
 		UserID: req.UserID,
 		Name:   req.Name,
 	})
@@ -48,7 +49,7 @@ type OnlineCharacterReq struct {
 }
 
 func (u *CharacterUsecase) Online(ctx context.Context, req *OnlineCharacterReq) (*model.CharacterOnlineSession, error) {
-	return u.characterRepo.Online(ctx, &repo.OnlineCharacterReq{
+	return u.characterRepo.Online(ctx, &contractrpc.OnlineCharacterReq{
 		CharacterID: req.CharacterID,
 	})
 }
@@ -59,7 +60,7 @@ type PingCharacterReq struct {
 }
 
 func (u *CharacterUsecase) Ping(ctx context.Context, req *PingCharacterReq) (*model.CharacterOnlineSession, error) {
-	return u.characterRepo.Ping(ctx, &repo.PingCharacterReq{
+	return u.characterRepo.Ping(ctx, &contractrpc.PingCharacterReq{
 		CharacterID: req.CharacterID,
 		SessionID:   req.SessionID,
 	})
@@ -72,7 +73,7 @@ type OfflineCharacterReq struct {
 }
 
 func (u *CharacterUsecase) Offline(ctx context.Context, req *OfflineCharacterReq) error {
-	return u.characterRepo.Offline(ctx, &repo.OfflineCharacterReq{
+	return u.characterRepo.Offline(ctx, &contractrpc.OfflineCharacterReq{
 		CharacterID: req.CharacterID,
 		SessionID:   req.SessionID,
 		Timeout:     req.Timeout,

@@ -8,14 +8,15 @@ import (
 	"math"
 	"time"
 
-	"content/internal/biz/repo"
+	contractevent "content/internal/biz/contract/event"
+	contractrepository "content/internal/biz/contract/repository"
 )
 
 type OutboxUsecase struct {
 	logger         *slog.Logger
 	tx             utilent.TxFunc
-	outboxRepo     repo.OutboxEventRepo
-	eventClient    repo.EventClient
+	outboxRepo     contractrepository.OutboxEventRepo
+	eventClient    contractevent.EventClient
 	defaultLimit   int
 	defaultTimeout time.Duration
 	defaultRetry   int32
@@ -24,8 +25,8 @@ type OutboxUsecase struct {
 func NewOutboxUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	outboxRepo repo.OutboxEventRepo,
-	eventClient repo.EventClient,
+	outboxRepo contractrepository.OutboxEventRepo,
+	eventClient contractevent.EventClient,
 ) *OutboxUsecase {
 	return &OutboxUsecase{
 		logger:         logger,
@@ -62,10 +63,10 @@ func (u *OutboxUsecase) Publish(ctx context.Context, req *PublishOutboxEventReq)
 	if req.MaxRetry > 0 {
 		maxRetry = req.MaxRetry
 	}
-	var event *repo.OutboxEvent
+	var event *contractrepository.OutboxEvent
 	err := u.tx(ctx, func(ctx context.Context) error {
 		var err error
-		event, err = u.outboxRepo.ClaimOneForPublish(ctx, &repo.OutboxEventClaimOneForPublishReq{
+		event, err = u.outboxRepo.ClaimOneForPublish(ctx, &contractrepository.OutboxEventClaimOneForPublishReq{
 			ID:          req.ID,
 			StaleBefore: new(time.Now().Add(-publishTimeout)),
 		})
@@ -114,10 +115,10 @@ func (u *OutboxUsecase) PublishBatch(ctx context.Context, req *PublishOutboxEven
 	if req != nil && req.MaxRetry > 0 {
 		maxRetry = req.MaxRetry
 	}
-	var events []*repo.OutboxEvent
+	var events []*contractrepository.OutboxEvent
 	err := u.tx(ctx, func(ctx context.Context) error {
 		var err error
-		events, err = u.outboxRepo.ClaimForPublish(ctx, &repo.OutboxEventClaimForPublishReq{
+		events, err = u.outboxRepo.ClaimForPublish(ctx, &contractrepository.OutboxEventClaimForPublishReq{
 			Limit:       limit,
 			StaleBefore: new(time.Now().Add(-publishTimeout)),
 		})
@@ -149,8 +150,8 @@ func (u *OutboxUsecase) PublishBatch(ctx context.Context, req *PublishOutboxEven
 	return resp, nil
 }
 
-func (u *OutboxUsecase) publishClaimedEvent(ctx context.Context, event *repo.OutboxEvent, maxRetry int32) (bool, error) {
-	err := u.eventClient.Publish(ctx, &repo.EventClientMessage{
+func (u *OutboxUsecase) publishClaimedEvent(ctx context.Context, event *contractrepository.OutboxEvent, maxRetry int32) (bool, error) {
+	err := u.eventClient.Publish(ctx, &contractevent.EventClientMessage{
 		EventID: event.EventID,
 		Subject: event.Subject.String(),
 		Payload: event.Payload,
@@ -161,7 +162,7 @@ func (u *OutboxUsecase) publishClaimedEvent(ctx context.Context, event *repo.Out
 		if ctx.Err() != nil {
 			return false, ctx.Err()
 		}
-		if markErr := u.outboxRepo.MarkFailed(ctx, &repo.OutboxEventMarkFailedReq{
+		if markErr := u.outboxRepo.MarkFailed(ctx, &contractrepository.OutboxEventMarkFailedReq{
 			ID:        event.ID,
 			LastError: err.Error(),
 			MaxRetry:  maxRetry,
@@ -170,7 +171,7 @@ func (u *OutboxUsecase) publishClaimedEvent(ctx context.Context, event *repo.Out
 		}
 		return false, nil
 	}
-	if err = u.outboxRepo.MarkPublished(ctx, &repo.OutboxEventMarkPublishedReq{
+	if err = u.outboxRepo.MarkPublished(ctx, &contractrepository.OutboxEventMarkPublishedReq{
 		ID:          event.ID,
 		PublishedAt: new(time.Now()),
 	}); err != nil {

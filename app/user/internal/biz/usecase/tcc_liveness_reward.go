@@ -4,23 +4,24 @@ import (
 	"context"
 	"time"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	cerrors "common/proto/gen/common/errors/v1"
 	userv1 "common/proto/gen/user/v1"
 
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 // TCCLivenessRewardUsecase 执行活跃奖励领取的本地 TCC 分支。
 type TCCLivenessRewardUsecase struct {
-	records repo.LivenessRecordRepo
+	records contractrepository.LivenessRecordRepo
 	branch  commonclient.TCCBranchExecutor
 }
 
 // NewTCCLivenessRewardUsecase 创建活跃奖励 TCC 分支用例。
-func NewTCCLivenessRewardUsecase(records repo.LivenessRecordRepo, branch commonclient.TCCBranchExecutor) *TCCLivenessRewardUsecase {
+func NewTCCLivenessRewardUsecase(records contractrepository.LivenessRecordRepo, branch commonclient.TCCBranchExecutor) *TCCLivenessRewardUsecase {
 	return &TCCLivenessRewardUsecase{records: records, branch: branch}
 }
 

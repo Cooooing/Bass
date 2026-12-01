@@ -20,8 +20,11 @@ import (
 	"sync"
 	"time"
 
+	contractcache "scheduler/internal/biz/contract/cache"
+	contractevent "scheduler/internal/biz/contract/event"
+	contractrepository "scheduler/internal/biz/contract/repository"
+
 	"scheduler/internal/biz/model"
-	"scheduler/internal/biz/repo"
 	taskimpl "scheduler/internal/biz/usecase/task"
 	"scheduler/internal/config"
 	schedulerenum "scheduler/internal/enum"
@@ -34,11 +37,11 @@ type ScheduledTaskUsecase struct {
 	logger                           *slog.Logger
 	cronParser                       cron.Parser
 	tx                               utilent.TxFunc
-	scheduledTaskRepo                repo.ScheduledTaskRepo
-	scheduledTaskCacheRepo           repo.ScheduledTaskCacheRepo
-	scheduledTaskScheduleRepo        repo.ScheduledTaskScheduleRepo
-	scheduledTaskVersionRepo         repo.ScheduledTaskVersionRepo
-	scheduledTaskExecutionRecordRepo repo.ScheduledTaskExecutionRecordRepo
+	scheduledTaskRepo                contractrepository.ScheduledTaskRepo
+	scheduledTaskCacheRepo           contractcache.ScheduledTaskCacheRepo
+	scheduledTaskScheduleRepo        contractevent.ScheduledTaskScheduleRepo
+	scheduledTaskVersionRepo         contractrepository.ScheduledTaskVersionRepo
+	scheduledTaskExecutionRecordRepo contractrepository.ScheduledTaskExecutionRecordRepo
 	tasks                            map[string]taskimpl.Task
 	runningCancelMu                  sync.Mutex
 	runningCancels                   map[int64]context.CancelFunc
@@ -51,11 +54,11 @@ type ScheduledTaskUsecase struct {
 func NewScheduledTaskUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	scheduledTaskRepo repo.ScheduledTaskRepo,
-	scheduledTaskCacheRepo repo.ScheduledTaskCacheRepo,
-	scheduledTaskScheduleRepo repo.ScheduledTaskScheduleRepo,
-	scheduledTaskVersionRepo repo.ScheduledTaskVersionRepo,
-	executionRepo repo.ScheduledTaskExecutionRecordRepo,
+	scheduledTaskRepo contractrepository.ScheduledTaskRepo,
+	scheduledTaskCacheRepo contractcache.ScheduledTaskCacheRepo,
+	scheduledTaskScheduleRepo contractevent.ScheduledTaskScheduleRepo,
+	scheduledTaskVersionRepo contractrepository.ScheduledTaskVersionRepo,
+	executionRepo contractrepository.ScheduledTaskExecutionRecordRepo,
 	tasks map[string]taskimpl.Task,
 	conf *config.Bootstrap,
 ) *ScheduledTaskUsecase {
@@ -134,7 +137,7 @@ func (u *ScheduledTaskUsecase) Upsert(ctx context.Context, row *model.ScheduledT
 	if saved.Enabled {
 		err = u.scheduledTaskScheduleRepo.Schedule(
 			context.WithoutCancel(ctx),
-			&repo.ScheduledTaskScheduleReq{
+			&contractevent.ScheduledTaskScheduleReq{
 				ScheduledTask: saved,
 				Subject:       subject,
 				Target:        executeSubject,
@@ -227,7 +230,7 @@ func (u *ScheduledTaskUsecase) Get(ctx context.Context, req *ScheduledTaskGetReq
 		if err != nil || row != nil {
 			return row, err
 		}
-		row, err = u.scheduledTaskRepo.Get(ctx, &repo.ScheduledTaskGetReq{HandlerName: &req.HandlerName})
+		row, err = u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{HandlerName: &req.HandlerName})
 		if err == nil && row != nil {
 			_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
 		}
@@ -236,7 +239,7 @@ func (u *ScheduledTaskUsecase) Get(ctx context.Context, req *ScheduledTaskGetReq
 	if req.ID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	row, err := u.scheduledTaskRepo.Get(ctx, &repo.ScheduledTaskGetReq{ID: &req.ID})
+	row, err := u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{ID: &req.ID})
 	if err == nil && row != nil {
 		_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
 	}
@@ -260,7 +263,7 @@ func (u *ScheduledTaskUsecase) Page(ctx context.Context, req *ScheduledTaskPageR
 	if req == nil {
 		req = &ScheduledTaskPageReq{}
 	}
-	pageResp, err := u.scheduledTaskRepo.Page(ctx, &repo.ScheduledTaskPageReq{
+	pageResp, err := u.scheduledTaskRepo.Page(ctx, &contractrepository.ScheduledTaskPageReq{
 		Page:        req.Page,
 		IDs:         req.IDs,
 		HandlerName: req.HandlerName,
@@ -311,7 +314,7 @@ func (u *ScheduledTaskUsecase) PageExecutionRecords(ctx context.Context, req *Sc
 	if req == nil {
 		req = &ScheduledTaskExecutionRecordPageReq{}
 	}
-	pageResp, err := u.scheduledTaskExecutionRecordRepo.Page(ctx, &repo.ScheduledTaskExecutionRecordPageReq{
+	pageResp, err := u.scheduledTaskExecutionRecordRepo.Page(ctx, &contractrepository.ScheduledTaskExecutionRecordPageReq{
 		Page:            req.Page,
 		IDs:             req.IDs,
 		ScheduledTaskID: req.ScheduledTaskID,
@@ -360,7 +363,7 @@ func (u *ScheduledTaskUsecase) Trigger(ctx context.Context, req *TaskTriggerReq)
 }
 
 func (u *ScheduledTaskUsecase) CancelExecution(ctx context.Context, id int64) (*model.ScheduledTaskExecutionRecord, error) {
-	record, err := u.scheduledTaskExecutionRecordRepo.Get(ctx, &repo.ScheduledTaskExecutionRecordGetReq{ID: &id})
+	record, err := u.scheduledTaskExecutionRecordRepo.Get(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{ID: &id})
 	if err != nil {
 		return nil, err
 	}
@@ -391,14 +394,14 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 		return nil, nil
 	}
 	if !task.AllowOverlap {
-		running, err := u.scheduledTaskExecutionRecordRepo.HasRunning(ctx, &repo.ScheduledTaskExecutionRecordHasRunningReq{ScheduledTaskID: task.ID})
+		running, err := u.scheduledTaskExecutionRecordRepo.HasRunning(ctx, &contractrepository.ScheduledTaskExecutionRecordHasRunningReq{ScheduledTaskID: task.ID})
 		if err != nil {
 			return nil, err
 		}
 		if running {
 			finishedAt := time.Now()
 			duration := time.Duration(0)
-			resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &repo.ScheduledTaskExecutionRecordCreateReq{
+			resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
 				Status: schedulerenum.TaskExecutionStatusSkipped,
 				Record: &model.ScheduledTaskExecutionRecord{
 					ScheduledTaskID:      task.ID,
@@ -426,7 +429,7 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 		}
 	}
 	startedAt := time.Now()
-	resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &repo.ScheduledTaskExecutionRecordCreateReq{
+	resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
 		Status: schedulerenum.TaskExecutionStatusRunning,
 		Record: &model.ScheduledTaskExecutionRecord{
 			ScheduledTaskID:      task.ID,
@@ -449,7 +452,7 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 		return nil, err
 	}
 	if resp.Conflict {
-		return u.scheduledTaskExecutionRecordRepo.Get(ctx, &repo.ScheduledTaskExecutionRecordGetReq{ScheduledTaskID: &task.ID, ScheduleKey: &scheduleKey})
+		return u.scheduledTaskExecutionRecordRepo.Get(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{ScheduledTaskID: &task.ID, ScheduleKey: &scheduleKey})
 	}
 	return resp.Row, nil
 }
@@ -510,7 +513,7 @@ func (u *ScheduledTaskUsecase) executeScheduledRecord(
 	}
 	resp, markErr := u.scheduledTaskExecutionRecordRepo.MarkFinished(
 		context.WithoutCancel(ctx),
-		&repo.ScheduledTaskExecutionRecordMarkFinishedReq{
+		&contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{
 			ID:         record.ID,
 			WorkerID:   record.WorkerID,
 			Attempt:    record.Attempt,
@@ -533,7 +536,7 @@ func (u *ScheduledTaskUsecase) executeScheduledRecord(
 	return resp.Row, nil
 }
 
-func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, message *repo.ScheduledTaskScheduleMessage) (*repo.MessageHandleResult, error) {
+func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, message *contractevent.ScheduledTaskScheduleMessage) (*contractevent.MessageHandleResult, error) {
 	if message == nil {
 		return u.completeMessage(), nil
 	}
@@ -567,12 +570,12 @@ func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, m
 	return u.executionMessageResult(updated)
 }
 
-func (*ScheduledTaskUsecase) completeMessage() *repo.MessageHandleResult {
-	return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}
+func (*ScheduledTaskUsecase) completeMessage() *contractevent.MessageHandleResult {
+	return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}
 }
 
 // handleStaleScheduledMessage 根据错过调度策略决定是否确认当前过期消息。
-func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, task *model.ScheduledTask, message *repo.ScheduledTaskScheduleMessage) (bool, error) {
+func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, task *model.ScheduledTask, message *contractevent.ScheduledTaskScheduleMessage) (bool, error) {
 	if task.StaleAfter == nil || time.Since(message.ScheduledAt) <= *task.StaleAfter+u.clockSkewGrace {
 		return false, nil
 	}
@@ -584,7 +587,7 @@ func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, 
 	}
 	finishedAt := time.Now()
 	duration := time.Duration(0)
-	_, _ = u.scheduledTaskExecutionRecordRepo.Create(ctx, &repo.ScheduledTaskExecutionRecordCreateReq{
+	_, _ = u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
 		Status: schedulerenum.TaskExecutionStatusSkipped,
 		Record: &model.ScheduledTaskExecutionRecord{ScheduledTaskID: task.ID, ScheduledTaskVersion: task.Version, TriggerType: schedulerenum.TaskTriggerTypeSchedule, ScheduleKey: message.ScheduleKey, ScheduledAt: message.ScheduledAt, FinishedAt: &finishedAt, Duration: &duration, Status: schedulerenum.TaskExecutionStatusSkipped, MaxAttempts: task.MaxAttempts, Timeout: task.Timeout, StaleAfter: task.StaleAfter, MisfirePolicy: task.MisfirePolicy, WorkerID: u.workerID, Payload: task.Payload, LastError: "scheduler task message is stale"},
 	})
@@ -592,7 +595,7 @@ func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, 
 }
 
 // claimScheduledRecord 根据执行记录状态确认消息、等待租约或取得本节点执行权。
-func (u *ScheduledTaskUsecase) claimScheduledRecord(ctx context.Context, record *model.ScheduledTaskExecutionRecord) (*model.ScheduledTaskExecutionRecord, *repo.MessageHandleResult, error) {
+func (u *ScheduledTaskUsecase) claimScheduledRecord(ctx context.Context, record *model.ScheduledTaskExecutionRecord) (*model.ScheduledTaskExecutionRecord, *contractevent.MessageHandleResult, error) {
 	if record == nil || record.Status == schedulerenum.TaskExecutionStatusSkipped || record.Status == schedulerenum.TaskExecutionStatusSuccess || record.Status == schedulerenum.TaskExecutionStatusFailed || record.Status == schedulerenum.TaskExecutionStatusTimeout || record.Status == schedulerenum.TaskExecutionStatusCanceled {
 		return nil, u.completeMessage(), nil
 	}
@@ -601,7 +604,7 @@ func (u *ScheduledTaskUsecase) claimScheduledRecord(ctx context.Context, record 
 			return record, nil, nil
 		}
 		if record.StartedAt != nil && record.StartedAt.Add(record.Timeout).After(time.Now()) {
-			return nil, &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: time.Until(record.StartedAt.Add(record.Timeout))}, nil
+			return nil, &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: time.Until(record.StartedAt.Add(record.Timeout))}, nil
 		}
 		if record.Attempt >= record.MaxAttempts {
 			if err := u.markExpiredRecord(ctx, record); err != nil {
@@ -609,14 +612,14 @@ func (u *ScheduledTaskUsecase) claimScheduledRecord(ctx context.Context, record 
 			}
 			return nil, u.completeMessage(), nil
 		}
-		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &repo.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
+		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &contractrepository.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
 		if err != nil || claim == nil || !claim.Claimed || claim.Row == nil {
 			return nil, nil, err
 		}
 		return claim.Row, nil, nil
 	}
 	if record.Status == schedulerenum.TaskExecutionStatusRetryPending || record.Status == schedulerenum.TaskExecutionStatusPending {
-		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &repo.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
+		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &contractrepository.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
 		if err != nil || claim == nil || !claim.Claimed || claim.Row == nil {
 			return nil, nil, err
 		}
@@ -631,12 +634,12 @@ func (u *ScheduledTaskUsecase) markExpiredRecord(ctx context.Context, record *mo
 	if record.StartedAt != nil {
 		duration = finishedAt.Sub(*record.StartedAt)
 	}
-	_, err := u.scheduledTaskExecutionRecordRepo.MarkFinished(ctx, &repo.ScheduledTaskExecutionRecordMarkFinishedReq{ID: record.ID, WorkerID: record.WorkerID, Attempt: record.Attempt, Status: schedulerenum.TaskExecutionStatusTimeout, FinishedAt: finishedAt, Duration: duration, LastError: "scheduler task running lease expired"})
+	_, err := u.scheduledTaskExecutionRecordRepo.MarkFinished(ctx, &contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{ID: record.ID, WorkerID: record.WorkerID, Attempt: record.Attempt, Status: schedulerenum.TaskExecutionStatusTimeout, FinishedAt: finishedAt, Duration: duration, LastError: "scheduler task running lease expired"})
 	return err
 }
 
 // executionMessageResult 将业务执行结果转换为 NATS 消费确认或重试动作。
-func (u *ScheduledTaskUsecase) executionMessageResult(record *model.ScheduledTaskExecutionRecord) (*repo.MessageHandleResult, error) {
+func (u *ScheduledTaskUsecase) executionMessageResult(record *model.ScheduledTaskExecutionRecord) (*contractevent.MessageHandleResult, error) {
 	if record.Status != schedulerenum.TaskExecutionStatusRetryPending {
 		return u.completeMessage(), nil
 	}
@@ -647,7 +650,7 @@ func (u *ScheduledTaskUsecase) executionMessageResult(record *model.ScheduledTas
 	if err != nil {
 		return nil, err
 	}
-	return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: delay + time.Duration(jitter.Int64())}, nil
+	return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: delay + time.Duration(jitter.Int64())}, nil
 }
 
 func (u *ScheduledTaskUsecase) EnsureSchedule(ctx context.Context) error {
@@ -661,7 +664,7 @@ func (u *ScheduledTaskUsecase) EnsureSchedule(ctx context.Context) error {
 	}
 	executeSubject := commonenum.SchedulerScheduledTaskExecuteSubject
 	enabled := true
-	rows, err := u.scheduledTaskRepo.List(ctx, &repo.ScheduledTaskGetReq{Enabled: &enabled})
+	rows, err := u.scheduledTaskRepo.List(ctx, &contractrepository.ScheduledTaskGetReq{Enabled: &enabled})
 	if err != nil {
 		return err
 	}
@@ -669,7 +672,7 @@ func (u *ScheduledTaskUsecase) EnsureSchedule(ctx context.Context) error {
 		if row == nil || !row.Enabled {
 			continue
 		}
-		if err = u.scheduledTaskScheduleRepo.Schedule(ctx, &repo.ScheduledTaskScheduleReq{
+		if err = u.scheduledTaskScheduleRepo.Schedule(ctx, &contractevent.ScheduledTaskScheduleReq{
 			ScheduledTask: row,
 			Subject:       fmt.Sprintf("%s.%d", schedulePrefix, row.ID),
 			Target:        executeSubject,

@@ -4,9 +4,10 @@ import (
 	commonClient "common/pkg/client"
 	"common/pkg/client/rpc"
 	"common/proto/gen/common/v1"
-	userv1 "common/proto/gen/user/v1"
 
 	"bff_bbs/internal/config"
+	"bff_bbs/internal/data/cache"
+	datarpc "bff_bbs/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -31,29 +32,8 @@ var DataProviderSet = wire.NewSet(
 
 // ModuleProviderSet 提供不依赖服务发现的模块数据层依赖。
 var ModuleProviderSet = wire.NewSet(
-	ProvideUserAuthClient,
-	NewAssetClient,
-	NewAuthClient,
-	NewAccountClient,
-	NewEconomyClient,
-	NewPreferencesClient,
-	NewPrivacySettingClient,
-	NewIPResolutionClient,
-	NewLocationClient,
-	NewRelationClient,
-	NewOtpClient,
-	NewLivenessClient,
-	NewSystemConfigurationClient,
-	NewContentArticleClient,
-	NewArticleSearchRateLimitCache,
-	NewContentPostscriptClient,
-	NewContentCommentClient,
-	NewContentDomainClient,
-	NewContentTagClient,
-	NewContentMoonbreezeClient,
-	NewNotificationClient,
-	NewHolidayRepo,
-	NewBadgeClient,
+	datarpc.ProviderSet,
+	cache.ProviderSet,
 )
 
 func ProvideConsul(c *config.Bootstrap) *common.Consul {
@@ -62,8 +42,4 @@ func ProvideConsul(c *config.Bootstrap) *common.Consul {
 
 func ProvideRedis(c *config.Bootstrap) *common.Redis {
 	return c.GetRedis()
-}
-
-func ProvideUserAuthClient(userClient *rpc.UserClient) userv1.AuthServiceClient {
-	return userClient.Auth
 }

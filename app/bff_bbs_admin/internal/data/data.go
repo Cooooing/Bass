@@ -7,6 +7,7 @@ import (
 	userv1 "common/proto/gen/user/v1"
 
 	"bff_bbs_admin/internal/config"
+	datarpc "bff_bbs_admin/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -22,12 +23,7 @@ var DataProviderSet = wire.NewSet(
 
 // ModuleProviderSet 提供不依赖服务发现的管理端数据层依赖。
 var ModuleProviderSet = wire.NewSet(
-	NewAdminAuthRepo,
-	NewRbacAccountRepo,
-	NewRbacAPIRepo,
-	NewRbacRoleRepo,
-	NewRbacPermissionRepo,
-	NewRbacAuthorizationRepo,
+	datarpc.ProviderSet,
 	ProvideUserAuthClient,
 )
 

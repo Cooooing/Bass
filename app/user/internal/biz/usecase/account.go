@@ -11,9 +11,12 @@ import (
 	"log/slog"
 	"strings"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+
 	"image/png"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/config"
 	"user/internal/enum"
 
@@ -23,10 +26,10 @@ import (
 type AccountUsecase struct {
 	conf            *config.Bootstrap
 	tx              utilent.TxFunc
-	accountRepo     repo.AccountRepo
-	preferencesRepo repo.PreferencesRepo
-	authCacheRepo   repo.AuthCacheRepo
-	loginLogRepo    repo.LoginLogRepo
+	accountRepo     contractrepository.AccountRepo
+	preferencesRepo contractrepository.PreferencesRepo
+	authCacheRepo   contractcache.AuthCacheRepo
+	loginLogRepo    contractrepository.LoginLogRepo
 	emailOtpUsecase *EmailOtpUsecase
 	smsOtpUsecase   *SmsOtpUsecase
 }
@@ -35,10 +38,10 @@ func NewAccountUsecase(
 	conf *config.Bootstrap,
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	accountRepo repo.AccountRepo,
-	preferencesRepo repo.PreferencesRepo,
-	authCacheRepo repo.AuthCacheRepo,
-	loginLogRepo repo.LoginLogRepo,
+	accountRepo contractrepository.AccountRepo,
+	preferencesRepo contractrepository.PreferencesRepo,
+	authCacheRepo contractcache.AuthCacheRepo,
+	loginLogRepo contractrepository.LoginLogRepo,
 	emailOtpUsecase *EmailOtpUsecase,
 	smsOtpUsecase *SmsOtpUsecase,
 ) (*AccountUsecase, error) {
@@ -55,17 +58,17 @@ func NewAccountUsecase(
 }
 
 func (s *AccountUsecase) GetByUserID(ctx context.Context, userID int64) (*model.Account, error) {
-	return s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	return s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(userID),
 	})
 }
 
 func (s *AccountUsecase) GetByName(ctx context.Context, name string) (*model.Account, error) {
-	return s.accountRepo.Get(ctx, &repo.AccountGetReq{ExactName: &name})
+	return s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{ExactName: &name})
 }
 
 func (s *AccountUsecase) LastSuccessLogin(ctx context.Context, userID int64) (*model.LoginLog, error) {
-	return s.loginLogRepo.Get(ctx, &repo.LoginLogGetReq{UserID: &userID, LastSuccess: true})
+	return s.loginLogRepo.Get(ctx, &contractrepository.LoginLogGetReq{UserID: &userID, LastSuccess: true})
 }
 
 func (s *AccountUsecase) CheckAvailability(ctx context.Context, availability *model.AccountAvailability) (*model.AccountAvailability, error) {
@@ -111,34 +114,34 @@ func (s *AccountUsecase) Map(ctx context.Context, query *model.AccountListQuery)
 	return s.accountRepo.Map(ctx, s.accountGetRequest(query))
 }
 
-func (*AccountUsecase) accountGetRequest(query *model.AccountListQuery) *repo.AccountGetReq {
+func (*AccountUsecase) accountGetRequest(query *model.AccountListQuery) *contractrepository.AccountGetReq {
 	if query == nil {
-		return &repo.AccountGetReq{}
+		return &contractrepository.AccountGetReq{}
 	}
-	return &repo.AccountGetReq{
+	return &contractrepository.AccountGetReq{
 		UserIDs:         query.UserIDs,
 		Names:           query.Names,
 		ExcludedUserIDs: query.ExcludedUserIDs,
 	}
 }
 
-func (s *AccountUsecase) SearchMention(ctx context.Context, query string, page *commonmodel.PageReq, excludedUserIDs []int64) (*repo.AccountPageResp, error) {
+func (s *AccountUsecase) SearchMention(ctx context.Context, query string, page *commonmodel.PageReq, excludedUserIDs []int64) (*contractrepository.AccountPageResp, error) {
 	query = strings.TrimSpace(query)
 	status := enum.AccountStatusNormal
-	return s.accountRepo.Page(ctx, &repo.AccountPageReq{
+	return s.accountRepo.Page(ctx, &contractrepository.AccountPageReq{
 		Page:  *commonmodel.NormalizePage(page),
-		Query: repo.AccountGetReq{MentionQuery: &query, Status: &status, ExcludedUserIDs: excludedUserIDs},
+		Query: contractrepository.AccountGetReq{MentionQuery: &query, Status: &status, ExcludedUserIDs: excludedUserIDs},
 	})
 }
 
 // Page 分页返回符合筛选条件的账号基础资料。
-func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery, page *commonmodel.PageReq) (*repo.AccountPageResp, error) {
-	request := repo.AccountGetReq{}
+func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery, page *commonmodel.PageReq) (*contractrepository.AccountPageResp, error) {
+	request := contractrepository.AccountGetReq{}
 	if query != nil {
 		request.Keyword = query.Keyword
 		request.Status = query.Status
 	}
-	return s.accountRepo.Page(ctx, &repo.AccountPageReq{Page: *commonmodel.NormalizePage(page), Query: request})
+	return s.accountRepo.Page(ctx, &contractrepository.AccountPageReq{Page: *commonmodel.NormalizePage(page), Query: request})
 }
 
 func (s *AccountUsecase) UpdateProfile(ctx context.Context, profile *model.AccountProfileUpdate) (*model.Account, error) {
@@ -152,7 +155,7 @@ type UpdateAccountPasswordReq struct {
 }
 
 func (s *AccountUsecase) UpdatePassword(ctx context.Context, req *UpdateAccountPasswordReq) error {
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(req.UserID),
 	})
 	if err != nil {
@@ -189,7 +192,7 @@ type UpdateAccountEmailReq struct {
 
 func (s *AccountUsecase) UpdateEmail(ctx context.Context, req *UpdateAccountEmailReq) error {
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(req.UserID),
 	})
 	if err != nil {
@@ -226,7 +229,7 @@ type UpdateAccountPhoneReq struct {
 
 func (s *AccountUsecase) UpdatePhone(ctx context.Context, req *UpdateAccountPhoneReq) error {
 	phone := strings.TrimSpace(req.Phone)
-	account, err := s.accountRepo.Get(ctx, &repo.AccountGetReq{
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(req.UserID),
 	})
 	if err != nil {
@@ -275,7 +278,7 @@ func (s *AccountUsecase) UpdateSetting(ctx context.Context, req *UpdateAccountSe
 		}
 
 		var err error
-		fullAccount, err = s.accountRepo.Get(ctx, &repo.AccountGetReq{
+		fullAccount, err = s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 			UserID: new(req.UserID),
 		})
 		return err

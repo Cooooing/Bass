@@ -11,8 +11,10 @@ import (
 	"sync"
 	"time"
 
+	contractcache "bff_game_idle/internal/biz/contract/cache"
+	contractevent "bff_game_idle/internal/biz/contract/event"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 	"bff_game_idle/internal/config"
 	"bff_game_idle/internal/enum"
 
@@ -22,8 +24,8 @@ import (
 
 type WebSocketUsecase struct {
 	logger           *slog.Logger
-	eventRepo        repo.WebSocketEventRepo
-	ticketRepo       repo.WebSocketTicketRepo
+	eventRepo        contractevent.WebSocketEventRepo
+	ticketRepo       contractcache.WebSocketTicketRepo
 	workerPool       *commonclient.WorkerPool
 	characterUsecase *CharacterUsecase
 	eventHandlers    WebSocketEventHandlers
@@ -35,7 +37,7 @@ type WebSocketUsecase struct {
 	sendBufferSize   int
 	characters       map[int64]map[string]*WebSocketConnection
 	sessions         map[string]*WebSocketConnection
-	subscription     repo.WebSocketEventSubscription
+	subscription     contractevent.WebSocketEventSubscription
 	cancel           context.CancelFunc
 	lock             sync.RWMutex
 	running          bool
@@ -48,8 +50,8 @@ type ErrorResolver interface {
 func NewWebSocketUsecase(
 	logger *slog.Logger,
 	conf *config.Bootstrap,
-	eventRepo repo.WebSocketEventRepo,
-	ticketRepo repo.WebSocketTicketRepo,
+	eventRepo contractevent.WebSocketEventRepo,
+	ticketRepo contractcache.WebSocketTicketRepo,
 	workerPool *commonclient.WorkerPool,
 	characterUsecase *CharacterUsecase,
 	eventHandlers WebSocketEventHandlers,

@@ -7,8 +7,10 @@ import (
 	"sync"
 	"time"
 
+	contractcache "realtime_hub/internal/biz/contract/cache"
+	contractevent "realtime_hub/internal/biz/contract/event"
+
 	"realtime_hub/internal/biz/model"
-	"realtime_hub/internal/biz/repo"
 	"realtime_hub/internal/enum"
 
 	"github.com/google/uuid"
@@ -16,8 +18,8 @@ import (
 
 type RealtimeUsecase struct {
 	log      *slog.Logger
-	registry repo.Registry
-	control  repo.ControlPublisher
+	registry contractcache.Registry
+	control  contractevent.ControlPublisher
 	mu       sync.RWMutex
 	nodes    map[string]map[string]*nodeSession
 }
@@ -27,7 +29,7 @@ type nodeSession struct {
 	messages chan *model.NodeMessage
 }
 
-func NewRealtimeUsecase(log *slog.Logger, registry repo.Registry, control repo.ControlPublisher) *RealtimeUsecase {
+func NewRealtimeUsecase(log *slog.Logger, registry contractcache.Registry, control contractevent.ControlPublisher) *RealtimeUsecase {
 	return &RealtimeUsecase{log: log, registry: registry, control: control, nodes: map[string]map[string]*nodeSession{}}
 }
 

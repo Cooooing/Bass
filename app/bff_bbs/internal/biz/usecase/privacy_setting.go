@@ -4,15 +4,15 @@ import (
 	bbsuserv1 "common/proto/gen/bff_bbs/user/v1"
 	"context"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 )
 
 type PrivacySettingUsecase struct {
-	privacySettingClient repo.PrivacySettingClient
+	privacySettingClient contractrpc.PrivacySettingClient
 }
 
 func NewPrivacySettingUsecase(
-	privacySettingClient repo.PrivacySettingClient,
+	privacySettingClient contractrpc.PrivacySettingClient,
 ) *PrivacySettingUsecase {
 	return &PrivacySettingUsecase{
 		privacySettingClient: privacySettingClient,
@@ -60,7 +60,7 @@ func (u *PrivacySettingUsecase) UpdateCurrentPrivacySetting(
 	ctx context.Context,
 	req *UpdateCurrentPrivacySettingReq,
 ) (*bbsuserv1.UpdateCurrentPrivacySetting_Resp_PrivacySetting, error) {
-	reply, err := u.privacySettingClient.UpdateCurrentPrivacySetting(ctx, &repo.UpdateCurrentPrivacySettingReq{
+	reply, err := u.privacySettingClient.UpdateCurrentPrivacySetting(ctx, &contractrpc.UpdateCurrentPrivacySettingReq{
 		UserID:               req.UserID,
 		PublicPoints:         req.PublicPoints,
 		PublicFollowerList:   req.PublicFollowerList,

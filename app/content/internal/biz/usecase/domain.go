@@ -5,19 +5,20 @@ import (
 	utilent "common/pkg/util/ent"
 	"context"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 )
 
 type ContentUsecase struct {
 	tx         utilent.TxFunc
-	domainRepo repo.DomainRepo
+	domainRepo contractrepository.DomainRepo
 }
 
 func NewContentUsecase(
 	tx utilent.TxFunc,
-	domainRepo repo.DomainRepo,
+	domainRepo contractrepository.DomainRepo,
 ) *ContentUsecase {
 	return &ContentUsecase{
 		tx:         tx,
@@ -76,7 +77,7 @@ func (d *ContentUsecase) Page(ctx context.Context, req *DomainPageReq) (*DomainP
 	if req == nil {
 		req = &DomainPageReq{}
 	}
-	pageResp, err := d.domainRepo.Page(ctx, &repo.DomainGetReq{
+	pageResp, err := d.domainRepo.Page(ctx, &contractrepository.DomainGetReq{
 		Page:        req.Page,
 		DomainIDs:   req.DomainIDs,
 		Code:        req.Code,
@@ -100,5 +101,5 @@ func (d *ContentUsecase) Map(ctx context.Context, domainIDs []int64, status *enu
 	if len(domainIDs) == 0 {
 		return map[int64]*model.Domain{}, nil
 	}
-	return d.domainRepo.Map(ctx, &repo.DomainGetReq{DomainIDs: domainIDs, Status: status})
+	return d.domainRepo.Map(ctx, &contractrepository.DomainGetReq{DomainIDs: domainIDs, Status: status})
 }

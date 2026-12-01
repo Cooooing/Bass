@@ -6,26 +6,27 @@ import (
 	"fmt"
 	"log/slog"
 
-	"game_idle/internal/biz/repo"
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/enum"
 )
 
 // CharacterStateUsecase 负责角色本地热状态与数据库快照之间的刷盘和清理。
 type CharacterStateUsecase struct {
 	logger          *slog.Logger
-	stateRepo       repo.CharacterStateRepo
-	actionQueueRepo repo.CharacterActionQueueRepo
-	backpackRepo    repo.CharacterBackpackRepo
-	abilityRepo     repo.CharacterAbilityRepo
+	stateRepo       contractrepository.CharacterStateRepo
+	actionQueueRepo contractrepository.CharacterActionQueueRepo
+	backpackRepo    contractrepository.CharacterBackpackRepo
+	abilityRepo     contractrepository.CharacterAbilityRepo
 	commandHandlers map[enum.StateCommandType]CharacterStateCommandHandler
 }
 
 func NewCharacterStateUsecase(
 	logger *slog.Logger,
-	stateRepo repo.CharacterStateRepo,
-	actionQueueRepo repo.CharacterActionQueueRepo,
-	backpackRepo repo.CharacterBackpackRepo,
-	abilityRepo repo.CharacterAbilityRepo,
+	stateRepo contractrepository.CharacterStateRepo,
+	actionQueueRepo contractrepository.CharacterActionQueueRepo,
+	backpackRepo contractrepository.CharacterBackpackRepo,
+	abilityRepo contractrepository.CharacterAbilityRepo,
 	commandHandlers map[enum.StateCommandType]CharacterStateCommandHandler,
 ) *CharacterStateUsecase {
 	return &CharacterStateUsecase{
@@ -57,7 +58,7 @@ func (u *CharacterStateUsecase) ExecuteCommand(
 }
 
 // Execute 将同一角色的状态操作交给底层内存管理者排队执行。
-func (u *CharacterStateUsecase) Execute(ctx context.Context, characterID int64, operation repo.CharacterStateOperation) error {
+func (u *CharacterStateUsecase) Execute(ctx context.Context, characterID int64, operation contractrepository.CharacterStateOperation) error {
 	return u.stateRepo.Execute(ctx, characterID, operation)
 }
 

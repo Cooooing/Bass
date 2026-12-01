@@ -8,6 +8,9 @@ import (
 	userv1 "common/proto/gen/user/v1"
 
 	"bff_game_idle/internal/config"
+	"bff_game_idle/internal/data/cache"
+	"bff_game_idle/internal/data/event"
+	datarpc "bff_game_idle/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -28,18 +31,9 @@ var DataProviderSet = wire.NewSet(
 // ModuleProviderSet 提供不依赖服务发现的模块数据层依赖。
 var ModuleProviderSet = wire.NewSet(
 	ProvideUserAuthClient,
-	NewAuthRepo,
-	NewCharacterRepo,
-	NewCharacterAbilityRepo,
-	NewBackpackRepo,
-	NewActionQueueRepo,
-	NewChatRepo,
-	NewRegionRepo,
-	NewActionRepo,
-	NewItemRepo,
-	NewWebSocketEventRepo,
-	NewWebSocketTicketRepo,
-	NewConfigVersionRepo,
+	datarpc.ProviderSet,
+	event.ProviderSet,
+	cache.ProviderSet,
 )
 
 func ProvideNats(c *config.Bootstrap) *common.Nats {

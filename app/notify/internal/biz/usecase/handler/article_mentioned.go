@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"common/pkg/util"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -20,7 +21,7 @@ type ArticleMentionedHandler struct {
 	notifyUsecase *usecase.NotifyUsecase
 }
 
-func NewArticleMentionedHandler(userClient repo.UserAccountRepo, contentClient repo.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleMentionedHandler {
+func NewArticleMentionedHandler(userClient contractrpc.UserAccountRepo, contentClient contractrpc.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleMentionedHandler {
 	return &ArticleMentionedHandler{userClient: userClient, contentClient: contentClient, notifyUsecase: notifyUsecase}
 }
 

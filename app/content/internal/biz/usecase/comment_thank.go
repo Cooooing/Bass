@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -16,29 +18,28 @@ import (
 	"github.com/dtm-labs/client/dtmgrpc"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/config"
 	"content/internal/enum"
 )
 
 type CommentThankUsecase struct {
-	comments repo.CommentRepo
-	articles repo.ArticleRepo
-	actions  repo.CommentActionRecordRepo
+	comments contractrepository.CommentRepo
+	articles contractrepository.ArticleRepo
+	actions  contractrepository.CommentActionRecordRepo
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
 	business *config.Business
 }
 
-func NewCommentThankUsecase(comments repo.CommentRepo, articles repo.ArticleRepo, actions repo.CommentActionRecordRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *CommentThankUsecase {
+func NewCommentThankUsecase(comments contractrepository.CommentRepo, articles contractrepository.ArticleRepo, actions contractrepository.CommentActionRecordRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *CommentThankUsecase {
 	return &CommentThankUsecase{comments, articles, actions, dtm, branches, business}
 }
 func (u *CommentThankUsecase) Thank(ctx context.Context, access *model.ContentAccess, commentID int64) (bool, error) {
-	c, err := u.comments.Get(ctx, &repo.CommentGetReq{Filter: &model.CommentFilter{CommentID: &commentID}})
+	c, err := u.comments.Get(ctx, &contractrepository.CommentGetReq{Filter: &model.CommentFilter{CommentID: &commentID}})
 	if err != nil {
 		return false, err
 	}
-	a, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &c.ArticleID}})
+	a, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &c.ArticleID}})
 	if err != nil {
 		return false, err
 	}
@@ -51,7 +52,7 @@ func (u *CommentThankUsecase) Thank(ctx context.Context, access *model.ContentAc
 	actor := access.ActorUserID
 	action := enum.CommentActionThank
 	status := enum.ContentActionStatusPublished
-	exists, err := u.actions.Exist(ctx, &repo.CommentActionRecordReq{CommentID: &commentID, UserID: &actor, Type: &action, Status: &status})
+	exists, err := u.actions.Exist(ctx, &contractrepository.CommentActionRecordReq{CommentID: &commentID, UserID: &actor, Type: &action, Status: &status})
 	if err != nil || exists {
 		return exists, err
 	}
@@ -71,15 +72,15 @@ func (u *CommentThankUsecase) Thank(ctx context.Context, access *model.ContentAc
 }
 
 type TCCCommentThankUsecase struct {
-	comments  repo.CommentRepo
-	actions   repo.CommentActionRecordRepo
-	outbox    repo.OutboxEventRepo
+	comments  contractrepository.CommentRepo
+	actions   contractrepository.CommentActionRecordRepo
+	outbox    contractrepository.OutboxEventRepo
 	publisher *OutboxUsecase
 	log       *slog.Logger
 	branch    commonclient.TCCBranchExecutor
 }
 
-func NewTCCCommentThankUsecase(logger *slog.Logger, comments repo.CommentRepo, actions repo.CommentActionRecordRepo, outbox repo.OutboxEventRepo, publisher *OutboxUsecase, branch commonclient.TCCBranchExecutor) *TCCCommentThankUsecase {
+func NewTCCCommentThankUsecase(logger *slog.Logger, comments contractrepository.CommentRepo, actions contractrepository.CommentActionRecordRepo, outbox contractrepository.OutboxEventRepo, publisher *OutboxUsecase, branch commonclient.TCCBranchExecutor) *TCCCommentThankUsecase {
 	return &TCCCommentThankUsecase{comments: comments, actions: actions, outbox: outbox, publisher: publisher, log: logger, branch: branch}
 }
 func (u *TCCCommentThankUsecase) Try(ctx context.Context, r *contentv1.TCCCommentThank_Req) error {
@@ -88,7 +89,7 @@ func (u *TCCCommentThankUsecase) Try(ctx context.Context, r *contentv1.TCCCommen
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
 		action := enum.CommentActionThank
-		exists, err := u.actions.Exist(ctx, &repo.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action})
+		exists, err := u.actions.Exist(ctx, &contractrepository.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action})
 		if err != nil || exists {
 			return err
 		}
@@ -103,14 +104,14 @@ func (u *TCCCommentThankUsecase) Try(ctx context.Context, r *contentv1.TCCCommen
 	})
 }
 func (u *TCCCommentThankUsecase) Confirm(ctx context.Context, r *contentv1.TCCCommentThank_Req) error {
-	var outboxEvent *repo.OutboxEvent
+	var outboxEvent *contractrepository.OutboxEvent
 	err := u.branch.Execute(ctx, func(ctx context.Context) error {
 		action := enum.CommentActionThank
-		changed, err := u.actions.TransitionStatus(ctx, &repo.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusPublished)
+		changed, err := u.actions.TransitionStatus(ctx, &contractrepository.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusPublished)
 		if err != nil || !changed {
 			return err
 		}
-		if err = u.comments.AddStats(ctx, &repo.CommentAddStatsReq{CommentID: r.GetCommentId(), Stats: repo.CommentStatUpdate{ThankCount: 1}}); err != nil {
+		if err = u.comments.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: r.GetCommentId(), Stats: contractrepository.CommentStatUpdate{ThankCount: 1}}); err != nil {
 			return err
 		}
 		outboxEvent, err = u.outbox.Save(ctx, (&CommentUsecase{}).commentThankedEvent(r.GetSenderUserId(), r.GetCommentId()))
@@ -127,7 +128,7 @@ func (u *TCCCommentThankUsecase) Confirm(ctx context.Context, r *contentv1.TCCCo
 func (u *TCCCommentThankUsecase) Cancel(ctx context.Context, r *contentv1.TCCCommentThank_Req) error {
 	return u.branch.Execute(ctx, func(ctx context.Context) error {
 		action := enum.CommentActionThank
-		_, err := u.actions.TransitionStatus(ctx, &repo.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusCanceled)
+		_, err := u.actions.TransitionStatus(ctx, &contractrepository.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusCanceled)
 		return err
 	})
 }

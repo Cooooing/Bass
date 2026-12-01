@@ -6,17 +6,17 @@ import (
 	notifyv1enum "common/proto/gen/notify/enum/v1"
 	"context"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type NotificationUsecase struct {
-	notificationClient repo.NotificationClient
+	notificationClient contractrpc.NotificationClient
 }
 
 func NewNotificationUsecase(
-	notificationClient repo.NotificationClient,
+	notificationClient contractrpc.NotificationClient,
 ) *NotificationUsecase {
 	return &NotificationUsecase{
 		notificationClient: notificationClient,
@@ -44,7 +44,7 @@ func (u *NotificationUsecase) ListNotifications(ctx context.Context, req *ListNo
 			Size: req.Page.Size,
 		}
 	}
-	reply, err := u.notificationClient.ListNotifications(ctx, &repo.ListNotificationsReq{
+	reply, err := u.notificationClient.ListNotifications(ctx, &contractrpc.ListNotificationsReq{
 		UserID: req.UserID,
 		Page:   pageReq,
 	})
@@ -92,7 +92,7 @@ type MarkReadNotificationReq struct {
 }
 
 func (u *NotificationUsecase) MarkReadNotification(ctx context.Context, req *MarkReadNotificationReq) (int32, error) {
-	reply, err := u.notificationClient.MarkReadNotification(ctx, &repo.MarkReadNotificationReq{
+	reply, err := u.notificationClient.MarkReadNotification(ctx, &contractrpc.MarkReadNotificationReq{
 		UserID: req.UserID,
 		IDs:    req.IDs,
 	})

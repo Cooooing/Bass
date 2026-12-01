@@ -9,17 +9,18 @@ import (
 	"strings"
 	"time"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 )
 
 type ArticleSearchUsecase struct {
-	articleRepo       repo.ArticleRepo
-	articleSearchRepo repo.ArticleSearchRepo
+	articleRepo       contractrepository.ArticleRepo
+	articleSearchRepo contractrepository.ArticleSearchRepo
 	defaultPageSize   int
 	maxPageSize       int
 	minQueryRunes     int
@@ -27,8 +28,8 @@ type ArticleSearchUsecase struct {
 }
 
 func NewArticleSearchUsecase(
-	articleRepo repo.ArticleRepo,
-	articleSearchRepo repo.ArticleSearchRepo,
+	articleRepo contractrepository.ArticleRepo,
+	articleSearchRepo contractrepository.ArticleSearchRepo,
 ) *ArticleSearchUsecase {
 	return &ArticleSearchUsecase{
 		articleRepo:       articleRepo,
@@ -69,7 +70,7 @@ func (u *ArticleSearchUsecase) SearchPublic(
 	if err != nil {
 		return nil, err
 	}
-	search, err := u.articleSearchRepo.SearchPublic(ctx, &repo.SearchPublicArticlesReq{
+	search, err := u.articleSearchRepo.SearchPublic(ctx, &contractrepository.SearchPublicArticlesReq{
 		Query:             query,
 		Cursor:            cursor,
 		Size:              u.pageSize(req.Size),
@@ -86,7 +87,7 @@ func (u *ArticleSearchUsecase) SearchPublic(
 	}
 	published := enum.ArticlePublishStatusPublished
 	public := enum.ArticleVisibilityPublic
-	articles, err := u.articleRepo.Map(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{
+	articles, err := u.articleRepo.Map(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{
 		ArticleIDs:    articleIDs,
 		PublishStatus: &published,
 		Visibility:    &public,
@@ -99,7 +100,7 @@ func (u *ArticleSearchUsecase) SearchPublic(
 		return nil, err
 	}
 	result := &SearchPublicArticlesResp{Rows: make([]*model.Article, 0, len(search.Rows))}
-	var last *repo.ArticleSearchRow
+	var last *contractrepository.ArticleSearchRow
 	for _, row := range search.Rows {
 		if row == nil {
 			continue
@@ -110,7 +111,7 @@ func (u *ArticleSearchUsecase) SearchPublic(
 		}
 	}
 	if search.HasMore && last != nil {
-		result.NextCursor = u.encodeCursor(query, req.ExcludedAuthorIDs, &repo.ArticleSearchCursor{
+		result.NextCursor = u.encodeCursor(query, req.ExcludedAuthorIDs, &contractrepository.ArticleSearchCursor{
 			Rank:        last.Rank,
 			PublishedAt: last.PublishedAt,
 			ArticleID:   last.ArticleID,
@@ -143,7 +144,7 @@ func (u *ArticleSearchUsecase) pageSize(size int) int {
 	return size
 }
 
-func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, excludedAuthorIDs []int64) (*repo.ArticleSearchCursor, error) {
+func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, excludedAuthorIDs []int64) (*contractrepository.ArticleSearchCursor, error) {
 	if value == nil || strings.TrimSpace(*value) == "" {
 		return nil, nil
 	}
@@ -159,14 +160,14 @@ func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, exclude
 		cursor.Rank < 0 || cursor.Rank > 2 || cursor.ArticleID <= 0 || cursor.PublishedAt.IsZero() {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return &repo.ArticleSearchCursor{
+	return &contractrepository.ArticleSearchCursor{
 		Rank:        cursor.Rank,
 		PublishedAt: cursor.PublishedAt,
 		ArticleID:   cursor.ArticleID,
 	}, nil
 }
 
-func (u *ArticleSearchUsecase) encodeCursor(query string, excludedAuthorIDs []int64, cursor *repo.ArticleSearchCursor) *string {
+func (u *ArticleSearchUsecase) encodeCursor(query string, excludedAuthorIDs []int64, cursor *contractrepository.ArticleSearchCursor) *string {
 	if cursor == nil || cursor.ArticleID <= 0 || cursor.PublishedAt.IsZero() {
 		return nil
 	}

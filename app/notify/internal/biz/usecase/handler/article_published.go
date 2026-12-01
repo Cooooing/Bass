@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -19,8 +20,8 @@ type ArticlePublishedHandler struct {
 }
 
 func NewArticlePublishedHandler(
-	userClient repo.UserAccountRepo,
-	contentClient repo.ContentClient,
+	userClient contractrpc.UserAccountRepo,
+	contentClient contractrpc.ContentClient,
 	notifyUsecase *usecase.NotifyUsecase,
 ) *ArticlePublishedHandler {
 	return &ArticlePublishedHandler{

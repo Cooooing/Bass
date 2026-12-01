@@ -4,6 +4,9 @@ import (
 	"context"
 	"strings"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
@@ -12,18 +15,17 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 )
 
 type RbacRoleUsecase struct {
 	tx             utilent.TxFunc
-	accountRepo    repo.AccountRepo
-	roleRepo       repo.RbacRoleRepo
-	permissionRepo repo.RbacPermissionRepo
-	authCacheRepo  repo.AuthCacheRepo
+	accountRepo    contractrepository.AccountRepo
+	roleRepo       contractrepository.RbacRoleRepo
+	permissionRepo contractrepository.RbacPermissionRepo
+	authCacheRepo  contractcache.AuthCacheRepo
 }
 
-func NewRbacRoleUsecase(tx utilent.TxFunc, accountRepo repo.AccountRepo, roleRepo repo.RbacRoleRepo, permissionRepo repo.RbacPermissionRepo, authCacheRepo repo.AuthCacheRepo) *RbacRoleUsecase {
+func NewRbacRoleUsecase(tx utilent.TxFunc, accountRepo contractrepository.AccountRepo, roleRepo contractrepository.RbacRoleRepo, permissionRepo contractrepository.RbacPermissionRepo, authCacheRepo contractcache.AuthCacheRepo) *RbacRoleUsecase {
 	return &RbacRoleUsecase{tx: tx, accountRepo: accountRepo, roleRepo: roleRepo, permissionRepo: permissionRepo, authCacheRepo: authCacheRepo}
 }
 
@@ -194,7 +196,7 @@ func (u *RbacRoleUsecase) GrantRole(ctx context.Context, userID int64, roleID in
 	if err != nil || role == nil || role.Name == strings.TrimSpace(rootRoleName) {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}
-	if _, err = u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(userID)}); err != nil {
+	if _, err = u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(userID)}); err != nil {
 		return err
 	}
 	if err = u.roleRepo.GrantRole(ctx, userID, roleID, operatorID, nil); err != nil {
@@ -230,7 +232,7 @@ func (u *RbacRoleUsecase) validatePermissionIDs(ctx context.Context, permissionI
 }
 
 func (u *RbacRoleUsecase) accountByName(ctx context.Context, name string) (*model.Account, error) {
-	account, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{ExactName: new(name)})
+	account, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{ExactName: new(name)})
 	if err == nil {
 		return account, nil
 	}

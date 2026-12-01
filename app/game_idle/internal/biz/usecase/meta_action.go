@@ -6,21 +6,22 @@ import (
 	"context"
 	"sort"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
 type MetaActionUsecase struct {
-	itemRepo   repo.MetaItemRepo
-	actionRepo repo.MetaActionRepo
-	recipeRepo repo.MetaRecipeRepo
+	itemRepo   contractrepository.MetaItemRepo
+	actionRepo contractrepository.MetaActionRepo
+	recipeRepo contractrepository.MetaRecipeRepo
 }
 
 func NewMetaActionUsecase(
-	itemRepo repo.MetaItemRepo,
-	actionRepo repo.MetaActionRepo,
-	recipeRepo repo.MetaRecipeRepo,
+	itemRepo contractrepository.MetaItemRepo,
+	actionRepo contractrepository.MetaActionRepo,
+	recipeRepo contractrepository.MetaRecipeRepo,
 ) *MetaActionUsecase {
 	return &MetaActionUsecase{
 		itemRepo:   itemRepo,

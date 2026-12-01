@@ -6,10 +6,11 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 
 	"github.com/samber/lo"
@@ -17,14 +18,14 @@ import (
 
 type TagUsecase struct {
 	tx          utilent.TxFunc
-	tagRepo     repo.TagRepo
-	articleRepo repo.ArticleRepo
+	tagRepo     contractrepository.TagRepo
+	articleRepo contractrepository.ArticleRepo
 }
 
 func NewTagUsecase(
 	tx utilent.TxFunc,
-	tagRepo repo.TagRepo,
-	articleRepo repo.ArticleRepo,
+	tagRepo contractrepository.TagRepo,
+	articleRepo contractrepository.ArticleRepo,
 ) *TagUsecase {
 	return &TagUsecase{
 		tx:          tx,
@@ -83,7 +84,7 @@ func (t *TagUsecase) Page(ctx context.Context, req *TagPageReq) (*TagPageResp, e
 	if req == nil {
 		req = &TagPageReq{}
 	}
-	pageResp, err := t.tagRepo.Page(ctx, &repo.TagGetReq{
+	pageResp, err := t.tagRepo.Page(ctx, &contractrepository.TagGetReq{
 		Page:        req.Page,
 		TagIDs:      req.TagIDs,
 		Code:        req.Code,
@@ -112,7 +113,7 @@ type ArticleTagReq struct {
 func (t *TagUsecase) BindArticle(ctx context.Context, req *ArticleTagReq) error {
 	tagIDs := lo.Uniq(req.TagIDs)
 	err := t.tx(ctx, func(ctx context.Context) error {
-		article, err := t.articleRepo.Get(ctx, &repo.ArticleGetReq{
+		article, err := t.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{
 			Filter: &model.ArticleFilter{ArticleID: &req.ArticleID},
 		})
 		if err != nil {
@@ -126,7 +127,7 @@ func (t *TagUsecase) BindArticle(ctx context.Context, req *ArticleTagReq) error 
 				return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 			}
 		}
-		count, err := t.tagRepo.Count(ctx, &repo.TagGetReq{
+		count, err := t.tagRepo.Count(ctx, &contractrepository.TagGetReq{
 			TagIDs: tagIDs,
 			Status: new(enum.TagStatusEnabled),
 		})
@@ -147,14 +148,14 @@ func (t *TagUsecase) BindArticle(ctx context.Context, req *ArticleTagReq) error 
 		if len(currentTagIDs)+len(bindIDs) > 5 {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 		}
-		actualBindIDs, err := t.articleRepo.BindTags(ctx, &repo.ArticleTagBindReq{
+		actualBindIDs, err := t.articleRepo.BindTags(ctx, &contractrepository.ArticleTagBindReq{
 			ArticleID: req.ArticleID,
 			TagIDs:    tagIDs,
 		})
 		if err != nil {
 			return err
 		}
-		return t.tagRepo.AddArticleCount(ctx, &repo.TagAddArticleCountReq{
+		return t.tagRepo.AddArticleCount(ctx, &contractrepository.TagAddArticleCountReq{
 			TagIDs: actualBindIDs,
 			Delta:  1,
 		})
@@ -168,7 +169,7 @@ func (t *TagUsecase) BindArticle(ctx context.Context, req *ArticleTagReq) error 
 func (t *TagUsecase) UnbindArticle(ctx context.Context, req *ArticleTagReq) error {
 	tagIDs := lo.Uniq(req.TagIDs)
 	err := t.tx(ctx, func(ctx context.Context) error {
-		article, err := t.articleRepo.Get(ctx, &repo.ArticleGetReq{
+		article, err := t.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{
 			Filter: &model.ArticleFilter{ArticleID: &req.ArticleID},
 		})
 		if err != nil {
@@ -182,14 +183,14 @@ func (t *TagUsecase) UnbindArticle(ctx context.Context, req *ArticleTagReq) erro
 				return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 			}
 		}
-		actualUnbindIDs, err := t.articleRepo.UnbindTags(ctx, &repo.ArticleTagBindReq{
+		actualUnbindIDs, err := t.articleRepo.UnbindTags(ctx, &contractrepository.ArticleTagBindReq{
 			ArticleID: req.ArticleID,
 			TagIDs:    tagIDs,
 		})
 		if err != nil {
 			return err
 		}
-		return t.tagRepo.AddArticleCount(ctx, &repo.TagAddArticleCountReq{
+		return t.tagRepo.AddArticleCount(ctx, &contractrepository.TagAddArticleCountReq{
 			TagIDs: actualUnbindIDs,
 			Delta:  -1,
 		})
@@ -212,9 +213,9 @@ func (t *TagUsecase) Map(ctx context.Context, tagIDs []int64, status *enum.TagSt
 	if len(tagIDs) == 0 {
 		return map[int64]*model.Tag{}, nil
 	}
-	return t.tagRepo.Map(ctx, &repo.TagGetReq{TagIDs: tagIDs, Status: status})
+	return t.tagRepo.Map(ctx, &contractrepository.TagGetReq{TagIDs: tagIDs, Status: status})
 }
 
 func (t *TagUsecase) MapArticleTags(ctx context.Context, articleIDs []int64, status *enum.TagStatus) (map[int64][]*model.Tag, error) {
-	return t.articleRepo.MapTags(ctx, &repo.ArticleMapTagsReq{ArticleIDs: articleIDs, Status: status})
+	return t.articleRepo.MapTags(ctx, &contractrepository.ArticleMapTagsReq{ArticleIDs: articleIDs, Status: status})
 }

@@ -15,12 +15,13 @@ import (
 	"strings"
 	"time"
 
-	bizrepo "notify/internal/biz/repo"
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/config"
 	notifyenum "notify/internal/enum"
 )
 
-var _ bizrepo.LarkWebhookClient = (*LarkWebhookClient)(nil)
+var _ contractrpc.LarkWebhookClient = (*LarkWebhookClient)(nil)
 
 type LarkWebhookClient struct {
 	conf       *config.Bootstrap
@@ -44,9 +45,9 @@ func NewLarkWebhookClient(
 	}
 }
 
-func (c *LarkWebhookClient) SendLarkWebhook(ctx context.Context, req *bizrepo.LarkWebhookRequest) (result *bizrepo.LarkWebhookSendResult, err error) {
+func (c *LarkWebhookClient) SendLarkWebhook(ctx context.Context, req *contractrpc.LarkWebhookRequest) (result *contractrpc.LarkWebhookSendResult, err error) {
 	if req == nil || req.Token == "" || req.RequestBody == "" {
-		return &bizrepo.LarkWebhookSendResult{
+		return &contractrpc.LarkWebhookSendResult{
 			Status: notifyenum.NotificationChannelStatusFailed,
 		}, nil
 	}
@@ -72,7 +73,7 @@ func (c *LarkWebhookClient) SendLarkWebhook(ctx context.Context, req *bizrepo.La
 	httpReq.Header.Set("Content-Type", "application/json")
 	reply, err := c.httpClient.Do(httpReq)
 	if err != nil {
-		return &bizrepo.LarkWebhookSendResult{
+		return &contractrpc.LarkWebhookSendResult{
 			Status:   notifyenum.NotificationChannelStatusUnknown,
 			RespBody: new(fmt.Sprintf("send lark webhook: %v", err)),
 		}, nil
@@ -87,7 +88,7 @@ func (c *LarkWebhookClient) SendLarkWebhook(ctx context.Context, req *bizrepo.La
 	if reply.StatusCode < http.StatusOK || reply.StatusCode >= http.StatusMultipleChoices {
 		status = notifyenum.NotificationChannelStatusFailed
 	}
-	return &bizrepo.LarkWebhookSendResult{
+	return &contractrpc.LarkWebhookSendResult{
 		Status:     status,
 		HTTPStatus: new(reply.StatusCode),
 		RespBody:   new(string(body)),

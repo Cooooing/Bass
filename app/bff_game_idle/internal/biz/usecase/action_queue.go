@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type ActionQueueUsecase struct {
-	actionQueueRepo repo.ActionQueueRepo
+	actionQueueRepo contractrpc.ActionQueueRepo
 }
 
 func NewActionQueueUsecase(
-	actionQueueRepo repo.ActionQueueRepo,
+	actionQueueRepo contractrpc.ActionQueueRepo,
 ) *ActionQueueUsecase {
 	return &ActionQueueUsecase{
 		actionQueueRepo: actionQueueRepo,
@@ -31,7 +32,7 @@ type AddActionReq struct {
 }
 
 func (u *ActionQueueUsecase) Add(ctx context.Context, req *AddActionReq) error {
-	return u.actionQueueRepo.Add(ctx, &repo.AddActionReq{
+	return u.actionQueueRepo.Add(ctx, &contractrpc.AddActionReq{
 		CharacterID: req.CharacterID,
 		ActionID:    req.ActionID,
 		Times:       req.Times,
@@ -46,7 +47,7 @@ type MoveActionReq struct {
 }
 
 func (u *ActionQueueUsecase) Move(ctx context.Context, req *MoveActionReq) error {
-	return u.actionQueueRepo.Move(ctx, &repo.MoveActionReq{
+	return u.actionQueueRepo.Move(ctx, &contractrpc.MoveActionReq{
 		CharacterID:     req.CharacterID,
 		CurrentPosition: req.CurrentPosition,
 		TargetPosition:  req.TargetPosition,
@@ -59,7 +60,7 @@ type RemoveActionReq struct {
 }
 
 func (u *ActionQueueUsecase) Remove(ctx context.Context, req *RemoveActionReq) error {
-	return u.actionQueueRepo.Remove(ctx, &repo.RemoveActionReq{
+	return u.actionQueueRepo.Remove(ctx, &contractrpc.RemoveActionReq{
 		CharacterID: req.CharacterID,
 		Position:    req.Position,
 	})

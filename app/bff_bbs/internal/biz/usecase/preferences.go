@@ -5,15 +5,15 @@ import (
 	commonenums "common/proto/gen/common/enums/v1"
 	"context"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 )
 
 type PreferencesUsecase struct {
-	preferencesClient repo.PreferencesClient
+	preferencesClient contractrpc.PreferencesClient
 }
 
 func NewPreferencesUsecase(
-	preferencesClient repo.PreferencesClient,
+	preferencesClient contractrpc.PreferencesClient,
 ) *PreferencesUsecase {
 	return &PreferencesUsecase{
 		preferencesClient: preferencesClient,
@@ -51,7 +51,7 @@ func (u *PreferencesUsecase) UpdateCurrentPreferences(ctx context.Context, req *
 	if req.Language != nil {
 		language = new(int32(*req.Language))
 	}
-	reply, err := u.preferencesClient.UpdateCurrentPreferences(ctx, &repo.UpdateCurrentPreferencesReq{
+	reply, err := u.preferencesClient.UpdateCurrentPreferences(ctx, &contractrpc.UpdateCurrentPreferencesReq{
 		UserID:      req.UserID,
 		Timezone:    req.Timezone,
 		Theme:       req.Theme,

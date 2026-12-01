@@ -7,15 +7,16 @@ import (
 	cryptorand "crypto/rand"
 	"math/big"
 
-	"game_idle/internal/biz/repo"
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/enum"
 )
 
 type MetaRecipeUsecase struct {
-	recipeRepo repo.MetaRecipeRepo
+	recipeRepo contractrepository.MetaRecipeRepo
 }
 
-func NewMetaRecipeUsecase(recipeRepo repo.MetaRecipeRepo) *MetaRecipeUsecase {
+func NewMetaRecipeUsecase(recipeRepo contractrepository.MetaRecipeRepo) *MetaRecipeUsecase {
 	return &MetaRecipeUsecase{recipeRepo: recipeRepo}
 }
 

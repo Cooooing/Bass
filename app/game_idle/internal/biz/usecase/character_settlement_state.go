@@ -8,8 +8,9 @@ import (
 	"log/slog"
 	"time"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/config"
 	"game_idle/internal/enum"
 )
@@ -38,10 +39,10 @@ func (c *CharacterSettlementCommand) CharacterStateID() int64 {
 // CharacterSettlementHandler 在状态机内原子应用行动结算。
 type CharacterSettlementHandler struct {
 	logger               *slog.Logger
-	stateRepo            repo.CharacterStateRepo
-	actionQueueRepo      repo.CharacterActionQueueRepo
-	backpackRepo         repo.CharacterBackpackRepo
-	characterAbilityRepo repo.CharacterAbilityRepo
+	stateRepo            contractrepository.CharacterStateRepo
+	actionQueueRepo      contractrepository.CharacterActionQueueRepo
+	backpackRepo         contractrepository.CharacterBackpackRepo
+	characterAbilityRepo contractrepository.CharacterAbilityRepo
 	backpackPersistLimit int64
 	abilityPersistLimit  int64
 }
@@ -49,10 +50,10 @@ type CharacterSettlementHandler struct {
 func NewCharacterSettlementHandler(
 	logger *slog.Logger,
 	conf *config.Bootstrap,
-	stateRepo repo.CharacterStateRepo,
-	actionQueueRepo repo.CharacterActionQueueRepo,
-	backpackRepo repo.CharacterBackpackRepo,
-	characterAbilityRepo repo.CharacterAbilityRepo,
+	stateRepo contractrepository.CharacterStateRepo,
+	actionQueueRepo contractrepository.CharacterActionQueueRepo,
+	backpackRepo contractrepository.CharacterBackpackRepo,
+	characterAbilityRepo contractrepository.CharacterAbilityRepo,
 ) *CharacterSettlementHandler {
 	backpackPersistLimit := int64(100)
 	if conf.GetBusiness().GetGameIdle().GetBackpack().GetPersistThreshold() > 0 {
@@ -87,7 +88,7 @@ func (h *CharacterSettlementHandler) Apply(ctx context.Context, command Characte
 		return nil, err
 	}
 	if req.AbilityID != "" && req.ExpReward > 0 {
-		if _, err := h.characterAbilityRepo.Map(ctx, &repo.CharacterAbilityMapReq{
+		if _, err := h.characterAbilityRepo.Map(ctx, &contractrepository.CharacterAbilityMapReq{
 			CharacterID: req.CharacterID,
 			AbilityIDs:  []enum.Ability{req.AbilityID},
 		}); err != nil {
@@ -148,7 +149,7 @@ func (h *CharacterSettlementHandler) Apply(ctx context.Context, command Characte
 
 // applyItemChanges 在事务草稿内校验并应用本次结算的全部物品净变化。
 func (h *CharacterSettlementHandler) applyItemChanges(
-	state *repo.CharacterStateDraft,
+	state *contractrepository.CharacterStateDraft,
 	req *CharacterSettlementCommand,
 	changeSet *CharacterStateChangeSet,
 ) error {
@@ -193,7 +194,7 @@ func (h *CharacterSettlementHandler) applyItemChanges(
 
 // applyAbilityReward 在事务草稿内累加能力经验，并记录升级事件。
 func (h *CharacterSettlementHandler) applyAbilityReward(
-	state *repo.CharacterStateDraft,
+	state *contractrepository.CharacterStateDraft,
 	req *CharacterSettlementCommand,
 	changeSet *CharacterStateChangeSet,
 ) {
@@ -236,7 +237,7 @@ func (h *CharacterSettlementHandler) applyAbilityReward(
 
 // advanceQueue 扣减队首次数或移除完成项，并在队列变化时生成快照事件。
 func (h *CharacterSettlementHandler) advanceQueue(
-	state *repo.CharacterStateDraft,
+	state *contractrepository.CharacterStateDraft,
 	req *CharacterSettlementCommand,
 	oldHeadID string,
 	changeSet *CharacterStateChangeSet,

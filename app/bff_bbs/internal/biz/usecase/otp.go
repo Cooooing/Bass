@@ -4,16 +4,17 @@ import (
 	userenumv1 "common/proto/gen/user/enum/v1"
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 type OtpUsecase struct {
-	otpClient repo.OtpClient
+	otpClient contractrpc.OtpClient
 }
 
 func NewOtpUsecase(
-	otpClient repo.OtpClient,
+	otpClient contractrpc.OtpClient,
 ) *OtpUsecase {
 	return &OtpUsecase{
 		otpClient: otpClient,
@@ -31,7 +32,7 @@ type BeginEnableTotpResp struct {
 }
 
 func (u *OtpUsecase) BeginEnableTotp(ctx context.Context, req *BeginEnableTotpReq) (*BeginEnableTotpResp, error) {
-	reply, err := u.otpClient.BeginEnableTotp(ctx, &repo.BeginEnableTotpReq{
+	reply, err := u.otpClient.BeginEnableTotp(ctx, &contractrpc.BeginEnableTotpReq{
 		UserID:      req.UserID,
 		AccountName: req.AccountName,
 	})
@@ -50,7 +51,7 @@ type ConfirmEnableTotpReq struct {
 }
 
 func (u *OtpUsecase) ConfirmEnableTotp(ctx context.Context, req *ConfirmEnableTotpReq) error {
-	return u.otpClient.ConfirmEnableTotp(ctx, &repo.ConfirmEnableTotpReq{
+	return u.otpClient.ConfirmEnableTotp(ctx, &contractrpc.ConfirmEnableTotpReq{
 		UserID: req.UserID,
 		Code:   req.Code,
 	})
@@ -62,7 +63,7 @@ type DisableTotpReq struct {
 }
 
 func (u *OtpUsecase) DisableTotp(ctx context.Context, req *DisableTotpReq) error {
-	return u.otpClient.DisableTotp(ctx, &repo.DisableTotpReq{
+	return u.otpClient.DisableTotp(ctx, &contractrpc.DisableTotpReq{
 		UserID: req.UserID,
 		Code:   req.Code,
 	})
@@ -94,7 +95,7 @@ type SendEmailOtpReq struct {
 }
 
 func (u *OtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq) (*SendOtpResp, error) {
-	reply, err := u.otpClient.SendEmailOtp(ctx, &repo.SendEmailOtpReq{
+	reply, err := u.otpClient.SendEmailOtp(ctx, &contractrpc.SendEmailOtpReq{
 		UserID:  req.UserID,
 		Email:   req.Email,
 		Purpose: req.Purpose,
@@ -114,7 +115,7 @@ type SendPhoneOtpReq struct {
 }
 
 func (u *OtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) (*SendOtpResp, error) {
-	reply, err := u.otpClient.SendPhoneOtp(ctx, &repo.SendPhoneOtpReq{
+	reply, err := u.otpClient.SendPhoneOtp(ctx, &contractrpc.SendPhoneOtpReq{
 		UserID:  req.UserID,
 		Phone:   req.Phone,
 		Purpose: req.Purpose,

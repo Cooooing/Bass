@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 )
 
 type LocationUsecase struct {
-	locationRepo repo.LocationRepo
+	locationRepo contractrepository.LocationRepo
 }
 
 func NewLocationUsecase(
-	locationRepo repo.LocationRepo,
+	locationRepo contractrepository.LocationRepo,
 ) *LocationUsecase {
 	return &LocationUsecase{
 		locationRepo: locationRepo,
@@ -20,7 +21,7 @@ func NewLocationUsecase(
 }
 
 func (s *LocationUsecase) GetByUserID(ctx context.Context, userID int64) (*model.Location, error) {
-	return s.locationRepo.Get(ctx, &repo.LocationGetReq{
+	return s.locationRepo.Get(ctx, &contractrepository.LocationGetReq{
 		UserID: new(userID),
 	})
 }

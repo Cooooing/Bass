@@ -6,11 +6,12 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonevent "common/proto/gen/common/enums/event/v1"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 
 	"log/slog"
@@ -22,26 +23,26 @@ type CommentUsecase struct {
 	log *slog.Logger
 	tx  utilent.TxFunc
 
-	commentRepo             repo.CommentRepo
+	commentRepo             contractrepository.CommentRepo
 	commentAccessUsecase    *CommentAccessUsecase
-	commentActionRecordRepo repo.CommentActionRecordRepo
-	articleRepo             repo.ArticleRepo
-	outboxRepo              repo.OutboxEventRepo
+	commentActionRecordRepo contractrepository.CommentActionRecordRepo
+	articleRepo             contractrepository.ArticleRepo
+	outboxRepo              contractrepository.OutboxEventRepo
 	outboxUsecase           *OutboxUsecase
-	moderationRecordRepo    repo.ContentModerationRecordRepo
+	moderationRecordRepo    contractrepository.ContentModerationRecordRepo
 	thankUsecase            *CommentThankUsecase
 }
 
 func NewCommentUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	commentRepo repo.CommentRepo,
+	commentRepo contractrepository.CommentRepo,
 	commentAccessUsecase *CommentAccessUsecase,
-	commentActionRecordRepo repo.CommentActionRecordRepo,
-	articleRepo repo.ArticleRepo,
-	outboxRepo repo.OutboxEventRepo,
+	commentActionRecordRepo contractrepository.CommentActionRecordRepo,
+	articleRepo contractrepository.ArticleRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
-	moderationRecordRepo repo.ContentModerationRecordRepo,
+	moderationRecordRepo contractrepository.ContentModerationRecordRepo,
 	thankUsecase *CommentThankUsecase,
 ) *CommentUsecase {
 	return &CommentUsecase{
@@ -71,10 +72,10 @@ func (d *CommentUsecase) Add(ctx context.Context, req *CommentAddReq) (*model.Co
 	comment := req.Comment
 	var (
 		c           *model.Comment
-		outboxEvent *repo.OutboxEvent
+		outboxEvent *contractrepository.OutboxEvent
 	)
 	err = d.tx(ctx, func(ctx context.Context) error {
-		article, err := d.articleRepo.Get(ctx, &repo.ArticleGetReq{
+		article, err := d.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{
 			Filter: &model.ArticleFilter{ArticleID: new(comment.ArticleID)},
 		})
 		if err != nil {
@@ -87,7 +88,7 @@ func (d *CommentUsecase) Add(ctx context.Context, req *CommentAddReq) (*model.Co
 		replyComment := &model.Comment{}
 		var parentID *int64
 		if comment.ReplyID != nil {
-			replyComment, err = d.commentRepo.Get(ctx, &repo.CommentGetReq{
+			replyComment, err = d.commentRepo.Get(ctx, &contractrepository.CommentGetReq{
 				Filter: &model.CommentFilter{
 					CommentID:   comment.ReplyID,
 					ArticleID:   new(comment.ArticleID),
@@ -102,9 +103,9 @@ func (d *CommentUsecase) Add(ctx context.Context, req *CommentAddReq) (*model.Co
 			} else {
 				parentID = replyComment.ParentID
 			}
-			err = d.commentRepo.AddStats(ctx, &repo.CommentAddStatsReq{
+			err = d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{
 				CommentID: *parentID,
-				Stats: repo.CommentStatUpdate{
+				Stats: contractrepository.CommentStatUpdate{
 					ReplyCount: 1,
 				},
 			})
@@ -113,9 +114,9 @@ func (d *CommentUsecase) Add(ctx context.Context, req *CommentAddReq) (*model.Co
 			}
 		}
 
-		err = d.articleRepo.AddStats(ctx, &repo.ArticleAddStatsReq{
+		err = d.articleRepo.AddStats(ctx, &contractrepository.ArticleAddStatsReq{
 			ArticleID: article.ID,
-			Stats: repo.ArticleStatUpdate{
+			Stats: contractrepository.ArticleStatUpdate{
 				ReplyCount: 1,
 			},
 		})
@@ -181,7 +182,7 @@ func (d *CommentUsecase) Page(ctx context.Context, req *CommentPageReq) (*Commen
 	if err != nil {
 		return nil, err
 	}
-	pageResp, err := d.commentRepo.Page(ctx, &repo.CommentGetReq{
+	pageResp, err := d.commentRepo.Page(ctx, &contractrepository.CommentGetReq{
 		Page:   req.Page,
 		Filter: req.Filter,
 		Scope:  scope,
@@ -217,7 +218,7 @@ func (d *CommentUsecase) ListReplyPreviews(ctx context.Context, req *CommentList
 	if err != nil {
 		return nil, err
 	}
-	previews, err := d.commentRepo.ListReplyPreviews(ctx, &repo.CommentReplyPreviewReq{
+	previews, err := d.commentRepo.ListReplyPreviews(ctx, &contractrepository.CommentReplyPreviewReq{
 		Filter: &model.CommentFilter{
 			ArticleID:       new(articleID),
 			Restriction:     req.Restriction,
@@ -232,7 +233,7 @@ func (d *CommentUsecase) ListReplyPreviews(ctx context.Context, req *CommentList
 	if err != nil {
 		return nil, err
 	}
-	rows := lo.Map(previews, func(preview *repo.CommentReplyPreview, _ int) *CommentChildPreview {
+	rows := lo.Map(previews, func(preview *contractrepository.CommentReplyPreview, _ int) *CommentChildPreview {
 		return &CommentChildPreview{
 			ParentID: preview.ParentID,
 			Rows:     preview.Rows,
@@ -246,7 +247,7 @@ func (d *CommentUsecase) MapArticleLastComments(ctx context.Context, articleIDs 
 	if len(articleIDs) == 0 {
 		return map[int64]*model.Comment{}, nil
 	}
-	comments, err := d.commentRepo.MapArticleLastComments(ctx, &repo.CommentGetReq{
+	comments, err := d.commentRepo.MapArticleLastComments(ctx, &contractrepository.CommentGetReq{
 		Filter: &model.CommentFilter{
 			ArticleIDs: lo.Uniq(articleIDs),
 			Restrictions: []enum.ContentRestriction{
@@ -367,9 +368,9 @@ func (d *CommentUsecase) updateRestriction(ctx context.Context, req *commentUpda
 	if err := d.commentAccessUsecase.CanManage(access); err != nil {
 		return err
 	}
-	var outboxEvent *repo.OutboxEvent
+	var outboxEvent *contractrepository.OutboxEvent
 	err := d.tx(ctx, func(ctx context.Context) error {
-		commentResp, err := d.commentRepo.Get(ctx, &repo.CommentGetReq{
+		commentResp, err := d.commentRepo.Get(ctx, &contractrepository.CommentGetReq{
 			Filter: &model.CommentFilter{CommentID: new(commentID)},
 		})
 		comment := commentResp
@@ -390,7 +391,7 @@ func (d *CommentUsecase) updateRestriction(ctx context.Context, req *commentUpda
 				return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_INVALID_COMMENT_STATUS)
 			}
 		}
-		if err := d.commentRepo.UpdateRestriction(ctx, &repo.CommentUpdateRestrictionReq{
+		if err := d.commentRepo.UpdateRestriction(ctx, &contractrepository.CommentUpdateRestrictionReq{
 			CommentID:   commentID,
 			Restriction: restriction,
 			UpdatedBy:   access.ActorUserID,
@@ -438,7 +439,7 @@ type CommentLikeReq struct {
 }
 
 func (d *CommentUsecase) Like(ctx context.Context, req *CommentLikeReq) (bool, error) {
-	interaction := commentInteraction{commentID: req.CommentID, access: req.Access, active: req.Active, action: enum.CommentActionLike, stats: repo.CommentStatUpdate{LikeCount: 1}, eventSubject: commonevent.EventSubject_EVENT_SUBJECT_COMMENT_LIKED}
+	interaction := commentInteraction{commentID: req.CommentID, access: req.Access, active: req.Active, action: enum.CommentActionLike, stats: contractrepository.CommentStatUpdate{LikeCount: 1}, eventSubject: commonevent.EventSubject_EVENT_SUBJECT_COMMENT_LIKED}
 	return d.changeInteraction(ctx, interaction)
 }
 
@@ -460,7 +461,7 @@ type commentInteraction struct {
 	access       *model.ContentAccess
 	active       bool
 	action       enum.CommentAction
-	stats        repo.CommentStatUpdate
+	stats        contractrepository.CommentStatUpdate
 	eventSubject commonevent.EventSubject
 }
 
@@ -469,13 +470,13 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 	if err != nil {
 		return false, err
 	}
-	var outboxEvent *repo.OutboxEvent
+	var outboxEvent *contractrepository.OutboxEvent
 	err = d.tx(ctx, func(ctx context.Context) error {
-		comment, err := d.commentRepo.Get(ctx, &repo.CommentGetReq{Filter: &model.CommentFilter{CommentID: new(interaction.commentID)}})
+		comment, err := d.commentRepo.Get(ctx, &contractrepository.CommentGetReq{Filter: &model.CommentFilter{CommentID: new(interaction.commentID)}})
 		if err != nil {
 			return err
 		}
-		article, err := d.articleRepo.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(comment.ArticleID)}})
+		article, err := d.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(comment.ArticleID)}})
 		if err != nil {
 			return err
 		}
@@ -487,17 +488,17 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 			if err != nil || !created {
 				return err
 			}
-			if err = d.commentRepo.AddStats(ctx, &repo.CommentAddStatsReq{CommentID: interaction.commentID, Stats: interaction.stats}); err != nil {
+			if err = d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: interaction.commentID, Stats: interaction.stats}); err != nil {
 				return err
 			}
 			outboxEvent, err = d.outboxRepo.Save(ctx, d.commentInteractionEvent(interaction, access.ActorUserID))
 			return err
 		}
-		deleted, err := d.commentActionRecordRepo.Delete(ctx, &repo.CommentActionRecordDeleteReq{CommentID: interaction.commentID, UserID: access.ActorUserID, Action: interaction.action})
+		deleted, err := d.commentActionRecordRepo.Delete(ctx, &contractrepository.CommentActionRecordDeleteReq{CommentID: interaction.commentID, UserID: access.ActorUserID, Action: interaction.action})
 		if err != nil || deleted == 0 {
 			return err
 		}
-		return d.commentRepo.AddStats(ctx, &repo.CommentAddStatsReq{CommentID: interaction.commentID, Stats: d.negateCommentStats(interaction.stats)})
+		return d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: interaction.commentID, Stats: d.negateCommentStats(interaction.stats)})
 	})
 	if err != nil {
 		return false, err
@@ -510,7 +511,7 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 	return interaction.active, nil
 }
 
-func (*CommentUsecase) negateCommentStats(stats repo.CommentStatUpdate) repo.CommentStatUpdate {
+func (*CommentUsecase) negateCommentStats(stats contractrepository.CommentStatUpdate) contractrepository.CommentStatUpdate {
 	stats.ThankCount = -stats.ThankCount
 	stats.LikeCount = -stats.LikeCount
 	stats.ReplyCount = -stats.ReplyCount
@@ -544,7 +545,7 @@ func (d *CommentUsecase) MapViewerActionStates(ctx context.Context, req *Comment
 	states := lo.SliceToMap(commentIDs, func(commentID int64) (int64, *model.CommentViewerActionState) {
 		return commentID, &model.CommentViewerActionState{}
 	})
-	records, err := d.commentActionRecordRepo.List(ctx, &repo.CommentActionRecordReq{
+	records, err := d.commentActionRecordRepo.List(ctx, &contractrepository.CommentActionRecordReq{
 		CommentIDs: commentIDs,
 		UserID:     new(userID),
 		Status:     new(enum.ContentActionStatusPublished),

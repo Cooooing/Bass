@@ -8,15 +8,15 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 )
 
 type ContentTagUsecase struct {
-	contentTagClient repo.ContentTagClient
+	contentTagClient contractrpc.ContentTagClient
 }
 
 func NewContentTagUsecase(
-	contentTagClient repo.ContentTagClient,
+	contentTagClient contractrpc.ContentTagClient,
 ) *ContentTagUsecase {
 	return &ContentTagUsecase{
 		contentTagClient: contentTagClient,
@@ -38,7 +38,7 @@ type CreateTagReq struct {
 	Tag    *ContentTagSave
 }
 
-func (u *ContentTagUsecase) CreateTag(ctx context.Context, req *CreateTagReq) (*repo.Tag, error) {
+func (u *ContentTagUsecase) CreateTag(ctx context.Context, req *CreateTagReq) (*contractrpc.Tag, error) {
 	if req == nil || req.Tag == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 	}
@@ -46,9 +46,9 @@ func (u *ContentTagUsecase) CreateTag(ctx context.Context, req *CreateTagReq) (*
 	if req.Tag.Status != nil {
 		status = new(int32(*req.Tag.Status))
 	}
-	resp, err := u.contentTagClient.CreateTag(ctx, &repo.CreateTagReq{
+	resp, err := u.contentTagClient.CreateTag(ctx, &contractrpc.CreateTagReq{
 		UserID: req.UserID,
-		Tag: &repo.TagSave{
+		Tag: &contractrpc.TagSave{
 			Code:        req.Tag.Code,
 			Name:        req.Tag.Name,
 			Description: req.Tag.Description,
@@ -70,7 +70,7 @@ type UpdateTagReq struct {
 	Tag    *ContentTagSave
 }
 
-func (u *ContentTagUsecase) UpdateTag(ctx context.Context, req *UpdateTagReq) (*repo.Tag, error) {
+func (u *ContentTagUsecase) UpdateTag(ctx context.Context, req *UpdateTagReq) (*contractrpc.Tag, error) {
 	if req == nil || req.Tag == nil || req.TagID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 	}
@@ -78,10 +78,10 @@ func (u *ContentTagUsecase) UpdateTag(ctx context.Context, req *UpdateTagReq) (*
 	if req.Tag.Status != nil {
 		status = new(int32(*req.Tag.Status))
 	}
-	resp, err := u.contentTagClient.UpdateTag(ctx, &repo.UpdateTagReq{
+	resp, err := u.contentTagClient.UpdateTag(ctx, &contractrpc.UpdateTagReq{
 		UserID: req.UserID,
 		TagID:  req.TagID,
-		Tag: &repo.TagSave{
+		Tag: &contractrpc.TagSave{
 			Code:        req.Tag.Code,
 			Name:        req.Tag.Name,
 			Description: req.Tag.Description,
@@ -104,7 +104,7 @@ type ListTagsReq struct {
 
 type ListTagsResp struct {
 	Page *commonmodel.PageResp
-	Rows []*repo.Tag
+	Rows []*contractrpc.Tag
 }
 
 func (u *ContentTagUsecase) ListTags(ctx context.Context, req *ListTagsReq) (*ListTagsResp, error) {
@@ -118,7 +118,7 @@ func (u *ContentTagUsecase) ListTags(ctx context.Context, req *ListTagsReq) (*Li
 			Size: req.Page.Size,
 		}
 	}
-	query := &repo.TagQuery{}
+	query := &contractrpc.TagQuery{}
 	if req.Query != nil {
 		query.IDs = req.Query.GetIds()
 		query.Code = req.Query.Code
@@ -133,7 +133,7 @@ func (u *ContentTagUsecase) ListTags(ctx context.Context, req *ListTagsReq) (*Li
 	if query.Status == nil {
 		query.Status = new(int32(bbscontentv1enum.TagStatus_TAG_STATUS_ENABLED))
 	}
-	resp, err := u.contentTagClient.ListTags(ctx, &repo.ListTagsReq{
+	resp, err := u.contentTagClient.ListTags(ctx, &contractrpc.ListTagsReq{
 		Page:  page,
 		Query: query,
 	})
@@ -156,7 +156,7 @@ func (u *ContentTagUsecase) BindArticleTags(ctx context.Context, req *BindArticl
 	if req == nil || req.ArticleID <= 0 || len(req.TagIDs) == 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 	}
-	return u.contentTagClient.BindArticleTags(ctx, &repo.BindArticleTagsReq{
+	return u.contentTagClient.BindArticleTags(ctx, &contractrpc.BindArticleTagsReq{
 		UserID:    req.UserID,
 		ArticleID: req.ArticleID,
 		TagIDs:    req.TagIDs,
@@ -173,7 +173,7 @@ func (u *ContentTagUsecase) UnbindArticleTags(ctx context.Context, req *UnbindAr
 	if req == nil || req.ArticleID <= 0 || len(req.TagIDs) == 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 	}
-	return u.contentTagClient.UnbindArticleTags(ctx, &repo.UnbindArticleTagsReq{
+	return u.contentTagClient.UnbindArticleTags(ctx, &contractrpc.UnbindArticleTagsReq{
 		UserID:    req.UserID,
 		ArticleID: req.ArticleID,
 		TagIDs:    req.TagIDs,
@@ -184,11 +184,11 @@ type ListArticleTagsReq struct {
 	ArticleID int64
 }
 
-func (u *ContentTagUsecase) ListArticleTags(ctx context.Context, req *ListArticleTagsReq) ([]*repo.Tag, error) {
+func (u *ContentTagUsecase) ListArticleTags(ctx context.Context, req *ListArticleTagsReq) ([]*contractrpc.Tag, error) {
 	if req == nil || req.ArticleID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_TAG_INVALID)
 	}
-	resp, err := u.contentTagClient.ListArticleTags(ctx, &repo.ListArticleTagsReq{
+	resp, err := u.contentTagClient.ListArticleTags(ctx, &contractrpc.ListArticleTagsReq{
 		ArticleID: req.ArticleID,
 	})
 	if err != nil {

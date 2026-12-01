@@ -4,8 +4,9 @@ package module
 
 import (
 	commonmodule "common/pkg/module"
-	"github.com/google/wire"
 	"log/slog"
+
+	"github.com/google/wire"
 )
 
 func wireModule(*Config, *slog.Logger, *commonmodule.Infrastructure) (*Module, error) {

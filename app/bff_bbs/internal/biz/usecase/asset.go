@@ -7,19 +7,20 @@ import (
 	"regexp"
 	"strings"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/config"
 )
 
 type AssetUsecase struct {
-	assetClient           repo.AssetClient
+	assetClient           contractrpc.AssetClient
 	assetHashPattern      *regexp.Regexp
 	maxMarkdownImageBytes int64
 	maxBadgeImageBytes    int64
 	maxBadgeFontBytes     int64
 }
 
-func NewAssetUsecase(assetClient repo.AssetClient, conf *config.Bootstrap) *AssetUsecase {
+func NewAssetUsecase(assetClient contractrpc.AssetClient, conf *config.Bootstrap) *AssetUsecase {
 	const defaultMaxBytes = 3 * 1024 * 1024
 	maxBadgeImageBytes, maxBadgeFontBytes := int64(defaultMaxBytes), int64(defaultMaxBytes)
 	if conf != nil && conf.GetBusiness() != nil && conf.GetBusiness().GetBadgeMakerUpload() != nil {
@@ -60,7 +61,7 @@ func (u *AssetUsecase) PrepareMarkdownImageUpload(ctx context.Context, req *Prep
 	if req.Size > u.maxMarkdownImageBytes {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_PLATFORM_MARKDOWN_IMAGE_TOO_LARGE)
 	}
-	asset, err := u.assetClient.PrepareDirectUpload(ctx, &repo.PrepareDirectAssetUploadReq{
+	asset, err := u.assetClient.PrepareDirectUpload(ctx, &contractrpc.PrepareDirectAssetUploadReq{
 		Hash:       strings.ToLower(strings.TrimSpace(req.Hash)),
 		MimeType:   strings.ToLower(strings.TrimSpace(req.MimeType)),
 		Size:       req.Size,
@@ -99,7 +100,7 @@ func (u *AssetUsecase) PrepareBadgeImageUpload(ctx context.Context, req *Prepare
 	if req.Size > u.maxBadgeImageBytes {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_PLATFORM_BADGE_IMAGE_TOO_LARGE)
 	}
-	asset, err := u.assetClient.PrepareDirectUpload(ctx, &repo.PrepareDirectAssetUploadReq{
+	asset, err := u.assetClient.PrepareDirectUpload(ctx, &contractrpc.PrepareDirectAssetUploadReq{
 		Hash:       strings.ToLower(strings.TrimSpace(req.Hash)),
 		MimeType:   strings.ToLower(strings.TrimSpace(req.MimeType)),
 		Size:       req.Size,
@@ -164,7 +165,7 @@ func (u *AssetUsecase) PrepareBadgeFontUpload(ctx context.Context, req *PrepareB
 	if req.Size > u.maxBadgeFontBytes {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_PLATFORM_BADGE_FONT_TOO_LARGE)
 	}
-	asset, err := u.assetClient.PrepareDirectUpload(ctx, &repo.PrepareDirectAssetUploadReq{
+	asset, err := u.assetClient.PrepareDirectUpload(ctx, &contractrpc.PrepareDirectAssetUploadReq{
 		Hash:       strings.ToLower(strings.TrimSpace(req.Hash)),
 		MimeType:   strings.ToLower(strings.TrimSpace(req.MimeType)),
 		Size:       req.Size,

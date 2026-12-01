@@ -6,10 +6,13 @@ import (
 	"common/proto/gen/common/v1"
 
 	"platform/internal/config"
+	"platform/internal/data/cache"
 	"platform/internal/data/client"
+	"platform/internal/data/event"
 	"platform/internal/data/gen"
-	"platform/internal/data/oss"
-	"platform/internal/data/repo"
+	"platform/internal/data/repository"
+	"platform/internal/data/rpc"
+	"platform/internal/data/storage"
 
 	"github.com/google/wire"
 )
@@ -34,13 +37,11 @@ var ModuleProviderSet = wire.NewSet(
 	ProvideGenClient,
 	commonClient.NewHttpClient,
 	client.ProvideTx,
-	repo.NewAssetRepo,
-	repo.NewAssetUploadRateLimitCache,
-	repo.NewAssetEventRepo,
-	repo.NewHolidayClient,
-	repo.NewHolidayConfigCacheRepo,
-	repo.NewHolidayRepo,
-	oss.ProviderSet,
+	repository.ProviderSet,
+	rpc.ProviderSet,
+	cache.ProviderSet,
+	event.ProviderSet,
+	storage.ProviderSet,
 )
 
 func ProvideNats(c *config.Bootstrap) *common.Nats {

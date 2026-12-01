@@ -11,11 +11,12 @@ import (
 	"strings"
 	"sync"
 
+	contractstorage "platform/internal/biz/contract/storage"
+
 	"common/pkg/util"
 
 	"platform/internal/biz/model"
 
-	"platform/internal/biz/repo"
 	"platform/internal/config"
 
 	"github.com/lionsoul2014/ip2region/binding/golang/service"
@@ -25,7 +26,7 @@ type IPResolutionUsecase struct {
 	conf          *config.Bootstrap
 	log           *slog.Logger
 	httpClient    *http.Client
-	storageClient repo.StorageClient
+	storageClient contractstorage.StorageClient
 	ipDataDir     string
 	mu            sync.RWMutex
 	ip2region     *service.Ip2Region
@@ -35,7 +36,7 @@ func NewIPResolutionUsecase(
 	conf *config.Bootstrap,
 	logger *slog.Logger,
 	httpClient *http.Client,
-	storageClient repo.StorageClient,
+	storageClient contractstorage.StorageClient,
 ) (*IPResolutionUsecase, func(), error) {
 	u := &IPResolutionUsecase{
 		conf:          conf,
@@ -140,7 +141,7 @@ func (u *IPResolutionUsecase) uploadIPDataToStorage(ctx context.Context, key str
 	if err == nil && util.Sha256Bytes(current) == util.Sha256Bytes(content) {
 		return nil
 	}
-	_, err = u.storageClient.Put(ctx, &repo.PutStoredObjectReq{
+	_, err = u.storageClient.Put(ctx, &contractstorage.PutStoredObjectReq{
 		ObjectKey: key,
 		MimeType:  "application/octet-stream",
 		Content:   content,

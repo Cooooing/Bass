@@ -11,9 +11,12 @@ import (
 	"log/slog"
 	"time"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+
 	"image/png"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/config"
 
 	"github.com/pquerna/otp/totp"
@@ -22,20 +25,20 @@ import (
 type TotpUsecase struct {
 	logger          *slog.Logger
 	conf            *config.Bootstrap
-	totpSecretCache repo.TotpSecretCache
+	totpSecretCache contractcache.TotpSecretCache
 	tx              utilent.TxFunc
-	totpRepo        repo.TotpRepo
-	outboxRepo      repo.OutboxEventRepo
+	totpRepo        contractrepository.TotpRepo
+	outboxRepo      contractrepository.OutboxEventRepo
 	outboxUsecase   *OutboxUsecase
 }
 
 func NewTotpUsecase(
 	logger *slog.Logger,
 	conf *config.Bootstrap,
-	totpSecretCache repo.TotpSecretCache,
+	totpSecretCache contractcache.TotpSecretCache,
 	tx utilent.TxFunc,
-	totpRepo repo.TotpRepo,
-	outboxRepo repo.OutboxEventRepo,
+	totpRepo contractrepository.TotpRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
 ) (*TotpUsecase, error) {
 	return &TotpUsecase{
@@ -50,7 +53,7 @@ func NewTotpUsecase(
 }
 
 func (u *TotpUsecase) GetByUserID(ctx context.Context, userID int64) (*model.Totp, error) {
-	return u.totpRepo.Get(ctx, &repo.TotpGetReq{
+	return u.totpRepo.Get(ctx, &contractrepository.TotpGetReq{
 		UserID: &userID,
 	})
 }
@@ -61,7 +64,7 @@ type ValidateTotpByUserIDReq struct {
 }
 
 func (u *TotpUsecase) ValidateByUserID(ctx context.Context, req *ValidateTotpByUserIDReq) (bool, error) {
-	row, err := u.totpRepo.Get(ctx, &repo.TotpGetReq{
+	row, err := u.totpRepo.Get(ctx, &contractrepository.TotpGetReq{
 		UserID: &req.UserID,
 	})
 	if err != nil {
@@ -84,7 +87,7 @@ type BeginEnableTotpResp struct {
 }
 
 func (u *TotpUsecase) BeginEnable(ctx context.Context, req *BeginEnableTotpReq) (*BeginEnableTotpResp, error) {
-	row, err := u.totpRepo.Get(ctx, &repo.TotpGetReq{
+	row, err := u.totpRepo.Get(ctx, &contractrepository.TotpGetReq{
 		UserID: &req.UserID,
 	})
 	if err != nil {
@@ -106,7 +109,7 @@ func (u *TotpUsecase) BeginEnable(ctx context.Context, req *BeginEnableTotpReq) 
 	if configuredTTL := u.conf.GetBusiness().GetAuth().GetTotp().GetTemporarySecretTtl(); configuredTTL != nil && configuredTTL.AsDuration() > 0 {
 		ttl = configuredTTL.AsDuration()
 	}
-	if err = u.totpSecretCache.Save(ctx, &repo.TotpSecretCacheSaveReq{
+	if err = u.totpSecretCache.Save(ctx, &contractcache.TotpSecretCacheSaveReq{
 		UserID: req.UserID,
 		Secret: key.Secret(),
 		TTL:    ttl,
@@ -147,7 +150,7 @@ type DisableTotpReq struct {
 }
 
 func (u *TotpUsecase) Disable(ctx context.Context, req *DisableTotpReq) error {
-	row, err := u.totpRepo.Get(ctx, &repo.TotpGetReq{
+	row, err := u.totpRepo.Get(ctx, &contractrepository.TotpGetReq{
 		UserID: &req.UserID,
 	})
 	if err != nil {
@@ -166,7 +169,7 @@ func (u *TotpUsecase) Disable(ctx context.Context, req *DisableTotpReq) error {
 		if _, err := u.totpRepo.DisableByUserID(ctx, req.UserID); err != nil {
 			return err
 		}
-		outboxEvent, err = u.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = u.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_TOTP_DISABLE,
 				Payload: &commonevent.Event_UserTotpDisable{
@@ -207,13 +210,13 @@ func (u *TotpUsecase) ConfirmEnable(ctx context.Context, req *ConfirmEnableTotpR
 
 	var outboxEvent *model.OutboxEvent
 	err = u.tx(ctx, func(ctx context.Context) error {
-		if _, err = u.totpRepo.UpsertEnabledByUserID(ctx, &repo.TotpUpsertEnabledByUserIDReq{
+		if _, err = u.totpRepo.UpsertEnabledByUserID(ctx, &contractrepository.TotpUpsertEnabledByUserIDReq{
 			UserID: req.UserID,
 			Secret: secret,
 		}); err != nil {
 			return err
 		}
-		outboxEvent, err = u.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = u.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_TOTP_ENABLE,
 				Payload: &commonevent.Event_UserTotpEnable{

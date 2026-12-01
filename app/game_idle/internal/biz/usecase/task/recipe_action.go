@@ -7,22 +7,23 @@ import (
 	"context"
 	"time"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/biz/usecase"
 	"game_idle/internal/enum"
 )
 
 // RecipeActionTask 构建基于配方结算的行动任务。
 type RecipeActionTask struct {
-	recipeRepo    repo.MetaRecipeRepo
-	backpackRepo  repo.CharacterBackpackRepo
+	recipeRepo    contractrepository.MetaRecipeRepo
+	backpackRepo  contractrepository.CharacterBackpackRepo
 	recipeUsecase *usecase.MetaRecipeUsecase
 }
 
 func NewRecipeActionTask(
-	recipeRepo repo.MetaRecipeRepo,
-	backpackRepo repo.CharacterBackpackRepo,
+	recipeRepo contractrepository.MetaRecipeRepo,
+	backpackRepo contractrepository.CharacterBackpackRepo,
 	recipeUsecase *usecase.MetaRecipeUsecase,
 ) *RecipeActionTask {
 	return &RecipeActionTask{
@@ -80,7 +81,7 @@ func (t *RecipeActionTask) checkInputQuantities(ctx context.Context, characterID
 	if len(inputQuantities) == 0 {
 		return nil
 	}
-	sufficient, err := t.backpackRepo.CheckItems(ctx, &repo.BackpackCheckReq{
+	sufficient, err := t.backpackRepo.CheckItems(ctx, &contractrepository.BackpackCheckReq{
 		CharacterID: characterID,
 		Items:       inputQuantities,
 	})

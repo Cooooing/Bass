@@ -6,16 +6,17 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 type RelationUsecase struct {
-	relationClient repo.RelationClient
+	relationClient contractrpc.RelationClient
 }
 
 func NewRelationUsecase(
-	relationClient repo.RelationClient,
+	relationClient contractrpc.RelationClient,
 ) *RelationUsecase {
 	return &RelationUsecase{
 		relationClient: relationClient,
@@ -34,7 +35,7 @@ func (u *RelationUsecase) Follow(ctx context.Context, req *FollowReq) error {
 	if req.ActorID == req.TargetID {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_SELF_OPERATION_NOT_ALLOWED)
 	}
-	return u.relationClient.Follow(ctx, &repo.FollowRelationReq{
+	return u.relationClient.Follow(ctx, &contractrpc.FollowRelationReq{
 		ActorID:  req.ActorID,
 		TargetID: req.TargetID,
 	})
@@ -52,7 +53,7 @@ func (u *RelationUsecase) Unfollow(ctx context.Context, req *UnfollowReq) error 
 	if req.ActorID == req.TargetID {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_SELF_OPERATION_NOT_ALLOWED)
 	}
-	return u.relationClient.Unfollow(ctx, &repo.UnfollowRelationReq{
+	return u.relationClient.Unfollow(ctx, &contractrpc.UnfollowRelationReq{
 		ActorID:  req.ActorID,
 		TargetID: req.TargetID,
 	})
@@ -70,7 +71,7 @@ func (u *RelationUsecase) Block(ctx context.Context, req *BlockReq) error {
 	if req.ActorID == req.TargetID {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_SELF_OPERATION_NOT_ALLOWED)
 	}
-	return u.relationClient.Block(ctx, &repo.BlockRelationReq{
+	return u.relationClient.Block(ctx, &contractrpc.BlockRelationReq{
 		ActorID:  req.ActorID,
 		TargetID: req.TargetID,
 	})
@@ -88,7 +89,7 @@ func (u *RelationUsecase) Unblock(ctx context.Context, req *UnblockReq) error {
 	if req.ActorID == req.TargetID {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_SELF_OPERATION_NOT_ALLOWED)
 	}
-	return u.relationClient.Unblock(ctx, &repo.UnblockRelationReq{
+	return u.relationClient.Unblock(ctx, &contractrpc.UnblockRelationReq{
 		ActorID:  req.ActorID,
 		TargetID: req.TargetID,
 	})
@@ -119,7 +120,7 @@ func (u *RelationUsecase) ListFollowing(ctx context.Context, req *ListFollowingR
 	if err != nil {
 		return nil, err
 	}
-	resp, err := u.relationClient.ListFollowing(ctx, &repo.ListFollowingRelationsReq{
+	resp, err := u.relationClient.ListFollowing(ctx, &contractrpc.ListFollowingRelationsReq{
 		ActorID:         req.ActorID,
 		Page:            page,
 		ExcludedUserIDs: excludedUserIDs,
@@ -153,7 +154,7 @@ func (u *RelationUsecase) ListFollowers(ctx context.Context, req *ListFollowersR
 	if err != nil {
 		return nil, err
 	}
-	resp, err := u.relationClient.ListFollowers(ctx, &repo.ListFollowersRelationsReq{
+	resp, err := u.relationClient.ListFollowers(ctx, &contractrpc.ListFollowersRelationsReq{
 		ActorID:         req.ActorID,
 		Page:            page,
 		ExcludedUserIDs: excludedUserIDs,
@@ -183,7 +184,7 @@ func (u *RelationUsecase) ListBlocked(ctx context.Context, req *ListBlockedReq) 
 			Size: req.Page.Size,
 		}
 	}
-	resp, err := u.relationClient.ListBlocked(ctx, &repo.ListBlockedRelationsReq{
+	resp, err := u.relationClient.ListBlocked(ctx, &contractrpc.ListBlockedRelationsReq{
 		ActorID: req.ActorID,
 		Page:    page,
 	})
@@ -201,11 +202,11 @@ type GetStatusReq struct {
 	TargetID int64
 }
 
-func (u *RelationUsecase) GetStatus(ctx context.Context, req *GetStatusReq) (*repo.RelationStatus, error) {
+func (u *RelationUsecase) GetStatus(ctx context.Context, req *GetStatusReq) (*contractrpc.RelationStatus, error) {
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RELATION_INVALID)
 	}
-	resp, err := u.relationClient.GetStatus(ctx, &repo.GetStatusRelationReq{
+	resp, err := u.relationClient.GetStatus(ctx, &contractrpc.GetStatusRelationReq{
 		ActorID:  req.ActorID,
 		TargetID: req.TargetID,
 	})

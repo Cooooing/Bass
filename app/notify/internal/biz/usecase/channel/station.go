@@ -7,8 +7,9 @@ import (
 	"context"
 	"time"
 
+	contractrepository "notify/internal/biz/contract/repository"
+
 	"notify/internal/biz/model"
-	"notify/internal/biz/repo"
 	notifyenum "notify/internal/enum"
 
 	"log/slog"
@@ -19,13 +20,13 @@ import (
 
 type StationUsecase struct {
 	log                *slog.Logger
-	stationMessageRepo repo.NotificationStationMessageRepo
+	stationMessageRepo contractrepository.NotificationStationMessageRepo
 	publisher          *nats.Client
 }
 
 func NewStationUsecase(
 	log *slog.Logger,
-	stationMessageRepo repo.NotificationStationMessageRepo,
+	stationMessageRepo contractrepository.NotificationStationMessageRepo,
 	publisher *nats.Client,
 ) *StationUsecase {
 	return &StationUsecase{

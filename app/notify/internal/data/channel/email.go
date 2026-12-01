@@ -4,7 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	bizrepo "notify/internal/biz/repo"
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/config"
 	notifyenum "notify/internal/enum"
 
@@ -13,7 +14,7 @@ import (
 	"gopkg.in/gomail.v2"
 )
 
-var _ bizrepo.EmailClient = (*EmailClient)(nil)
+var _ contractrpc.EmailClient = (*EmailClient)(nil)
 
 type EmailClient struct {
 	conf *config.Bootstrap
@@ -30,17 +31,17 @@ func NewEmailClient(
 	}
 }
 
-func (c *EmailClient) SendEmail(ctx context.Context, req *bizrepo.EmailRequest) (*bizrepo.EmailSendResult, error) {
+func (c *EmailClient) SendEmail(ctx context.Context, req *contractrpc.EmailRequest) (*contractrpc.EmailSendResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if req == nil || req.ToEmail == "" {
-		return &bizrepo.EmailSendResult{
+		return &contractrpc.EmailSendResult{
 			Status: notifyenum.NotificationChannelStatusFailed,
 		}, nil
 	}
 	if c.conf == nil || c.conf.GetBusiness() == nil || c.conf.GetBusiness().GetEmail() == nil || !c.conf.GetBusiness().GetEmail().GetEnable() {
-		return &bizrepo.EmailSendResult{
+		return &contractrpc.EmailSendResult{
 			Status:       notifyenum.NotificationChannelStatusSucceeded,
 			ProviderResp: new("email channel disabled, skipped provider call"),
 		}, nil
@@ -61,13 +62,13 @@ func (c *EmailClient) SendEmail(ctx context.Context, req *bizrepo.EmailRequest) 
 	dialer.SSL = email.GetSmtpPort() == 465
 
 	if err := dialer.DialAndSend(message); err != nil {
-		return &bizrepo.EmailSendResult{
+		return &contractrpc.EmailSendResult{
 			Status:       notifyenum.NotificationChannelStatusUnknown,
 			ProviderResp: new(fmt.Sprintf("send email: %v", err)),
 		}, nil
 	}
 	c.log.Info("send email succeeded: to=" + req.ToEmail)
-	return &bizrepo.EmailSendResult{
+	return &contractrpc.EmailSendResult{
 		Status: notifyenum.NotificationChannelStatusSucceeded,
 	}, nil
 }

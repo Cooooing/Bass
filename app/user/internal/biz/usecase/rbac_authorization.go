@@ -6,24 +6,26 @@ import (
 	"strings"
 	"time"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonenum "common/pkg/enum"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 type RbacAuthorizationUsecase struct {
-	accountRepo    repo.AccountRepo
-	roleRepo       repo.RbacRoleRepo
-	permissionRepo repo.RbacPermissionRepo
-	apiRepo        repo.RbacAPIRepo
-	authCacheRepo  repo.AuthCacheRepo
+	accountRepo    contractrepository.AccountRepo
+	roleRepo       contractrepository.RbacRoleRepo
+	permissionRepo contractrepository.RbacPermissionRepo
+	apiRepo        contractrepository.RbacAPIRepo
+	authCacheRepo  contractcache.AuthCacheRepo
 }
 
-func NewRbacAuthorizationUsecase(accountRepo repo.AccountRepo, roleRepo repo.RbacRoleRepo, permissionRepo repo.RbacPermissionRepo, apiRepo repo.RbacAPIRepo, authCacheRepo repo.AuthCacheRepo) *RbacAuthorizationUsecase {
+func NewRbacAuthorizationUsecase(accountRepo contractrepository.AccountRepo, roleRepo contractrepository.RbacRoleRepo, permissionRepo contractrepository.RbacPermissionRepo, apiRepo contractrepository.RbacAPIRepo, authCacheRepo contractcache.AuthCacheRepo) *RbacAuthorizationUsecase {
 	return &RbacAuthorizationUsecase{accountRepo: accountRepo, roleRepo: roleRepo, permissionRepo: permissionRepo, apiRepo: apiRepo, authCacheRepo: authCacheRepo}
 }
 
@@ -99,7 +101,7 @@ func (u *RbacAuthorizationUsecase) Authorization(ctx context.Context, userID int
 }
 
 func (u *RbacAuthorizationUsecase) requireNormalAccount(ctx context.Context, userID int64) error {
-	account, err := u.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: new(userID)})
+	account, err := u.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: new(userID)})
 	if err != nil {
 		return err
 	}

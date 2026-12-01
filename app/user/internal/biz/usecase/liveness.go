@@ -12,8 +12,10 @@ import (
 	"context"
 	"time"
 
+	contractrepository "user/internal/biz/contract/repository"
+	contractrpc "user/internal/biz/contract/rpc"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/config"
 	"user/internal/enum"
 
@@ -23,9 +25,9 @@ import (
 
 // LivenessUsecase 聚合活跃度并结算每日快照。
 type LivenessUsecase struct {
-	source   repo.LivenessSource
-	records  repo.LivenessRecordRepo
-	accounts repo.AccountRepo
+	source   contractrpc.LivenessSource
+	records  contractrepository.LivenessRecordRepo
+	accounts contractrepository.AccountRepo
 	checkin  *CheckinUsecase
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
@@ -33,7 +35,7 @@ type LivenessUsecase struct {
 }
 
 // NewLivenessUsecase 组装活跃度查询、日结和奖励领取所需的依赖。
-func NewLivenessUsecase(source repo.LivenessSource, records repo.LivenessRecordRepo, accounts repo.AccountRepo, checkin *CheckinUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *LivenessUsecase {
+func NewLivenessUsecase(source contractrpc.LivenessSource, records contractrepository.LivenessRecordRepo, accounts contractrepository.AccountRepo, checkin *CheckinUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *LivenessUsecase {
 	return &LivenessUsecase{source: source, records: records, accounts: accounts, checkin: checkin, dtm: dtm, branches: branches, business: business}
 }
 
@@ -183,7 +185,7 @@ func (u *LivenessUsecase) Settle(ctx context.Context, date time.Time, pageSize i
 
 // settlePage 读取一页正常账号并写入该业务日尚未结算的活跃记录。
 func (u *LivenessUsecase) settlePage(ctx context.Context, page int64, pageSize int32, status enum.AccountStatus, start, end, previousCheckinDate time.Time, minimumScore int32) ([]*model.Account, int32, int32, error) {
-	rows, err := u.accounts.Page(ctx, &repo.AccountPageReq{Page: commonmodel.PageReq{Page: page, Size: int64(pageSize)}, Query: repo.AccountGetReq{Status: &status}})
+	rows, err := u.accounts.Page(ctx, &contractrepository.AccountPageReq{Page: commonmodel.PageReq{Page: page, Size: int64(pageSize)}, Query: contractrepository.AccountGetReq{Status: &status}})
 	if err != nil {
 		return nil, 0, 0, err
 	}

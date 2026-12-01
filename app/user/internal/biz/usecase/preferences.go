@@ -3,17 +3,18 @@ package usecase
 import (
 	"context"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 type PreferencesUsecase struct {
-	preferencesRepo repo.PreferencesRepo
+	preferencesRepo contractrepository.PreferencesRepo
 }
 
 func NewPreferencesUsecase(
-	preferencesRepo repo.PreferencesRepo,
+	preferencesRepo contractrepository.PreferencesRepo,
 ) *PreferencesUsecase {
 	return &PreferencesUsecase{
 		preferencesRepo: preferencesRepo,
@@ -21,7 +22,7 @@ func NewPreferencesUsecase(
 }
 
 func (s *PreferencesUsecase) GetByUserID(ctx context.Context, userID int64) (*model.Preferences, error) {
-	preferences, err := s.preferencesRepo.Get(ctx, &repo.PreferencesGetReq{
+	preferences, err := s.preferencesRepo.Get(ctx, &contractrepository.PreferencesGetReq{
 		UserID: &userID,
 	})
 	if err != nil || preferences != nil {

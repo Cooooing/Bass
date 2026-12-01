@@ -13,21 +13,23 @@ import (
 	"time"
 	"unicode/utf8"
 
+	contractcache "content/internal/biz/contract/cache"
+	contractrepository "content/internal/biz/contract/repository"
+
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 )
 
 type MoonbreezeUsecase struct {
-	moonbreezeRepo repo.MoonbreezeRepo
-	rateLimitCache repo.MoonbreezeRateLimitCache
+	moonbreezeRepo contractrepository.MoonbreezeRepo
+	rateLimitCache contractcache.MoonbreezeRateLimitCache
 	maxCharacters  int
 	rateWindow     time.Duration
 	rateMaximum    int64
 }
 
 func NewMoonbreezeUsecase(
-	moonbreezeRepo repo.MoonbreezeRepo,
-	rateLimitCache repo.MoonbreezeRateLimitCache,
+	moonbreezeRepo contractrepository.MoonbreezeRepo,
+	rateLimitCache contractcache.MoonbreezeRateLimitCache,
 ) *MoonbreezeUsecase {
 	return &MoonbreezeUsecase{
 		moonbreezeRepo: moonbreezeRepo,
@@ -114,7 +116,7 @@ func (u *MoonbreezeUsecase) Page(ctx context.Context, req *PageMoonbreezesReq) (
 	// Reading one additional record tells callers whether a continuation exists.
 	// It also keeps the public cursor positioned exactly after the last returned
 	// row, which is essential when multiple rows share one created_at value.
-	page, err := u.moonbreezeRepo.Page(ctx, &repo.MoonbreezePageReq{
+	page, err := u.moonbreezeRepo.Page(ctx, &contractrepository.MoonbreezePageReq{
 		AuthorIDs:         req.AuthorIDs,
 		ExcludedAuthorIDs: req.ExcludedAuthorIDs,
 		BeforeAt:          beforeAt,

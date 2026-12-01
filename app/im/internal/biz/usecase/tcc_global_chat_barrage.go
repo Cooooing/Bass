@@ -4,22 +4,23 @@ import (
 	"context"
 	"time"
 
+	contractrepository "im/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 )
 
 // TCCGlobalChatBarrageUsecase 执行弹幕创建的 TCC 本地分支。
 type TCCGlobalChatBarrageUsecase struct {
-	barrages  repo.GlobalChatBarrageRepo
-	mutes     repo.GlobalChatMuteRepo
+	barrages  contractrepository.GlobalChatBarrageRepo
+	mutes     contractrepository.GlobalChatMuteRepo
 	tccBranch commonclient.TCCBranchExecutor
 }
 
-func NewTCCGlobalChatBarrageUsecase(barrages repo.GlobalChatBarrageRepo, mutes repo.GlobalChatMuteRepo, tccBranch commonclient.TCCBranchExecutor) *TCCGlobalChatBarrageUsecase {
+func NewTCCGlobalChatBarrageUsecase(barrages contractrepository.GlobalChatBarrageRepo, mutes contractrepository.GlobalChatMuteRepo, tccBranch commonclient.TCCBranchExecutor) *TCCGlobalChatBarrageUsecase {
 	return &TCCGlobalChatBarrageUsecase{barrages: barrages, mutes: mutes, tccBranch: tccBranch}
 }
 

@@ -3,15 +3,16 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type ChatUsecase struct {
-	chatRepo repo.ChatRepo
+	chatRepo contractrpc.ChatRepo
 }
 
-func NewChatUsecase(chatRepo repo.ChatRepo) *ChatUsecase {
+func NewChatUsecase(chatRepo contractrpc.ChatRepo) *ChatUsecase {
 	return &ChatUsecase{
 		chatRepo: chatRepo,
 	}
@@ -26,7 +27,7 @@ type SendChatMessageReq struct {
 }
 
 func (u *ChatUsecase) Send(ctx context.Context, req *SendChatMessageReq) (*model.WebSocketChatMessage, error) {
-	return u.chatRepo.Send(ctx, &repo.SendChatMessageReq{
+	return u.chatRepo.Send(ctx, &contractrpc.SendChatMessageReq{
 		CharacterID:         req.CharacterID,
 		ChannelType:         req.ChannelType,
 		ChannelID:           req.ChannelID,
@@ -43,7 +44,7 @@ type ListChatMessagesReq struct {
 }
 
 func (u *ChatUsecase) List(ctx context.Context, req *ListChatMessagesReq) ([]*model.WebSocketChatMessage, error) {
-	return u.chatRepo.List(ctx, &repo.ListChatMessagesReq{
+	return u.chatRepo.List(ctx, &contractrpc.ListChatMessagesReq{
 		ChannelType: req.ChannelType,
 		ChannelID:   req.ChannelID,
 		BeforeID:    req.BeforeID,

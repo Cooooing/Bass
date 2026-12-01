@@ -3,11 +3,12 @@ package handler
 import (
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"context"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -19,7 +20,7 @@ type UserFollowHandler struct {
 }
 
 func NewUserFollowHandler(
-	userClient repo.UserAccountRepo,
+	userClient contractrpc.UserAccountRepo,
 	notifyUsecase *usecase.NotifyUsecase,
 ) *UserFollowHandler {
 	return &UserFollowHandler{

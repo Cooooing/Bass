@@ -12,7 +12,8 @@ import (
 	"strings"
 	texttemplate "text/template"
 
-	"badge/internal/biz/repo"
+	contractrpc "badge/internal/biz/contract/rpc"
+
 	badgetemplate "badge/template"
 
 	"image"
@@ -29,13 +30,13 @@ import (
 // BadgeRenderUsecase adapts the legacy /gen query contract to the pure SVG
 // renderer. It keeps image fetching and byte transformation outside templates.
 type BadgeRenderUsecase struct {
-	resources                                   repo.BadgeResourceReader
+	resources                                   contractrpc.BadgeResourceReader
 	defaultSize, defaultBorder, defaultFontSize uint32
 	defaultAnimation, defaultShadow             float64
 	defaultGradientDirection                    string
 }
 
-func NewBadgeRenderUsecase(resources repo.BadgeResourceReader) *BadgeRenderUsecase {
+func NewBadgeRenderUsecase(resources contractrpc.BadgeResourceReader) *BadgeRenderUsecase {
 	return &BadgeRenderUsecase{
 		resources:                resources,
 		defaultSize:              32,

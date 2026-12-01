@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -13,7 +15,6 @@ import (
 	economyv1 "common/proto/gen/economy/v1"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 
 	"github.com/dtm-labs/client/dtmgrpc"
@@ -21,18 +22,18 @@ import (
 
 // ArticleRewardUsecase 编排文章打赏的积分转移。
 type ArticleRewardUsecase struct {
-	articles repo.ArticleRepo
-	actions  repo.ArticleActionRecordRepo
+	articles contractrepository.ArticleRepo
+	actions  contractrepository.ArticleActionRecordRepo
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
 }
 
-func NewArticleRewardUsecase(articles repo.ArticleRepo, actions repo.ArticleActionRecordRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller) *ArticleRewardUsecase {
+func NewArticleRewardUsecase(articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller) *ArticleRewardUsecase {
 	return &ArticleRewardUsecase{articles: articles, actions: actions, dtm: dtm, branches: branches}
 }
 
 func (u *ArticleRewardUsecase) Reward(ctx context.Context, access *model.ContentAccess, articleID int64) (bool, error) {
-	article, err := u.articles.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID}})
+	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID}})
 	if err != nil {
 		return false, err
 	}
@@ -45,7 +46,7 @@ func (u *ArticleRewardUsecase) Reward(ctx context.Context, access *model.Content
 	actor := access.ActorUserID
 	action := enum.ArticleActionReward
 	status := enum.ContentActionStatusPublished
-	exists, err := u.actions.Exist(ctx, &repo.ArticleActionRecordReq{ArticleID: &articleID, UserID: &actor, Type: &action, Status: &status})
+	exists, err := u.actions.Exist(ctx, &contractrepository.ArticleActionRecordReq{ArticleID: &articleID, UserID: &actor, Type: &action, Status: &status})
 	if err != nil || exists {
 		return exists, err
 	}

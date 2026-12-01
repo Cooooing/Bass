@@ -4,25 +4,26 @@ import (
 	"context"
 	"time"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	cerrors "common/proto/gen/common/errors/v1"
 	userv1 "common/proto/gen/user/v1"
 
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 // TCCCheckinUsecase 执行自动签到的本地 TCC 分支。
 type TCCCheckinUsecase struct {
-	records repo.CheckinRecordRepo
-	stats   repo.CheckinStatRepo
+	records contractrepository.CheckinRecordRepo
+	stats   contractrepository.CheckinStatRepo
 	branch  commonclient.TCCBranchExecutor
 }
 
 // NewTCCCheckinUsecase 创建自动签到 TCC 分支用例。
-func NewTCCCheckinUsecase(records repo.CheckinRecordRepo, stats repo.CheckinStatRepo, branch commonclient.TCCBranchExecutor) *TCCCheckinUsecase {
+func NewTCCCheckinUsecase(records contractrepository.CheckinRecordRepo, stats contractrepository.CheckinStatRepo, branch commonclient.TCCBranchExecutor) *TCCCheckinUsecase {
 	return &TCCCheckinUsecase{records: records, stats: stats, branch: branch}
 }
 
@@ -33,7 +34,7 @@ func (u *TCCCheckinUsecase) Try(ctx context.Context, req *userv1.TCCCheckin_Req)
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
 		date := req.GetDate().AsTime()
-		record, err := u.records.Get(ctx, &repo.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
+		record, err := u.records.Get(ctx, &contractrepository.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil || (record != nil && record.Status != enum.CheckinStatusCanceled) {
 			return err
 		}
@@ -48,7 +49,7 @@ func (u *TCCCheckinUsecase) Try(ctx context.Context, req *userv1.TCCCheckin_Req)
 func (u *TCCCheckinUsecase) Confirm(ctx context.Context, req *userv1.TCCCheckin_Req) error {
 	return u.branch.Execute(ctx, func(ctx context.Context) error {
 		date := req.GetDate().AsTime()
-		record, err := u.records.Get(ctx, &repo.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
+		record, err := u.records.Get(ctx, &contractrepository.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil {
 			return err
 		}
@@ -75,7 +76,7 @@ func (u *TCCCheckinUsecase) Confirm(ctx context.Context, req *userv1.TCCCheckin_
 func (u *TCCCheckinUsecase) Cancel(ctx context.Context, req *userv1.TCCCheckin_Req) error {
 	return u.branch.Execute(ctx, func(ctx context.Context) error {
 		date := req.GetDate().AsTime()
-		record, err := u.records.Get(ctx, &repo.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
+		record, err := u.records.Get(ctx, &contractrepository.CheckinRecordGetReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil {
 			return err
 		}

@@ -6,26 +6,29 @@ import (
 	"maps"
 	"time"
 
+	contractcache "platform/internal/biz/contract/cache"
+	contractrepository "platform/internal/biz/contract/repository"
+	contractrpc "platform/internal/biz/contract/rpc"
+
 	"platform/internal/biz/model"
-	"platform/internal/biz/repo"
 	"platform/internal/enum"
 )
 
 // HolidayUsecase 负责读取持久化的节假日状态，并按范围刷新外部数据。
 type HolidayUsecase struct {
 	log         *slog.Logger
-	client      repo.HolidayClient
-	holidayRepo repo.HolidayRepo
-	cacheRepo   repo.HolidayConfigCacheRepo
+	client      contractrpc.HolidayClient
+	holidayRepo contractrepository.HolidayRepo
+	cacheRepo   contractcache.HolidayConfigCacheRepo
 	location    *time.Location
 	configTTL   time.Duration
 }
 
 func NewHolidayUsecase(
 	logger *slog.Logger,
-	client repo.HolidayClient,
-	holidayRepo repo.HolidayRepo,
-	cacheRepo repo.HolidayConfigCacheRepo,
+	client contractrpc.HolidayClient,
+	holidayRepo contractrepository.HolidayRepo,
+	cacheRepo contractcache.HolidayConfigCacheRepo,
 ) *HolidayUsecase {
 	return &HolidayUsecase{
 		log:         logger,

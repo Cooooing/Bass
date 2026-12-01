@@ -6,7 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	bizrepo "notify/internal/biz/repo"
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/config"
 	notifyenum "notify/internal/enum"
 
@@ -16,7 +17,7 @@ import (
 	sms "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/sms/v20210111"
 )
 
-var _ bizrepo.TencentSMSClient = (*TencentSMSClient)(nil)
+var _ contractrpc.TencentSMSClient = (*TencentSMSClient)(nil)
 
 type TencentSMSClient struct {
 	conf   *config.Bootstrap
@@ -57,17 +58,17 @@ func NewTencentSMSClient(
 	}, nil
 }
 
-func (c *TencentSMSClient) SendTencentSMS(ctx context.Context, req *bizrepo.TencentSMSRequest) (*bizrepo.TencentSMSSendResult, error) {
+func (c *TencentSMSClient) SendTencentSMS(ctx context.Context, req *contractrpc.TencentSMSRequest) (*contractrpc.TencentSMSSendResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if req == nil || req.Phone == "" {
-		return &bizrepo.TencentSMSSendResult{
+		return &contractrpc.TencentSMSSendResult{
 			Status: notifyenum.NotificationChannelStatusFailed,
 		}, nil
 	}
 	if c.conf == nil || c.conf.GetBusiness() == nil || c.conf.GetBusiness().GetSms() == nil || !c.conf.GetBusiness().GetSms().GetEnable() {
-		return &bizrepo.TencentSMSSendResult{
+		return &contractrpc.TencentSMSSendResult{
 			Status:       notifyenum.NotificationChannelStatusSucceeded,
 			ProviderResp: new("sms channel disabled, skipped provider call"),
 		}, nil
@@ -76,7 +77,7 @@ func (c *TencentSMSClient) SendTencentSMS(ctx context.Context, req *bizrepo.Tenc
 		return nil, errors.New("tencent sms config is required")
 	}
 	if req.ProviderTemplateID == "" {
-		return &bizrepo.TencentSMSSendResult{
+		return &contractrpc.TencentSMSSendResult{
 			Status: notifyenum.NotificationChannelStatusFailed,
 		}, nil
 	}
@@ -90,14 +91,14 @@ func (c *TencentSMSClient) SendTencentSMS(ctx context.Context, req *bizrepo.Tenc
 	resp, err := c.client.SendSms(request)
 	if err != nil {
 		if sdkErr, ok := errors.AsType[*tencenterrors.TencentCloudSDKError](err); ok {
-			return &bizrepo.TencentSMSSendResult{
+			return &contractrpc.TencentSMSSendResult{
 				Status:            notifyenum.NotificationChannelStatusFailed,
 				ProviderRequestID: new(sdkErr.GetRequestId()),
 				ProviderCode:      new(sdkErr.GetCode()),
 				ProviderMessage:   new(sdkErr.GetMessage()),
 			}, nil
 		}
-		return &bizrepo.TencentSMSSendResult{
+		return &contractrpc.TencentSMSSendResult{
 			Status:          notifyenum.NotificationChannelStatusUnknown,
 			ProviderMessage: new(fmt.Sprintf("send tencent sms: %v", err)),
 		}, nil
@@ -110,7 +111,7 @@ func (c *TencentSMSClient) SendTencentSMS(ctx context.Context, req *bizrepo.Tenc
 	if resp.Response != nil && resp.Response.RequestId != nil {
 		requestID = *resp.Response.RequestId
 	}
-	return &bizrepo.TencentSMSSendResult{
+	return &contractrpc.TencentSMSSendResult{
 		Status:            notifyenum.NotificationChannelStatusSucceeded,
 		ProviderRequestID: new(requestID),
 		ProviderResp:      new(string(reply)),

@@ -3,16 +3,17 @@ package handler
 import (
 	"context"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 
 	"github.com/samber/lo"
 )
 
 type userClientHandler struct {
-	userClient repo.UserAccountRepo
+	userClient contractrpc.UserAccountRepo
 }
 
 func (h *userClientHandler) loadBasic(ctx context.Context, userID int64) (*model.UserAccount, error) {
@@ -67,7 +68,7 @@ func (h *userClientHandler) templateUser(userID int64, user *model.UserAccount) 
 }
 
 type contentClientHandler struct {
-	contentClient repo.ContentClient
+	contentClient contractrpc.ContentClient
 }
 
 func (h *contentClientHandler) articleTemplateData(article *model.ContentArticle) templatedata.Article {

@@ -5,12 +5,13 @@ import (
 	"context"
 	"log/slog"
 
+	contractrepository "content/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonevent "common/proto/gen/common/enums/event/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"content/internal/biz/model"
-	"content/internal/biz/repo"
 	"content/internal/enum"
 )
 
@@ -18,18 +19,18 @@ type PostscriptUsecase struct {
 	log *slog.Logger
 	tx  utilent.TxFunc
 
-	articleRepo    repo.ArticleRepo
-	postscriptRepo repo.PostscriptRepo
-	outboxRepo     repo.OutboxEventRepo
+	articleRepo    contractrepository.ArticleRepo
+	postscriptRepo contractrepository.PostscriptRepo
+	outboxRepo     contractrepository.OutboxEventRepo
 	outboxUsecase  *OutboxUsecase
 }
 
 func NewPostscriptUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	articleRepo repo.ArticleRepo,
-	postscriptRepo repo.PostscriptRepo,
-	outboxRepo repo.OutboxEventRepo,
+	articleRepo contractrepository.ArticleRepo,
+	postscriptRepo contractrepository.PostscriptRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
 ) *PostscriptUsecase {
 	return &PostscriptUsecase{
@@ -69,10 +70,10 @@ func (d *PostscriptUsecase) Add(ctx context.Context, req *PostscriptAddReq) (*mo
 
 	var (
 		save        *model.Postscript
-		outboxEvent *repo.OutboxEvent
+		outboxEvent *contractrepository.OutboxEvent
 	)
 	err = d.tx(ctx, func(ctx context.Context) error {
-		article, err := d.articleRepo.Get(ctx, &repo.ArticleGetReq{
+		article, err := d.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{
 			Filter: &model.ArticleFilter{ArticleID: new(articleID)},
 		})
 		if err != nil {
@@ -85,7 +86,7 @@ func (d *PostscriptUsecase) Add(ctx context.Context, req *PostscriptAddReq) (*mo
 		if err != nil {
 			return err
 		}
-		if err = d.articleRepo.UpdateHasPostscript(ctx, &repo.ArticleUpdateHasPostscriptReq{
+		if err = d.articleRepo.UpdateHasPostscript(ctx, &contractrepository.ArticleUpdateHasPostscriptReq{
 			ArticleID:     articleID,
 			HasPostscript: true,
 			UpdatedBy:     userID,
@@ -126,14 +127,14 @@ func (d *PostscriptUsecase) List(ctx context.Context, req *PostscriptListReq) ([
 		return nil, err
 	}
 	articleID := req.ArticleID
-	article, err := d.articleRepo.Get(ctx, &repo.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(articleID)}})
+	article, err := d.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(articleID)}})
 	if err != nil {
 		return nil, err
 	}
 	if err = article.CanView(access); err != nil {
 		return nil, err
 	}
-	postscriptReq := &repo.PostscriptGetReq{ArticleID: new(articleID)}
+	postscriptReq := &contractrepository.PostscriptGetReq{ArticleID: new(articleID)}
 	if access.Scope != enum.ContentAccessScopeAdmin && access.Scope != enum.ContentAccessScopeInternalTask {
 		postscriptReq.Restrictions = []enum.ContentRestriction{enum.ContentRestrictionNone, enum.ContentRestrictionLocked}
 	}

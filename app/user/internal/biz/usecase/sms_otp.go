@@ -11,8 +11,11 @@ import (
 	"strings"
 	"time"
 
+	contractcache "user/internal/biz/contract/cache"
+	contractrepository "user/internal/biz/contract/repository"
+	contractrpc "user/internal/biz/contract/rpc"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/config"
 	"user/internal/enum"
 )
@@ -20,19 +23,19 @@ import (
 type SmsOtpUsecase struct {
 	logger                      *slog.Logger
 	conf                        *config.Bootstrap
-	authCacheRepo               repo.AuthCacheRepo
-	outboxRepo                  repo.OutboxEventRepo
+	authCacheRepo               contractcache.AuthCacheRepo
+	outboxRepo                  contractrepository.OutboxEventRepo
 	outboxUsecase               *OutboxUsecase
-	notificationRateLimitClient repo.NotificationRateLimitClient
+	notificationRateLimitClient contractrpc.NotificationRateLimitClient
 }
 
 func NewSmsOtpUsecase(
 	logger *slog.Logger,
 	conf *config.Bootstrap,
-	authCacheRepo repo.AuthCacheRepo,
-	outboxRepo repo.OutboxEventRepo,
+	authCacheRepo contractcache.AuthCacheRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
-	notificationRateLimitClient repo.NotificationRateLimitClient,
+	notificationRateLimitClient contractrpc.NotificationRateLimitClient,
 ) *SmsOtpUsecase {
 	return &SmsOtpUsecase{
 		logger:                      logger,
@@ -87,7 +90,7 @@ func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) 
 	if err != nil {
 		return nil, err
 	}
-	key := &repo.VerificationCodeKeyReq{
+	key := &contractcache.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypePhone,
 		Purpose: req.Purpose,
 		Account: phone,
@@ -105,7 +108,7 @@ func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) 
 	}, codeTTL); err != nil {
 		return nil, err
 	}
-	outboxEvent, err := u.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+	outboxEvent, err := u.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 		Event: &commonevent.Event{
 			Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_PHONE_VERIFICATION_CODE,
 			Payload: &commonevent.Event_UserPhoneVerificationCode{
@@ -145,7 +148,7 @@ func (u *SmsOtpUsecase) VerifyPhoneOtp(ctx context.Context, req *VerifyPhoneOtpR
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	phone := strings.TrimSpace(req.Phone)
-	key := &repo.VerificationCodeKeyReq{
+	key := &contractcache.VerificationCodeKeyReq{
 		Type:    enum.VerificationTypePhone,
 		Purpose: req.Purpose,
 		Account: phone,

@@ -4,13 +4,14 @@ import (
 	"context"
 	"time"
 
-	"notify/internal/biz/repo"
+	contractcache "notify/internal/biz/contract/cache"
+
 	"notify/internal/config"
 	notifyenum "notify/internal/enum"
 )
 
 type RateLimitUsecase struct {
-	notificationRateLimitCache repo.NotificationRateLimitCache
+	notificationRateLimitCache contractcache.NotificationRateLimitCache
 	enabled                    bool
 	window                     time.Duration
 	maxCount                   int64
@@ -18,7 +19,7 @@ type RateLimitUsecase struct {
 
 func NewRateLimitUsecase(
 	conf *config.Bootstrap,
-	notificationRateLimitCache repo.NotificationRateLimitCache,
+	notificationRateLimitCache contractcache.NotificationRateLimitCache,
 ) *RateLimitUsecase {
 	enabled := true
 	window := 5 * time.Minute
@@ -60,7 +61,7 @@ func (u *RateLimitUsecase) Check(ctx context.Context, req *RateLimitCheckReq) (*
 			RemainingCount: u.maxCount,
 		}, nil
 	}
-	checkResp, err := u.notificationRateLimitCache.Check(ctx, &repo.NotificationRateLimitSpec{
+	checkResp, err := u.notificationRateLimitCache.Check(ctx, &contractcache.NotificationRateLimitSpec{
 		Channel:   req.Channel,
 		Recipient: req.Recipient,
 		Window:    u.window,

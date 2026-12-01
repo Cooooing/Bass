@@ -6,25 +6,28 @@ import (
 	"log/slog"
 	"time"
 
+	contractevent "im/internal/biz/contract/event"
+	contractrepository "im/internal/biz/contract/repository"
+	contractrpc "im/internal/biz/contract/rpc"
+
 	"common/pkg/apperror"
 	commonmodel "common/pkg/model"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 	"im/internal/enum"
 )
 
 type PrivateChatUsecase struct {
 	log       *slog.Logger
 	tx        utilent.TxFunc
-	sessions  repo.PrivateChatSessionRepo
-	messages  repo.PrivateChatMessageRepo
-	relations repo.RelationClient
-	events    repo.RealtimeEventPublisher
+	sessions  contractrepository.PrivateChatSessionRepo
+	messages  contractrepository.PrivateChatMessageRepo
+	relations contractrpc.RelationClient
+	events    contractevent.RealtimeEventPublisher
 }
 
-func NewPrivateChatUsecase(log *slog.Logger, tx utilent.TxFunc, sessions repo.PrivateChatSessionRepo, messages repo.PrivateChatMessageRepo, relations repo.RelationClient, events repo.RealtimeEventPublisher) *PrivateChatUsecase {
+func NewPrivateChatUsecase(log *slog.Logger, tx utilent.TxFunc, sessions contractrepository.PrivateChatSessionRepo, messages contractrepository.PrivateChatMessageRepo, relations contractrpc.RelationClient, events contractevent.RealtimeEventPublisher) *PrivateChatUsecase {
 	return &PrivateChatUsecase{log: log, tx: tx, sessions: sessions, messages: messages, relations: relations, events: events}
 }
 

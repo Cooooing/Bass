@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -18,7 +19,7 @@ type ArticleWatchPostscriptAddedHandler struct {
 	notifyUsecase *usecase.NotifyUsecase
 }
 
-func NewArticleWatchPostscriptAddedHandler(userClient repo.UserAccountRepo, contentClient repo.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleWatchPostscriptAddedHandler {
+func NewArticleWatchPostscriptAddedHandler(userClient contractrpc.UserAccountRepo, contentClient contractrpc.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleWatchPostscriptAddedHandler {
 	return &ArticleWatchPostscriptAddedHandler{userClient: userClient, contentClient: contentClient, notifyUsecase: notifyUsecase}
 }
 

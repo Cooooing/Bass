@@ -6,16 +6,17 @@ import (
 	"context"
 	"time"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
 // CharacterActionQueueUsecase 处理玩家对行动队列的主动编辑。
 type CharacterActionQueueUsecase struct {
-	characterRepo   repo.CharacterRepo
-	actionRepo      repo.MetaActionRepo
-	actionQueueRepo repo.CharacterActionQueueRepo
+	characterRepo   contractrepository.CharacterRepo
+	actionRepo      contractrepository.MetaActionRepo
+	actionQueueRepo contractrepository.CharacterActionQueueRepo
 	abilityUsecase  *CharacterAbilityUsecase
 	eventUsecase    *GameIdleEventUsecase
 	scheduler       *CharacterActionSchedulerUsecase
@@ -23,9 +24,9 @@ type CharacterActionQueueUsecase struct {
 }
 
 func NewCharacterActionQueueUsecase(
-	characterRepo repo.CharacterRepo,
-	actionRepo repo.MetaActionRepo,
-	actionQueueRepo repo.CharacterActionQueueRepo,
+	characterRepo contractrepository.CharacterRepo,
+	actionRepo contractrepository.MetaActionRepo,
+	actionQueueRepo contractrepository.CharacterActionQueueRepo,
 	abilityUsecase *CharacterAbilityUsecase,
 	eventUsecase *GameIdleEventUsecase,
 	scheduler *CharacterActionSchedulerUsecase,

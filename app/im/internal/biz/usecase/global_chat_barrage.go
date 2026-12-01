@@ -8,6 +8,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	contractcache "im/internal/biz/contract/cache"
+	contractevent "im/internal/biz/contract/event"
+	contractrepository "im/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -18,7 +22,6 @@ import (
 	imv1 "common/proto/gen/im/v1"
 
 	"im/internal/biz/model"
-	"im/internal/biz/repo"
 	"im/internal/config"
 	"im/internal/enum"
 
@@ -27,15 +30,15 @@ import (
 
 type GlobalChatBarrageUsecase struct {
 	log         *slog.Logger
-	barrages    repo.GlobalChatBarrageRepo
-	rateLimiter repo.GlobalChatBarrageRateLimiter
+	barrages    contractrepository.GlobalChatBarrageRepo
+	rateLimiter contractcache.GlobalChatBarrageRateLimiter
 	dtm         *commonclient.DTMClient
 	branches    *commonclient.TCCBranchCaller
-	events      repo.RealtimeEventPublisher
+	events      contractevent.RealtimeEventPublisher
 	business    *config.Business
 }
 
-func NewGlobalChatBarrageUsecase(log *slog.Logger, barrages repo.GlobalChatBarrageRepo, rateLimiter repo.GlobalChatBarrageRateLimiter, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, events repo.RealtimeEventPublisher, business *config.Business) *GlobalChatBarrageUsecase {
+func NewGlobalChatBarrageUsecase(log *slog.Logger, barrages contractrepository.GlobalChatBarrageRepo, rateLimiter contractcache.GlobalChatBarrageRateLimiter, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, events contractevent.RealtimeEventPublisher, business *config.Business) *GlobalChatBarrageUsecase {
 	return &GlobalChatBarrageUsecase{log: log, barrages: barrages, rateLimiter: rateLimiter, dtm: dtm, branches: branches, events: events, business: business}
 }
 

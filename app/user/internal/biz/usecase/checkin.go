@@ -7,6 +7,8 @@ import (
 	"math/big"
 	"time"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonclient "common/pkg/client"
 	"common/pkg/constant"
@@ -15,7 +17,6 @@ import (
 	economyv1 "common/proto/gen/economy/v1"
 	userv1 "common/proto/gen/user/v1"
 
-	"user/internal/biz/repo"
 	"user/internal/config"
 	"user/internal/enum"
 
@@ -25,15 +26,15 @@ import (
 
 // CheckinUsecase 维护自动签到、连签状态及其积分发放。
 type CheckinUsecase struct {
-	records  repo.CheckinRecordRepo
-	stats    repo.CheckinStatRepo
+	records  contractrepository.CheckinRecordRepo
+	stats    contractrepository.CheckinStatRepo
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
 	business *config.Business
 }
 
 // NewCheckinUsecase 组装自动签到所需的仓储与积分发放依赖。
-func NewCheckinUsecase(records repo.CheckinRecordRepo, stats repo.CheckinStatRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *CheckinUsecase {
+func NewCheckinUsecase(records contractrepository.CheckinRecordRepo, stats contractrepository.CheckinStatRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *CheckinUsecase {
 	return &CheckinUsecase{records: records, stats: stats, dtm: dtm, branches: branches, business: business}
 }
 
@@ -49,18 +50,18 @@ func (u *CheckinUsecase) Auto(ctx context.Context, userID int64, date, previousD
 		return fmt.Errorf("generate checkin reward points: %w", err)
 	}
 	points := rule.GetRewardMinimum() + pointsOffset.Int64()
-	record, err := u.records.Get(ctx, &repo.CheckinRecordGetReq{UserID: &userID, Date: &date})
+	record, err := u.records.Get(ctx, &contractrepository.CheckinRecordGetReq{UserID: &userID, Date: &date})
 	if err != nil || (record != nil && record.Status != enum.CheckinStatusCanceled) {
 		return err
 	}
 	if record != nil && record.CheckinPoints != nil {
 		points = *record.CheckinPoints
 	}
-	previous, err := u.records.Get(ctx, &repo.CheckinRecordGetReq{UserID: &userID, Date: &previousDate})
+	previous, err := u.records.Get(ctx, &contractrepository.CheckinRecordGetReq{UserID: &userID, Date: &previousDate})
 	if err != nil {
 		return err
 	}
-	stat, err := u.stats.Get(ctx, &repo.CheckinStatGetReq{UserID: &userID})
+	stat, err := u.stats.Get(ctx, &contractrepository.CheckinStatGetReq{UserID: &userID})
 	if err != nil {
 		return err
 	}

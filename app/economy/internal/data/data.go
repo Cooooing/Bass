@@ -7,7 +7,7 @@ import (
 	"economy/internal/config"
 	"economy/internal/data/client"
 	"economy/internal/data/gen"
-	"economy/internal/data/repo"
+	"economy/internal/data/repository"
 
 	"github.com/google/wire"
 )
@@ -31,8 +31,7 @@ var ModuleProviderSet = wire.NewSet(
 	client.NewTransactionNoGenerator,
 	ProvideDTMConfig,
 	commonClient.NewDTMClient,
-	repo.NewAccountRepo,
-	repo.NewRecordRepo,
+	repository.ProviderSet,
 )
 
 func ProvideConsul(c *config.Bootstrap) *common.Consul {

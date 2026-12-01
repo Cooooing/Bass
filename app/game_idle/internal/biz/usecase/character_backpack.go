@@ -5,20 +5,21 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
 type CharacterBackpackUsecase struct {
-	characterRepo repo.CharacterRepo
-	backpackRepo  repo.CharacterBackpackRepo
+	characterRepo contractrepository.CharacterRepo
+	backpackRepo  contractrepository.CharacterBackpackRepo
 	stateUsecase  *CharacterStateUsecase
 }
 
 func NewCharacterBackpackUsecase(
-	characterRepo repo.CharacterRepo,
-	backpackRepo repo.CharacterBackpackRepo,
+	characterRepo contractrepository.CharacterRepo,
+	backpackRepo contractrepository.CharacterBackpackRepo,
 	stateUsecase *CharacterStateUsecase,
 ) *CharacterBackpackUsecase {
 	return &CharacterBackpackUsecase{
@@ -51,7 +52,7 @@ func (u *CharacterBackpackUsecase) Map(ctx context.Context, req *BackpackMapReq)
 	var items map[string]*model.CharacterItem
 	err = u.stateUsecase.Execute(ctx, req.CharacterID, func(runCtx context.Context) error {
 		var err error
-		items, err = u.backpackRepo.MapItems(runCtx, &repo.BackpackMapReq{
+		items, err = u.backpackRepo.MapItems(runCtx, &contractrepository.BackpackMapReq{
 			CharacterID: req.CharacterID,
 			ItemIDs:     req.ItemIDs,
 		})

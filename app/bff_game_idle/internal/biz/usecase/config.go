@@ -10,16 +10,18 @@ import (
 	"sync"
 	"time"
 
+	contractcache "bff_game_idle/internal/biz/contract/cache"
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type ConfigUsecase struct {
 	logger         *slog.Logger
-	regionRepo     repo.RegionRepo
-	actionRepo     repo.ActionRepo
-	itemRepo       repo.ItemRepo
-	versionRepo    repo.ConfigVersionRepo
+	regionRepo     contractrpc.RegionRepo
+	actionRepo     contractrpc.ActionRepo
+	itemRepo       contractrpc.ItemRepo
+	versionRepo    contractcache.ConfigVersionRepo
 	cacheTTL       time.Duration
 	cache          *model.GameConfig
 	cacheExpiresAt time.Time
@@ -28,10 +30,10 @@ type ConfigUsecase struct {
 
 func NewConfigUsecase(
 	logger *slog.Logger,
-	regionRepo repo.RegionRepo,
-	actionRepo repo.ActionRepo,
-	itemRepo repo.ItemRepo,
-	versionRepo repo.ConfigVersionRepo,
+	regionRepo contractrpc.RegionRepo,
+	actionRepo contractrpc.ActionRepo,
+	itemRepo contractrpc.ItemRepo,
+	versionRepo contractcache.ConfigVersionRepo,
 ) *ConfigUsecase {
 	return &ConfigUsecase{
 		logger:      logger,

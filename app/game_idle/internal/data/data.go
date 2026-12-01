@@ -6,11 +6,13 @@ import (
 	"common/pkg/client/timewheel"
 	"common/proto/gen/common/v1"
 
-	bizrepo "game_idle/internal/biz/repo"
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/config"
 	"game_idle/internal/data/client"
+	"game_idle/internal/data/event"
 	"game_idle/internal/data/gen"
-	"game_idle/internal/data/repo"
+	"game_idle/internal/data/repository"
 
 	"github.com/google/wire"
 )
@@ -33,20 +35,10 @@ var ModuleProviderSet = wire.NewSet(
 	timewheel.NewTimeWheel,
 	ProvideNats,
 	ProvideTimeWheel,
-	repo.NewCharacterStateCache,
+	repository.ProviderSet,
 	ProvideCharacterStateRepo,
 	client.ProvideTx,
-	repo.NewCharacterRepo,
-	repo.NewCharacterSessionRepo,
-	repo.NewGameIdleEventRepo,
-	repo.NewCharacterBackpackRepo,
-	repo.NewCharacterAbilityRepo,
-	repo.NewMetaItemRepo,
-	repo.NewMetaRecipeRepo,
-	repo.NewMetaActionRepo,
-	repo.NewMetaRegionRepo,
-	repo.NewCharacterActionQueueRepo,
-	repo.NewChatMessageRepo,
+	event.ProviderSet,
 )
 
 func ProvideTimeWheel(c *config.Bootstrap) *common.TimeWheel {
@@ -61,7 +53,7 @@ func ProvideGenClient(c *client.EntClient) *gen.Client {
 	return c.Client
 }
 
-func ProvideCharacterStateRepo(cache *repo.CharacterStateCache) bizrepo.CharacterStateRepo {
+func ProvideCharacterStateRepo(cache *repository.CharacterStateCache) contractrepository.CharacterStateRepo {
 	return cache
 }
 

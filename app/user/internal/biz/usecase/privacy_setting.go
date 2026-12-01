@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 )
 
 type PrivacySettingUsecase struct {
-	privacySettingRepo repo.PrivacySettingRepo
+	privacySettingRepo contractrepository.PrivacySettingRepo
 }
 
 func NewPrivacySettingUsecase(
-	privacySettingRepo repo.PrivacySettingRepo,
+	privacySettingRepo contractrepository.PrivacySettingRepo,
 ) *PrivacySettingUsecase {
 	return &PrivacySettingUsecase{
 		privacySettingRepo: privacySettingRepo,
@@ -20,7 +21,7 @@ func NewPrivacySettingUsecase(
 }
 
 func (s *PrivacySettingUsecase) GetByUserID(ctx context.Context, userID int64) (*model.PrivacySetting, error) {
-	setting, err := s.privacySettingRepo.Get(ctx, &repo.PrivacySettingGetReq{
+	setting, err := s.privacySettingRepo.Get(ctx, &contractrepository.PrivacySettingGetReq{
 		UserID: &userID,
 	})
 	if err != nil || setting != nil {
@@ -47,7 +48,7 @@ func (s *PrivacySettingUsecase) MapByUserIDs(ctx context.Context, userIDs []int6
 	if len(userIDs) == 0 {
 		return result, nil
 	}
-	rows, err := s.privacySettingRepo.Map(ctx, &repo.PrivacySettingGetReq{UserIDs: userIDs})
+	rows, err := s.privacySettingRepo.Map(ctx, &contractrepository.PrivacySettingGetReq{UserIDs: userIDs})
 	if err != nil {
 		return nil, err
 	}

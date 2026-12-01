@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -18,7 +19,7 @@ type ArticlePinStatusHandler struct {
 	notifyUsecase *usecase.NotifyUsecase
 }
 
-func NewArticlePinStatusHandler(contentClient repo.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticlePinStatusHandler {
+func NewArticlePinStatusHandler(contentClient contractrpc.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticlePinStatusHandler {
 	return &ArticlePinStatusHandler{contentClient: contentClient, notifyUsecase: notifyUsecase}
 }
 

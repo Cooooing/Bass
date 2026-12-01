@@ -3,17 +3,18 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_bbs_admin/internal/biz/contract/rpc"
+
 	commonmodel "common/pkg/model"
 
 	"bff_bbs_admin/internal/biz/model"
-	"bff_bbs_admin/internal/biz/repo"
 )
 
 type RbacAPIUsecase struct {
-	repo repo.RbacAPIRepo
+	repo contractrpc.RbacAPIRepo
 }
 
-func NewRbacAPIUsecase(repo repo.RbacAPIRepo) *RbacAPIUsecase {
+func NewRbacAPIUsecase(repo contractrpc.RbacAPIRepo) *RbacAPIUsecase {
 	return &RbacAPIUsecase{repo: repo}
 }
 
@@ -24,5 +25,5 @@ type PageAPIsReq struct {
 }
 
 func (u *RbacAPIUsecase) PageAPIs(ctx context.Context, page *commonmodel.PageReq, req *PageAPIsReq) (*model.RbacAPIPage, error) {
-	return u.repo.PageAPIs(ctx, page, &repo.PageAPIsReq{Keyword: req.Keyword, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
+	return u.repo.PageAPIs(ctx, page, &contractrpc.PageAPIsReq{Keyword: req.Keyword, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
 }

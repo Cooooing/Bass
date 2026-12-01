@@ -3,17 +3,17 @@ package usecase
 import (
 	"context"
 
-	"bff_bbs/internal/biz/model"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
-	"bff_bbs/internal/biz/repo"
+	"bff_bbs/internal/biz/model"
 )
 
 type ContentPostscriptUsecase struct {
-	contentPostscriptClient repo.ContentPostscriptClient
+	contentPostscriptClient contractrpc.ContentPostscriptClient
 }
 
 func NewContentPostscriptUsecase(
-	contentPostscriptClient repo.ContentPostscriptClient,
+	contentPostscriptClient contractrpc.ContentPostscriptClient,
 ) *ContentPostscriptUsecase {
 	return &ContentPostscriptUsecase{
 		contentPostscriptClient: contentPostscriptClient,
@@ -32,7 +32,7 @@ type ListPostscriptsReq struct {
 }
 
 func (u *ContentPostscriptUsecase) AddPostscript(ctx context.Context, req *AddPostscriptReq) (*model.ArticlePostscript, error) {
-	resp, err := u.contentPostscriptClient.AddPostscript(ctx, &repo.AddPostscriptReq{
+	resp, err := u.contentPostscriptClient.AddPostscript(ctx, &contractrpc.AddPostscriptReq{
 		UserID:    req.UserID,
 		ArticleID: req.ArticleID,
 		Content:   req.Content,
@@ -44,7 +44,7 @@ func (u *ContentPostscriptUsecase) AddPostscript(ctx context.Context, req *AddPo
 }
 
 func (u *ContentPostscriptUsecase) ListPostscripts(ctx context.Context, req *ListPostscriptsReq) ([]*model.ArticlePostscript, error) {
-	resp, err := u.contentPostscriptClient.ListPostscripts(ctx, &repo.ListPostscriptsReq{
+	resp, err := u.contentPostscriptClient.ListPostscripts(ctx, &contractrpc.ListPostscriptsReq{
 		ArticleID: req.ArticleID,
 		UserID:    req.UserID,
 	})

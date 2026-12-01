@@ -3,15 +3,16 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 type HolidayUsecase struct {
-	holidayRepo repo.HolidayClient
+	holidayRepo contractrpc.HolidayClient
 }
 
-func NewHolidayUsecase(holidayRepo repo.HolidayClient) *HolidayUsecase {
+func NewHolidayUsecase(holidayRepo contractrpc.HolidayClient) *HolidayUsecase {
 	return &HolidayUsecase{holidayRepo: holidayRepo}
 }
 

@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -17,7 +18,7 @@ type ArticleWatchPollEndedHandler struct {
 	notifyUsecase *usecase.NotifyUsecase
 }
 
-func NewArticleWatchPollEndedHandler(contentClient repo.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleWatchPollEndedHandler {
+func NewArticleWatchPollEndedHandler(contentClient contractrpc.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleWatchPollEndedHandler {
 	return &ArticleWatchPollEndedHandler{contentClient: contentClient, notifyUsecase: notifyUsecase}
 }
 func (*ArticleWatchPollEndedHandler) Templates() []*model.NotificationTemplateDefinition {

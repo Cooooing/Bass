@@ -4,6 +4,7 @@ package bassdep
 import (
 	"go/ast"
 	"go/token"
+	"path/filepath"
 	"strings"
 
 	"github.com/cooooing/bass-lint-plugin/internal/project"
@@ -38,7 +39,108 @@ func (c checker) check() {
 		c.checkCalls(file)
 		c.checkServiceCount(file)
 		c.checkPackageConstants(file)
+		c.checkAdapterCategory(file)
 	}
+	c.checkAdapterProviderSet()
+}
+
+// checkAdapterCategory 保证 data 实现只实现同类别的 contract 接口。
+func (c checker) checkAdapterCategory(file project.File) {
+	if file.IsLayer(project.LayerBizContract) && file.ContractCategory() == "" {
+		rules.ContractDirectory.Reportf(c.pass, file.AST.Pos())
+	}
+	dataCategory := file.DataAdapterCategory()
+	if dataCategory == "" {
+		return
+	}
+	for _, spec := range file.AST.Imports {
+		contractCategory := file.ContractImportCategory(file.ImportPath(spec))
+		if contractCategory != "" && contractCategory != dataCategory {
+			rules.AdapterDirectory.Reportf(c.pass, spec.Pos(), dataCategory, contractCategory)
+		}
+	}
+}
+
+// checkAdapterProviderSet 保证每个实际适配器目录向外暴露唯一的 Wire 装配入口。
+func (c checker) checkAdapterProviderSet() {
+	for _, astFile := range c.pass.Files {
+		file := project.NewFile(c.pass, astFile)
+		category := file.DataAdapterCategory()
+		if !file.IsAppSource() || category == "" || filepath.Base(file.Path) != category+".go" {
+			continue
+		}
+		expected := category + ".go"
+		for _, candidate := range c.pass.Files {
+			candidateFile := project.NewFile(c.pass, candidate)
+			if filepath.Base(candidateFile.Path) == expected && c.hasWireProviderSet(candidate) {
+				return
+			}
+		}
+		rules.AdapterProvider.Reportf(c.pass, astFile.Pos(), category, expected)
+		return
+	}
+	c.checkDataRootProviderSet()
+}
+
+// checkDataRootProviderSet 防止根 data.go 绕过适配器目录直接注册构造函数。
+func (c checker) checkDataRootProviderSet() {
+	for _, astFile := range c.pass.Files {
+		file := project.NewFile(c.pass, astFile)
+		if !file.IsAppSource() || filepath.Base(file.Path) != "data.go" || !file.IsLayer(project.LayerData) || file.DataAdapterCategory() != "" {
+			continue
+		}
+		ast.Inspect(astFile, func(node ast.Node) bool {
+			call, ok := node.(*ast.CallExpr)
+			if !ok || !c.isWireNewSet(call) {
+				return true
+			}
+			for _, argument := range call.Args {
+				selector, ok := argument.(*ast.SelectorExpr)
+				if !ok || !strings.HasPrefix(selector.Sel.Name, "New") {
+					continue
+				}
+				alias, ok := selector.X.(*ast.Ident)
+				if !ok {
+					continue
+				}
+				for _, spec := range file.AST.Imports {
+					if file.ImportAlias(spec) == alias.Name && file.DataImportCategory(file.ImportPath(spec)) != "" {
+						rules.DataRootProvider.Reportf(c.pass, argument.Pos(), alias.Name+"."+selector.Sel.Name)
+					}
+				}
+			}
+			return true
+		})
+	}
+}
+
+func (c checker) hasWireProviderSet(file *ast.File) bool {
+	for _, declaration := range file.Decls {
+		generic, ok := declaration.(*ast.GenDecl)
+		if !ok || generic.Tok != token.VAR {
+			continue
+		}
+		for _, specification := range generic.Specs {
+			value, ok := specification.(*ast.ValueSpec)
+			if !ok || len(value.Names) != 1 || value.Names[0].Name != "ProviderSet" || len(value.Values) != 1 {
+				continue
+			}
+			call, ok := value.Values[0].(*ast.CallExpr)
+			if ok && c.isWireNewSet(call) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (c checker) isWireNewSet(call *ast.CallExpr) bool {
+	selector, ok := call.Fun.(*ast.SelectorExpr)
+	if !ok || selector.Sel.Name != "NewSet" {
+		return false
+	}
+	identifier, ok := selector.X.(*ast.Ident)
+	return ok && identifier.Name == "wire"
 }
 
 // 包级固定值必须归属领域枚举或配置边界；仅检查顶层声明，函数内实现常量仍允许使用。
@@ -112,7 +214,7 @@ func (c checker) checkImports(file project.File) {
 
 // checkBoundaryTypes 防止接口或服务签名把数据实现类型泄漏到上层。
 func (c checker) checkBoundaryTypes(file project.File) {
-	if !file.IsLayer(project.LayerBizRepo) && !file.IsLayer(project.LayerService) {
+	if !file.IsLayer(project.LayerBizContract) && !file.IsLayer(project.LayerService) {
 		return
 	}
 	for _, declaration := range file.AST.Decls {
@@ -167,7 +269,7 @@ func (c checker) checkBoundaryType(file project.File, expression ast.Expr) {
 			if file.ImportAlias(spec) != alias.Name || !c.isRepositoryImplementation(path, file.Module) {
 				continue
 			}
-			if file.IsLayer(project.LayerBizRepo) {
+			if file.IsLayer(project.LayerBizContract) {
 				rules.RepoLeak.Reportf(c.pass, selector.Pos(), alias.Name+"."+selector.Sel.Name)
 			} else {
 				rules.APIType.Reportf(c.pass, selector.Pos(), alias.Name+"."+selector.Sel.Name)
@@ -196,7 +298,7 @@ func (c checker) checkInfrastructureImport(file project.File, spec *ast.ImportSp
 	if file.HasPath("/internal/biz/") && c.isInfrastructure(path) {
 		rules.DepBusiness.Reportf(c.pass, spec.Pos(), path)
 	}
-	if file.IsLayer(project.LayerBizRepo) && c.isRepositoryImplementation(path, file.Module) {
+	if file.IsLayer(project.LayerBizContract) && c.isRepositoryImplementation(path, file.Module) {
 		rules.RepoLeak.Reportf(c.pass, spec.Pos(), path)
 	}
 	if file.IsLayer(project.LayerService) && c.isRepositoryImplementation(path, file.Module) {
@@ -247,7 +349,7 @@ func (c checker) checkCall(file project.File, function *ast.FuncDecl, call *ast.
 
 func (c checker) isRootContextAllowed(file project.File, function *ast.FuncDecl) bool {
 	return file.HasPath("/internal/server/", "/internal/data/client/") ||
-		(file.HasPath("/internal/data/repo/") && strings.HasPrefix(function.Name.Name, "New"))
+		(file.HasPath("/internal/data/repository/") && strings.HasPrefix(function.Name.Name, "New"))
 }
 
 func (c checker) checkGo(file project.File, statement *ast.GoStmt) {
@@ -335,15 +437,15 @@ func (c checker) internalImportLayer(path, module string) string {
 
 func (c checker) layerAllowed(source, target string) bool {
 	allowed, exists := map[string]map[string]bool{
-		project.LayerEnum:       {project.LayerEnum: true},
-		project.LayerConfig:     {project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerBizModel:   {project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerBizRepo:    {project.LayerBizRepo: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerBizUsecase: {project.LayerBizUsecase: true, project.LayerBizRepo: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerBiz:        {project.LayerBiz: true, project.LayerBizUsecase: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerData:       {project.LayerData: true, project.LayerBizRepo: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerService:    {project.LayerService: true, project.LayerBizUsecase: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
-		project.LayerServer:     {project.LayerServer: true, project.LayerBiz: true, project.LayerBizUsecase: true, project.LayerConfig: true},
+		project.LayerEnum:        {project.LayerEnum: true},
+		project.LayerConfig:      {project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerBizModel:    {project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerBizContract: {project.LayerBizContract: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerBizUsecase:  {project.LayerBizUsecase: true, project.LayerBizContract: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerBiz:         {project.LayerBiz: true, project.LayerBizUsecase: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerData:        {project.LayerData: true, project.LayerBizContract: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerService:     {project.LayerService: true, project.LayerBizUsecase: true, project.LayerBizModel: true, project.LayerConfig: true, project.LayerEnum: true},
+		project.LayerServer:      {project.LayerServer: true, project.LayerBiz: true, project.LayerBizUsecase: true, project.LayerConfig: true},
 	}[source]
 	return exists && allowed[target]
 }

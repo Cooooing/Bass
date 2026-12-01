@@ -7,12 +7,13 @@ import (
 	"sync"
 	"time"
 
+	contractrpc "realtime_node/internal/biz/contract/rpc"
+
 	imv1enum "common/proto/gen/im/enum/v1"
 	realtimehubv1enum "common/proto/gen/realtime_hub/enum/v1"
 	realtimehubv1 "common/proto/gen/realtime_hub/v1"
 
 	"realtime_node/internal/biz/model"
-	"realtime_node/internal/biz/repo"
 	"realtime_node/internal/enum"
 
 	"github.com/google/uuid"
@@ -20,7 +21,7 @@ import (
 
 type RealtimeUsecase struct {
 	log       *slog.Logger
-	hub       repo.Hub
+	hub       contractrpc.Hub
 	realm     string
 	mu        sync.RWMutex
 	users     map[int64]map[string]*connection
@@ -44,7 +45,7 @@ type streamState struct {
 	done chan struct{}
 }
 
-func NewRealtimeUsecase(log *slog.Logger, hub repo.Hub) *RealtimeUsecase {
+func NewRealtimeUsecase(log *slog.Logger, hub contractrpc.Hub) *RealtimeUsecase {
 	return &RealtimeUsecase{
 		log:      log,
 		hub:      hub,

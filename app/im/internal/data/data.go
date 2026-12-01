@@ -7,9 +7,12 @@ import (
 	"common/proto/gen/common/v1"
 
 	"im/internal/config"
+	"im/internal/data/cache"
 	"im/internal/data/client"
+	"im/internal/data/event"
 	"im/internal/data/gen"
-	"im/internal/data/repo"
+	"im/internal/data/repository"
+	datarpc "im/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -41,20 +44,10 @@ var ModuleProviderSet = wire.NewSet(
 	commonClient.NewTCCBranchCaller,
 	ProvideTCCBranchExecutor,
 	client.ProvideTx,
-	repo.NewPrivateChatSessionRepo,
-	repo.NewPrivateChatMessageRepo,
-	repo.NewGlobalChatMessageRepo,
-	repo.NewStatisticsRepo,
-	repo.NewGlobalChatMuteRepo,
-	repo.NewGlobalChatTopicRepo,
-	repo.NewGlobalChatTopicRateLimiter,
-	repo.NewGlobalChatBarrageRepo,
-	repo.NewGlobalChatBarrageRateLimiter,
-	repo.NewRelationClient,
-	repo.NewRealtimeEventPublisher,
-	repo.NewEmojiGroupRepo,
-	repo.NewEmojiShareCache,
-	repo.NewEmojiAssetClient,
+	repository.ProviderSet,
+	cache.ProviderSet,
+	datarpc.ProviderSet,
+	event.ProviderSet,
 )
 
 func ProvideConsul(c *config.Bootstrap) *common.Consul {

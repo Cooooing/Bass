@@ -5,18 +5,19 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 )
 
 type CharacterAbilityUsecase struct {
-	characterAbilityRepo repo.CharacterAbilityRepo
+	characterAbilityRepo contractrepository.CharacterAbilityRepo
 	stateUsecase         *CharacterStateUsecase
 }
 
 func NewCharacterAbilityUsecase(
-	characterAbilityRepo repo.CharacterAbilityRepo,
+	characterAbilityRepo contractrepository.CharacterAbilityRepo,
 	stateUsecase *CharacterStateUsecase,
 ) *CharacterAbilityUsecase {
 	return &CharacterAbilityUsecase{
@@ -32,7 +33,7 @@ func (u *CharacterAbilityUsecase) Map(
 	var rows map[enum.Ability]*model.CharacterAbility
 	err := u.stateUsecase.Execute(ctx, characterID, func(runCtx context.Context) error {
 		var err error
-		rows, err = u.characterAbilityRepo.Map(runCtx, &repo.CharacterAbilityMapReq{
+		rows, err = u.characterAbilityRepo.Map(runCtx, &contractrepository.CharacterAbilityMapReq{
 			CharacterID: characterID,
 		})
 		return err
@@ -71,7 +72,7 @@ func (u *CharacterAbilityUsecase) CheckLevel(
 	if abilityID == "" || requiredLevel <= 0 {
 		return nil
 	}
-	abilities, err := u.characterAbilityRepo.Map(ctx, &repo.CharacterAbilityMapReq{
+	abilities, err := u.characterAbilityRepo.Map(ctx, &contractrepository.CharacterAbilityMapReq{
 		CharacterID: characterID,
 		AbilityIDs:  []enum.Ability{abilityID},
 	})

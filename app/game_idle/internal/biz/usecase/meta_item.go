@@ -4,15 +4,16 @@ import (
 	"context"
 	"sort"
 
+	contractrepository "game_idle/internal/biz/contract/repository"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 )
 
 type MetaItemUsecase struct {
-	itemRepo repo.MetaItemRepo
+	itemRepo contractrepository.MetaItemRepo
 }
 
-func NewMetaItemUsecase(itemRepo repo.MetaItemRepo) *MetaItemUsecase {
+func NewMetaItemUsecase(itemRepo contractrepository.MetaItemRepo) *MetaItemUsecase {
 	return &MetaItemUsecase{
 		itemRepo: itemRepo,
 	}

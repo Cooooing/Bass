@@ -11,17 +11,21 @@ import (
 	"strings"
 	"time"
 
+	contractcache "platform/internal/biz/contract/cache"
+	contractevent "platform/internal/biz/contract/event"
+	contractrepository "platform/internal/biz/contract/repository"
+	contractstorage "platform/internal/biz/contract/storage"
+
 	"platform/internal/biz/model"
-	"platform/internal/biz/repo"
 	"platform/internal/config"
 	"platform/internal/enum"
 )
 
 type AssetUsecase struct {
-	assetRepo            repo.AssetRepo
-	storageClient        repo.StorageClient
-	assetEventConsumer   repo.AssetUploadEventConsumer
-	assetUploadRateLimit repo.AssetUploadRateLimitCache
+	assetRepo            contractrepository.AssetRepo
+	storageClient        contractstorage.StorageClient
+	assetEventConsumer   contractevent.AssetUploadEventConsumer
+	assetUploadRateLimit contractcache.AssetUploadRateLimitCache
 	rateLimitEnabled     bool
 	rateLimitWindow      time.Duration
 	rateLimitMaxCount    int64
@@ -29,10 +33,10 @@ type AssetUsecase struct {
 }
 
 func NewAssetUsecase(
-	assetRepo repo.AssetRepo,
-	storageClient repo.StorageClient,
-	assetEventConsumer repo.AssetUploadEventConsumer,
-	assetUploadRateLimit repo.AssetUploadRateLimitCache,
+	assetRepo contractrepository.AssetRepo,
+	storageClient contractstorage.StorageClient,
+	assetEventConsumer contractevent.AssetUploadEventConsumer,
+	assetUploadRateLimit contractcache.AssetUploadRateLimitCache,
 	conf *config.Bootstrap,
 ) *AssetUsecase {
 	rateLimitEnabled := true
@@ -107,7 +111,7 @@ func (u *AssetUsecase) PrepareDirectUpload(ctx context.Context, req *PrepareDire
 	if err := u.consumeUploadAllowance(ctx, req.UploadByID); err != nil {
 		return nil, err
 	}
-	prepared, err := u.storageClient.PrepareDirectUpload(ctx, &repo.DirectAssetUploadReq{
+	prepared, err := u.storageClient.PrepareDirectUpload(ctx, &contractstorage.DirectAssetUploadReq{
 		Hash:       hash,
 		MimeType:   strings.ToLower(strings.TrimSpace(req.MimeType)),
 		Size:       req.Size,
@@ -125,7 +129,7 @@ func (u *AssetUsecase) PrepareDirectUpload(ctx context.Context, req *PrepareDire
 func (u *AssetUsecase) RecordMinioUpload(ctx context.Context, objectKey string) (*model.Asset, error) {
 	hash, ok := u.hashFromObjectKey(objectKey)
 	if !ok {
-		return nil, fmt.Errorf("%w: malformed object key", &repo.InvalidAssetUploadEventError{})
+		return nil, fmt.Errorf("%w: malformed object key", &contractevent.InvalidAssetUploadEventError{})
 	}
 	object, err := u.storageClient.Stat(ctx, objectKey)
 	if err != nil {
@@ -136,10 +140,10 @@ func (u *AssetUsecase) RecordMinioUpload(ctx context.Context, objectKey string) 
 		return nil, err
 	}
 	if object.ChecksumSHA256 != expectedChecksum {
-		return nil, fmt.Errorf("%w: object checksum does not match object key", &repo.InvalidAssetUploadEventError{})
+		return nil, fmt.Errorf("%w: object checksum does not match object key", &contractevent.InvalidAssetUploadEventError{})
 	}
 	if object.UploadByID <= 0 {
-		return nil, fmt.Errorf("%w: object uploader metadata is missing", &repo.InvalidAssetUploadEventError{})
+		return nil, fmt.Errorf("%w: object uploader metadata is missing", &contractevent.InvalidAssetUploadEventError{})
 	}
 	return u.assetRepo.CreateOrGet(ctx, &model.Asset{
 		Provider:     object.Provider,
@@ -159,10 +163,10 @@ func (u *AssetUsecase) RecordMinioUpload(ctx context.Context, objectKey string) 
 // infrastructure adapter, not to this business operation.
 func (u *AssetUsecase) RecordAssetUploadEvent(
 	ctx context.Context,
-	event *repo.AssetUploadEvent,
+	event *contractevent.AssetUploadEvent,
 ) error {
 	if event == nil || event.Bucket != u.StorageBucket() || !u.isAssetObjectKey(event.ObjectKey) {
-		return &repo.InvalidAssetUploadEventError{}
+		return &contractevent.InvalidAssetUploadEventError{}
 	}
 	_, err := u.RecordMinioUpload(ctx, event.ObjectKey)
 	return err

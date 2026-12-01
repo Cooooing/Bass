@@ -7,9 +7,12 @@ import (
 	"common/proto/gen/common/v1"
 
 	"user/internal/config"
+	"user/internal/data/cache"
 	"user/internal/data/client"
+	"user/internal/data/event"
 	"user/internal/data/gen"
-	"user/internal/data/repo"
+	"user/internal/data/repository"
+	datarpc "user/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -44,28 +47,10 @@ var ModuleProviderSet = wire.NewSet(
 	commonClient.NewTCCBranchCaller,
 	ProvideTCCBranchExecutor,
 	client.ProvideTx,
-	repo.NewAccountRepo,
-	repo.NewRelationRepo,
-	repo.NewPreferencesRepo,
-	repo.NewPrivacySettingRepo,
-	repo.NewLocationRepo,
-	repo.NewTotpRepo,
-	repo.NewCheckinRecordRepo,
-	repo.NewCheckinStatRepo,
-	repo.NewLivenessRecordRepo,
-	repo.NewLivenessSource,
-	repo.NewLoginLogRepo,
-	repo.NewBanRecordRepo,
-	repo.NewRbacRoleRepo,
-	repo.NewRbacPermissionRepo,
-	repo.NewRbacAPIRepo,
-	repo.NewOutboxEventRepo,
-	repo.NewTotpSecretCache,
-	repo.NewAuthCacheRepo,
-	repo.NewNotificationRateLimitClient,
-	repo.NewDelayedTaskClient,
-	repo.NewIPClient,
-	repo.NewEventClient,
+	repository.ProviderSet,
+	datarpc.ProviderSet,
+	cache.ProviderSet,
+	event.ProviderSet,
 )
 
 func ProvideRedis(c *config.Bootstrap) *common.Redis {

@@ -4,19 +4,20 @@ import (
 	"context"
 	"time"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 	"bff_bbs/internal/enum"
 )
 
 type AuthUsecase struct {
-	authRepo    repo.AuthRepo
-	assetClient repo.AssetClient
+	authRepo    contractrpc.AuthRepo
+	assetClient contractrpc.AssetClient
 }
 
 func NewAuthUsecase(
-	authRepo repo.AuthRepo,
-	assetClient repo.AssetClient,
+	authRepo contractrpc.AuthRepo,
+	assetClient contractrpc.AssetClient,
 ) *AuthUsecase {
 	return &AuthUsecase{
 		authRepo:    authRepo,
@@ -47,7 +48,7 @@ type RegisterReq struct {
 }
 
 func (u *AuthUsecase) Register(ctx context.Context, req *RegisterReq) error {
-	return u.authRepo.Register(ctx, &repo.RegisterReq{
+	return u.authRepo.Register(ctx, &contractrpc.RegisterReq{
 		Type:     req.Type,
 		Name:     req.Name,
 		Password: req.Password,
@@ -76,7 +77,7 @@ type LoginResp struct {
 }
 
 func (u *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, error) {
-	reply, err := u.authRepo.Login(ctx, &repo.LoginReq{
+	reply, err := u.authRepo.Login(ctx, &contractrpc.LoginReq{
 		Type:     req.Type,
 		Account:  req.Account,
 		Password: req.Password,
@@ -165,7 +166,7 @@ func (u *AuthUsecase) Logout(ctx context.Context, accessToken string) error {
 }
 
 func (u *AuthUsecase) CancelAccount(ctx context.Context, userID int64, password string, code string) error {
-	return u.authRepo.CancelAccount(ctx, &repo.CancelAccountReq{
+	return u.authRepo.CancelAccount(ctx, &contractrpc.CancelAccountReq{
 		UserID:   userID,
 		Password: password,
 		Code:     code,

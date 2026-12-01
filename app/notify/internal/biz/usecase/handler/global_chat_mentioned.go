@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"common/pkg/util"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
-	"notify/internal/biz/repo"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -19,7 +20,7 @@ type GlobalChatMentionedHandler struct {
 	notifyUsecase *usecase.NotifyUsecase
 }
 
-func NewGlobalChatMentionedHandler(userClient repo.UserAccountRepo, notifyUsecase *usecase.NotifyUsecase) *GlobalChatMentionedHandler {
+func NewGlobalChatMentionedHandler(userClient contractrpc.UserAccountRepo, notifyUsecase *usecase.NotifyUsecase) *GlobalChatMentionedHandler {
 	return &GlobalChatMentionedHandler{userClient: userClient, notifyUsecase: notifyUsecase}
 }
 

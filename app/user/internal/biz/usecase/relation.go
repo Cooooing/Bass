@@ -8,29 +8,30 @@ import (
 	"context"
 	"log/slog"
 
+	contractrepository "user/internal/biz/contract/repository"
+
 	"common/pkg/apperror"
 	commonevent "common/proto/gen/common/enums/event/v1"
 
 	"user/internal/biz/model"
-	"user/internal/biz/repo"
 	"user/internal/enum"
 )
 
 type RelationUsecase struct {
 	logger        *slog.Logger
 	tx            utilent.TxFunc
-	relationRepo  repo.RelationRepo
-	accountRepo   repo.AccountRepo
-	outboxRepo    repo.OutboxEventRepo
+	relationRepo  contractrepository.RelationRepo
+	accountRepo   contractrepository.AccountRepo
+	outboxRepo    contractrepository.OutboxEventRepo
 	outboxUsecase *OutboxUsecase
 }
 
 func NewRelationUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	relationRepo repo.RelationRepo,
-	accountRepo repo.AccountRepo,
-	outboxRepo repo.OutboxEventRepo,
+	relationRepo contractrepository.RelationRepo,
+	accountRepo contractrepository.AccountRepo,
+	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
 ) (*RelationUsecase, error) {
 	return &RelationUsecase{
@@ -70,7 +71,7 @@ func (d *RelationUsecase) Follow(ctx context.Context, req *FollowRelationReq) er
 		if status := statuses[req.TargetID]; status != nil && (status.Blocking || status.BlockedBy) {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
 		}
-		exists, err := d.relationRepo.Exists(ctx, &repo.RelationGetReq{
+		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeFollow),
@@ -88,21 +89,21 @@ func (d *RelationUsecase) Follow(ctx context.Context, req *FollowRelationReq) er
 		}); err != nil {
 			return err
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{
 			UserID:   req.ActorID,
 			StatType: enum.AccountStatTypeFollow,
 			Num:      1,
 		}); err != nil {
 			return err
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{
 			UserID:   req.TargetID,
 			StatType: enum.AccountStatTypeFollower,
 			Num:      1,
 		}); err != nil {
 			return err
 		}
-		outboxEvent, err = d.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = d.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_FOLLOW,
 				Payload: &commonevent.Event_UserFollow{
@@ -142,13 +143,13 @@ func (d *RelationUsecase) Unfollow(ctx context.Context, req *UnfollowRelationReq
 	}
 	var outboxEvent *model.OutboxEvent
 	err := d.tx(ctx, func(ctx context.Context) error {
-		if _, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &req.ActorID}); err != nil {
+		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.ActorID}); err != nil {
 			return err
 		}
-		if _, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &req.TargetID}); err != nil {
+		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.TargetID}); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &repo.RelationGetReq{
+		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeFollow),
@@ -159,7 +160,7 @@ func (d *RelationUsecase) Unfollow(ctx context.Context, req *UnfollowRelationReq
 		if !exists {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RELATION_NOT_FOUND)
 		}
-		deleted, err := d.relationRepo.Delete(ctx, &repo.RelationDeleteReq{
+		deleted, err := d.relationRepo.Delete(ctx, &contractrepository.RelationDeleteReq{
 			ActorID:  req.ActorID,
 			TargetID: req.TargetID,
 			Type:     enum.RelationTypeFollow,
@@ -170,21 +171,21 @@ func (d *RelationUsecase) Unfollow(ctx context.Context, req *UnfollowRelationReq
 		if deleted == 0 {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RELATION_NOT_FOUND)
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{
 			UserID:   req.ActorID,
 			StatType: enum.AccountStatTypeFollow,
 			Num:      -1,
 		}); err != nil {
 			return err
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{
 			UserID:   req.TargetID,
 			StatType: enum.AccountStatTypeFollower,
 			Num:      -1,
 		}); err != nil {
 			return err
 		}
-		outboxEvent, err = d.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = d.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_UNFOLLOW,
 				Payload: &commonevent.Event_UserUnfollow{
@@ -227,7 +228,7 @@ func (d *RelationUsecase) Block(ctx context.Context, req *BlockRelationReq) erro
 		if err := d.ensureNormalAccounts(ctx, req.ActorID, req.TargetID); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &repo.RelationGetReq{
+		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeBlock),
@@ -248,7 +249,7 @@ func (d *RelationUsecase) Block(ctx context.Context, req *BlockRelationReq) erro
 		if err = d.removeFollowForBlock(ctx, req.ActorID, req.TargetID); err != nil {
 			return err
 		}
-		outboxEvent, err = d.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = d.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_BLOCK,
 				Payload: &commonevent.Event_UserBlock{
@@ -275,11 +276,11 @@ func (d *RelationUsecase) Block(ctx context.Context, req *BlockRelationReq) erro
 }
 
 func (d *RelationUsecase) ensureNormalAccounts(ctx context.Context, actorID int64, targetID int64) error {
-	actor, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &actorID})
+	actor, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &actorID})
 	if err != nil {
 		return err
 	}
-	target, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &targetID})
+	target, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &targetID})
 	if err != nil {
 		return err
 	}
@@ -293,7 +294,7 @@ func (d *RelationUsecase) ensureNormalAccounts(ctx context.Context, actorID int6
 func (d *RelationUsecase) removeFollowForBlock(ctx context.Context, actorID int64, targetID int64) error {
 	follow := enum.RelationTypeFollow
 	for _, pair := range [][2]int64{{actorID, targetID}, {targetID, actorID}} {
-		deleted, err := d.relationRepo.Delete(ctx, &repo.RelationDeleteReq{
+		deleted, err := d.relationRepo.Delete(ctx, &contractrepository.RelationDeleteReq{
 			ActorID:  pair[0],
 			TargetID: pair[1],
 			Type:     follow,
@@ -304,10 +305,10 @@ func (d *RelationUsecase) removeFollowForBlock(ctx context.Context, actorID int6
 		if deleted == 0 {
 			continue
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{UserID: pair[0], StatType: enum.AccountStatTypeFollow, Num: -1}); err != nil {
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{UserID: pair[0], StatType: enum.AccountStatTypeFollow, Num: -1}); err != nil {
 			return err
 		}
-		if _, err = d.accountRepo.AddStat(ctx, &repo.AccountAddStatReq{UserID: pair[1], StatType: enum.AccountStatTypeFollower, Num: -1}); err != nil {
+		if _, err = d.accountRepo.AddStat(ctx, &contractrepository.AccountAddStatReq{UserID: pair[1], StatType: enum.AccountStatTypeFollower, Num: -1}); err != nil {
 			return err
 		}
 	}
@@ -328,13 +329,13 @@ func (d *RelationUsecase) Unblock(ctx context.Context, req *UnblockRelationReq) 
 	}
 	var outboxEvent *model.OutboxEvent
 	err := d.tx(ctx, func(ctx context.Context) error {
-		if _, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &req.ActorID}); err != nil {
+		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.ActorID}); err != nil {
 			return err
 		}
-		if _, err := d.accountRepo.Get(ctx, &repo.AccountGetReq{UserID: &req.TargetID}); err != nil {
+		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.TargetID}); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &repo.RelationGetReq{
+		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeBlock),
@@ -345,7 +346,7 @@ func (d *RelationUsecase) Unblock(ctx context.Context, req *UnblockRelationReq) 
 		if !exists {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RELATION_NOT_FOUND)
 		}
-		deleted, err := d.relationRepo.Delete(ctx, &repo.RelationDeleteReq{
+		deleted, err := d.relationRepo.Delete(ctx, &contractrepository.RelationDeleteReq{
 			ActorID:  req.ActorID,
 			TargetID: req.TargetID,
 			Type:     enum.RelationTypeBlock,
@@ -356,7 +357,7 @@ func (d *RelationUsecase) Unblock(ctx context.Context, req *UnblockRelationReq) 
 		if deleted == 0 {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RELATION_NOT_FOUND)
 		}
-		outboxEvent, err = d.outboxRepo.Save(ctx, &repo.OutboxEventSave{
+		outboxEvent, err = d.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
 				Subject: commonevent.EventSubject_EVENT_SUBJECT_USER_UNBLOCK,
 				Payload: &commonevent.Event_UserUnblock{
@@ -394,9 +395,9 @@ type ListFollowingRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListFollowing(ctx context.Context, req *ListFollowingRelationsReq) (*ListFollowingRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &repo.RelationPageReq{
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
 		Page: *commonmodel.NormalizePage(req.Page),
-		Query: repo.RelationGetReq{
+		Query: contractrepository.RelationGetReq{
 			ActorID:           &req.ActorID,
 			Type:              new(enum.RelationTypeFollow),
 			ExcludedTargetIDs: req.ExcludedUserIDs,
@@ -423,9 +424,9 @@ type ListFollowersRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListFollowers(ctx context.Context, req *ListFollowersRelationsReq) (*ListFollowersRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &repo.RelationPageReq{
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
 		Page: *commonmodel.NormalizePage(req.Page),
-		Query: repo.RelationGetReq{
+		Query: contractrepository.RelationGetReq{
 			TargetID:         &req.TargetID,
 			Type:             new(enum.RelationTypeFollow),
 			ExcludedActorIDs: req.ExcludedUserIDs,
@@ -451,9 +452,9 @@ type ListBlockedRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListBlocked(ctx context.Context, req *ListBlockedRelationsReq) (*ListBlockedRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &repo.RelationPageReq{
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
 		Page: *commonmodel.NormalizePage(req.Page),
-		Query: repo.RelationGetReq{
+		Query: contractrepository.RelationGetReq{
 			ActorID: &req.ActorID,
 			Type:    new(enum.RelationTypeBlock),
 		},
@@ -482,7 +483,7 @@ func (d *RelationUsecase) MapStatus(ctx context.Context, req *MapRelationStatusR
 	if req.ActorID <= 0 || len(req.TargetIDs) == 0 {
 		return statuses, nil
 	}
-	listResp, err := d.relationRepo.List(ctx, &repo.RelationGetReq{ActorID: &req.ActorID, TargetIDs: req.TargetIDs})
+	listResp, err := d.relationRepo.List(ctx, &contractrepository.RelationGetReq{ActorID: &req.ActorID, TargetIDs: req.TargetIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -496,7 +497,7 @@ func (d *RelationUsecase) MapStatus(ctx context.Context, req *MapRelationStatusR
 			}
 		}
 	}
-	listResp, err = d.relationRepo.List(ctx, &repo.RelationGetReq{TargetID: &req.ActorID, ActorIDs: req.TargetIDs})
+	listResp, err = d.relationRepo.List(ctx, &contractrepository.RelationGetReq{TargetID: &req.ActorID, ActorIDs: req.TargetIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -518,7 +519,7 @@ func (d *RelationUsecase) ListBlockedCounterparts(ctx context.Context, userID in
 		return []int64{}, nil
 	}
 	block := enum.RelationTypeBlock
-	rows, err := d.relationRepo.List(ctx, &repo.RelationGetReq{ActorOrTargetID: &userID, Type: &block})
+	rows, err := d.relationRepo.List(ctx, &contractrepository.RelationGetReq{ActorOrTargetID: &userID, Type: &block})
 	if err != nil {
 		return nil, err
 	}

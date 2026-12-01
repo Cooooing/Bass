@@ -7,9 +7,12 @@ import (
 	"common/proto/gen/common/v1"
 
 	"content/internal/config"
+	"content/internal/data/cache"
 	"content/internal/data/client"
+	"content/internal/data/event"
 	"content/internal/data/gen"
-	"content/internal/data/repo"
+	"content/internal/data/repository"
+	datarpc "content/internal/data/rpc"
 
 	"github.com/google/wire"
 )
@@ -35,28 +38,10 @@ var ModuleProviderSet = wire.NewSet(
 	ProvideRedis,
 	ProvideNats,
 	client.ProvideTx,
-	repo.NewArticleRepo,
-	repo.NewArticlePinAuditRepo,
-	repo.NewStatisticsRepo,
-	repo.NewArticleQARepo,
-	repo.NewArticlePollRepo,
-	repo.NewArticleLotteryRepo,
-	repo.NewPostgresArticleSearchRepo,
-	repo.NewCommentRepo,
-	repo.NewCommentActionRecordRepo,
-	repo.NewPostscriptRepo,
-	repo.NewArticleActionRecordRepo,
-	repo.NewArticleViewCacheRepo,
-	repo.NewArticleViewRecordRepo,
-	repo.NewOutboxEventRepo,
-	repo.NewContentModerationRecordRepo,
-	repo.NewDomainRepo,
-	repo.NewTagRepo,
-	repo.NewUserClient,
-	repo.NewDelayedTaskClient,
-	repo.NewEventClient,
-	repo.NewMoonbreezeRepo,
-	repo.NewMoonbreezeRateLimitCache,
+	repository.ProviderSet,
+	cache.ProviderSet,
+	datarpc.ProviderSet,
+	event.ProviderSet,
 	ProvideDTMConfig,
 	ProvideBusinessConfig,
 	commonClient.NewDTMClient,

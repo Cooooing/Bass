@@ -4,17 +4,17 @@ import (
 	"context"
 	"strings"
 
-	platformv1 "common/proto/gen/bff_bbs/platform/v1"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
-	"bff_bbs/internal/biz/repo"
+	platformv1 "common/proto/gen/bff_bbs/platform/v1"
 )
 
 type LocationUsecase struct {
-	ipResolutionClient repo.IPResolutionClient
+	ipResolutionClient contractrpc.IPResolutionClient
 }
 
 func NewLocationUsecase(
-	ipResolutionClient repo.IPResolutionClient,
+	ipResolutionClient contractrpc.IPResolutionClient,
 ) *LocationUsecase {
 	return &LocationUsecase{
 		ipResolutionClient: ipResolutionClient,

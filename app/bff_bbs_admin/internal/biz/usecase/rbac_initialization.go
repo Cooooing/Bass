@@ -5,21 +5,22 @@ import (
 	"fmt"
 	"time"
 
+	contractrpc "bff_bbs_admin/internal/biz/contract/rpc"
+
 	adminv1 "common/proto/gen/bff_bbs_admin/v1"
 
 	"bff_bbs_admin/internal/biz/model"
-	"bff_bbs_admin/internal/biz/repo"
 	"bff_bbs_admin/internal/config"
 )
 
 // AdminRbacInitializationUsecase 在应用启动阶段初始化管理端 RBAC 基础设施。
 type AdminRbacInitializationUsecase struct {
 	config   *config.Bootstrap
-	roleRepo repo.RbacRoleRepo
-	apiRepo  repo.RbacAPIRepo
+	roleRepo contractrpc.RbacRoleRepo
+	apiRepo  contractrpc.RbacAPIRepo
 }
 
-func NewAdminRbacInitializationUsecase(config *config.Bootstrap, roleRepo repo.RbacRoleRepo, apiRepo repo.RbacAPIRepo) *AdminRbacInitializationUsecase {
+func NewAdminRbacInitializationUsecase(config *config.Bootstrap, roleRepo contractrpc.RbacRoleRepo, apiRepo contractrpc.RbacAPIRepo) *AdminRbacInitializationUsecase {
 	return &AdminRbacInitializationUsecase{config: config, roleRepo: roleRepo, apiRepo: apiRepo}
 }
 
@@ -32,10 +33,10 @@ func (u *AdminRbacInitializationUsecase) Start(ctx context.Context) error {
 	rootRole := authorization.GetRootRole()
 	startupCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	if err := u.roleRepo.EnsureRoot(startupCtx, &repo.EnsureRootReq{Username: rootAccount.GetUsername(), Password: rootAccount.GetPassword(), RoleName: rootRole.GetName()}); err != nil {
+	if err := u.roleRepo.EnsureRoot(startupCtx, &contractrpc.EnsureRootReq{Username: rootAccount.GetUsername(), Password: rootAccount.GetPassword(), RoleName: rootRole.GetName()}); err != nil {
 		return fmt.Errorf("ensure admin root: %w", err)
 	}
-	if err := u.apiRepo.SyncAPIs(startupCtx, &repo.SyncAPIsReq{Rows: u.apiCatalog()}); err != nil {
+	if err := u.apiRepo.SyncAPIs(startupCtx, &contractrpc.SyncAPIsReq{Rows: u.apiCatalog()}); err != nil {
 		return fmt.Errorf("sync admin api catalog: %w", err)
 	}
 	return nil

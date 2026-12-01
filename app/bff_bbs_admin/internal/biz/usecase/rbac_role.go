@@ -4,18 +4,19 @@ import (
 	"context"
 	"strings"
 
+	contractrpc "bff_bbs_admin/internal/biz/contract/rpc"
+
 	"common/pkg/apperror"
 	commonmodel "common/pkg/model"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"bff_bbs_admin/internal/biz/model"
-	"bff_bbs_admin/internal/biz/repo"
 	"bff_bbs_admin/internal/config"
 )
 
 type RbacRoleUsecase struct {
-	accountRepo     repo.RbacAccountRepo
-	roleRepo        repo.RbacRoleRepo
+	accountRepo     contractrpc.RbacAccountRepo
+	roleRepo        contractrpc.RbacRoleRepo
 	rootAccountName string
 	rootRoleName    string
 }
@@ -51,16 +52,16 @@ type RevokeRoleReq struct {
 	OperatorID int64
 }
 
-func NewRbacRoleUsecase(accountRepo repo.RbacAccountRepo, roleRepo repo.RbacRoleRepo, c *config.Bootstrap) *RbacRoleUsecase {
+func NewRbacRoleUsecase(accountRepo contractrpc.RbacAccountRepo, roleRepo contractrpc.RbacRoleRepo, c *config.Bootstrap) *RbacRoleUsecase {
 	return &RbacRoleUsecase{accountRepo: accountRepo, roleRepo: roleRepo, rootAccountName: c.GetBusiness().GetAuthorization().GetRootAccount().GetUsername(), rootRoleName: c.GetBusiness().GetAuthorization().GetRootRole().GetName()}
 }
 
 func (u *RbacRoleUsecase) PageRoles(ctx context.Context, page *commonmodel.PageReq, req *PageRolesReq) (*model.RbacRolePage, error) {
-	return u.roleRepo.PageRoles(ctx, page, &repo.PageRolesReq{Keyword: req.Keyword})
+	return u.roleRepo.PageRoles(ctx, page, &contractrpc.PageRolesReq{Keyword: req.Keyword})
 }
 
 func (u *RbacRoleUsecase) PageAccountRoles(ctx context.Context, page *commonmodel.PageReq, req *PageAccountRolesReq) (*model.RbacRolePage, error) {
-	return u.roleRepo.PageAccountRoles(ctx, page, &repo.PageAccountRolesReq{UserID: req.UserID})
+	return u.roleRepo.PageAccountRoles(ctx, page, &contractrpc.PageAccountRolesReq{UserID: req.UserID})
 }
 
 func (u *RbacRoleUsecase) UpsertRole(ctx context.Context, req *UpsertRoleReq) (*model.RbacRole, error) {
@@ -69,21 +70,21 @@ func (u *RbacRoleUsecase) UpsertRole(ctx context.Context, req *UpsertRoleReq) (*
 			return nil, err
 		}
 	}
-	return u.roleRepo.UpsertRole(ctx, &repo.UpsertRoleReq{ID: req.ID, Name: req.Name, Description: req.Description, Enabled: req.Enabled, OperatorID: req.OperatorID})
+	return u.roleRepo.UpsertRole(ctx, &contractrpc.UpsertRoleReq{ID: req.ID, Name: req.Name, Description: req.Description, Enabled: req.Enabled, OperatorID: req.OperatorID})
 }
 
 func (u *RbacRoleUsecase) DeleteRole(ctx context.Context, req *DeleteRoleReq) error {
 	if err := u.ensureMutableRole(ctx, req.ID); err != nil {
 		return err
 	}
-	return u.roleRepo.DeleteRole(ctx, &repo.DeleteRoleReq{ID: req.ID, OperatorID: req.OperatorID})
+	return u.roleRepo.DeleteRole(ctx, &contractrpc.DeleteRoleReq{ID: req.ID, OperatorID: req.OperatorID})
 }
 
 func (u *RbacRoleUsecase) SetRolePermissions(ctx context.Context, req *SetRolePermissionsReq) error {
 	if err := u.ensureMutableRole(ctx, req.RoleID); err != nil {
 		return err
 	}
-	return u.roleRepo.SetRolePermissions(ctx, &repo.SetRolePermissionsReq{RoleID: req.RoleID, PermissionIDs: req.PermissionIDs, OperatorID: req.OperatorID})
+	return u.roleRepo.SetRolePermissions(ctx, &contractrpc.SetRolePermissionsReq{RoleID: req.RoleID, PermissionIDs: req.PermissionIDs, OperatorID: req.OperatorID})
 }
 
 func (u *RbacRoleUsecase) GrantRole(ctx context.Context, req *GrantRoleReq) error {
@@ -93,7 +94,7 @@ func (u *RbacRoleUsecase) GrantRole(ctx context.Context, req *GrantRoleReq) erro
 	if err := u.ensureMutableRole(ctx, req.RoleID); err != nil {
 		return err
 	}
-	return u.roleRepo.GrantRole(ctx, &repo.GrantRoleReq{UserID: req.UserID, RoleID: req.RoleID, OperatorID: req.OperatorID})
+	return u.roleRepo.GrantRole(ctx, &contractrpc.GrantRoleReq{UserID: req.UserID, RoleID: req.RoleID, OperatorID: req.OperatorID})
 }
 
 func (u *RbacRoleUsecase) RevokeRole(ctx context.Context, req *RevokeRoleReq) error {
@@ -103,11 +104,11 @@ func (u *RbacRoleUsecase) RevokeRole(ctx context.Context, req *RevokeRoleReq) er
 	if err := u.ensureMutableRole(ctx, req.RoleID); err != nil {
 		return err
 	}
-	return u.roleRepo.RevokeRole(ctx, &repo.RevokeRoleReq{UserID: req.UserID, RoleID: req.RoleID, OperatorID: req.OperatorID})
+	return u.roleRepo.RevokeRole(ctx, &contractrpc.RevokeRoleReq{UserID: req.UserID, RoleID: req.RoleID, OperatorID: req.OperatorID})
 }
 
 func (u *RbacRoleUsecase) ensureMutableAccount(ctx context.Context, userID int64) error {
-	account, err := u.accountRepo.GetAccount(ctx, &repo.GetAccountReq{UserID: userID})
+	account, err := u.accountRepo.GetAccount(ctx, &contractrpc.GetAccountReq{UserID: userID})
 	if err != nil || account == nil || strings.EqualFold(account.Name, u.rootAccountName) {
 		return u.invalid()
 	}
@@ -115,7 +116,7 @@ func (u *RbacRoleUsecase) ensureMutableAccount(ctx context.Context, userID int64
 }
 
 func (u *RbacRoleUsecase) ensureMutableRole(ctx context.Context, roleID int64) error {
-	role, err := u.roleRepo.GetRole(ctx, &repo.GetRoleReq{ID: roleID})
+	role, err := u.roleRepo.GetRole(ctx, &contractrpc.GetRoleReq{ID: roleID})
 	if err != nil || role == nil || role.Name == u.rootRoleName {
 		return u.invalid()
 	}

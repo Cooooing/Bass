@@ -9,20 +9,22 @@ import (
 	"strings"
 	"time"
 
+	contractrepository "notify/internal/biz/contract/repository"
+	contractrpc "notify/internal/biz/contract/rpc"
+
 	"notify/internal/biz/model"
-	"notify/internal/biz/repo"
 	notifyenum "notify/internal/enum"
 )
 
 type LarkWebhookUsecase struct {
-	larkWebhookDeliveryRepo   repo.NotificationLarkWebhookDeliveryRepo
-	larkWebhookClient         repo.LarkWebhookClient
+	larkWebhookDeliveryRepo   contractrepository.NotificationLarkWebhookDeliveryRepo
+	larkWebhookClient         contractrpc.LarkWebhookClient
 	externalProcessingTimeout time.Duration
 }
 
 func NewLarkWebhookUsecase(
-	larkWebhookDeliveryRepo repo.NotificationLarkWebhookDeliveryRepo,
-	larkWebhookClient repo.LarkWebhookClient,
+	larkWebhookDeliveryRepo contractrepository.NotificationLarkWebhookDeliveryRepo,
+	larkWebhookClient contractrpc.LarkWebhookClient,
 ) *LarkWebhookUsecase {
 	return &LarkWebhookUsecase{
 		larkWebhookDeliveryRepo:   larkWebhookDeliveryRepo,
@@ -91,7 +93,7 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 	if delivery.Status == notifyenum.NotificationChannelStatusSucceeded || delivery.Status == notifyenum.NotificationChannelStatusUnknown {
 		return delivery.Status, nil
 	}
-	claimResp, err := u.larkWebhookDeliveryRepo.Claim(ctx, &repo.NotificationLarkWebhookDeliveryClaimReq{
+	claimResp, err := u.larkWebhookDeliveryRepo.Claim(ctx, &contractrepository.NotificationLarkWebhookDeliveryClaimReq{
 		ID:                delivery.ID,
 		Now:               time.Now(),
 		ProcessingTimeout: u.externalProcessingTimeout,
@@ -102,7 +104,7 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 	if !claimResp {
 		return delivery.Status, nil
 	}
-	result, err := u.larkWebhookClient.SendLarkWebhook(ctx, &repo.LarkWebhookRequest{
+	result, err := u.larkWebhookClient.SendLarkWebhook(ctx, &contractrpc.LarkWebhookRequest{
 		IdempotencyKey: strconv.FormatInt(delivery.ID, 10),
 		Token:          rendered.Token,
 		Secret:         rendered.Secret,
@@ -112,7 +114,7 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
 	if result == nil {
-		err := u.larkWebhookDeliveryRepo.UpdateStatus(ctx, &repo.NotificationLarkWebhookDeliveryUpdateStatusReq{
+		err := u.larkWebhookDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationLarkWebhookDeliveryUpdateStatusReq{
 			ID:     delivery.ID,
 			Status: notifyenum.NotificationChannelStatusUnknown,
 		})
@@ -126,7 +128,7 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 	if status == notifyenum.NotificationChannelStatusSucceeded {
 		sentAt = new(time.Now())
 	}
-	err = u.larkWebhookDeliveryRepo.UpdateStatus(ctx, &repo.NotificationLarkWebhookDeliveryUpdateStatusReq{
+	err = u.larkWebhookDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationLarkWebhookDeliveryUpdateStatusReq{
 		ID:         delivery.ID,
 		Status:     status,
 		HTTPStatus: result.HTTPStatus,

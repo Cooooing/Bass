@@ -3,20 +3,21 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"common/pkg/client/rpc"
 	imv1 "common/proto/gen/im/v1"
 
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 )
 
 // EmojiUsecase 聚合 IM 表情分组事实与 Platform 的公开图片地址。
 type EmojiUsecase struct {
 	emojis imv1.IMEmojiServiceClient
-	assets repo.AssetClient
+	assets contractrpc.AssetClient
 }
 
-func NewEmojiUsecase(client *rpc.IMClient, assets repo.AssetClient) *EmojiUsecase {
+func NewEmojiUsecase(client *rpc.IMClient, assets contractrpc.AssetClient) *EmojiUsecase {
 	return &EmojiUsecase{emojis: client.Emoji, assets: assets}
 }
 
@@ -41,7 +42,7 @@ func (u *EmojiUsecase) Groups(ctx context.Context, groups []*imv1.EmojiGroup) ([
 			}
 		}
 	}
-	assets, err := u.assets.Map(ctx, &repo.AssetGetReq{IDs: ids})
+	assets, err := u.assets.Map(ctx, &contractrpc.AssetGetReq{IDs: ids})
 	if err != nil {
 		return nil, err
 	}

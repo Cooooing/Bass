@@ -7,28 +7,28 @@ import (
 	"context"
 	"strings"
 
-	"bff_bbs/internal/biz/model"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
-	"bff_bbs/internal/biz/repo"
+	"bff_bbs/internal/biz/model"
 )
 
 type ContentMoonbreezeUsecase struct {
-	moonbreezeClient   repo.ContentMoonbreezeClient
-	accountClient      repo.AccountClient
-	assetClient        repo.AssetClient
-	privacyClient      repo.PrivacySettingClient
-	relationClient     repo.RelationClient
-	ipResolutionClient repo.IPResolutionClient
+	moonbreezeClient   contractrpc.ContentMoonbreezeClient
+	accountClient      contractrpc.AccountClient
+	assetClient        contractrpc.AssetClient
+	privacyClient      contractrpc.PrivacySettingClient
+	relationClient     contractrpc.RelationClient
+	ipResolutionClient contractrpc.IPResolutionClient
 	maxPageSize        uint32
 }
 
 func NewContentMoonbreezeUsecase(
-	moonbreezeClient repo.ContentMoonbreezeClient,
-	accountClient repo.AccountClient,
-	assetClient repo.AssetClient,
-	privacyClient repo.PrivacySettingClient,
-	relationClient repo.RelationClient,
-	ipResolutionClient repo.IPResolutionClient,
+	moonbreezeClient contractrpc.ContentMoonbreezeClient,
+	accountClient contractrpc.AccountClient,
+	assetClient contractrpc.AssetClient,
+	privacyClient contractrpc.PrivacySettingClient,
+	relationClient contractrpc.RelationClient,
+	ipResolutionClient contractrpc.IPResolutionClient,
 ) *ContentMoonbreezeUsecase {
 	return &ContentMoonbreezeUsecase{
 		moonbreezeClient:   moonbreezeClient,
@@ -60,7 +60,7 @@ func (u *ContentMoonbreezeUsecase) Create(ctx context.Context, req *CreateMoonbr
 			}
 		}
 	}
-	row, err := u.moonbreezeClient.CreateMoonbreeze(ctx, &repo.CreateMoonbreezeReq{
+	row, err := u.moonbreezeClient.CreateMoonbreeze(ctx, &contractrpc.CreateMoonbreezeReq{
 		Content:  req.Content,
 		AuthorID: req.UserID,
 		City:     city,
@@ -112,7 +112,7 @@ func (u *ContentMoonbreezeUsecase) Page(
 	var next *string
 	for visibleCount < pageSize {
 		remaining := pageSize - visibleCount
-		batch, err := u.moonbreezeClient.PageMoonbreezes(ctx, &repo.PageMoonbreezesReq{
+		batch, err := u.moonbreezeClient.PageMoonbreezes(ctx, &contractrpc.PageMoonbreezesReq{
 			AuthorIDs:         req.AuthorIDs,
 			ExcludedAuthorIDs: req.ExcludedAuthorIDs,
 			Cursor:            cursor,
@@ -211,7 +211,7 @@ func (u *ContentMoonbreezeUsecase) PageMember(
 func (u *ContentMoonbreezeUsecase) followingIDs(ctx context.Context, userID int64) ([]int64, error) {
 	var ids []int64
 	for page := commonmodel.DefaultPage; ; page++ {
-		result, err := u.relationClient.ListFollowing(ctx, &repo.ListFollowingRelationsReq{
+		result, err := u.relationClient.ListFollowing(ctx, &contractrpc.ListFollowingRelationsReq{
 			ActorID: userID,
 			Page: &commonmodel.PageReq{
 				Page: page,
@@ -259,7 +259,7 @@ func (u *ContentMoonbreezeUsecase) hydrateRows(ctx context.Context, rows []*mode
 			assetIDs = append(assetIDs, *profile.AvatarAssetID)
 		}
 	}
-	assets, err := u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+	assets, err := u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 	if err != nil {
 		return err
 	}

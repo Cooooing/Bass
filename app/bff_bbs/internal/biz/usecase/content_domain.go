@@ -8,15 +8,15 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
-	"bff_bbs/internal/biz/repo"
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
 )
 
 type ContentDomainUsecase struct {
-	contentDomainClient repo.ContentDomainClient
+	contentDomainClient contractrpc.ContentDomainClient
 }
 
 func NewContentDomainUsecase(
-	contentDomainClient repo.ContentDomainClient,
+	contentDomainClient contractrpc.ContentDomainClient,
 ) *ContentDomainUsecase {
 	return &ContentDomainUsecase{
 		contentDomainClient: contentDomainClient,
@@ -39,7 +39,7 @@ type CreateDomainReq struct {
 	Domain *ContentDomainSave
 }
 
-func (u *ContentDomainUsecase) CreateDomain(ctx context.Context, req *CreateDomainReq) (*repo.Domain, error) {
+func (u *ContentDomainUsecase) CreateDomain(ctx context.Context, req *CreateDomainReq) (*contractrpc.Domain, error) {
 	if req == nil || req.Domain == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_DOMAIN_INVALID)
 	}
@@ -48,9 +48,9 @@ func (u *ContentDomainUsecase) CreateDomain(ctx context.Context, req *CreateDoma
 	if domain.Status != nil {
 		status = new(int32(*domain.Status))
 	}
-	resp, err := u.contentDomainClient.CreateDomain(ctx, &repo.CreateDomainReq{
+	resp, err := u.contentDomainClient.CreateDomain(ctx, &contractrpc.CreateDomainReq{
 		UserID: req.UserID,
-		Domain: &repo.DomainSave{
+		Domain: &contractrpc.DomainSave{
 			Code:        domain.Code,
 			Name:        domain.Name,
 			Description: domain.Description,
@@ -73,7 +73,7 @@ type UpdateDomainReq struct {
 	Domain   *ContentDomainSave
 }
 
-func (u *ContentDomainUsecase) UpdateDomain(ctx context.Context, req *UpdateDomainReq) (*repo.Domain, error) {
+func (u *ContentDomainUsecase) UpdateDomain(ctx context.Context, req *UpdateDomainReq) (*contractrpc.Domain, error) {
 	if req == nil || req.Domain == nil || req.DomainID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_DOMAIN_INVALID)
 	}
@@ -82,10 +82,10 @@ func (u *ContentDomainUsecase) UpdateDomain(ctx context.Context, req *UpdateDoma
 	if domain.Status != nil {
 		status = new(int32(*domain.Status))
 	}
-	resp, err := u.contentDomainClient.UpdateDomain(ctx, &repo.UpdateDomainReq{
+	resp, err := u.contentDomainClient.UpdateDomain(ctx, &contractrpc.UpdateDomainReq{
 		UserID:   req.UserID,
 		DomainID: req.DomainID,
-		Domain: &repo.DomainSave{
+		Domain: &contractrpc.DomainSave{
 			Code:        domain.Code,
 			Name:        domain.Name,
 			Description: domain.Description,
@@ -109,7 +109,7 @@ type ListDomainsReq struct {
 
 type ListDomainsResp struct {
 	Page *commonmodel.PageResp
-	Rows []*repo.Domain
+	Rows []*contractrpc.Domain
 }
 
 func (u *ContentDomainUsecase) ListDomains(ctx context.Context, req *ListDomainsReq) (*ListDomainsResp, error) {
@@ -123,7 +123,7 @@ func (u *ContentDomainUsecase) ListDomains(ctx context.Context, req *ListDomains
 			Size: req.Page.Size,
 		}
 	}
-	query := &repo.DomainQuery{}
+	query := &contractrpc.DomainQuery{}
 	if req.Query != nil {
 		query.IDs = req.Query.GetIds()
 		query.Code = req.Query.Code
@@ -139,7 +139,7 @@ func (u *ContentDomainUsecase) ListDomains(ctx context.Context, req *ListDomains
 	if query.Status == nil {
 		query.Status = new(int32(bbscontentv1enum.DomainStatus_DOMAIN_STATUS_ENABLED))
 	}
-	resp, err := u.contentDomainClient.ListDomains(ctx, &repo.ListDomainsReq{
+	resp, err := u.contentDomainClient.ListDomains(ctx, &contractrpc.ListDomainsReq{
 		Page:  page,
 		Query: query,
 	})

@@ -11,27 +11,28 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
-	"bff_bbs/internal/biz/repo"
 	"bff_bbs/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type ContentCommentUsecase struct {
-	contentCommentClient repo.ContentCommentClient
-	contentArticleClient repo.ContentArticleClient
-	assetClient          repo.AssetClient
-	relationClient       repo.RelationClient
-	privacyClient        repo.PrivacySettingClient
+	contentCommentClient contractrpc.ContentCommentClient
+	contentArticleClient contractrpc.ContentArticleClient
+	assetClient          contractrpc.AssetClient
+	relationClient       contractrpc.RelationClient
+	privacyClient        contractrpc.PrivacySettingClient
 }
 
 func NewContentCommentUsecase(
-	contentCommentClient repo.ContentCommentClient,
-	contentArticleClient repo.ContentArticleClient,
-	assetClient repo.AssetClient,
-	relationClient repo.RelationClient,
-	privacyClient repo.PrivacySettingClient,
+	contentCommentClient contractrpc.ContentCommentClient,
+	contentArticleClient contractrpc.ContentArticleClient,
+	assetClient contractrpc.AssetClient,
+	relationClient contractrpc.RelationClient,
+	privacyClient contractrpc.PrivacySettingClient,
 ) *ContentCommentUsecase {
 	return &ContentCommentUsecase{
 		contentCommentClient: contentCommentClient,
@@ -49,14 +50,14 @@ type CreateCommentReq struct {
 	ReplyID   int64
 }
 
-func (u *ContentCommentUsecase) CreateComment(ctx context.Context, req *CreateCommentReq) (*repo.CommentDetail, error) {
+func (u *ContentCommentUsecase) CreateComment(ctx context.Context, req *CreateCommentReq) (*contractrpc.CommentDetail, error) {
 	if err := u.ensureArticleUnblocked(ctx, req.UserID, req.ArticleID); err != nil {
 		return nil, err
 	}
 	if err := u.ensureCommentTargetUnblocked(ctx, req.UserID, req.ReplyID); err != nil {
 		return nil, err
 	}
-	resp, err := u.contentCommentClient.CreateComment(ctx, &repo.CreateCommentReq{
+	resp, err := u.contentCommentClient.CreateComment(ctx, &contractrpc.CreateCommentReq{
 		UserID:    req.UserID,
 		ArticleID: req.ArticleID,
 		Content:   req.Content,
@@ -79,9 +80,9 @@ func (u *ContentCommentUsecase) CreateComment(ctx context.Context, req *CreateCo
 			seen[*profile.AvatarAssetID] = struct{}{}
 			assetIDs = append(assetIDs, *profile.AvatarAssetID)
 		}
-		assets := map[int64]*repo.Asset{}
+		assets := map[int64]*contractrpc.Asset{}
 		if len(assetIDs) > 0 && u.assetClient != nil {
-			assets, err = u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+			assets, err = u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 			if err != nil {
 				return nil, err
 			}
@@ -106,7 +107,7 @@ func (u *ContentCommentUsecase) ensureArticleUnblocked(ctx context.Context, user
 	if userID <= 0 || articleID <= 0 || u.relationClient == nil || u.contentArticleClient == nil {
 		return nil
 	}
-	article, err := u.contentArticleClient.GetArticle(ctx, &repo.GetArticleReq{UserID: userID, ArticleID: articleID})
+	article, err := u.contentArticleClient.GetArticle(ctx, &contractrpc.GetArticleReq{UserID: userID, ArticleID: articleID})
 	if err != nil {
 		return err
 	}
@@ -148,7 +149,7 @@ func (u *ContentCommentUsecase) ListComments(ctx context.Context, req *ListComme
 			Size: req.Page.Size,
 		}
 	}
-	query := &repo.CommentQuery{
+	query := &contractrpc.CommentQuery{
 		Restrictions: []int32{
 			int32(bbscontentv1enum.ContentRestriction_CONTENT_RESTRICTION_NONE),
 			int32(bbscontentv1enum.ContentRestriction_CONTENT_RESTRICTION_LOCKED),
@@ -183,7 +184,7 @@ func (u *ContentCommentUsecase) ListComments(ctx context.Context, req *ListComme
 		}
 	}
 	query.ExcludedUserIDs = excludedUserIDs
-	resp, err := u.contentCommentClient.ListComments(ctx, &repo.ListCommentsReq{
+	resp, err := u.contentCommentClient.ListComments(ctx, &contractrpc.ListCommentsReq{
 		UserID: req.UserID,
 		Page:   page,
 		Query:  query,
@@ -223,7 +224,7 @@ type ListCommentThreadsResp struct {
 }
 
 func (u *ContentCommentUsecase) ListCommentThreads(ctx context.Context, req *ListCommentThreadsReq) (*ListCommentThreadsResp, error) {
-	article, err := u.contentArticleClient.GetArticle(ctx, &repo.GetArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
+	article, err := u.contentArticleClient.GetArticle(ctx, &contractrpc.GetArticleReq{UserID: req.UserID, ArticleID: req.ArticleID})
 	if err != nil {
 		return nil, err
 	}
@@ -249,7 +250,7 @@ func (u *ContentCommentUsecase) ListCommentThreads(ctx context.Context, req *Lis
 	if article.AcceptedCommentID != nil && pinnedCommentID != nil && *article.AcceptedCommentID == *pinnedCommentID {
 		pinnedCommentID = nil
 	}
-	resp, err := u.contentCommentClient.ListCommentThreads(ctx, &repo.ListCommentThreadsReq{
+	resp, err := u.contentCommentClient.ListCommentThreads(ctx, &contractrpc.ListCommentThreadsReq{
 		UserID:            req.UserID,
 		Page:              page,
 		ArticleID:         req.ArticleID,
@@ -287,10 +288,10 @@ func (u *ContentCommentUsecase) hydrateCommentProfiles(ctx context.Context, prof
 		seen[*profile.AvatarAssetID] = struct{}{}
 		assetIDs = append(assetIDs, *profile.AvatarAssetID)
 	}
-	assets := map[int64]*repo.Asset{}
+	assets := map[int64]*contractrpc.Asset{}
 	if len(assetIDs) > 0 && u.assetClient != nil {
 		var err error
-		assets, err = u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+		assets, err = u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 		if err != nil {
 			return err
 		}
@@ -310,7 +311,7 @@ func (u *ContentCommentUsecase) hydrateCommentProfiles(ctx context.Context, prof
 	return nil
 }
 
-func (u *ContentCommentUsecase) commentThreadProfiles(resp *repo.ListCommentThreadsResp) []*model.AccountProfile {
+func (u *ContentCommentUsecase) commentThreadProfiles(resp *contractrpc.ListCommentThreadsResp) []*model.AccountProfile {
 	profiles := make([]*model.AccountProfile, 0, len(resp.Rows)*4)
 	profiles = u.appendCommentThreadProfiles(profiles, resp.AcceptedAnswer)
 	profiles = u.appendCommentThreadProfiles(profiles, resp.PinnedComment)
@@ -371,7 +372,7 @@ func (u *ContentCommentUsecase) ListCommentReplies(ctx context.Context, req *Lis
 	if req.Order != nil {
 		order = new(int32(*req.Order))
 	}
-	resp, err := u.contentCommentClient.ListCommentReplies(ctx, &repo.ListCommentRepliesReq{
+	resp, err := u.contentCommentClient.ListCommentReplies(ctx, &contractrpc.ListCommentRepliesReq{
 		UserID:          req.UserID,
 		Page:            page,
 		ArticleID:       req.ArticleID,
@@ -401,9 +402,9 @@ func (u *ContentCommentUsecase) ListCommentReplies(ctx context.Context, req *Lis
 		seen[*profile.AvatarAssetID] = struct{}{}
 		assetIDs = append(assetIDs, *profile.AvatarAssetID)
 	}
-	assets := map[int64]*repo.Asset{}
+	assets := map[int64]*contractrpc.Asset{}
 	if len(assetIDs) > 0 && u.assetClient != nil {
-		assets, err = u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+		assets, err = u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 		if err != nil {
 			return nil, err
 		}
@@ -458,7 +459,7 @@ func (u *ContentCommentUsecase) ListCommentTimeline(ctx context.Context, req *Li
 	if req.Order != nil {
 		order = new(int32(*req.Order))
 	}
-	resp, err := u.contentCommentClient.ListCommentTimeline(ctx, &repo.ListCommentTimelineReq{
+	resp, err := u.contentCommentClient.ListCommentTimeline(ctx, &contractrpc.ListCommentTimelineReq{
 		UserID:          req.UserID,
 		Page:            page,
 		ArticleID:       req.ArticleID,
@@ -487,9 +488,9 @@ func (u *ContentCommentUsecase) ListCommentTimeline(ctx context.Context, req *Li
 		seen[*profile.AvatarAssetID] = struct{}{}
 		assetIDs = append(assetIDs, *profile.AvatarAssetID)
 	}
-	assets := map[int64]*repo.Asset{}
+	assets := map[int64]*contractrpc.Asset{}
 	if len(assetIDs) > 0 && u.assetClient != nil {
-		assets, err = u.assetClient.Map(ctx, &repo.AssetGetReq{IDs: assetIDs})
+		assets, err = u.assetClient.Map(ctx, &contractrpc.AssetGetReq{IDs: assetIDs})
 		if err != nil {
 			return nil, err
 		}
@@ -561,7 +562,7 @@ func (u *ContentCommentUsecase) LikeComment(ctx context.Context, req *LikeCommen
 	if err := u.ensureCommentTargetUnblocked(ctx, req.UserID, req.ID); err != nil {
 		return false, err
 	}
-	resp, err := u.contentCommentClient.LikeComment(ctx, &repo.LikeCommentReq{
+	resp, err := u.contentCommentClient.LikeComment(ctx, &contractrpc.LikeCommentReq{
 		UserID: req.UserID,
 		ID:     req.ID,
 		Active: req.Active,
@@ -581,7 +582,7 @@ func (u *ContentCommentUsecase) ThankComment(ctx context.Context, req *ThankComm
 	if err := u.ensureCommentTargetUnblocked(ctx, req.UserID, req.ID); err != nil {
 		return false, err
 	}
-	resp, err := u.contentCommentClient.ThankComment(ctx, &repo.ThankCommentReq{
+	resp, err := u.contentCommentClient.ThankComment(ctx, &contractrpc.ThankCommentReq{
 		UserID: req.UserID,
 		ID:     req.ID,
 	})
@@ -596,10 +597,10 @@ func (u *ContentCommentUsecase) ensureCommentTargetUnblocked(ctx context.Context
 		return nil
 	}
 	commentIDValue := commentID
-	result, err := u.contentCommentClient.ListComments(ctx, &repo.ListCommentsReq{
+	result, err := u.contentCommentClient.ListComments(ctx, &contractrpc.ListCommentsReq{
 		UserID: userID,
 		Page:   &commonmodel.PageReq{Page: 1, Size: 1},
-		Query:  &repo.CommentQuery{CommentID: &commentIDValue},
+		Query:  &contractrpc.CommentQuery{CommentID: &commentIDValue},
 	})
 	if err != nil {
 		return err

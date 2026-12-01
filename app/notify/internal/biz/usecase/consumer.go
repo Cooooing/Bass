@@ -7,10 +7,11 @@ import (
 	"log/slog"
 	"time"
 
+	contractrepository "notify/internal/biz/contract/repository"
+
 	commonenum "common/pkg/enum"
 	event "common/proto/gen/common/enums/event/v1"
 
-	"notify/internal/biz/repo"
 	"notify/internal/config"
 	notifyenum "notify/internal/enum"
 )
@@ -18,14 +19,14 @@ import (
 type ConsumerUsecase struct {
 	log            *slog.Logger
 	conf           *config.Bootstrap
-	inboxEventRepo repo.InboxEventRepo
+	inboxEventRepo contractrepository.InboxEventRepo
 	eventUsecase   *EventUsecase
 }
 
 func NewConsumerUsecase(
 	logger *slog.Logger,
 	conf *config.Bootstrap,
-	inboxEventRepo repo.InboxEventRepo,
+	inboxEventRepo contractrepository.InboxEventRepo,
 	eventUsecase *EventUsecase,
 ) *ConsumerUsecase {
 	return &ConsumerUsecase{
@@ -55,7 +56,7 @@ func (u *ConsumerUsecase) Handle(ctx context.Context, req *ConsumerHandleReq) er
 		processingTimeout = u.conf.GetEvent().GetInbox().GetProcessingTimeout().AsDuration()
 	}
 	now := time.Now()
-	saveResp, err := u.inboxEventRepo.SaveProcessing(ctx, &repo.InboxEventSaveProcessingReq{
+	saveResp, err := u.inboxEventRepo.SaveProcessing(ctx, &contractrepository.InboxEventSaveProcessingReq{
 		EventID: req.Event.GetEventId(),
 		Subject: req.Subject,
 		Payload: req.Payload,
@@ -68,7 +69,7 @@ func (u *ConsumerUsecase) Handle(ctx context.Context, req *ConsumerHandleReq) er
 		return nil
 	}
 	if !saveResp.Claimed {
-		claimedRetry, err := u.inboxEventRepo.ClaimRetry(ctx, &repo.InboxEventClaimRetryReq{
+		claimedRetry, err := u.inboxEventRepo.ClaimRetry(ctx, &contractrepository.InboxEventClaimRetryReq{
 			EventID:           req.Event.GetEventId(),
 			Now:               now,
 			ProcessingTimeout: processingTimeout,
@@ -83,7 +84,7 @@ func (u *ConsumerUsecase) Handle(ctx context.Context, req *ConsumerHandleReq) er
 	}
 	if err := u.eventUsecase.Dispatch(ctx, &EventHandleReq{Event: req.Event, Language: notifyenum.LanguageZhCN}); err != nil {
 		if errors.Is(err, errEventHandlerNotFound) {
-			if markErr := u.inboxEventRepo.MarkDead(ctx, &repo.InboxEventMarkDeadReq{EventID: req.Event.GetEventId(), LastError: err.Error()}); markErr != nil {
+			if markErr := u.inboxEventRepo.MarkDead(ctx, &contractrepository.InboxEventMarkDeadReq{EventID: req.Event.GetEventId(), LastError: err.Error()}); markErr != nil {
 				return markErr
 			}
 			if u.log != nil {
@@ -91,7 +92,7 @@ func (u *ConsumerUsecase) Handle(ctx context.Context, req *ConsumerHandleReq) er
 			}
 			return nil
 		}
-		if markErr := u.inboxEventRepo.MarkFailed(ctx, &repo.InboxEventMarkFailedReq{
+		if markErr := u.inboxEventRepo.MarkFailed(ctx, &contractrepository.InboxEventMarkFailedReq{
 			EventID:   req.Event.GetEventId(),
 			LastError: err.Error(),
 			MaxRetry:  maxRetry,
@@ -100,7 +101,7 @@ func (u *ConsumerUsecase) Handle(ctx context.Context, req *ConsumerHandleReq) er
 		}
 		return err
 	}
-	return u.inboxEventRepo.MarkProcessed(ctx, &repo.InboxEventMarkProcessedReq{
+	return u.inboxEventRepo.MarkProcessed(ctx, &contractrepository.InboxEventMarkProcessedReq{
 		EventID: req.Event.GetEventId(),
 		Now:     now,
 	})

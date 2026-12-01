@@ -9,19 +9,20 @@ import (
 	"strings"
 	"time"
 
+	contractrepository "badge/internal/biz/contract/repository"
+
 	"badge/internal/biz/model"
-	"badge/internal/biz/repo"
 )
 
 type BadgeUsecase struct {
-	badges          repo.BadgeRepo
-	userBadges      repo.UserBadgeRepo
+	badges          contractrepository.BadgeRepo
+	userBadges      contractrepository.UserBadgeRepo
 	maxDrafts       int
 	draftStatus     string
 	publishedStatus string
 }
 
-func NewBadgeUsecase(badges repo.BadgeRepo, userBadges repo.UserBadgeRepo) *BadgeUsecase {
+func NewBadgeUsecase(badges contractrepository.BadgeRepo, userBadges contractrepository.UserBadgeRepo) *BadgeUsecase {
 	return &BadgeUsecase{
 		badges:          badges,
 		userBadges:      userBadges,
@@ -40,7 +41,7 @@ func (u *BadgeUsecase) UpsertDraft(ctx context.Context, designerUserID int64, ba
 		if *badgeID <= 0 {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
-		current, err := u.badges.Get(ctx, &repo.BadgeGetReq{BadgeID: badgeID})
+		current, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{BadgeID: badgeID})
 		if err != nil {
 			return nil, err
 		}
@@ -50,7 +51,7 @@ func (u *BadgeUsecase) UpsertDraft(ctx context.Context, designerUserID int64, ba
 		current.Name, current.Description, current.RenderParams = name, description, renderParams
 		return u.badges.Update(ctx, current)
 	}
-	count, err := u.badges.Page(ctx, &repo.BadgeGetReq{
+	count, err := u.badges.Page(ctx, &contractrepository.BadgeGetReq{
 		DesignerUserID: &designerUserID,
 		Status:         &u.draftStatus,
 	})
@@ -78,7 +79,7 @@ func (u *BadgeUsecase) DeleteDraft(ctx context.Context, badgeID, designerUserID 
 	if badgeID < 0 || designerUserID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	item, err := u.badges.Get(ctx, &repo.BadgeGetReq{BadgeID: &badgeID})
+	item, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{BadgeID: &badgeID})
 	if err != nil {
 		return err
 	}
@@ -98,7 +99,7 @@ func (u *BadgeUsecase) PublishedByCode(ctx context.Context, code string) (*model
 
 	publishedStatus := u.publishedStatus
 	normalizedCode := strings.TrimSpace(code)
-	return u.badges.Get(ctx, &repo.BadgeGetReq{
+	return u.badges.Get(ctx, &contractrepository.BadgeGetReq{
 		Code:   &normalizedCode,
 		Status: &publishedStatus,
 	})
@@ -110,7 +111,7 @@ func (u *BadgeUsecase) Published(ctx context.Context, badgeID int64) (*model.Bad
 	}
 
 	publishedStatus := u.publishedStatus
-	return u.badges.Get(ctx, &repo.BadgeGetReq{
+	return u.badges.Get(ctx, &contractrepository.BadgeGetReq{
 		BadgeID: &badgeID,
 		Status:  &publishedStatus,
 	})
@@ -123,7 +124,7 @@ func (u *BadgeUsecase) Publish(ctx context.Context, badgeID int64, code string) 
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 
-	item, err := u.badges.Get(ctx, &repo.BadgeGetReq{BadgeID: &badgeID})
+	item, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{BadgeID: &badgeID})
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +136,7 @@ func (u *BadgeUsecase) Publish(ctx context.Context, badgeID int64, code string) 
 	}
 
 	normalizedCode := strings.TrimSpace(code)
-	existing, err := u.badges.Get(ctx, &repo.BadgeGetReq{Code: &normalizedCode})
+	existing, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{Code: &normalizedCode})
 	if err != nil {
 		return nil, err
 	}
@@ -155,7 +156,7 @@ func (u *BadgeUsecase) ListDrafts(ctx context.Context, designerUserID int64) ([]
 	if designerUserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.badges.List(ctx, &repo.BadgeGetReq{
+	return u.badges.List(ctx, &contractrepository.BadgeGetReq{
 		DesignerUserID: &designerUserID,
 		Status:         &u.draftStatus,
 	})
@@ -221,7 +222,7 @@ func (u *BadgeUsecase) ListUserBadges(ctx context.Context, userID int64, display
 	if userID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	request := &repo.UserBadgeGetReq{
+	request := &contractrepository.UserBadgeGetReq{
 		UserID:     &userID,
 		ActiveOnly: true,
 	}

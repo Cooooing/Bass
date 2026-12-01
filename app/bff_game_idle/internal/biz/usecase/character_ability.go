@@ -3,16 +3,17 @@ package usecase
 import (
 	"context"
 
+	contractrpc "bff_game_idle/internal/biz/contract/rpc"
+
 	"bff_game_idle/internal/biz/model"
-	"bff_game_idle/internal/biz/repo"
 )
 
 type CharacterAbilityUsecase struct {
-	characterAbilityRepo repo.CharacterAbilityRepo
+	characterAbilityRepo contractrpc.CharacterAbilityRepo
 }
 
 func NewCharacterAbilityUsecase(
-	characterAbilityRepo repo.CharacterAbilityRepo,
+	characterAbilityRepo contractrpc.CharacterAbilityRepo,
 ) *CharacterAbilityUsecase {
 	return &CharacterAbilityUsecase{
 		characterAbilityRepo: characterAbilityRepo,

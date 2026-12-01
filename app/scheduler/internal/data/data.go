@@ -7,9 +7,11 @@ import (
 	"common/proto/gen/common/v1"
 
 	"scheduler/internal/config"
+	"scheduler/internal/data/cache"
 	"scheduler/internal/data/client"
+	"scheduler/internal/data/event"
 	"scheduler/internal/data/gen"
-	"scheduler/internal/data/repo"
+	"scheduler/internal/data/repository"
 
 	"github.com/google/wire"
 )
@@ -36,16 +38,9 @@ var ModuleProviderSet = wire.NewSet(
 	client.ProvideTx,
 	ProvideRedis,
 	ProvideNats,
-	repo.NewScheduledTaskCacheRepo,
-	repo.NewDelayedTaskCacheRepo,
-	repo.NewScheduledTaskRepo,
-	repo.NewScheduledTaskVersionRepo,
-	repo.NewScheduledTaskExecutionRecordRepo,
-	repo.NewScheduledTaskScheduleRepo,
-	repo.NewDelayedTaskScheduleRepo,
-	repo.NewDelayedTaskRepo,
-	repo.NewDelayedTaskVersionRepo,
-	repo.NewDelayedTaskExecutionRecordRepo,
+	cache.ProviderSet,
+	repository.ProviderSet,
+	event.ProviderSet,
 )
 
 func ProvideRedis(

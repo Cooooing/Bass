@@ -5,17 +5,18 @@ import (
 	"context"
 	"time"
 
+	contractrepository "notify/internal/biz/contract/repository"
+
 	"notify/internal/biz/model"
-	"notify/internal/biz/repo"
 	notifyenum "notify/internal/enum"
 )
 
 type StationMessageUsecase struct {
-	stationMessageRepo repo.NotificationStationMessageRepo
+	stationMessageRepo contractrepository.NotificationStationMessageRepo
 }
 
 func NewStationMessageUsecase(
-	stationMessageRepo repo.NotificationStationMessageRepo,
+	stationMessageRepo contractrepository.NotificationStationMessageRepo,
 ) *StationMessageUsecase {
 	return &StationMessageUsecase{
 		stationMessageRepo: stationMessageRepo,
@@ -39,7 +40,7 @@ func (u *StationMessageUsecase) Page(ctx context.Context, req *StationMessagePag
 	if req == nil {
 		req = &StationMessagePageReq{}
 	}
-	pageResp, err := u.stationMessageRepo.Page(ctx, &repo.NotificationStationMessageQuery{
+	pageResp, err := u.stationMessageRepo.Page(ctx, &contractrepository.NotificationStationMessageQuery{
 		Page:             req.Page,
 		IDs:              req.IDs,
 		ReceiverID:       req.ReceiverID,
@@ -66,7 +67,7 @@ func (u *StationMessageUsecase) MarkRead(ctx context.Context, req *StationMessag
 	if req == nil {
 		req = &StationMessageMarkReadReq{}
 	}
-	count, err := u.stationMessageRepo.MarkRead(ctx, &repo.NotificationStationMessageMarkReadReq{
+	count, err := u.stationMessageRepo.MarkRead(ctx, &contractrepository.NotificationStationMessageMarkReadReq{
 		ReceiverID: req.ReceiverID,
 		IDs:        req.IDs,
 		StartTime:  req.StartTime,

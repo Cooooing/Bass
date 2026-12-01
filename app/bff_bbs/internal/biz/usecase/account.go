@@ -18,22 +18,22 @@ import (
 	"regexp"
 	"strings"
 
+	contractrpc "bff_bbs/internal/biz/contract/rpc"
+
 	"bff_bbs/internal/biz/model"
 	"bff_bbs/internal/config"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
-
-	"bff_bbs/internal/biz/repo"
 )
 
 type AccountUsecase struct {
 	log                 *slog.Logger
-	accountClient       repo.AccountClient
-	assetClient         repo.AssetClient
-	economyClient       repo.EconomyClient
-	privacyClient       repo.PrivacySettingClient
-	locationClient      repo.LocationClient
-	relationClient      repo.RelationClient
+	accountClient       contractrpc.AccountClient
+	assetClient         contractrpc.AssetClient
+	economyClient       contractrpc.EconomyClient
+	privacyClient       contractrpc.PrivacySettingClient
+	locationClient      contractrpc.LocationClient
+	relationClient      contractrpc.RelationClient
 	realtimeHub         *rpc.RealtimeHubClient
 	assetHashPattern    *regexp.Regexp
 	maxProfileImageSize int64
@@ -44,12 +44,12 @@ type AccountUsecase struct {
 func NewAccountUsecase(
 	log *slog.Logger,
 	conf *config.Bootstrap,
-	accountClient repo.AccountClient,
-	assetClient repo.AssetClient,
-	economyClient repo.EconomyClient,
-	privacyClient repo.PrivacySettingClient,
-	locationClient repo.LocationClient,
-	relationClient repo.RelationClient,
+	accountClient contractrpc.AccountClient,
+	assetClient contractrpc.AssetClient,
+	economyClient contractrpc.EconomyClient,
+	privacyClient contractrpc.PrivacySettingClient,
+	locationClient contractrpc.LocationClient,
+	relationClient contractrpc.RelationClient,
 	realtimeHub *rpc.RealtimeHubClient,
 ) *AccountUsecase {
 	return &AccountUsecase{
@@ -159,7 +159,7 @@ func (u *AccountUsecase) GetProfile(ctx context.Context, name string, viewerID i
 	return profile, nil
 }
 
-func (u *AccountUsecase) loadProfilePoints(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *repo.PrivacySetting, viewerID int64) error {
+func (u *AccountUsecase) loadProfilePoints(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *contractrpc.PrivacySetting, viewerID int64) error {
 	if viewerID != account.ID && privacy.PublicPoints != nil && !*privacy.PublicPoints {
 		return nil
 	}
@@ -171,7 +171,7 @@ func (u *AccountUsecase) loadProfilePoints(ctx context.Context, profile *bbsuser
 	return nil
 }
 
-func (u *AccountUsecase) loadProfileOnlineStatus(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *repo.PrivacySetting, viewerID int64) {
+func (u *AccountUsecase) loadProfileOnlineStatus(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *contractrpc.PrivacySetting, viewerID int64) {
 	if viewerID != account.ID && privacy.PublicOnlineStatus != nil && !*privacy.PublicOnlineStatus {
 		return
 	}
@@ -209,7 +209,7 @@ func (u *AccountUsecase) loadProfileImages(ctx context.Context, profile *bbsuser
 	return nil
 }
 
-func (u *AccountUsecase) loadProfileLocation(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *repo.PrivacySetting, viewerID int64) error {
+func (u *AccountUsecase) loadProfileLocation(ctx context.Context, profile *bbsuserv1.Profile, account *model.AccountProfile, privacy *contractrpc.PrivacySetting, viewerID int64) error {
 	if viewerID != account.ID && privacy.PublicLocation != nil && !*privacy.PublicLocation {
 		return nil
 	}
@@ -227,7 +227,7 @@ func (u *AccountUsecase) loadProfileViewerRelation(ctx context.Context, profile 
 	if viewerID == 0 {
 		return nil
 	}
-	status, err := u.relationClient.GetStatus(ctx, &repo.GetStatusRelationReq{ActorID: viewerID, TargetID: accountID})
+	status, err := u.relationClient.GetStatus(ctx, &contractrpc.GetStatusRelationReq{ActorID: viewerID, TargetID: accountID})
 	if err != nil {
 		return err
 	}
@@ -270,7 +270,7 @@ func (u *AccountUsecase) ListFollowing(ctx context.Context, name string, viewerI
 	if err != nil {
 		return nil, err
 	}
-	result, err := u.relationClient.ListFollowing(ctx, &repo.ListFollowingRelationsReq{ActorID: account.ID, Page: page, ExcludedUserIDs: excludedUserIDs})
+	result, err := u.relationClient.ListFollowing(ctx, &contractrpc.ListFollowingRelationsReq{ActorID: account.ID, Page: page, ExcludedUserIDs: excludedUserIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +282,7 @@ func (u *AccountUsecase) ListFollowers(ctx context.Context, name string, viewerI
 	if err != nil {
 		return nil, err
 	}
-	result, err := u.relationClient.ListFollowers(ctx, &repo.ListFollowersRelationsReq{ActorID: account.ID, Page: page, ExcludedUserIDs: excludedUserIDs})
+	result, err := u.relationClient.ListFollowers(ctx, &contractrpc.ListFollowersRelationsReq{ActorID: account.ID, Page: page, ExcludedUserIDs: excludedUserIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +321,7 @@ func (u *AccountUsecase) relationListContext(ctx context.Context, name string, v
 	return account, excludedUserIDs, nil
 }
 
-func (u *AccountUsecase) listFollowingProfileAccounts(ctx context.Context, viewerID int64, result *repo.ListFollowingRelationsResp) (*bbsuserv1.ListFollowing_Resp, error) {
+func (u *AccountUsecase) listFollowingProfileAccounts(ctx context.Context, viewerID int64, result *contractrpc.ListFollowingRelationsResp) (*bbsuserv1.ListFollowing_Resp, error) {
 	ids := make([]int64, 0, len(result.Rows))
 	for _, relation := range result.Rows {
 		ids = append(ids, relation.TargetID)
@@ -336,7 +336,7 @@ func (u *AccountUsecase) listFollowingProfileAccounts(ctx context.Context, viewe
 	}, nil
 }
 
-func (u *AccountUsecase) listFollowerProfileAccounts(ctx context.Context, viewerID int64, result *repo.ListFollowersRelationsResp) (*bbsuserv1.ListFollowers_Resp, error) {
+func (u *AccountUsecase) listFollowerProfileAccounts(ctx context.Context, viewerID int64, result *contractrpc.ListFollowersRelationsResp) (*bbsuserv1.ListFollowers_Resp, error) {
 	ids := make([]int64, 0, len(result.Rows))
 	for _, relation := range result.Rows {
 		ids = append(ids, relation.ActorID)
@@ -356,7 +356,7 @@ func (u *AccountUsecase) profileListItems(ctx context.Context, viewerID int64, u
 	if err != nil {
 		return nil, err
 	}
-	statuses := map[int64]*repo.RelationStatus{}
+	statuses := map[int64]*contractrpc.RelationStatus{}
 	if viewerID != 0 {
 		statuses, err = u.relationClient.MapStatus(ctx, viewerID, userIDs)
 		if err != nil {
@@ -402,7 +402,7 @@ func (u *AccountUsecase) accountProfile(account *model.AccountProfile) *bbsuserv
 	return profile
 }
 
-func (*AccountUsecase) profileVisibility(setting *repo.PrivacySetting) *bbsuserv1.ProfileVisibility {
+func (*AccountUsecase) profileVisibility(setting *contractrpc.PrivacySetting) *bbsuserv1.ProfileVisibility {
 	return &bbsuserv1.ProfileVisibility{
 		ArticleList:    setting.PublicArticleList == nil || *setting.PublicArticleList,
 		CommentList:    setting.PublicCommentList == nil || *setting.PublicCommentList,
@@ -412,7 +412,7 @@ func (*AccountUsecase) profileVisibility(setting *repo.PrivacySetting) *bbsuserv
 	}
 }
 
-func (*AccountUsecase) profileRelation(status *repo.RelationStatus) *bbsuserv1.ProfileRelation {
+func (*AccountUsecase) profileRelation(status *contractrpc.RelationStatus) *bbsuserv1.ProfileRelation {
 	if status == nil {
 		return &bbsuserv1.ProfileRelation{}
 	}
@@ -457,7 +457,7 @@ type UpdateProfileAccountReq struct {
 }
 
 func (u *AccountUsecase) UpdateProfileAccount(ctx context.Context, req *UpdateProfileAccountReq) (*bbsuserv1.AccountProfile, error) {
-	reply, err := u.accountClient.UpdateProfileAccount(ctx, &repo.UpdateProfileAccountReq{
+	reply, err := u.accountClient.UpdateProfileAccount(ctx, &contractrpc.UpdateProfileAccountReq{
 		UserID:       req.UserID,
 		Nickname:     req.Nickname,
 		URL:          req.URL,
@@ -527,7 +527,7 @@ func (u *AccountUsecase) PrepareProfileImageUploadAccount(ctx context.Context, r
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PROFILE_IMAGE_TOO_LARGE)
 	}
 	hash := strings.ToLower(strings.TrimSpace(req.Hash))
-	result, err := u.assetClient.PrepareDirectUpload(ctx, &repo.PrepareDirectAssetUploadReq{
+	result, err := u.assetClient.PrepareDirectUpload(ctx, &contractrpc.PrepareDirectAssetUploadReq{
 		Hash:       hash,
 		MimeType:   strings.ToLower(strings.TrimSpace(req.MimeType)),
 		Size:       req.Size,
@@ -574,7 +574,7 @@ func (u *AccountUsecase) CompleteProfileImageUploadAccount(ctx context.Context, 
 	if asset.Size > u.maxProfileImageSize {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PROFILE_IMAGE_TOO_LARGE)
 	}
-	update := &repo.UpdateProfileAccountReq{UserID: req.UserID}
+	update := &contractrpc.UpdateProfileAccountReq{UserID: req.UserID}
 	if req.Purpose == bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_AVATAR {
 		update.AvatarAssetID = &asset.ID
 	} else {
@@ -630,7 +630,7 @@ type UpdatePasswordAccountReq struct {
 }
 
 func (u *AccountUsecase) UpdatePasswordAccount(ctx context.Context, req *UpdatePasswordAccountReq) error {
-	return u.accountClient.UpdatePasswordAccount(ctx, &repo.UpdatePasswordAccountReq{
+	return u.accountClient.UpdatePasswordAccount(ctx, &contractrpc.UpdatePasswordAccountReq{
 		UserID:      req.UserID,
 		OldPassword: req.OldPassword,
 		NewPassword: req.NewPassword,
@@ -644,7 +644,7 @@ type UpdateEmailAccountReq struct {
 }
 
 func (u *AccountUsecase) UpdateEmailAccount(ctx context.Context, req *UpdateEmailAccountReq) error {
-	return u.accountClient.UpdateEmailAccount(ctx, &repo.UpdateEmailAccountReq{
+	return u.accountClient.UpdateEmailAccount(ctx, &contractrpc.UpdateEmailAccountReq{
 		UserID: req.UserID,
 		Email:  req.Email,
 		Code:   req.Code,
@@ -658,7 +658,7 @@ type UpdatePhoneAccountReq struct {
 }
 
 func (u *AccountUsecase) UpdatePhoneAccount(ctx context.Context, req *UpdatePhoneAccountReq) error {
-	return u.accountClient.UpdatePhoneAccount(ctx, &repo.UpdatePhoneAccountReq{
+	return u.accountClient.UpdatePhoneAccount(ctx, &contractrpc.UpdatePhoneAccountReq{
 		UserID: req.UserID,
 		Phone:  req.Phone,
 		Code:   req.Code,
@@ -703,7 +703,7 @@ type TransferAccountPointsReq struct {
 	IdempotencyKey string
 }
 
-func (u *AccountUsecase) TransferPoints(ctx context.Context, req *TransferAccountPointsReq) (*repo.TransferEconomyPointsResp, error) {
+func (u *AccountUsecase) TransferPoints(ctx context.Context, req *TransferAccountPointsReq) (*contractrpc.TransferEconomyPointsResp, error) {
 	target, _, err := u.accountClient.GetProfile(ctx, req.TargetName)
 	if err != nil {
 		return nil, err
@@ -717,7 +717,7 @@ func (u *AccountUsecase) TransferPoints(ctx context.Context, req *TransferAccoun
 	default:
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
 	}
-	return u.economyClient.TransferPoints(ctx, &repo.TransferEconomyPointsReq{
+	return u.economyClient.TransferPoints(ctx, &contractrpc.TransferEconomyPointsReq{
 		FromUserID:     req.UserID,
 		ToUserID:       target.ID,
 		Amount:         req.Amount,
@@ -751,12 +751,12 @@ type ListAccountEconomyRecordsReq struct {
 }
 
 type ListAccountEconomyRecordsResp struct {
-	Rows []*repo.EconomyRecord
+	Rows []*contractrpc.EconomyRecord
 	Page *commonmodel.PageResp
 }
 
 func (u *AccountUsecase) ListEconomyRecords(ctx context.Context, req *ListAccountEconomyRecordsReq) (*ListAccountEconomyRecordsResp, error) {
-	resp, err := u.economyClient.ListRecords(ctx, &repo.ListEconomyRecordsReq{UserID: req.UserID, Page: req.Page, Direction: req.Direction, RecordType: req.RecordType, Language: req.Language})
+	resp, err := u.economyClient.ListRecords(ctx, &contractrpc.ListEconomyRecordsReq{UserID: req.UserID, Page: req.Page, Direction: req.Direction, RecordType: req.RecordType, Language: req.Language})
 	if err != nil {
 		return nil, err
 	}

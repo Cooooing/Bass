@@ -20,8 +20,11 @@ import (
 	"sync"
 	"time"
 
+	contractcache "scheduler/internal/biz/contract/cache"
+	contractevent "scheduler/internal/biz/contract/event"
+	contractrepository "scheduler/internal/biz/contract/repository"
+
 	"scheduler/internal/biz/model"
-	"scheduler/internal/biz/repo"
 	taskimpl "scheduler/internal/biz/usecase/task"
 	schedulerenum "scheduler/internal/enum"
 
@@ -31,11 +34,11 @@ import (
 type DelayedTaskUsecase struct {
 	logger               *slog.Logger
 	tx                   utilent.TxFunc
-	repo                 repo.DelayedTaskRepo
-	delayedTaskCacheRepo repo.DelayedTaskCacheRepo
-	versionRepo          repo.DelayedTaskVersionRepo
-	executionRepo        repo.DelayedTaskExecutionRecordRepo
-	scheduleRepo         repo.DelayedTaskScheduleRepo
+	repo                 contractrepository.DelayedTaskRepo
+	delayedTaskCacheRepo contractcache.DelayedTaskCacheRepo
+	versionRepo          contractrepository.DelayedTaskVersionRepo
+	executionRepo        contractrepository.DelayedTaskExecutionRecordRepo
+	scheduleRepo         contractevent.DelayedTaskScheduleRepo
 	tasks                map[string]taskimpl.Task
 	workerID             string
 	runningMu            sync.Mutex
@@ -46,11 +49,11 @@ type DelayedTaskUsecase struct {
 func NewDelayedTaskUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
-	delayedTaskRepo repo.DelayedTaskRepo,
-	delayedTaskCacheRepo repo.DelayedTaskCacheRepo,
-	versionRepo repo.DelayedTaskVersionRepo,
-	executionRepo repo.DelayedTaskExecutionRecordRepo,
-	scheduleRepo repo.DelayedTaskScheduleRepo,
+	delayedTaskRepo contractrepository.DelayedTaskRepo,
+	delayedTaskCacheRepo contractcache.DelayedTaskCacheRepo,
+	versionRepo contractrepository.DelayedTaskVersionRepo,
+	executionRepo contractrepository.DelayedTaskExecutionRecordRepo,
+	scheduleRepo contractevent.DelayedTaskScheduleRepo,
 	tasks map[string]taskimpl.Task,
 ) *DelayedTaskUsecase {
 	workerID := "scheduler"
@@ -173,7 +176,7 @@ func (u *DelayedTaskUsecase) Get(ctx context.Context, req *DelayedTaskGetReq) (*
 		if err != nil || row != nil {
 			return row, err
 		}
-		row, err = u.repo.Get(ctx, &repo.DelayedTaskGetReq{HandlerName: &req.HandlerName})
+		row, err = u.repo.Get(ctx, &contractrepository.DelayedTaskGetReq{HandlerName: &req.HandlerName})
 		if err == nil && row != nil {
 			_ = u.delayedTaskCacheRepo.SetDelayedTask(ctx, row)
 		}
@@ -182,7 +185,7 @@ func (u *DelayedTaskUsecase) Get(ctx context.Context, req *DelayedTaskGetReq) (*
 	if req.ID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	row, err := u.repo.Get(ctx, &repo.DelayedTaskGetReq{ID: &req.ID})
+	row, err := u.repo.Get(ctx, &contractrepository.DelayedTaskGetReq{ID: &req.ID})
 	if err == nil && row != nil {
 		_ = u.delayedTaskCacheRepo.SetDelayedTask(ctx, row)
 	}
@@ -206,7 +209,7 @@ func (u *DelayedTaskUsecase) Page(ctx context.Context, req *DelayedTaskPageReq) 
 	if req == nil {
 		req = &DelayedTaskPageReq{}
 	}
-	resp, err := u.repo.Page(ctx, &repo.DelayedTaskPageReq{
+	resp, err := u.repo.Page(ctx, &contractrepository.DelayedTaskPageReq{
 		Page:        req.Page,
 		IDs:         req.IDs,
 		HandlerName: req.HandlerName,
@@ -295,7 +298,7 @@ func (u *DelayedTaskUsecase) Schedule(ctx context.Context, req *DelayedTaskSched
 		MisfirePolicy:      task.MisfirePolicy,
 		Payload:            payload,
 	}
-	var created *repo.DelayedTaskExecutionRecordCreateResp
+	var created *contractrepository.DelayedTaskExecutionRecordCreateResp
 	var canceled []*model.DelayedTaskExecutionRecord
 	err = u.tx(ctx, func(txCtx context.Context) error {
 		var err error
@@ -322,7 +325,7 @@ func (u *DelayedTaskUsecase) Schedule(ctx context.Context, req *DelayedTaskSched
 		_ = u.scheduleRepo.Cancel(context.WithoutCancel(ctx), fmt.Sprintf("%s.%d", schedulePrefix, row.ID))
 	}
 	executeSubject := commonenum.SchedulerDelayedTaskExecuteSubject
-	scheduleReq := &repo.DelayedTaskScheduleReq{
+	scheduleReq := &contractevent.DelayedTaskScheduleReq{
 		Record:  created.Row,
 		Subject: fmt.Sprintf("%s.%d", schedulePrefix, created.Row.ID),
 		Target:  executeSubject,
@@ -365,7 +368,7 @@ func (u *DelayedTaskUsecase) CancelExecution(ctx context.Context, id int64, idem
 		}
 		return rows[0], nil
 	}
-	var query repo.DelayedTaskExecutionRecordGetReq
+	var query contractrepository.DelayedTaskExecutionRecordGetReq
 	if id > 0 {
 		query.ID = &id
 	} else {
@@ -387,28 +390,28 @@ func (u *DelayedTaskUsecase) CancelExecution(ctx context.Context, id int64, idem
 	}
 	return row, nil
 }
-func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, message *repo.DelayedTaskScheduleMessage) (*repo.MessageHandleResult, error) {
+func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, message *contractevent.DelayedTaskScheduleMessage) (*contractevent.MessageHandleResult, error) {
 	if message == nil {
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
-	record, err := u.executionRepo.Get(ctx, &repo.DelayedTaskExecutionRecordGetReq{ID: &message.ExecutionRecordID})
+	record, err := u.executionRepo.Get(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: &message.ExecutionRecordID})
 	if err != nil {
 		return nil, err
 	}
 	if record == nil {
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
 	if record.Status == schedulerenum.TaskExecutionStatusSuccess ||
 		record.Status == schedulerenum.TaskExecutionStatusFailed ||
 		record.Status == schedulerenum.TaskExecutionStatusTimeout ||
 		record.Status == schedulerenum.TaskExecutionStatusCanceled ||
 		record.Status == schedulerenum.TaskExecutionStatusSkipped {
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
 	// 延迟任务每条执行记录都是独立业务意图，只有跳过策略会因过期直接跳过。
 	if record.StaleAfter != nil && record.MisfirePolicy == schedulerenum.TaskMisfirePolicySkip && time.Since(record.ScheduledAt) > *record.StaleAfter+u.clockSkewGrace {
 		finishedAt := time.Now()
-		_, err = u.executionRepo.MarkFinished(ctx, &repo.DelayedTaskExecutionRecordMarkFinishedReq{
+		_, err = u.executionRepo.MarkFinished(ctx, &contractrepository.DelayedTaskExecutionRecordMarkFinishedReq{
 			ID:         record.ID,
 			WorkerID:   record.WorkerID,
 			Attempt:    record.Attempt,
@@ -420,12 +423,12 @@ func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, messa
 		if err != nil {
 			return nil, err
 		}
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
 	// 运行中记录未超时时延迟重投，超时后由新消费者接管或终结为超时。
 	if record.Status == schedulerenum.TaskExecutionStatusRunning {
 		if record.StartedAt != nil && record.StartedAt.Add(record.Timeout).After(time.Now()) {
-			return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: time.Until(record.StartedAt.Add(record.Timeout))}, nil
+			return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: time.Until(record.StartedAt.Add(record.Timeout))}, nil
 		}
 		if record.Attempt >= record.MaxAttempts {
 			finishedAt := time.Now()
@@ -433,7 +436,7 @@ func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, messa
 			if record.StartedAt != nil {
 				duration = finishedAt.Sub(*record.StartedAt)
 			}
-			_, err = u.executionRepo.MarkFinished(ctx, &repo.DelayedTaskExecutionRecordMarkFinishedReq{
+			_, err = u.executionRepo.MarkFinished(ctx, &contractrepository.DelayedTaskExecutionRecordMarkFinishedReq{
 				ID:         record.ID,
 				WorkerID:   record.WorkerID,
 				Attempt:    record.Attempt,
@@ -445,22 +448,22 @@ func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, messa
 			if err != nil {
 				return nil, err
 			}
-			return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionDiscard}, nil
+			return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionDiscard}, nil
 		}
 	}
-	claim, err := u.executionRepo.Claim(ctx, &repo.DelayedTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
+	claim, err := u.executionRepo.Claim(ctx, &contractrepository.DelayedTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
 	if err != nil {
 		return nil, err
 	}
 	if claim == nil || !claim.Claimed || claim.Row == nil {
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: 5 * time.Second}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: 5 * time.Second}, nil
 	}
 	updated, err := u.executeDelayedRecord(ctx, claim.Row)
 	if err != nil {
 		return nil, err
 	}
 	if updated == nil {
-		return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+		return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
 	// 执行失败但未达到最大次数时，返回重试结果交给 NATS 延迟重投。
 	if updated.Status == schedulerenum.TaskExecutionStatusRetryPending {
@@ -472,19 +475,19 @@ func (u *DelayedTaskUsecase) HandleDelayedTaskMessage(ctx context.Context, messa
 		if randomErr != nil {
 			return nil, randomErr
 		}
-		return &repo.MessageHandleResult{
+		return &contractevent.MessageHandleResult{
 			Action:     schedulerenum.MessageHandleActionRetry,
 			RetryAfter: delay + time.Duration(jitter.Int64()),
 		}, nil
 	}
-	return &repo.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+	return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 }
 
 func (u *DelayedTaskUsecase) executeDelayedRecord(ctx context.Context, record *model.DelayedTaskExecutionRecord) (*model.DelayedTaskExecutionRecord, error) {
 	taskConfig, err := u.Get(ctx, &DelayedTaskGetReq{ID: record.DelayedTaskID})
 	if err != nil || taskConfig == nil || !taskConfig.Enabled || taskConfig.Version != record.DelayedTaskVersion {
 		finishedAt := time.Now()
-		return u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &repo.DelayedTaskExecutionRecordMarkFinishedReq{
+		return u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &contractrepository.DelayedTaskExecutionRecordMarkFinishedReq{
 			ID:         record.ID,
 			WorkerID:   record.WorkerID,
 			Attempt:    record.Attempt,
@@ -497,7 +500,7 @@ func (u *DelayedTaskUsecase) executeDelayedRecord(ctx context.Context, record *m
 	task, ok := u.tasks[taskConfig.HandlerName.String()]
 	if !ok {
 		finishedAt := time.Now()
-		return u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &repo.DelayedTaskExecutionRecordMarkFinishedReq{
+		return u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &contractrepository.DelayedTaskExecutionRecordMarkFinishedReq{
 			ID:         record.ID,
 			WorkerID:   record.WorkerID,
 			Attempt:    record.Attempt,
@@ -547,7 +550,7 @@ func (u *DelayedTaskUsecase) executeDelayedRecord(ctx context.Context, record *m
 	if len(lastError) > 2048 {
 		lastError = lastError[:2048]
 	}
-	response, markErr := u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &repo.DelayedTaskExecutionRecordMarkFinishedReq{
+	response, markErr := u.executionRepo.MarkFinished(context.WithoutCancel(ctx), &contractrepository.DelayedTaskExecutionRecordMarkFinishedReq{
 		ID:         record.ID,
 		WorkerID:   record.WorkerID,
 		Attempt:    record.Attempt,
@@ -582,7 +585,7 @@ func (u *DelayedTaskUsecase) PageExecutionRecords(ctx context.Context, req *Dela
 	if req == nil {
 		req = &DelayedTaskExecutionRecordPageReq{}
 	}
-	resp, err := u.executionRepo.Page(ctx, &repo.DelayedTaskExecutionRecordPageReq{
+	resp, err := u.executionRepo.Page(ctx, &contractrepository.DelayedTaskExecutionRecordPageReq{
 		Page:           req.Page,
 		DelayedTaskID:  req.DelayedTaskID,
 		IdempotencyKey: req.IdempotencyKey,
@@ -600,7 +603,7 @@ func (u *DelayedTaskUsecase) EnsureSchedule(ctx context.Context) error {
 		return err
 	}
 	for _, status := range []schedulerenum.TaskExecutionStatus{schedulerenum.TaskExecutionStatusPending, schedulerenum.TaskExecutionStatusRetryPending} {
-		rows, err := u.executionRepo.List(ctx, &repo.DelayedTaskExecutionRecordGetReq{Status: new(status)})
+		rows, err := u.executionRepo.List(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{Status: new(status)})
 		if err != nil {
 			return err
 		}
@@ -611,7 +614,7 @@ func (u *DelayedTaskUsecase) EnsureSchedule(ctx context.Context) error {
 			}
 			schedulePrefix := commonenum.SchedulerDelayedTaskScheduleSubjectPrefix
 			executeSubject := commonenum.SchedulerDelayedTaskExecuteSubject
-			req := &repo.DelayedTaskScheduleReq{Record: row, Subject: fmt.Sprintf("%s.%d", schedulePrefix, row.ID), Target: executeSubject}
+			req := &contractevent.DelayedTaskScheduleReq{Record: row, Subject: fmt.Sprintf("%s.%d", schedulePrefix, row.ID), Target: executeSubject}
 			if row.ScheduledAt.After(time.Now()) && row.TriggerType == schedulerenum.TaskTriggerTypeSchedule {
 				_ = u.scheduleRepo.Schedule(context.WithoutCancel(ctx), req)
 			} else {

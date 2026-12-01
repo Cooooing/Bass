@@ -10,8 +10,9 @@ import (
 	"strconv"
 	"time"
 
+	contractevent "game_idle/internal/biz/contract/event"
+
 	"game_idle/internal/biz/model"
-	"game_idle/internal/biz/repo"
 	"game_idle/internal/enum"
 
 	"github.com/google/uuid"
@@ -22,11 +23,11 @@ import (
 // GameIdleEventUsecase 提供类型化事件发布入口。
 type GameIdleEventUsecase struct {
 	logger            *slog.Logger
-	gameIdleEventRepo repo.GameIdleEventRepo
+	gameIdleEventRepo contractevent.GameIdleEventRepo
 	characterIDField  string
 }
 
-func NewGameIdleEventUsecase(logger *slog.Logger, gameIdleEventRepo repo.GameIdleEventRepo) *GameIdleEventUsecase {
+func NewGameIdleEventUsecase(logger *slog.Logger, gameIdleEventRepo contractevent.GameIdleEventRepo) *GameIdleEventUsecase {
 	return &GameIdleEventUsecase{
 		logger:            logger,
 		gameIdleEventRepo: gameIdleEventRepo,

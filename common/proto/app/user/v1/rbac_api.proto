@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package common.api.app.user.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/user/v1;v1";
+
+// RbacAPIService 提供管理 BFF API 目录同步与查询能力。
+service RbacAPIService {
+  // 同步管理 BFF 完整 HTTP operation 目录。
+  rpc SyncAPIs(SyncAPIs.Req) returns (SyncAPIs.Resp) {}
+  // 查询 API 目录。
+  rpc PageAPIs(PageAPIs.Req) returns (PageAPIs.Resp) {}
+}
+
+// RbacApi 表示管理 BFF 注册的 HTTP operation。
+message RbacApi {
+  // API 目录 ID。
+  int64 id = 1;
+  // 稳定 operation 编码。
+  string operation_code = 2;
+  // API 名称。
+  string name = 5;
+  // 是否需要角色权限授权；不需要时只校验 API 是否启用。
+  bool authorization_required = 6;
+  // 是否由当前 BFF 版本启用。
+  bool active = 7;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// SyncAPIs 表示完整 API 目录同步请求和结果。
+message SyncAPIs {
+  // 同步请求。
+  message Req {
+    // 管理 BFF 代码声明的全部 HTTP operation。
+    repeated RbacApi rows = 1;
+  }
+  // 同步结果。
+  message Resp {}
+}
+
+// PageAPIs 表示 API 目录分页查询。
+message PageAPIs {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 按 API 名称或 operation 编码匹配的关键词，可为空。
+    string keyword = 2;
+    // 是否需要角色权限；未设置时不过滤。
+    optional bool authorization_required = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool active = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // API 目录记录。
+    repeated RbacApi rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

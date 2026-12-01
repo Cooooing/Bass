@@ -21,14 +21,14 @@ import (
 var _ repo.AuthCacheRepo = (*AuthCacheRepo)(nil)
 
 type AuthCacheRepo struct {
-	redisClient            *client.RedisClient
-	authOtpGuestKey        string
-	authOtpUserKey         string
-	authRefreshSessionKey  string
-	authRefreshSessionHead string
-	authUserSessionsKey    string
-	authUserSessionsScan   string
-	authRbacPermissionsKey string
+	redisClient               *client.RedisClient
+	authOtpGuestKey           string
+	authOtpUserKey            string
+	authRefreshSessionKey     string
+	authRefreshSessionHead    string
+	authUserSessionsKey       string
+	authUserSessionsScan      string
+	authAdminAuthorizationKey string
 }
 
 func NewAuthCacheRepo(
@@ -39,11 +39,11 @@ func NewAuthCacheRepo(
 		authOtpGuestKey: "user:auth:otp:{purpose:%s}:type:{type:%s}:guest:{account:%s}",
 		authOtpUserKey:  "user:auth:otp:{purpose:%s}:type:{type:%s}:user:{user_id:%d}:account:{account:%s}",
 
-		authRefreshSessionKey:  "user:auth:refresh:{realm:%s}:{session_id:%s}",
-		authRefreshSessionHead: "user:auth:refresh:{realm:%s}:",
-		authUserSessionsKey:    "user:auth:sessions:{realm:%s}:{user_id:%d}",
-		authUserSessionsScan:   "user:auth:sessions:{realm:*}:{user_id:%d}",
-		authRbacPermissionsKey: "user:auth:rbac_permissions:{realm:%s}:{user_id:%d}",
+		authRefreshSessionKey:     "user:auth:refresh:{realm:%s}:{session_id:%s}",
+		authRefreshSessionHead:    "user:auth:refresh:{realm:%s}:",
+		authUserSessionsKey:       "user:auth:sessions:{realm:%s}:{user_id:%d}",
+		authUserSessionsScan:      "user:auth:sessions:{realm:*}:{user_id:%d}",
+		authAdminAuthorizationKey: "user:auth:admin_authorization:{realm:%s}:{user_id:%d}",
 	}
 }
 
@@ -70,16 +70,16 @@ func (r *AuthCacheRepo) authUserSessionsRedisScan(userID int64) string {
 	return fmt.Sprintf(r.authUserSessionsScan, userID)
 }
 
-func (r *AuthCacheRepo) authRbacPermissionsRedisKey(realm string, userID int64) string {
-	return fmt.Sprintf(r.authRbacPermissionsKey, realm, userID)
+func (r *AuthCacheRepo) authAdminAuthorizationRedisKey(realm commonenum.LoginRealm, userID int64) string {
+	return fmt.Sprintf(r.authAdminAuthorizationKey, realm.String(), userID)
 }
 
-func (r *AuthCacheRepo) authUserRbacPermissionsPattern(userID int64) string {
-	return fmt.Sprintf("user:auth:rbac_permissions:{realm:*}:{user_id:%d}", userID)
+func (r *AuthCacheRepo) authAdminAuthorizationPattern(realm commonenum.LoginRealm) string {
+	return fmt.Sprintf("user:auth:admin_authorization:{realm:%s}:{user_id:*}", realm.String())
 }
 
-func (r *AuthCacheRepo) authRealmRbacPermissionsPattern(realm string) string {
-	return fmt.Sprintf("user:auth:rbac_permissions:{realm:%s}:{user_id:*}", realm)
+func (r *AuthCacheRepo) authUserAdminAuthorizationPattern(userID int64) string {
+	return fmt.Sprintf("user:auth:admin_authorization:{realm:*}:{user_id:%d}", userID)
 }
 
 func (r *AuthCacheRepo) SaveCode(ctx context.Context, code *model.VerificationCode, ttl time.Duration) error {
@@ -410,39 +410,39 @@ func (r *AuthCacheRepo) DeleteUserSessions(ctx context.Context, userID int64) er
 		cursor = next
 	}
 }
-func (r *AuthCacheRepo) SaveRbacPermissions(ctx context.Context, realm string, userID int64, permissions []string, ttl time.Duration) error {
-	data, err := json.Marshal(permissions)
+func (r *AuthCacheRepo) SaveAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64, authorization *model.RbacAuthorization, ttl time.Duration) error {
+	data, err := json.Marshal(authorization)
 	if err != nil {
 		return err
 	}
-	return r.redisClient.Client.Set(ctx, r.authRbacPermissionsRedisKey(realm, userID), data, ttl).Err()
+	return r.redisClient.Client.Set(ctx, r.authAdminAuthorizationRedisKey(realm, userID), data, ttl).Err()
 }
 
-func (r *AuthCacheRepo) GetRbacPermissions(ctx context.Context, realm string, userID int64) ([]string, bool, error) {
-	data, err := r.redisClient.Client.Get(ctx, r.authRbacPermissionsRedisKey(realm, userID)).Bytes()
+func (r *AuthCacheRepo) GetAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) (*model.RbacAuthorization, bool, error) {
+	data, err := r.redisClient.Client.Get(ctx, r.authAdminAuthorizationRedisKey(realm, userID)).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return nil, false, nil
 	}
 	if err != nil {
 		return nil, false, err
 	}
-	var permissions []string
-	if err := json.Unmarshal(data, &permissions); err != nil {
+	row := &model.RbacAuthorization{}
+	if err := json.Unmarshal(data, row); err != nil {
 		return nil, false, err
 	}
-	return permissions, true, nil
+	return row, true, nil
 }
 
-func (r *AuthCacheRepo) DeleteRbacPermissions(ctx context.Context, realm string, userID int64) error {
-	return r.redisClient.Client.Del(ctx, r.authRbacPermissionsRedisKey(realm, userID)).Err()
+func (r *AuthCacheRepo) DeleteAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) error {
+	return r.redisClient.Client.Del(ctx, r.authAdminAuthorizationRedisKey(realm, userID)).Err()
 }
 
-func (r *AuthCacheRepo) DeleteUserRbacPermissions(ctx context.Context, userID int64) error {
-	return r.deleteByPattern(ctx, r.authUserRbacPermissionsPattern(userID))
+func (r *AuthCacheRepo) DeleteAllAdminAuthorizations(ctx context.Context, realm commonenum.LoginRealm) error {
+	return r.deleteByPattern(ctx, r.authAdminAuthorizationPattern(realm))
 }
 
-func (r *AuthCacheRepo) DeleteRealmRbacPermissions(ctx context.Context, realm string) error {
-	return r.deleteByPattern(ctx, r.authRealmRbacPermissionsPattern(realm))
+func (r *AuthCacheRepo) DeleteUserAdminAuthorizations(ctx context.Context, userID int64) error {
+	return r.deleteByPattern(ctx, r.authUserAdminAuthorizationPattern(userID))
 }
 
 func (r *AuthCacheRepo) deleteByPattern(ctx context.Context, pattern string) error {

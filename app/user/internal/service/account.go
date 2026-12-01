@@ -253,6 +253,38 @@ func (s *AccountService) SearchMentionAccounts(ctx context.Context, req *v1.Sear
 	return &v1.SearchMentionAccounts_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
 }
 
+func (s *AccountService) PageAccounts(ctx context.Context, req *v1.PageAccounts_Req) (*v1.PageAccounts_Resp, error) {
+	req = util.OrDefault(req, &v1.PageAccounts_Req{})
+	query := strings.TrimSpace(req.GetKeyword())
+	filter := &model.AccountPageQuery{Keyword: &query}
+	if req.Status != nil {
+		status, ok := enum.AccountStatusMap.ToEnum(req.GetStatus())
+		if !ok {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		filter.Status = &status
+	}
+	result, err := s.accountUsecase.Page(ctx, filter, commonmodel.PageReqFromProto(req.GetPage()))
+	if err != nil {
+		return nil, err
+	}
+	rows := make([]*v1.AccountBasic, 0, len(result.Rows))
+	for _, account := range result.Rows {
+		if account == nil {
+			continue
+		}
+		row := &v1.AccountBasic{Id: account.ID, Name: account.Name, Nickname: account.Nickname}
+		if account.Status != nil {
+			row.Status = enum.AccountStatusMap.MustToProto(*account.Status)
+		}
+		if account.CreatedAt != nil {
+			row.CreatedAt = timestamppb.New(*account.CreatedAt)
+		}
+		rows = append(rows, row)
+	}
+	return &v1.PageAccounts_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
+}
+
 func (s *AccountService) UpdateProfileAccount(ctx context.Context, req *v1.UpdateProfileAccount_Req) (*v1.UpdateProfileAccount_Resp, error) {
 	req = util.OrDefault(req, &v1.UpdateProfileAccount_Req{})
 	if req.Nickname != nil {

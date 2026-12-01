@@ -18,6 +18,8 @@ service AccountService {
   rpc MapAccounts(MapAccounts.Req) returns (MapAccounts.Resp) {}
   // 检索可在内容中提及的账号
   rpc SearchMentionAccounts(SearchMentionAccounts.Req) returns (SearchMentionAccounts.Resp) {}
+  // 分页查询账号
+  rpc PageAccounts(PageAccounts.Req) returns (PageAccounts.Resp) {}
   // 更新账号展示资料
   rpc UpdateProfileAccount(UpdateProfileAccount.Req) returns (UpdateProfileAccount.Resp) {}
   // 更新账号密码
@@ -156,6 +158,26 @@ message SearchMentionAccounts {
   // 搜索MentionAccounts 的响应数据。
   message Resp {
     // 可提及账号。
+    repeated AccountBasic rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// 分页查询账号的数据结构。
+message PageAccounts {
+  // 查询请求。
+  message Req {
+    // 按账号名或昵称匹配的关键词，可为空。
+    string keyword = 1;
+    // 账号状态；未设置时不过滤。
+    optional .common.api.app.user.enum.v1.AccountStatus status = 2;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 3;
+  }
+  // 查询响应。
+  message Resp {
+    // 账号基础资料。
     repeated AccountBasic rows = 1;
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 2;

@@ -10,6 +10,6 @@ import (
 	"github.com/google/wire"
 )
 
-func wireModule(*Config, *slog.Logger, *commonmodule.Infrastructure) (*Module, error) {
+func wireModule(*Config, *slog.Logger, *commonmodule.Clients, *commonmodule.Infrastructure) (*Module, error) {
 	panic(wire.Build(ProviderSet))
 }

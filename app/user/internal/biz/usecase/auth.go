@@ -27,24 +27,24 @@ import (
 )
 
 type AuthUsecase struct {
-	conf              *config.Bootstrap
-	logger            *slog.Logger
-	tx                utilent.TxFunc
-	accountRepo       repo.AccountRepo
-	prefsRepo         repo.PreferencesRepo
-	loginLogRepo      repo.LoginLogRepo
-	locationRepo      repo.LocationRepo
-	outboxRepo        repo.OutboxEventRepo
-	outboxUsecase     *OutboxUsecase
-	authCacheRepo     repo.AuthCacheRepo
-	emailOtpUsecase   *EmailOtpUsecase
-	smsOtpUsecase     *SmsOtpUsecase
-	totpRepo          repo.TotpRepo
-	banRecordRepo     repo.BanRecordRepo
-	ipClient          repo.IPClient
-	delayedTaskClient repo.DelayedTaskClient
-	tokenUsecase      *TokenUsecase
-	rbacUsecase       *RbacUsecase
+	conf                     *config.Bootstrap
+	logger                   *slog.Logger
+	tx                       utilent.TxFunc
+	accountRepo              repo.AccountRepo
+	prefsRepo                repo.PreferencesRepo
+	loginLogRepo             repo.LoginLogRepo
+	locationRepo             repo.LocationRepo
+	outboxRepo               repo.OutboxEventRepo
+	outboxUsecase            *OutboxUsecase
+	authCacheRepo            repo.AuthCacheRepo
+	emailOtpUsecase          *EmailOtpUsecase
+	smsOtpUsecase            *SmsOtpUsecase
+	totpRepo                 repo.TotpRepo
+	banRecordRepo            repo.BanRecordRepo
+	ipClient                 repo.IPClient
+	delayedTaskClient        repo.DelayedTaskClient
+	tokenUsecase             *TokenUsecase
+	rbacAuthorizationUsecase *RbacAuthorizationUsecase
 }
 
 func NewAuthUsecase(
@@ -65,27 +65,27 @@ func NewAuthUsecase(
 	ipClient repo.IPClient,
 	delayedTaskClient repo.DelayedTaskClient,
 	tokenUsecase *TokenUsecase,
-	rbacUsecase *RbacUsecase,
+	rbacAuthorizationUsecase *RbacAuthorizationUsecase,
 ) *AuthUsecase {
 	return &AuthUsecase{
-		conf:              conf,
-		logger:            logger,
-		tx:                tx,
-		accountRepo:       accountRepo,
-		prefsRepo:         prefsRepo,
-		loginLogRepo:      loginLogRepo,
-		locationRepo:      locationRepo,
-		outboxRepo:        outboxRepo,
-		outboxUsecase:     outboxUsecase,
-		authCacheRepo:     authCacheRepo,
-		emailOtpUsecase:   emailOtpUsecase,
-		smsOtpUsecase:     smsOtpUsecase,
-		totpRepo:          totpRepo,
-		banRecordRepo:     banRecordRepo,
-		ipClient:          ipClient,
-		delayedTaskClient: delayedTaskClient,
-		tokenUsecase:      tokenUsecase,
-		rbacUsecase:       rbacUsecase,
+		conf:                     conf,
+		logger:                   logger,
+		tx:                       tx,
+		accountRepo:              accountRepo,
+		prefsRepo:                prefsRepo,
+		loginLogRepo:             loginLogRepo,
+		locationRepo:             locationRepo,
+		outboxRepo:               outboxRepo,
+		outboxUsecase:            outboxUsecase,
+		authCacheRepo:            authCacheRepo,
+		emailOtpUsecase:          emailOtpUsecase,
+		smsOtpUsecase:            smsOtpUsecase,
+		totpRepo:                 totpRepo,
+		banRecordRepo:            banRecordRepo,
+		ipClient:                 ipClient,
+		delayedTaskClient:        delayedTaskClient,
+		tokenUsecase:             tokenUsecase,
+		rbacAuthorizationUsecase: rbacAuthorizationUsecase,
 	}
 }
 
@@ -363,7 +363,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 		return nil, err
 	}
 
-	allowed, err := s.rbacUsecase.CheckRealmAccess(ctx, account.ID, req.Realm)
+	allowed, err := s.rbacAuthorizationUsecase.CheckRealmAccess(ctx, account.ID, req.Realm)
 	if err != nil {
 		audit.FailureReason = new(enum.LoginFailureReasonInternal)
 		return nil, err
@@ -673,6 +673,15 @@ func (s *AuthUsecase) RefreshToken(ctx context.Context, refreshToken string, rea
 	if err != nil {
 		return nil, err
 	}
+	if realm == commonenum.LoginRealmBBSAdmin {
+		allowed, err := s.rbacAuthorizationUsecase.CheckLoginEligibility(ctx, account.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !allowed {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
+		}
+	}
 	newJTI, _, err := s.rotateRefreshSession(ctx, claims, session, realm, now)
 	if err != nil {
 		return nil, err
@@ -912,7 +921,7 @@ func (s *AuthUsecase) CancelAccount(ctx context.Context, req *CancelAccountReq) 
 		if err := s.authCacheRepo.DeleteUserSessions(ctx, req.UserID); err != nil {
 			return err
 		}
-		if err := s.authCacheRepo.DeleteUserRbacPermissions(ctx, req.UserID); err != nil {
+		if err := s.authCacheRepo.DeleteUserAdminAuthorizations(ctx, req.UserID); err != nil {
 			return err
 		}
 		outboxEvent, err = s.outboxRepo.Save(ctx, &repo.OutboxEventSave{
@@ -976,7 +985,7 @@ func (s *AuthUsecase) BanAccount(ctx context.Context, req *BanAccountReq) (*BanA
 		if err := s.authCacheRepo.DeleteUserSessions(ctx, req.UserID); err != nil {
 			return err
 		}
-		if err := s.authCacheRepo.DeleteUserRbacPermissions(ctx, req.UserID); err != nil {
+		if err := s.authCacheRepo.DeleteUserAdminAuthorizations(ctx, req.UserID); err != nil {
 			return err
 		}
 		payload := &commonevent.UserAccountBannedPayload{

@@ -1,15 +1,17 @@
 package server
 
 import (
-	commonclient "common/pkg/client"
-	"common/pkg/constant"
-	commonserver "common/pkg/server"
-	servermiddleware "common/pkg/server/middleware"
-	cerrors "common/proto/gen/common/errors/v1"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	stdhttp "net/http"
+
+	commonclient "common/pkg/client"
+	"common/pkg/client/rpc"
+	"common/pkg/constant"
+	commonserver "common/pkg/server"
+	servermiddleware "common/pkg/server/middleware"
+	cerrors "common/proto/gen/common/errors/v1"
 
 	"bff_bbs_admin/internal/config"
 
@@ -19,20 +21,21 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.Observer, services []commonserver.Service) *kratoshttp.Server {
+func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.Observer, services []commonserver.Service, userClient *rpc.UserClient) *kratoshttp.Server {
+	authorizationMiddlewares := NewHTTPAuthorizationMiddlewares(c, userClient)
 	middlewares := []kratoshttp.ServerOption{
 		kratoshttp.Filter(servermiddleware.HTTPTraceMiddleware(), servermiddleware.HTTPAccessLogMiddleware(logger)),
 		kratoshttp.Middleware(
 			servermiddleware.RequestLogContextMiddleware(),
 			obs.ServerMiddleware(),
 			recovery.Recovery(),
+			authorizationMiddlewares[0],
+			authorizationMiddlewares[1],
 			validate.ProtoValidate(),
 		),
 		kratoshttp.RequestDecoder(commonserver.ProtoJSONRequestDecoder),
 		kratoshttp.ResponseEncoder(commonserver.HttpRespEncoder),
-		kratoshttp.ErrorEncoder(commonserver.HttpErrorEncoder(func(_ *stdhttp.Request, _ cerrors.BusinessErrorCode, _ json.RawMessage) string {
-			return ""
-		})),
+		kratoshttp.ErrorEncoder(commonserver.HttpErrorEncoder(func(_ *stdhttp.Request, _ cerrors.BusinessErrorCode, _ json.RawMessage) string { return "" })),
 	}
 	if c.GetHttp().GetNetwork() != "" {
 		middlewares = append(middlewares, kratoshttp.Network(c.GetHttp().GetNetwork()))
@@ -48,8 +51,8 @@ func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.O
 		srv.Handle("/metrics", promhttp.Handler())
 		logger.Info("metrics endpoint registered", slog.String(constant.LogFieldPath, "/metrics"))
 	}
-	for _, s := range services {
-		s.RegisterHTTP(srv)
+	for _, service := range services {
+		service.RegisterHTTP(srv)
 	}
 	return srv
 }

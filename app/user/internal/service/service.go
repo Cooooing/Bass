@@ -10,7 +10,10 @@ var ServiceProviderSet = wire.NewSet(
 	ProvideServices,
 	NewCommonSystemService,
 	NewAuthService,
-	NewRbacService,
+	NewRbacRoleService,
+	NewRbacPermissionService,
+	NewRbacAPIService,
+	NewRbacAuthorizationService,
 	NewAccountService,
 	NewPreferencesService,
 	NewPrivacySettingService,
@@ -23,11 +26,14 @@ var ServiceProviderSet = wire.NewSet(
 	NewTCCLivenessRewardService,
 )
 
-func ProvideServices(commonSystemService *CommonSystemService, authService *AuthService, rbacService *RbacService, accountService *AccountService, preferencesService *PreferencesService, privacySettingService *PrivacySettingService, locationService *LocationService, relationService *RelationService, otpService *OtpService, outboxService *OutboxService, livenessService *LivenessService, tccCheckinService *TCCCheckinService, tccLivenessRewardService *TCCLivenessRewardService) []server.Service {
+func ProvideServices(commonSystemService *CommonSystemService, authService *AuthService, rbacRoleService *RbacRoleService, rbacPermissionService *RbacPermissionService, rbacAPIService *RbacAPIService, rbacAuthorizationService *RbacAuthorizationService, accountService *AccountService, preferencesService *PreferencesService, privacySettingService *PrivacySettingService, locationService *LocationService, relationService *RelationService, otpService *OtpService, outboxService *OutboxService, livenessService *LivenessService, tccCheckinService *TCCCheckinService, tccLivenessRewardService *TCCLivenessRewardService) []server.Service {
 	return []server.Service{
 		commonSystemService,
 		authService,
-		rbacService,
+		rbacRoleService,
+		rbacPermissionService,
+		rbacAPIService,
+		rbacAuthorizationService,
 		accountService,
 		preferencesService,
 		privacySettingService,

@@ -3,6 +3,7 @@ syntax = "proto3";
 package kratos.api.bff_bbs_admin.config.v1;
 
 import "common/v1/config.proto";
+import "google/protobuf/duration.proto";
 
 option go_package = "bff_bbs_admin/internal/config;config";
 
@@ -20,4 +21,36 @@ message Bootstrap {
   common.api.app.common.v1.Trace trace = 5;
   // 可观测性配置。
   common.api.app.common.v1.Observability observability = 6;
+  // 业务运行配置。
+  Business business = 10;
+}
+
+// Business 定义管理端业务运行配置。
+message Business {
+  // authorization 配置。
+  Authorization authorization = 1;
+
+  // Authorization 定义根账号初始化和授权缓存配置。
+  message Authorization {
+    // 调用 User 时传递的权限缓存时长；零表示禁用缓存。
+    google.protobuf.Duration permission_cache_ttl = 1;
+    // 根账号安全配置。
+    RootAccount root_account = 2;
+    // 根角色配置。
+    RootRole root_role = 3;
+
+    // RootAccount 定义根账号配置。
+    message RootAccount {
+      // 根账号名，默认 admin。
+      string username = 1;
+      // 首次创建根账号时使用的口令，只能由 Secret 注入。
+      string password = 2;
+    }
+
+    // RootRole 定义唯一根角色。
+    message RootRole {
+      // 根角色名称，默认 admin。
+      string name = 1;
+    }
+  }
 }

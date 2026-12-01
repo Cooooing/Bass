@@ -24,3 +24,11 @@ trace:
   sampler: ${OTEL_SAMPLER:0.1}
 observability:
   enable_metrics: ${ENABLE_METRICS:true}
+business:
+  authorization:
+    permission_cache_ttl: 30s
+    root_account:
+      username: admin
+      password: "Admin@123"
+    root_role:
+      name: admin

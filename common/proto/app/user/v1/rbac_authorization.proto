@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package common.api.app.user.v1;
+
+import "google/protobuf/duration.proto";
+import "user/v1/rbac_permission.proto";
+import "user/v1/rbac_role.proto";
+
+option go_package = "common/proto/gen/user/v1;v1";
+
+// RbacAuthorizationService 提供管理端登录资格、授权与当前操作人视图能力。
+service RbacAuthorizationService {
+  // 检查账号是否具备管理端登录资格。
+  rpc CheckLoginEligibility(CheckLoginEligibility.Req) returns (CheckLoginEligibility.Resp) {}
+  // 检查账号是否可以调用管理 BFF operation。
+  rpc CheckAPIAccess(CheckAPIAccess.Req) returns (CheckAPIAccess.Resp) {}
+  // 获取当前账号可见的角色与 UI 权限树。
+  rpc GetPrincipal(GetPrincipal.Req) returns (GetPrincipal.Resp) {}
+}
+
+// CheckLoginEligibility 表示后台登录资格检查。
+message CheckLoginEligibility {
+  // 检查请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+  }
+  // 检查结果。
+  message Resp {
+    // 是否存在至少一个启用角色。
+    bool allowed = 1;
+  }
+}
+
+// CheckAPIAccess 表示管理 API 授权检查。
+message CheckAPIAccess {
+  // 授权检查请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+    // 管理 BFF operation 编码。
+    string operation_code = 2;
+    // 调用方期望的权限缓存时长；零表示禁用缓存。
+    google.protobuf.Duration cache_ttl = 3;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 4;
+  }
+  // 授权检查结果。
+  message Resp {
+    // 是否允许调用。
+    bool allowed = 1;
+  }
+}
+
+// GetPrincipal 表示管理端当前操作人视图。
+message GetPrincipal {
+  // 查询请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+    // 调用方期望的权限缓存时长；零表示禁用缓存。
+    google.protobuf.Duration cache_ttl = 2;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // 已启用角色。
+    repeated RbacRole roles = 2;
+    // 含必要父节点的可见 UI 权限树扁平节点。
+    repeated RbacPermission permissions = 3;
+  }
+}

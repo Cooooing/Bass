@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package common.api.app.user.enum.v1;
+
+option go_package = "common/proto/gen/user/enum/v1;enum";
+
+// RbacPermissionType 表示管理端 UI 权限节点类型。
+enum RbacPermissionType {
+  // 未指定，不能持久化或用于授权。
+  RBAC_PERMISSION_TYPE_UNSPECIFIED = 0;
+  // 根导航和面包屑根节点。
+  RBAC_PERMISSION_TYPE_ROOT_MENU = 1;
+  // 可嵌套的菜单节点。
+  RBAC_PERMISSION_TYPE_MENU = 2;
+  // 菜单下的页面操作按钮。
+  RBAC_PERMISSION_TYPE_BUTTON = 3;
+}

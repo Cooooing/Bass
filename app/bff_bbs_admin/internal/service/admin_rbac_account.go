@@ -1,0 +1,69 @@
+package service
+
+import (
+	"context"
+	"strings"
+
+	"common/pkg/apperror"
+	commonmodel "common/pkg/model"
+	adminv1 "common/proto/gen/bff_bbs_admin/v1"
+	cerrors "common/proto/gen/common/errors/v1"
+	commonv1 "common/proto/gen/common/v1"
+	userenumv1 "common/proto/gen/user/enum/v1"
+
+	"bff_bbs_admin/internal/biz/model"
+	"bff_bbs_admin/internal/biz/usecase"
+
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+func (s *AdminRbacService) PageAccounts(ctx context.Context, req *adminv1.PageAccounts_Req) (*adminv1.PageAccounts_Resp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	var status *string
+	if req.Status != nil {
+		var value string
+		switch req.GetStatus() {
+		case userenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL:
+			value = "normal"
+		case userenumv1.AccountStatus_ACCOUNT_STATUS_BANNED:
+			value = "banned"
+		case userenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED:
+			value = "cancelled"
+		default:
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		status = &value
+	}
+	result, err := s.accountUsecase.PageAccounts(ctx, commonmodel.PageReqFromProto(req.GetPage()), &usecase.PageRbacAccountsReq{Keyword: strings.TrimSpace(req.GetKeyword()), Status: status})
+	if err != nil {
+		return nil, err
+	}
+	resp := &adminv1.PageAccounts_Resp{Rows: make([]*adminv1.RbacAccount, 0, len(result.Rows)), Page: &commonv1.PageResp{Total: result.Total, Page: result.Page, Size: result.Size}}
+	for _, row := range result.Rows {
+		resp.Rows = append(resp.Rows, s.accountToProto(row))
+	}
+	return resp, nil
+}
+
+func (s *AdminRbacService) accountToProto(row *model.RbacAccount) *adminv1.RbacAccount {
+	if row == nil {
+		return nil
+	}
+	resp := &adminv1.RbacAccount{Id: row.ID, Name: row.Name, Nickname: row.Nickname}
+	switch row.Status {
+	case "normal":
+		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL
+	case "banned":
+		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_BANNED
+	case "cancelled":
+		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED
+	default:
+		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_UNSPECIFIED
+	}
+	if row.CreatedAt != nil {
+		resp.CreatedAt = timestamppb.New(*row.CreatedAt)
+	}
+	return resp
+}

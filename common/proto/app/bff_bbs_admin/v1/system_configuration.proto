@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/v1;v1";
+
+// SystemConfigurationService 提供管理端所需的业务配置。
+service SystemConfigurationService {
+  // 获取当前生效的管理端业务配置。
+  rpc GetBusinessConfiguration(GetBusinessConfiguration.Req) returns (GetBusinessConfiguration.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/system/configuration"
+      body: "*"
+    };
+  }
+}
+
+// GetBusinessConfiguration 返回按领域组织的管理端业务配置。
+message GetBusinessConfiguration {
+  // 查询请求。
+  message Req {}
+  // 查询响应。
+  message Resp {
+    // 授权业务配置。
+    AuthorizationBusinessConfiguration authorization = 1;
+  }
+}
+
+// AuthorizationBusinessConfiguration 是管理端授权领域的展示配置。
+message AuthorizationBusinessConfiguration {
+  // 配置根账号名称。
+  string root_account_name = 1;
+  // 配置根角色名称。
+  string root_role_name = 2;
+}

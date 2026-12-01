@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package common.api.app.user.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+import "user/enum/v1/rbac_permission_type.proto";
+
+option go_package = "common/proto/gen/user/v1;v1";
+
+// RbacPermissionService 提供管理端菜单、子菜单与按钮权限能力。
+service RbacPermissionService {
+  // 新增或更新自定义 UI 权限及其 API 关联。
+  rpc UpsertPermission(UpsertPermission.Req) returns (UpsertPermission.Resp) {}
+  // 删除自定义 UI 权限。
+  rpc DeletePermission(DeletePermission.Req) returns (DeletePermission.Resp) {}
+  // 查询完整 UI 权限树配置。
+  rpc PagePermissions(PagePermissions.Req) returns (PagePermissions.Resp) {}
+}
+
+// RbacPermission 表示管理端根菜单、菜单或按钮。
+message RbacPermission {
+  // 权限 ID。
+  int64 id = 1;
+  // 稳定权限编码。
+  string code = 2;
+  // 展示名称。
+  string name = 3;
+  // UI 节点类型。
+  .common.api.app.user.enum.v1.RbacPermissionType type = 4;
+  // 父节点 ID；根菜单不设置。
+  optional int64 parent_id = 5;
+  // 前端路由；纯分组或按钮可不设置。
+  optional string route = 6;
+  // 前端图标标识。
+  optional string icon = 7;
+  // 同级排序值。
+  int32 sort = 8;
+  // 是否启用。
+  bool enabled = 9;
+  // 已关联 API 目录 ID。
+  repeated int64 api_ids = 10;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// UpsertPermission 表示自定义 UI 权限保存。
+message UpsertPermission {
+  // 保存请求。
+  message Req {
+    // 权限 ID；零表示新增。
+    int64 id = 1;
+    // 新增权限的稳定编码；更新时必须与既有值一致。
+    string code = 2;
+    // 展示名称。
+    string name = 3;
+    // UI 节点类型。
+    .common.api.app.user.enum.v1.RbacPermissionType type = 4;
+    // 父节点 ID；根菜单不设置。
+    optional int64 parent_id = 5;
+    // 前端路由。
+    optional string route = 6;
+    // 前端图标标识。
+    optional string icon = 7;
+    // 同级排序值。
+    int32 sort = 8;
+    // 是否启用。
+    bool enabled = 9;
+    // 关联的完整 API ID 集合。
+    repeated int64 api_ids = 10;
+    // 操作人账号 ID。
+    int64 operator_id = 11;
+  }
+  // 保存结果。
+  message Resp {
+    // 已保存权限。
+    RbacPermission row = 1;
+  }
+}
+
+// DeletePermission 表示删除自定义 UI 权限。
+message DeletePermission {
+  // 删除请求。
+  message Req {
+    // 权限 ID。
+    int64 id = 1;
+    // 操作人账号 ID。
+    int64 operator_id = 2;
+  }
+  // 删除结果。
+  message Resp {}
+}
+
+// PagePermissions 表示 UI 权限分页查询。
+message PagePermissions {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 按权限名称、编码或路由匹配的关键词，可为空。
+    string keyword = 2;
+    // 权限类型；未设置时不过滤。
+    optional .common.api.app.user.enum.v1.RbacPermissionType type = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // UI 权限节点。
+    repeated RbacPermission rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

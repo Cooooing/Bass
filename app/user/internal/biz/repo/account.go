@@ -13,6 +13,7 @@ type AccountRepo interface {
 
 	Update(ctx context.Context, account *model.Account) (*model.Account, error)
 	UpdateProfile(ctx context.Context, profile *model.AccountProfileUpdate) (*model.Account, error)
+	UpdateName(ctx context.Context, userID int64, name string) error
 	UpdatePassword(ctx context.Context, userID int64, passwordHash string) error
 	UpdateEmail(ctx context.Context, userID int64, email string) error
 	UpdatePhone(ctx context.Context, userID int64, phone string) error
@@ -49,6 +50,7 @@ type AccountGetReq struct {
 	Phones          []string
 	Account         *string
 	MentionQuery    *string
+	Keyword         *string
 	Status          *enum.AccountStatus
 	ExcludedUserIDs []int64
 }

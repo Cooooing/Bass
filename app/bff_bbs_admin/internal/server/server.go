@@ -12,8 +12,9 @@ var ServerProviderSet = wire.NewSet(
 	ProvideServers,
 	NewGRPCServer,
 	NewHTTPServer,
+	NewAdminRbacInitializationServer,
 )
 
-func ProvideServers(grpcServer *grpc.Server, httpServer *http.Server) []transport.Server {
-	return []transport.Server{grpcServer, httpServer}
+func ProvideServers(grpcServer *grpc.Server, httpServer *http.Server, initializationServer *AdminRbacInitializationServer) []transport.Server {
+	return []transport.Server{initializationServer, grpcServer, httpServer}
 }

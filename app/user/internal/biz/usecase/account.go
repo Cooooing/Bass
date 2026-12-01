@@ -131,6 +131,16 @@ func (s *AccountUsecase) SearchMention(ctx context.Context, query string, page *
 	})
 }
 
+// Page 分页返回符合筛选条件的账号基础资料。
+func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery, page *commonmodel.PageReq) (*repo.AccountPageResp, error) {
+	request := repo.AccountGetReq{}
+	if query != nil {
+		request.Keyword = query.Keyword
+		request.Status = query.Status
+	}
+	return s.accountRepo.Page(ctx, &repo.AccountPageReq{Page: *commonmodel.NormalizePage(page), Query: request})
+}
+
 func (s *AccountUsecase) UpdateProfile(ctx context.Context, profile *model.AccountProfileUpdate) (*model.Account, error) {
 	return s.accountRepo.UpdateProfile(ctx, profile)
 }

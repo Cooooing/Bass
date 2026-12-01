@@ -13,6 +13,12 @@ type AccountListQuery struct {
 	ExcludedUserIDs []int64
 }
 
+// AccountPageQuery 定义账号分页检索条件。
+type AccountPageQuery struct {
+	Keyword *string
+	Status  *enum.AccountStatus
+}
+
 type Account struct {
 	ID                int64
 	Name              string

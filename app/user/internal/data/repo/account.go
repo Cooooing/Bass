@@ -51,6 +51,16 @@ func (r *AccountRepo) UpdateProfile(ctx context.Context, profile *model.AccountP
 	return r.updateProfile(ctx, profile)
 }
 
+func (r *AccountRepo) UpdateName(ctx context.Context, userID int64, name string) error {
+	_, err := r.getClient(ctx).Account.UpdateOneID(userID).
+		SetName(name).
+		Save(ctx)
+	if gen.IsNotFound(err) {
+		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
+	}
+	return err
+}
+
 func (r *AccountRepo) UpdatePassword(ctx context.Context, userID int64, passwordHash string) error {
 	_, err := r.getClient(ctx).Account.UpdateOneID(userID).
 		SetPassword(passwordHash).
@@ -530,6 +540,12 @@ func (r *AccountRepo) getQuery(query *gen.AccountQuery, req *repo.AccountGetReq)
 		query = query.Where(account.Or(
 			account.NameContains(*req.MentionQuery),
 			account.NicknameContains(*req.MentionQuery),
+		))
+	}
+	if req.Keyword != nil {
+		query = query.Where(account.Or(
+			account.NameContains(*req.Keyword),
+			account.NicknameContains(*req.Keyword),
 		))
 	}
 	if req.Status != nil {

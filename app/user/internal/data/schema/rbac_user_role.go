@@ -42,7 +42,7 @@ func (RbacUserRole) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_id", "role_id").Unique().StorageKey("user_rbac_user_roles_user_role_unique"),
 		index.Fields("role_id").StorageKey("user_rbac_user_roles_role_idx"),
-		index.Fields("user_id", "expires_at").StorageKey("user_rbac_user_roles_user_expires_idx"),
+		index.Fields("user_id").StorageKey("user_rbac_user_roles_user_idx"),
 	}
 }
 

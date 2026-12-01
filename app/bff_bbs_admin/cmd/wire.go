@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bff_bbs_admin/internal/biz"
 	"bff_bbs_admin/internal/config"
 	"bff_bbs_admin/internal/data"
 	"bff_bbs_admin/internal/server"
@@ -16,5 +17,5 @@ import (
 )
 
 func wireApp(*config.Bootstrap, *commonv1.Server, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ServerProviderSet, service.ServiceProviderSet, data.DataProviderSet, newApp))
+	panic(wire.Build(server.ServerProviderSet, service.ServiceProviderSet, biz.BizProviderSet, data.DataProviderSet, newApp))
 }

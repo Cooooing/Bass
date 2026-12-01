@@ -1,0 +1,208 @@
+syntax = "proto3";
+
+package common.api.app.user.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/user/v1;v1";
+
+// RbacRoleService 提供管理端角色与账号角色授权能力。
+service RbacRoleService {
+  // 确保配置根账号、根角色及其授权关系存在。
+  rpc EnsureRoot(EnsureRoot.Req) returns (EnsureRoot.Resp) {}
+  // 查询单个角色。
+  rpc GetRole(GetRole.Req) returns (GetRole.Resp) {}
+  // 新增或更新自定义角色。
+  rpc UpsertRole(UpsertRole.Req) returns (UpsertRole.Resp) {}
+  // 删除自定义角色。
+  rpc DeleteRole(DeleteRole.Req) returns (DeleteRole.Resp) {}
+  // 查询角色列表。
+  rpc PageRoles(PageRoles.Req) returns (PageRoles.Resp) {}
+  // 查询账号当前拥有的管理角色。
+  rpc PageUserRoles(PageUserRoles.Req) returns (PageUserRoles.Resp) {}
+  // 替换角色拥有的 UI 权限集合。
+  rpc SetRolePermissions(SetRolePermissions.Req) returns (SetRolePermissions.Resp) {}
+  // 给账号授予自定义角色。
+  rpc GrantRole(GrantRole.Req) returns (GrantRole.Resp) {}
+  // 撤销账号的自定义角色。
+  rpc RevokeRole(RevokeRole.Req) returns (RevokeRole.Resp) {}
+}
+
+// RbacRole 表示管理端角色。
+message RbacRole {
+  // 角色 ID。
+  int64 id = 1;
+  // 角色名称。
+  string name = 2;
+  // 角色说明。
+  string description = 4;
+  // 是否启用。
+  bool enabled = 6;
+  // 已绑定的 UI 权限 ID。
+  repeated int64 permission_ids = 7;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// EnsureRoot 表示根账号与根角色初始化请求和结果。
+message EnsureRoot {
+  // 根账号初始化请求。
+  message Req {
+    // 部署配置指定的根账号名。
+    string username = 1;
+    // 仅首次创建根账号时使用的根账号口令。
+    string password = 2;
+    // 配置根角色名称。
+    string role_name = 4;
+  }
+  // 根账号初始化结果。
+  message Resp {
+    // 根账号 ID。
+    int64 user_id = 1;
+    // 配置根角色 ID。
+    int64 role_id = 2;
+  }
+}
+
+// GetRole 表示角色详情查询。
+message GetRole {
+  // 查询请求。
+  message Req {
+    // 角色 ID。
+    int64 id = 1;
+  }
+  // 查询响应。
+  message Resp {
+    // 角色详情。
+    RbacRole row = 1;
+  }
+}
+
+// UpsertRole 表示自定义角色保存。
+message UpsertRole {
+  // 保存请求。
+  message Req {
+    // 角色 ID；零表示新增。
+    int64 id = 1;
+    // 角色名称。
+    string name = 2;
+    // 角色说明。
+    string description = 4;
+    // 是否启用。
+    bool enabled = 5;
+    // 操作人账号 ID。
+    int64 operator_id = 6;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 7;
+  }
+  // 保存结果。
+  message Resp {
+    // 已保存角色。
+    RbacRole row = 1;
+  }
+}
+
+// DeleteRole 表示删除自定义角色。
+message DeleteRole {
+  // 删除请求。
+  message Req {
+    // 角色 ID。
+    int64 id = 1;
+    // 操作人账号 ID。
+    int64 operator_id = 2;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 3;
+  }
+  // 删除结果。
+  message Resp {}
+}
+
+// PageRoles 表示角色分页查询。
+message PageRoles {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 按角色名称或说明匹配的关键词，可为空。
+    string keyword = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 角色列表。
+    repeated RbacRole rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageUserRoles 表示账号角色分页查询。
+message PageUserRoles {
+  // 查询请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 当前有效角色。
+    repeated RbacRole rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// SetRolePermissions 表示替换角色权限集合。
+message SetRolePermissions {
+  // 替换请求。
+  message Req {
+    // 角色 ID。
+    int64 role_id = 1;
+    // 完整权限 ID 集合。
+    repeated int64 permission_ids = 2;
+    // 操作人账号 ID。
+    int64 operator_id = 3;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 4;
+  }
+  // 替换结果。
+  message Resp {}
+}
+
+// GrantRole 表示向账号授予角色。
+message GrantRole {
+  // 授权请求。
+  message Req {
+    // 被授权账号 ID。
+    int64 user_id = 1;
+    // 角色 ID。
+    int64 role_id = 2;
+    // 操作人账号 ID。
+    int64 operator_id = 3;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 4;
+  }
+  // 授权结果。
+  message Resp {}
+}
+
+// RevokeRole 表示撤销账号角色。
+message RevokeRole {
+  // 撤销请求。
+  message Req {
+    // 被撤销账号 ID。
+    int64 user_id = 1;
+    // 角色 ID。
+    int64 role_id = 2;
+    // 操作人账号 ID。
+    int64 operator_id = 3;
+    // 当前管理 BFF 配置的根角色名称。
+    string root_role_name = 4;
+  }
+  // 撤销结果。
+  message Resp {}
+}

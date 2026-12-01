@@ -79,13 +79,27 @@ sdk-clean:
 	done
 
 .PHONY: lint go-lint lint-plugin proto-lint
-# 完整质量门禁必须先收敛 Proto 契约与格式，再执行 Go 代码检查。
+# Proto 和 Go 检查全部运行后，再汇总失败状态，避免首个错误遮住其他问题。
 lint:
-	@$(MAKE) proto-lint IGNORE_ERROR=$(IGNORE_ERROR)
-	@$(MAKE) go-lint IGNORE_ERROR=$(IGNORE_ERROR)
+	@status=0; failures=""; \
+	if $(MAKE) proto-lint IGNORE_ERROR=$(IGNORE_ERROR); then :; else status=1; failures="$$failures proto-lint"; fi; \
+	if $(MAKE) go-lint IGNORE_ERROR=$(IGNORE_ERROR); then :; else status=1; failures="$$failures go-lint"; fi; \
+	if [ $$status -ne 0 ]; then echo "[lint] failed checks:$$failures"; exit 1; fi; \
+	echo "[lint] all checks passed"
 
-go-lint: lint-plugin
-	@$(foreach module,$(MODULES),echo "---- [$(module)] ----" && $(MAKE) -C $(APP_DIR)/$(module) lint IGNORE_ERROR=$(IGNORE_ERROR) && ) echo "[lint] all app modules passed"
+go-lint:
+	@status=0; failures=""; \
+	if $(MAKE) lint-plugin IGNORE_ERROR=$(IGNORE_ERROR); then :; else status=1; failures="$$failures lint-plugin"; fi; \
+	for module in $(MODULES); do \
+		echo "---- [$$module] ----"; \
+		if $(MAKE) -C $(APP_DIR)/$$module lint IGNORE_ERROR=$(IGNORE_ERROR); then \
+			echo "[lint] $$module passed"; \
+		else \
+			status=1; failures="$$failures $$module"; \
+		fi; \
+	done; \
+	if [ $$status -ne 0 ]; then echo "[go-lint] failed checks:$$failures"; exit 1; fi; \
+	echo "[go-lint] plugin and all app modules passed"
 
 # 定制插件也由自身产出的 linter 校验，避免质量门禁脱离被检查范围。
 lint-plugin:
@@ -93,11 +107,14 @@ lint-plugin:
 	@cd $(ROOT_DIR)/.golangci-plugin && $(LINT_BINARY) run --allow-parallel-runners --config $(ROOT_DIR)/.golangci.yml ./...
 
 proto-lint:
-	@cd $(ROOT_DIR)/.golangci-plugin && go run ./cmd/proto-contract-lint --root $(PROTO_DIR)
-	@cd $(ROOT_DIR) && $(BUF) lint
-	@$(BUF) format -w $(PROTO_DIR)
-	@$(BUF) format -w $(APP_DIR)
-	@$(BUF) format -w $(ROOT_DIR)/monolith
+	@status=0; failures=""; \
+	if (cd $(ROOT_DIR)/.golangci-plugin && go run ./cmd/proto-contract-lint --root $(PROTO_DIR)); then :; else status=1; failures="$$failures proto-contract-lint"; fi; \
+	if (cd $(ROOT_DIR) && $(BUF) lint); then :; else status=1; failures="$$failures buf-lint"; fi; \
+	if $(BUF) format -w $(PROTO_DIR); then :; else status=1; failures="$$failures proto-format"; fi; \
+	if $(BUF) format -w $(APP_DIR); then :; else status=1; failures="$$failures app-config-format"; fi; \
+	if $(BUF) format -w $(ROOT_DIR)/monolith; then :; else status=1; failures="$$failures monolith-format"; fi; \
+	if [ $$status -ne 0 ]; then echo "[proto-lint] failed checks:$$failures"; exit 1; fi; \
+	echo "[proto-lint] all checks passed"
 
 # --- Help ---
 .PHONY: help
@@ -105,9 +122,9 @@ help:
 	@echo "Available targets (all direct Make targets):"
 	@echo ""
 	@echo "Root:"
-	@echo "  proto-lint            - validate Bass Proto contracts then format them in place"
-	@echo "  go-lint               - auto-fix and check the custom Go linter and all app services"
-	@echo "  lint                  - run proto-lint, then go-lint"
+	@echo "  proto-lint            - run all Proto checks and format targets, then summarize failures"
+	@echo "  go-lint               - check the plugin and every app service, then summarize failures"
+	@echo "  lint                  - run all Proto and Go checks before summarizing failures"
 	@echo "  help                  - show this command list"
 	@echo "  init                  - install pinned development tools"
 	@echo "  api / api-clean       - generate / clean shared API code"

@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"fmt"
 
@@ -28,8 +29,42 @@ func (r *EmojiGroupRepo) client(ctx context.Context) *gen.Client {
 	return r.db
 }
 
-func (r *EmojiGroupRepo) List(ctx context.Context, userID int64, query string) ([]*model.EmojiGroup, error) {
-	rows, err := r.client(ctx).EmojiGroup.Query().Where(emojigroup.UserIDEQ(userID)).Order(gen.Desc(emojigroup.FieldSort), gen.Desc(emojigroup.FieldCreatedAt)).All(ctx)
+func (r *EmojiGroupRepo) Get(ctx context.Context, req *contractrepository.EmojiGroupReq) (*model.EmojiGroup, error) {
+	query := r.client(ctx).EmojiGroup.Query().Where(emojigroup.UserIDEQ(req.UserID))
+	if req.GroupID != nil {
+		query = query.Where(emojigroup.IDEQ(*req.GroupID))
+	}
+	if req.DefaultOnly {
+		query = query.Where(emojigroup.NameEQ("默认分组"))
+	}
+	if req.Name != nil {
+		query = query.Where(emojigroup.NameEQ(*req.Name))
+	}
+	row, err := query.First(ctx)
+	if gen.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return r.group(row), nil
+}
+
+func (r *EmojiGroupRepo) List(ctx context.Context, req *contractrepository.EmojiGroupReq) ([]*model.EmojiGroup, error) {
+	query := r.client(ctx).EmojiGroup.Query().Where(emojigroup.UserIDEQ(req.UserID))
+	if req.GroupID != nil {
+		query = query.Where(emojigroup.IDEQ(*req.GroupID))
+	}
+	if len(req.GroupIDs) > 0 {
+		query = query.Where(emojigroup.IDIn(req.GroupIDs...))
+	}
+	if req.Name != nil {
+		query = query.Where(emojigroup.NameEQ(*req.Name))
+	}
+	if req.DefaultOnly {
+		query = query.Where(emojigroup.NameEQ("默认分组"))
+	}
+	rows, err := query.Order(gen.Desc(emojigroup.FieldSort), gen.Desc(emojigroup.FieldCreatedAt)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -46,8 +81,8 @@ func (r *EmojiGroupRepo) List(ctx context.Context, userID int64, query string) (
 		return groups, nil
 	}
 	itemQuery := r.client(ctx).EmojiItem.Query().Where(emojiitem.GroupIDIn(ids...))
-	if query != "" {
-		itemQuery = itemQuery.Where(emojiitem.NameContainsFold(query))
+	if req.Keyword != "" {
+		itemQuery = itemQuery.Where(emojiitem.NameContainsFold(req.Keyword))
 	}
 	items, err := itemQuery.Order(gen.Desc(emojiitem.FieldSort), gen.Desc(emojiitem.FieldCreatedAt)).All(ctx)
 	if err != nil {
@@ -60,7 +95,7 @@ func (r *EmojiGroupRepo) List(ctx context.Context, userID int64, query string) (
 			}
 		}
 	}
-	if query == "" {
+	if req.Keyword == "" {
 		return groups, nil
 	}
 	matched := make([]*model.EmojiGroup, 0, len(groups))
@@ -72,26 +107,37 @@ func (r *EmojiGroupRepo) List(ctx context.Context, userID int64, query string) (
 	return matched, nil
 }
 
-func (r *EmojiGroupRepo) Get(ctx context.Context, userID, groupID int64) (*model.EmojiGroup, error) {
-	row, err := r.client(ctx).EmojiGroup.Query().Where(emojigroup.IDEQ(groupID), emojigroup.UserIDEQ(userID)).Only(ctx)
-	if gen.IsNotFound(err) {
-		return nil, nil
-	}
+func (r *EmojiGroupRepo) Map(ctx context.Context, req *contractrepository.EmojiGroupReq) (map[int64]*model.EmojiGroup, error) {
+	rows, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	return r.group(row), nil
+	result := make(map[int64]*model.EmojiGroup, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
 }
 
-func (r *EmojiGroupRepo) GetDefault(ctx context.Context, userID int64) (*model.EmojiGroup, error) {
-	row, err := r.client(ctx).EmojiGroup.Query().Where(emojigroup.UserIDEQ(userID), emojigroup.NameEQ("默认分组")).Only(ctx)
-	if gen.IsNotFound(err) {
-		return nil, nil
-	}
+func (r *EmojiGroupRepo) Page(ctx context.Context, req *contractrepository.EmojiGroupReq, pageReq *commonmodel.PageReq) (*contractrepository.EmojiGroupPageResp, error) {
+	rows, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	return r.group(row), nil
+	page := commonmodel.NormalizePage(pageReq)
+	start := min(page.Offset(), len(rows))
+	end := min(start+page.Limit(), len(rows))
+	return &contractrepository.EmojiGroupPageResp{Rows: rows[start:end], Page: &commonmodel.PageResp{Total: int64(len(rows)), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *EmojiGroupRepo) Count(ctx context.Context, req *contractrepository.EmojiGroupReq) (int, error) {
+	rows, err := r.List(ctx, req)
+	return len(rows), err
+}
+
+func (r *EmojiGroupRepo) Exist(ctx context.Context, req *contractrepository.EmojiGroupReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
 }
 
 func (r *EmojiGroupRepo) Create(ctx context.Context, group *model.EmojiGroup) (*model.EmojiGroup, error) {

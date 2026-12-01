@@ -68,7 +68,7 @@ func (r *NotificationTencentSMSDeliveryRepo) SaveOrGet(ctx context.Context, deli
 	return r.tencentSMSDelivery(exist), nil
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryQuery) (*model.NotificationTencentSMSDelivery, error) {
+func (r *NotificationTencentSMSDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq) (*model.NotificationTencentSMSDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -76,7 +76,7 @@ func (r *NotificationTencentSMSDeliveryRepo) Get(ctx context.Context, req *contr
 	return list[0], nil
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryQuery) ([]*model.NotificationTencentSMSDelivery, error) {
+func (r *NotificationTencentSMSDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq) ([]*model.NotificationTencentSMSDelivery, error) {
 	query := r.getClient(ctx).NotificationTencentSMSDelivery.Query()
 	query = r.getTencentSMSQuery(query, req)
 	list, err := query.All(ctx)
@@ -90,7 +90,7 @@ func (r *NotificationTencentSMSDeliveryRepo) List(ctx context.Context, req *cont
 	return result, nil
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryQuery) (map[int64]*model.
+func (r *NotificationTencentSMSDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq) (map[int64]*model.
 	NotificationTencentSMSDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
@@ -103,7 +103,7 @@ func (r *NotificationTencentSMSDeliveryRepo) Map(ctx context.Context, req *contr
 	return result, nil
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryQuery) (int, error) {
+func (r *NotificationTencentSMSDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq) (int, error) {
 	query := r.getClient(ctx).NotificationTencentSMSDelivery.Query()
 	query = r.getTencentSMSQuery(query, req)
 	count, err := query.Count(ctx)
@@ -113,15 +113,14 @@ func (r *NotificationTencentSMSDeliveryRepo) Count(ctx context.Context, req *con
 	return count, nil
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryQuery) (*contractrepository.NotificationTencentSMSDeliveryPageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *NotificationTencentSMSDeliveryRepo) Exist(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq) (bool, error) {
+	return r.getTencentSMSQuery(r.getClient(ctx).NotificationTencentSMSDelivery.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationTencentSMSDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationTencentSMSDeliveryPageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationTencentSMSDelivery.Query()
-	query = r.getTencentSMSQuery(query, queryReq)
+	query = r.getTencentSMSQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -180,7 +179,7 @@ func (r *NotificationTencentSMSDeliveryRepo) UpdateStatus(ctx context.Context, r
 	return update.Exec(ctx)
 }
 
-func (r *NotificationTencentSMSDeliveryRepo) getTencentSMSQuery(query *gen.NotificationTencentSMSDeliveryQuery, req *contractrepository.NotificationTencentSMSDeliveryQuery) *gen.NotificationTencentSMSDeliveryQuery {
+func (r *NotificationTencentSMSDeliveryRepo) getTencentSMSQuery(query *gen.NotificationTencentSMSDeliveryQuery, req *contractrepository.NotificationTencentSMSDeliveryReq) *gen.NotificationTencentSMSDeliveryQuery {
 	if req == nil {
 		return query
 	}

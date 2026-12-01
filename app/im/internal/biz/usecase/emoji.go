@@ -47,7 +47,7 @@ func (u *EmojiUsecase) List(ctx context.Context, userID int64, query string) ([]
 	if userID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.groups.List(ctx, userID, strings.TrimSpace(query))
+	return u.groups.List(ctx, &contractrepository.EmojiGroupReq{UserID: userID, Keyword: strings.TrimSpace(query)})
 }
 
 func (u *EmojiUsecase) CreateGroup(ctx context.Context, userID int64, name string) (*model.EmojiGroup, error) {
@@ -77,7 +77,7 @@ func (u *EmojiUsecase) DeleteGroup(ctx context.Context, userID, groupID int64) e
 	if userID <= 0 || groupID <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	group, err := u.groups.Get(ctx, userID, groupID)
+	group, err := u.groups.Get(ctx, &contractrepository.EmojiGroupReq{UserID: userID, GroupID: &groupID})
 	if err != nil {
 		return err
 	}
@@ -87,24 +87,31 @@ func (u *EmojiUsecase) DeleteGroup(ctx context.Context, userID, groupID int64) e
 	return u.tx(ctx, func(txCtx context.Context) error { return u.groups.Delete(txCtx, userID, groupID) })
 }
 
-func (u *EmojiUsecase) AddItem(ctx context.Context, userID int64, groupID *int64, assetID int64, name string) (*model.EmojiItem, error) {
-	name = strings.TrimSpace(name)
-	if userID <= 0 || assetID <= 0 || (groupID != nil && *groupID <= 0) || len([]rune(name)) > 64 {
+type EmojiAddItemReq struct {
+	UserID  int64
+	GroupID *int64
+	AssetID int64
+	Name    string
+}
+
+func (u *EmojiUsecase) AddItem(ctx context.Context, req *EmojiAddItemReq) (*model.EmojiItem, error) {
+	name := strings.TrimSpace(req.Name)
+	if req.UserID <= 0 || req.AssetID <= 0 || (req.GroupID != nil && *req.GroupID <= 0) || len([]rune(name)) > 64 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	if err := u.assets.ValidateAvailable(ctx, assetID); err != nil {
+	if err := u.assets.ValidateAvailable(ctx, req.AssetID); err != nil {
 		return nil, err
 	}
 	var item *model.EmojiItem
 	err := u.tx(ctx, func(txCtx context.Context) error {
-		resolvedGroupID := groupID
+		resolvedGroupID := req.GroupID
 		if resolvedGroupID == nil {
-			group, groupErr := u.groups.GetDefault(txCtx, userID)
+			group, groupErr := u.groups.Get(txCtx, &contractrepository.EmojiGroupReq{UserID: req.UserID, DefaultOnly: true})
 			if groupErr != nil {
 				return groupErr
 			}
 			if group == nil {
-				group, groupErr = u.groups.Create(txCtx, &model.EmojiGroup{UserID: userID, Name: "默认分组"})
+				group, groupErr = u.groups.Create(txCtx, &model.EmojiGroup{UserID: req.UserID, Name: "默认分组"})
 				if groupErr != nil {
 					return groupErr
 				}
@@ -112,7 +119,7 @@ func (u *EmojiUsecase) AddItem(ctx context.Context, userID int64, groupID *int64
 			resolvedGroupID = &group.ID
 		}
 		var createErr error
-		item, createErr = u.groups.CreateItem(txCtx, &model.EmojiItem{UserID: userID, GroupID: resolvedGroupID, AssetID: assetID, Name: name})
+		item, createErr = u.groups.CreateItem(txCtx, &model.EmojiItem{UserID: req.UserID, GroupID: resolvedGroupID, AssetID: req.AssetID, Name: name})
 		return createErr
 	})
 	if err != nil {
@@ -180,7 +187,7 @@ func (u *EmojiUsecase) CreateShare(ctx context.Context, userID, groupID int64) (
 	if userID <= 0 || groupID <= 0 {
 		return "", 0, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	groups, err := u.groups.List(ctx, userID, "")
+	groups, err := u.groups.List(ctx, &contractrepository.EmojiGroupReq{UserID: userID})
 	if err != nil {
 		return "", 0, err
 	}
@@ -233,7 +240,7 @@ func (u *EmojiUsecase) ImportShare(ctx context.Context, userID int64, code strin
 	}
 	var group *model.EmojiGroup
 	err = u.tx(ctx, func(txCtx context.Context) error {
-		groups, listErr := u.groups.List(txCtx, userID, "")
+		groups, listErr := u.groups.List(txCtx, &contractrepository.EmojiGroupReq{UserID: userID})
 		if listErr != nil {
 			return listErr
 		}

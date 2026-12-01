@@ -53,7 +53,7 @@ func (r *NotificationTencentSMSTemplateRepo) Upsert(ctx context.Context, templat
 	if err != nil {
 		return nil, err
 	}
-	return r.Get(ctx, &contractrepository.NotificationTencentSMSTemplateQuery{
+	return r.Get(ctx, &contractrepository.NotificationTencentSMSTemplateReq{
 		RuleID: &template.RuleID,
 	})
 }
@@ -87,7 +87,7 @@ func (r *NotificationTencentSMSTemplateRepo) BulkUpsert(ctx context.Context, tem
 		Exec(ctx)
 }
 
-func (r *NotificationTencentSMSTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateQuery) (*model.NotificationTencentSMSTemplate, error) {
+func (r *NotificationTencentSMSTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq) (*model.NotificationTencentSMSTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -95,7 +95,7 @@ func (r *NotificationTencentSMSTemplateRepo) Get(ctx context.Context, req *contr
 	return list[0], nil
 }
 
-func (r *NotificationTencentSMSTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateQuery) ([]*model.NotificationTencentSMSTemplate, error) {
+func (r *NotificationTencentSMSTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq) ([]*model.NotificationTencentSMSTemplate, error) {
 	query := r.getClient(ctx).NotificationTencentSMSTemplate.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -118,7 +118,7 @@ func (r *NotificationTencentSMSTemplateRepo) List(ctx context.Context, req *cont
 	return result, nil
 }
 
-func (r *NotificationTencentSMSTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateQuery) (map[int64]*model.NotificationTencentSMSTemplate, error) {
+func (r *NotificationTencentSMSTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq) (map[int64]*model.NotificationTencentSMSTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -130,17 +130,17 @@ func (r *NotificationTencentSMSTemplateRepo) Map(ctx context.Context, req *contr
 	return result, nil
 }
 
-func (r *NotificationTencentSMSTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateQuery) (int, error) {
+func (r *NotificationTencentSMSTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq) (int, error) {
 	query := r.getClient(ctx).NotificationTencentSMSTemplate.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
 }
 
-func (r *NotificationTencentSMSTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateQuery) (*contractrepository.NotificationTencentSMSTemplatePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
-	}
+func (r *NotificationTencentSMSTemplateRepo) Exist(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationTencentSMSTemplate.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationTencentSMSTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationTencentSMSTemplateReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationTencentSMSTemplatePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationTencentSMSTemplate.Query()
 	query = r.getQuery(query, req)
@@ -178,7 +178,7 @@ func (r *NotificationTencentSMSTemplateRepo) Page(ctx context.Context, req *cont
 	}, nil
 }
 
-func (r *NotificationTencentSMSTemplateRepo) getQuery(query *gen.NotificationTencentSMSTemplateQuery, req *contractrepository.NotificationTencentSMSTemplateQuery) *gen.NotificationTencentSMSTemplateQuery {
+func (r *NotificationTencentSMSTemplateRepo) getQuery(query *gen.NotificationTencentSMSTemplateQuery, req *contractrepository.NotificationTencentSMSTemplateReq) *gen.NotificationTencentSMSTemplateQuery {
 	if req == nil {
 		return query
 	}

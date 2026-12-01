@@ -201,9 +201,13 @@ func (u *ScheduledTaskUsecase) SeedDefaultTasks(ctx context.Context) error {
 	for _, row := range defaultTasks {
 		handlerNames = append(handlerNames, row.HandlerName)
 	}
-	existingTasks, err := u.scheduledTaskRepo.MapByHandlerName(ctx, handlerNames)
+	existingRows, err := u.scheduledTaskRepo.Map(ctx, &contractrepository.ScheduledTaskGetReq{HandlerNames: handlerNames})
 	if err != nil {
 		return err
+	}
+	existingTasks := make(map[schedulerenum.TaskHandlerName]*model.ScheduledTask, len(existingRows))
+	for _, row := range existingRows {
+		existingTasks[row.HandlerName] = row
 	}
 	for _, row := range defaultTasks {
 		if existingTasks[row.HandlerName] != nil {
@@ -263,21 +267,19 @@ func (u *ScheduledTaskUsecase) Page(ctx context.Context, req *ScheduledTaskPageR
 	if req == nil {
 		req = &ScheduledTaskPageReq{}
 	}
-	pageResp, err := u.scheduledTaskRepo.Page(ctx, &contractrepository.ScheduledTaskPageReq{
-		Page:        req.Page,
+	pageResp, err := u.scheduledTaskRepo.Page(ctx, &contractrepository.ScheduledTaskGetReq{
 		IDs:         req.IDs,
 		HandlerName: req.HandlerName,
 		Title:       req.Title,
 		Enabled:     req.Enabled,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}
 	return &ScheduledTaskPageResp{Rows: pageResp.Rows, Page: pageResp.Page}, nil
 }
 
-func (u *ScheduledTaskUsecase) ListAvailableTasks(ctx context.Context, keyword string) ([]*model.AvailableTask, error) {
-	_ = ctx
+func (u *ScheduledTaskUsecase) ListAvailableTasks(_ context.Context, keyword string) ([]*model.AvailableTask, error) {
 	keyword = strings.ToLower(strings.TrimSpace(keyword))
 	rows := make([]*model.AvailableTask, 0, len(u.tasks))
 	for _, item := range u.tasks {
@@ -314,13 +316,12 @@ func (u *ScheduledTaskUsecase) PageExecutionRecords(ctx context.Context, req *Sc
 	if req == nil {
 		req = &ScheduledTaskExecutionRecordPageReq{}
 	}
-	pageResp, err := u.scheduledTaskExecutionRecordRepo.Page(ctx, &contractrepository.ScheduledTaskExecutionRecordPageReq{
-		Page:            req.Page,
+	pageResp, err := u.scheduledTaskExecutionRecordRepo.Page(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{
 		IDs:             req.IDs,
 		ScheduledTaskID: req.ScheduledTaskID,
 		Status:          req.Status,
 		TriggerType:     req.TriggerType,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}

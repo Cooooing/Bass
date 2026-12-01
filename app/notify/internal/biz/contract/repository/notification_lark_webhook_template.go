@@ -10,11 +10,12 @@ import (
 type NotificationLarkWebhookTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationLarkWebhookTemplate) (*model.NotificationLarkWebhookTemplate, error)
 	BulkUpsert(ctx context.Context, templates []*model.NotificationLarkWebhookTemplate) error
-	Get(ctx context.Context, query *NotificationLarkWebhookTemplateQuery) (*model.NotificationLarkWebhookTemplate, error)
-	List(ctx context.Context, query *NotificationLarkWebhookTemplateQuery) ([]*model.NotificationLarkWebhookTemplate, error)
-	Map(ctx context.Context, query *NotificationLarkWebhookTemplateQuery) (map[int64]*model.NotificationLarkWebhookTemplate, error)
-	Count(ctx context.Context, query *NotificationLarkWebhookTemplateQuery) (int, error)
-	Page(ctx context.Context, query *NotificationLarkWebhookTemplateQuery) (*NotificationLarkWebhookTemplatePageResp, error)
+	Get(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (*model.NotificationLarkWebhookTemplate, error)
+	List(ctx context.Context, req *NotificationLarkWebhookTemplateReq) ([]*model.NotificationLarkWebhookTemplate, error)
+	Map(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (map[int64]*model.NotificationLarkWebhookTemplate, error)
+	Count(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (int, error)
+	Page(ctx context.Context, req *NotificationLarkWebhookTemplateReq, page *commonmodel.PageReq) (*NotificationLarkWebhookTemplatePageResp, error)
+	Exist(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (bool, error)
 }
 
 type NotificationLarkWebhookTemplatePageResp struct {
@@ -22,7 +23,7 @@ type NotificationLarkWebhookTemplatePageResp struct {
 	Page *commonmodel.PageResp
 }
 
-type NotificationLarkWebhookTemplateQuery struct {
+type NotificationLarkWebhookTemplateReq struct {
 	Page    *commonmodel.PageReq
 	ID      *int64
 	IDs     []int64

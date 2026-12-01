@@ -32,11 +32,11 @@ func (s *LivenessService) GetUserLiveness(ctx context.Context, req *v1.GetUserLi
 	if err != nil {
 		return nil, err
 	}
-	checkinScore, err := s.livenessUsecase.CheckinScore()
+	checkinScore, err := s.livenessUsecase.CheckinScore(ctx)
 	if err != nil {
 		return nil, err
 	}
-	maximumScore, err := s.livenessUsecase.MaximumScore()
+	maximumScore, err := s.livenessUsecase.MaximumScore(ctx)
 	if err != nil {
 		return nil, err
 	}

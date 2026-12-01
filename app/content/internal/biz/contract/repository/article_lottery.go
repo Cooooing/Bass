@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"time"
 
@@ -18,8 +19,13 @@ func (*ArticleLotteryClosedError) Error() string {
 type ArticleLotteryRepo interface {
 	SaveDraft(ctx context.Context, articleID int64, draft *model.ArticleLotteryDraft) error
 	DeleteDraft(ctx context.Context, articleID int64) error
-	Get(ctx context.Context, articleID, userID int64) (*model.ArticleLottery, error)
-	SetEntry(ctx context.Context, articleID, userID int64, joined bool, now time.Time) error
+	Get(ctx context.Context, req *ArticleLotteryReq) (*model.ArticleLottery, error)
+	List(ctx context.Context, req *ArticleLotteryReq) ([]*model.ArticleLottery, error)
+	Map(ctx context.Context, req *ArticleLotteryReq) (map[int64]*model.ArticleLottery, error)
+	Page(ctx context.Context, req *ArticleLotteryReq, page *commonmodel.PageReq) (*ArticleLotteryPageResp, error)
+	Count(ctx context.Context, req *ArticleLotteryReq) (int, error)
+	Exist(ctx context.Context, req *ArticleLotteryReq) (bool, error)
+	SetEntry(ctx context.Context, req *ArticleLotterySetEntryReq) error
 	Draw(ctx context.Context, articleID int64, now time.Time) ([]*ArticleLotteryWinner, error)
 	ListParticipantUserIDs(ctx context.Context, articleID int64) ([]int64, error)
 }
@@ -28,4 +34,22 @@ type ArticleLotteryRepo interface {
 type ArticleLotteryWinner struct {
 	PrizeID int64
 	UserID  int64
+}
+
+type ArticleLotterySetEntryReq struct {
+	LotteryID int64
+	UserID    int64
+	Entered   bool
+	Now       time.Time
+}
+
+type ArticleLotteryReq struct {
+	ArticleID  *int64
+	ArticleIDs []int64
+	ViewerID   int64
+}
+
+type ArticleLotteryPageResp struct {
+	Rows []*model.ArticleLottery
+	Page *commonmodel.PageResp
 }

@@ -33,6 +33,60 @@ func (r *ArticlePinAuditRepo) getClient(ctx context.Context) *gen.Client {
 	return r.db
 }
 
+func (r *ArticlePinAuditRepo) Get(ctx context.Context, req *contractrepository.ArticlePinAuditReq) (*model.ArticlePinAudit, error) {
+	row, err := r.query(ctx, req).Order(articlepinaudit.ByVersion(sql.OrderDesc())).First(ctx)
+	if gen.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return articlePinAuditModel(row), nil
+}
+
+func (r *ArticlePinAuditRepo) List(ctx context.Context, req *contractrepository.ArticlePinAuditReq) ([]*model.ArticlePinAudit, error) {
+	rows, err := r.query(ctx, req).Order(articlepinaudit.ByVersion(sql.OrderDesc())).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.models(rows), nil
+}
+
+func (r *ArticlePinAuditRepo) Map(ctx context.Context, req *contractrepository.ArticlePinAuditReq) (map[int64]*model.ArticlePinAudit, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ArticlePinAudit, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ArticlePinAuditRepo) Page(ctx context.Context, req *contractrepository.ArticlePinAuditReq, pageReq *commonmodel.PageReq) (*contractrepository.ArticlePinAuditPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.query(ctx, req).Order(articlepinaudit.ByVersion(sql.OrderDesc()))
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := query.Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &contractrepository.ArticlePinAuditPageResp{Rows: r.models(rows), Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *ArticlePinAuditRepo) Count(ctx context.Context, req *contractrepository.ArticlePinAuditReq) (int, error) {
+	return r.query(ctx, req).Count(ctx)
+}
+
+func (r *ArticlePinAuditRepo) Exist(ctx context.Context, req *contractrepository.ArticlePinAuditReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
 func (r *ArticlePinAuditRepo) GetLatest(ctx context.Context, articleID int64) (*model.ArticlePinAudit, error) {
 	row, err := r.getClient(ctx).ArticlePinAudit.Query().Where(articlepinaudit.ArticleIDEQ(articleID)).Order(articlepinaudit.ByVersion(sql.OrderDesc())).First(ctx)
 	if gen.IsNotFound(err) {
@@ -67,24 +121,6 @@ func (r *ArticlePinAuditRepo) Append(ctx context.Context, audit *model.ArticlePi
 		return nil, err
 	}
 	return articlePinAuditModel(row), nil
-}
-
-func (r *ArticlePinAuditRepo) Page(ctx context.Context, articleID int64, req *commonmodel.PageReq) ([]*model.ArticlePinAudit, *commonmodel.PageResp, error) {
-	page := commonmodel.NormalizePage(req)
-	query := r.getClient(ctx).ArticlePinAudit.Query().Where(articlepinaudit.ArticleIDEQ(articleID)).Order(articlepinaudit.ByVersion(sql.OrderDesc()))
-	total, err := query.Clone().Count(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	rows, err := query.Limit(page.Limit()).Offset(page.Offset()).All(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
-	result := make([]*model.ArticlePinAudit, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, articlePinAuditModel(row))
-	}
-	return result, &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}, nil
 }
 
 func (r *ArticlePinAuditRepo) MapLatest(ctx context.Context, articleIDs []int64) (map[int64]*model.ArticlePinAudit, error) {
@@ -122,6 +158,30 @@ func (r *ArticlePinAuditRepo) MapLatest(ctx context.Context, articleIDs []int64)
 		result[row.ArticleID] = articlePinAuditModel(row)
 	}
 	return result, nil
+}
+
+// query 构建置顶审计记录的标准过滤条件。
+func (r *ArticlePinAuditRepo) query(ctx context.Context, req *contractrepository.ArticlePinAuditReq) *gen.ArticlePinAuditQuery {
+	query := r.getClient(ctx).ArticlePinAudit.Query()
+	if req == nil {
+		return query
+	}
+	if req.ArticleID != nil {
+		query = query.Where(articlepinaudit.ArticleIDEQ(*req.ArticleID))
+	}
+	if len(req.ArticleIDs) > 0 {
+		query = query.Where(articlepinaudit.ArticleIDIn(req.ArticleIDs...))
+	}
+	return query
+}
+
+// models 将审计持久化记录转换为领域模型。
+func (*ArticlePinAuditRepo) models(rows []*gen.ArticlePinAudit) []*model.ArticlePinAudit {
+	result := make([]*model.ArticlePinAudit, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, articlePinAuditModel(row))
+	}
+	return result
 }
 
 func (r *ArticlePinAuditRepo) CountCurrentAuthorPins(ctx context.Context, authorID int64) (int, error) {

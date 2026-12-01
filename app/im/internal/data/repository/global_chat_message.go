@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"time"
 
@@ -18,8 +19,8 @@ func NewGlobalChatMessageRepo(db *gen.Client) contractrepository.GlobalChatMessa
 	return &GlobalChatMessageRepo{db: db}
 }
 
-func (r *GlobalChatMessageRepo) Get(ctx context.Context, id int64) (*model.GlobalChatMessage, error) {
-	row, err := r.db.GlobalChatMessage.Get(ctx, id)
+func (r *GlobalChatMessageRepo) Get(ctx context.Context, req *contractrepository.GlobalChatMessageReq) (*model.GlobalChatMessage, error) {
+	row, err := r.query(req).Only(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
@@ -29,15 +30,58 @@ func (r *GlobalChatMessageRepo) Get(ctx context.Context, id int64) (*model.Globa
 	return r.toModel(row), nil
 }
 
-func (r *GlobalChatMessageRepo) GetByClientMessageID(ctx context.Context, senderID int64, clientMessageID string) (*model.GlobalChatMessage, error) {
-	row, err := r.db.GlobalChatMessage.Query().Where(globalchatmessage.SenderIDEQ(senderID), globalchatmessage.ClientMessageIDEQ(clientMessageID)).Only(ctx)
+func (r *GlobalChatMessageRepo) List(ctx context.Context, req *contractrepository.GlobalChatMessageReq) ([]*model.GlobalChatMessage, error) {
+	rows, err := r.query(req).Order(gen.Desc(globalchatmessage.FieldID)).All(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return r.toModel(row), nil
+	result := make([]*model.GlobalChatMessage, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.toModel(row))
+	}
+	return result, nil
+}
+
+func (r *GlobalChatMessageRepo) Map(ctx context.Context, req *contractrepository.GlobalChatMessageReq) (map[int64]*model.GlobalChatMessage, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.GlobalChatMessage, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *GlobalChatMessageRepo) Page(ctx context.Context, req *contractrepository.GlobalChatMessageReq, pageReq *commonmodel.PageReq) (*contractrepository.GlobalChatMessagePageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.query(req)
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := query.Order(gen.Desc(globalchatmessage.FieldID)).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.GlobalChatMessage, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.toModel(row))
+	}
+	return &contractrepository.GlobalChatMessagePageResp{Rows: result, Page: &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}}, nil
+}
+
+func (r *GlobalChatMessageRepo) Count(ctx context.Context, req *contractrepository.GlobalChatMessageReq) (int, error) {
+	return r.query(req).Count(ctx)
+}
+
+func (r *GlobalChatMessageRepo) Exist(ctx context.Context, req *contractrepository.GlobalChatMessageReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
 }
 
 func (r *GlobalChatMessageRepo) Save(ctx context.Context, item *model.GlobalChatMessage) (*model.GlobalChatMessage, error) {
@@ -48,24 +92,27 @@ func (r *GlobalChatMessageRepo) Save(ctx context.Context, item *model.GlobalChat
 	return r.toModel(row), nil
 }
 
-func (r *GlobalChatMessageRepo) List(ctx context.Context, beforeID int64, limit, offset int) ([]*model.GlobalChatMessage, int64, error) {
+func (r *GlobalChatMessageRepo) query(req *contractrepository.GlobalChatMessageReq) *gen.GlobalChatMessageQuery {
 	query := r.db.GlobalChatMessage.Query()
-	if beforeID > 0 {
-		query = query.Where(globalchatmessage.IDLT(beforeID))
+	if req == nil {
+		return query
 	}
-	total, err := query.Clone().Count(ctx)
-	if err != nil {
-		return nil, 0, err
+	if req.ID != nil {
+		query = query.Where(globalchatmessage.IDEQ(*req.ID))
 	}
-	rows, err := query.Order(gen.Desc(globalchatmessage.FieldID)).Limit(limit).Offset(offset).All(ctx)
-	if err != nil {
-		return nil, 0, err
+	if len(req.IDs) > 0 {
+		query = query.Where(globalchatmessage.IDIn(req.IDs...))
 	}
-	result := make([]*model.GlobalChatMessage, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.toModel(row))
+	if req.SenderID != nil {
+		query = query.Where(globalchatmessage.SenderIDEQ(*req.SenderID))
 	}
-	return result, int64(total), nil
+	if req.ClientMessageID != nil {
+		query = query.Where(globalchatmessage.ClientMessageIDEQ(*req.ClientMessageID))
+	}
+	if req.BeforeID != nil && *req.BeforeID > 0 {
+		query = query.Where(globalchatmessage.IDLT(*req.BeforeID))
+	}
+	return query
 }
 
 func (r *GlobalChatMessageRepo) Revoke(ctx context.Context, id, revokedBy int64) (*model.GlobalChatMessage, error) {

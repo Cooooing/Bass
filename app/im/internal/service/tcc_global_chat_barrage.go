@@ -27,7 +27,7 @@ func (s *TCCGlobalChatBarrageService) RegisterGrpc(server *grpc.Server) {
 func (*TCCGlobalChatBarrageService) RegisterHTTP(*http.Server) {}
 
 func (s *TCCGlobalChatBarrageService) Try(ctx context.Context, req *imv1.TCCGlobalChatBarrage_Req) (*imv1.TCCGlobalChatBarrage_Resp, error) {
-	if err := s.barrages.Try(ctx, req.GetBarrageId(), req.GetUserId(), req.GetContent(), req.GetPointsCost()); err != nil {
+	if err := s.barrages.Try(ctx, &usecase.TCCGlobalChatBarrageTryReq{BarrageID: req.GetBarrageId(), UserID: req.GetUserId(), Content: req.GetContent(), PointsCost: req.GetPointsCost()}); err != nil {
 		return nil, err
 	}
 	return &imv1.TCCGlobalChatBarrage_Resp{}, nil

@@ -33,14 +33,14 @@ func (u *GlobalChatUsecase) Send(ctx context.Context, senderID int64, clientMess
 	if senderID <= 0 || clientMessageID == "" || content == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	mute, err := u.mutes.Get(ctx, senderID)
+	mute, err := u.mutes.Get(ctx, &contractrepository.GlobalChatMuteReq{UserID: &senderID})
 	if err != nil {
 		return nil, err
 	}
 	if mute != nil && mute.MutedUntil.After(time.Now()) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
 	}
-	existing, err := u.messages.GetByClientMessageID(ctx, senderID, clientMessageID)
+	existing, err := u.messages.Get(ctx, &contractrepository.GlobalChatMessageReq{SenderID: new(senderID), ClientMessageID: new(clientMessageID)})
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (u *GlobalChatUsecase) Send(ctx context.Context, senderID int64, clientMess
 }
 
 func (u *GlobalChatUsecase) Revoke(ctx context.Context, userID, messageID int64, administrator bool) (*model.GlobalChatMessage, error) {
-	message, err := u.messages.Get(ctx, messageID)
+	message, err := u.messages.Get(ctx, &contractrepository.GlobalChatMessageReq{ID: new(messageID)})
 	if err != nil {
 		return nil, err
 	}
@@ -73,18 +73,25 @@ func (u *GlobalChatUsecase) Revoke(ctx context.Context, userID, messageID int64,
 
 func (u *GlobalChatUsecase) List(ctx context.Context, beforeID int64, page *commonmodel.PageReq) ([]*model.GlobalChatMessage, *commonmodel.PageResp, error) {
 	p := commonmodel.NormalizePage(page)
-	rows, total, err := u.messages.List(ctx, beforeID, p.Limit(), p.Offset())
+	rows, err := u.messages.Page(ctx, &contractrepository.GlobalChatMessageReq{BeforeID: new(beforeID)}, p)
 	if err != nil {
 		return nil, nil, err
 	}
-	return rows, &commonmodel.PageResp{Page: p.Page, Size: p.Size, Total: total}, nil
+	return rows.Rows, rows.Page, nil
 }
 
-func (u *GlobalChatUsecase) Mute(ctx context.Context, operatorUserID, userID int64, duration time.Duration, reason *string) error {
-	if operatorUserID <= 0 || userID <= 0 || duration <= 0 {
+type GlobalChatMuteReq struct {
+	OperatorUserID int64
+	UserID         int64
+	Duration       time.Duration
+	Reason         *string
+}
+
+func (u *GlobalChatUsecase) Mute(ctx context.Context, req *GlobalChatMuteReq) error {
+	if req.OperatorUserID <= 0 || req.UserID <= 0 || req.Duration <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.mutes.Save(ctx, &model.GlobalChatMute{UserID: userID, MutedUntil: time.Now().Add(duration), Reason: reason, OperatorUserID: operatorUserID})
+	return u.mutes.Save(ctx, &model.GlobalChatMute{UserID: req.UserID, MutedUntil: time.Now().Add(req.Duration), Reason: req.Reason, OperatorUserID: req.OperatorUserID})
 }
 
 func (u *GlobalChatUsecase) Unmute(ctx context.Context, userID int64) error {

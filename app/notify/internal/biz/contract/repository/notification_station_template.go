@@ -10,11 +10,12 @@ import (
 type NotificationStationTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationStationTemplate) (*model.NotificationStationTemplate, error)
 	BulkUpsert(ctx context.Context, templates []*model.NotificationStationTemplate) error
-	Get(ctx context.Context, query *NotificationStationTemplateQuery) (*model.NotificationStationTemplate, error)
-	List(ctx context.Context, query *NotificationStationTemplateQuery) ([]*model.NotificationStationTemplate, error)
-	Map(ctx context.Context, query *NotificationStationTemplateQuery) (map[int64]*model.NotificationStationTemplate, error)
-	Count(ctx context.Context, query *NotificationStationTemplateQuery) (int, error)
-	Page(ctx context.Context, query *NotificationStationTemplateQuery) (*NotificationStationTemplatePageResp, error)
+	Get(ctx context.Context, req *NotificationStationTemplateReq) (*model.NotificationStationTemplate, error)
+	List(ctx context.Context, req *NotificationStationTemplateReq) ([]*model.NotificationStationTemplate, error)
+	Map(ctx context.Context, req *NotificationStationTemplateReq) (map[int64]*model.NotificationStationTemplate, error)
+	Count(ctx context.Context, req *NotificationStationTemplateReq) (int, error)
+	Page(ctx context.Context, req *NotificationStationTemplateReq, page *commonmodel.PageReq) (*NotificationStationTemplatePageResp, error)
+	Exist(ctx context.Context, req *NotificationStationTemplateReq) (bool, error)
 }
 
 type NotificationStationTemplatePageResp struct {
@@ -22,7 +23,7 @@ type NotificationStationTemplatePageResp struct {
 	Page *commonmodel.PageResp
 }
 
-type NotificationStationTemplateQuery struct {
+type NotificationStationTemplateReq struct {
 	Page    *commonmodel.PageReq
 	ID      *int64
 	IDs     []int64

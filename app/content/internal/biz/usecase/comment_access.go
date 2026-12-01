@@ -3,6 +3,7 @@ package usecase
 import (
 	"common/pkg/apperror"
 	cerrors "common/proto/gen/common/errors/v1"
+	"context"
 
 	"content/internal/biz/model"
 	"content/internal/enum"
@@ -14,7 +15,7 @@ func NewCommentAccessUsecase() *CommentAccessUsecase {
 	return &CommentAccessUsecase{}
 }
 
-func (u *CommentAccessUsecase) BuildScope(access *model.ContentAccess) (*model.CommentScopeFilter, error) {
+func (u *CommentAccessUsecase) BuildScope(ctx context.Context, access *model.ContentAccess) (*model.CommentScopeFilter, error) {
 	access, err := access.Normalize(enum.ContentAccessScopeGuest)
 	if err != nil {
 		return nil, err
@@ -33,7 +34,7 @@ func (u *CommentAccessUsecase) BuildScope(access *model.ContentAccess) (*model.C
 	return scope, nil
 }
 
-func (u *CommentAccessUsecase) CanCreate(access *model.ContentAccess, article *model.Article) error {
+func (u *CommentAccessUsecase) CanCreate(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -44,7 +45,7 @@ func (u *CommentAccessUsecase) CanCreate(access *model.ContentAccess, article *m
 	return article.CanComment()
 }
 
-func (u *CommentAccessUsecase) CanManage(access *model.ContentAccess) error {
+func (u *CommentAccessUsecase) CanManage(ctx context.Context, access *model.ContentAccess) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -55,7 +56,7 @@ func (u *CommentAccessUsecase) CanManage(access *model.ContentAccess) error {
 	return nil
 }
 
-func (u *CommentAccessUsecase) CanInteract(access *model.ContentAccess, comment *model.Comment, article *model.Article) error {
+func (u *CommentAccessUsecase) CanInteract(ctx context.Context, access *model.ContentAccess, comment *model.Comment, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err

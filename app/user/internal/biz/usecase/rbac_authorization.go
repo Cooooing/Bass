@@ -41,7 +41,7 @@ func (u *RbacAuthorizationUsecase) CheckRealmAccess(ctx context.Context, userID 
 }
 
 func (u *RbacAuthorizationUsecase) CheckLoginEligibility(ctx context.Context, userID int64) (bool, error) {
-	roles, err := u.roleRepo.ListRolesByUser(ctx, commonenum.LoginRealmBBSAdmin, userID)
+	roles, err := u.roleRepo.List(ctx, &contractrepository.RbacRoleReq{Realm: commonenum.LoginRealmBBSAdmin, UserID: new(userID)})
 	if err != nil {
 		return false, err
 	}
@@ -53,18 +53,30 @@ func (u *RbacAuthorizationUsecase) CheckLoginEligibility(ctx context.Context, us
 	return false, nil
 }
 
-func (u *RbacAuthorizationUsecase) CheckAPIAccess(ctx context.Context, userID int64, operationCode string, cacheTTL time.Duration, rootRoleName string) (bool, error) {
-	api, err := u.apiRepo.GetAPIByOperation(ctx, commonenum.LoginRealmBBSAdmin, strings.TrimSpace(operationCode))
+// CheckAPIAccessReq 描述管理端接口权限校验所需的登录态与策略参数。
+type CheckAPIAccessReq struct {
+	UserID        int64
+	OperationCode string
+	CacheTTL      time.Duration
+	RootRoleName  string
+}
+
+func (u *RbacAuthorizationUsecase) CheckAPIAccess(ctx context.Context, req *CheckAPIAccessReq) (bool, error) {
+	if req == nil {
+		return false, nil
+	}
+	operationCode := strings.TrimSpace(req.OperationCode)
+	api, err := u.apiRepo.Get(ctx, &contractrepository.RbacAPIReq{Realm: commonenum.LoginRealmBBSAdmin, OperationCode: &operationCode})
 	if err != nil || api == nil || !api.Active {
 		return false, err
 	}
 	if !api.AuthorizationRequired {
 		return true, nil
 	}
-	if userID == 0 {
+	if req.UserID == 0 {
 		return false, nil
 	}
-	authorization, err := u.Authorization(ctx, userID, cacheTTL, rootRoleName)
+	authorization, err := u.Authorization(ctx, req.UserID, req.CacheTTL, req.RootRoleName)
 	if err != nil {
 		return false, err
 	}
@@ -112,7 +124,7 @@ func (u *RbacAuthorizationUsecase) requireNormalAccount(ctx context.Context, use
 }
 
 func (u *RbacAuthorizationUsecase) enabledRoles(ctx context.Context, userID int64, rootRoleName string) ([]*model.RbacRole, bool, error) {
-	roles, err := u.roleRepo.ListRolesByUser(ctx, commonenum.LoginRealmBBSAdmin, userID)
+	roles, err := u.roleRepo.List(ctx, &contractrepository.RbacRoleReq{Realm: commonenum.LoginRealmBBSAdmin, UserID: new(userID)})
 	if err != nil {
 		return nil, false, err
 	}
@@ -131,7 +143,7 @@ func (u *RbacAuthorizationUsecase) enabledRoles(ctx context.Context, userID int6
 }
 
 func (u *RbacAuthorizationUsecase) permissionsForRoles(ctx context.Context, roles []*model.RbacRole, isRoot bool) ([]*model.RbacPermission, error) {
-	allPermissions, err := u.permissionRepo.ListPermissions(ctx, commonenum.LoginRealmBBSAdmin)
+	allPermissions, err := u.permissionRepo.List(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin})
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +168,7 @@ func (u *RbacAuthorizationUsecase) allowedPermissionIDs(ctx context.Context, rol
 	for _, role := range roles {
 		roleIDs = append(roleIDs, role.ID)
 	}
-	permissionIDs, err := u.roleRepo.ListPermissionIDsByRole(ctx, roleIDs)
+	permissionIDs, err := u.roleRepo.ListPermissionIDsByRole(ctx, &contractrepository.RbacRoleListPermissionIDsReq{RoleIDs: roleIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -206,11 +218,11 @@ func (u *RbacAuthorizationUsecase) apiCodesForPermissions(ctx context.Context, p
 	for _, permission := range permissions {
 		permissionIDs = append(permissionIDs, permission.ID)
 	}
-	apiIDs, err := u.permissionRepo.ListAPIIDsByPermissions(ctx, permissionIDs)
+	apiIDs, err := u.permissionRepo.ListAPIIDsByPermissions(ctx, &contractrepository.RbacPermissionListAPIIDsReq{PermissionIDs: permissionIDs})
 	if err != nil {
 		return nil, err
 	}
-	apis, err := u.apiRepo.GetAPIsByIDs(ctx, commonenum.LoginRealmBBSAdmin, apiIDs)
+	apis, err := u.apiRepo.List(ctx, &contractrepository.RbacAPIReq{Realm: commonenum.LoginRealmBBSAdmin, IDs: apiIDs})
 	if err != nil {
 		return nil, err
 	}

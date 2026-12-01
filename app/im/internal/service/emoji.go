@@ -64,7 +64,7 @@ func (s *EmojiService) DeleteEmojiGroup(ctx context.Context, req *imv1.DeleteEmo
 }
 
 func (s *EmojiService) AddEmojiItem(ctx context.Context, req *imv1.AddEmojiItem_Req) (*imv1.AddEmojiItem_Resp, error) {
-	item, err := s.emojis.AddItem(ctx, req.GetUserId(), req.GroupId, req.GetAssetId(), req.GetName())
+	item, err := s.emojis.AddItem(ctx, &usecase.EmojiAddItemReq{UserID: req.GetUserId(), GroupID: req.GroupId, AssetID: req.GetAssetId(), Name: req.GetName()})
 	if err != nil {
 		return nil, err
 	}

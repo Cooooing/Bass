@@ -16,7 +16,8 @@ type DomainRepo interface {
 	List(ctx context.Context, req *DomainGetReq) ([]*model.Domain, error)
 	Map(ctx context.Context, req *DomainGetReq) (map[int64]*model.Domain, error)
 	Count(ctx context.Context, req *DomainGetReq) (int, error)
-	Page(ctx context.Context, req *DomainGetReq) (*DomainPageResp, error)
+	Exist(ctx context.Context, req *DomainGetReq) (bool, error)
+	Page(ctx context.Context, req *DomainGetReq, page *commonmodel.PageReq) (*DomainPageResp, error)
 }
 
 type DomainPageResp struct {
@@ -25,7 +26,6 @@ type DomainPageResp struct {
 }
 
 type DomainGetReq struct {
-	Page        *commonmodel.PageReq
 	DomainID    *int64
 	DomainIDs   []int64
 	Code        *string

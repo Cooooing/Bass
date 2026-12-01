@@ -47,7 +47,7 @@ func (s *RbacAuthorizationService) CheckAPIAccess(ctx context.Context, req *v1.C
 	if req == nil || strings.TrimSpace(req.GetOperationCode()) == "" {
 		return nil, s.invalidArgument()
 	}
-	allowed, err := s.rbacAuthorizationUsecase.CheckAPIAccess(ctx, req.GetUserId(), strings.TrimSpace(req.GetOperationCode()), s.durationValue(req.GetCacheTtl()), strings.TrimSpace(req.GetRootRoleName()))
+	allowed, err := s.rbacAuthorizationUsecase.CheckAPIAccess(ctx, &usecase.CheckAPIAccessReq{UserID: req.GetUserId(), OperationCode: strings.TrimSpace(req.GetOperationCode()), CacheTTL: s.durationValue(req.GetCacheTtl()), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 	return &v1.CheckAPIAccess_Resp{Allowed: allowed}, err
 }
 

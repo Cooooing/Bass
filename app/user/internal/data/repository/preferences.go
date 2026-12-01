@@ -66,20 +66,17 @@ func (r *PreferencesRepo) Count(ctx context.Context, req *contractrepository.Pre
 	return count, nil
 }
 
-func (r *PreferencesRepo) Page(ctx context.Context, req *contractrepository.PreferencesPageReq) (*contractrepository.PreferencesPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *PreferencesRepo) Page(ctx context.Context, req *contractrepository.PreferencesGetReq, page *commonmodel.PageReq) (*contractrepository.PreferencesPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.PreferencesPageResp{
@@ -88,16 +85,8 @@ func (r *PreferencesRepo) Page(ctx context.Context, req *contractrepository.Pref
 	}, nil
 }
 
-func (r *PreferencesRepo) UpsertByUserID(ctx context.Context, preferences *model.Preferences) (*model.Preferences, error) {
+func (r *PreferencesRepo) Upsert(ctx context.Context, preferences *model.Preferences) (*model.Preferences, error) {
 	preferences, err := r.upsertByUserID(ctx, preferences)
-	if err != nil {
-		return nil, err
-	}
-	return preferences, nil
-}
-
-func (r *PreferencesRepo) Update(ctx context.Context, preferences *model.Preferences) (*model.Preferences, error) {
-	preferences, err := r.update(ctx, preferences)
 	if err != nil {
 		return nil, err
 	}
@@ -164,6 +153,18 @@ func (r *PreferencesRepo) count(ctx context.Context, req *contractrepository.Pre
 	query := tx.Preferences.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
+}
+
+func (r *PreferencesRepo) Exist(ctx context.Context, req *contractrepository.PreferencesGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).Preferences.Query(), req).Exist(ctx)
+}
+
+func (r *PreferencesRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).Preferences.Delete().Where(preferences.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 func (r *PreferencesRepo) page(ctx context.Context, page *commonmodel.PageReq, req *contractrepository.PreferencesGetReq) ([]*model.Preferences, *commonmodel.PageResp, error) {

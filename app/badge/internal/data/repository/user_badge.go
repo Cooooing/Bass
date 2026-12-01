@@ -35,12 +35,20 @@ func (r *UserBadgeRepo) List(ctx context.Context, req *contractrepository.UserBa
 	return r.models(rows), nil
 }
 
-func (r *UserBadgeRepo) Page(ctx context.Context, req *contractrepository.UserBadgeGetReq) (*contractrepository.UserBadgePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
+func (r *UserBadgeRepo) Map(ctx context.Context, req *contractrepository.UserBadgeGetReq) (map[int64]*model.UserBadge, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
 	}
-	page := commonmodel.NormalizePage(pageReq)
+	result := make(map[int64]*model.UserBadge, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *UserBadgeRepo) Page(ctx context.Context, req *contractrepository.UserBadgeGetReq, page *commonmodel.PageReq) (*contractrepository.UserBadgePageResp, error) {
+	page = commonmodel.NormalizePage(page)
 	query := r.query(req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
@@ -58,6 +66,14 @@ func (r *UserBadgeRepo) Page(ctx context.Context, req *contractrepository.UserBa
 			Size:  page.Size,
 		},
 	}, nil
+}
+
+func (r *UserBadgeRepo) Count(ctx context.Context, req *contractrepository.UserBadgeGetReq) (int, error) {
+	return r.query(req).Count(ctx)
+}
+
+func (r *UserBadgeRepo) Exist(ctx context.Context, req *contractrepository.UserBadgeGetReq) (bool, error) {
+	return r.query(req).Exist(ctx)
 }
 func (r *UserBadgeRepo) Grant(ctx context.Context, items []*model.UserBadge) (_ []*model.UserBadge, err error) {
 	tx, err := r.db.Tx(ctx)
@@ -118,11 +134,14 @@ func (r *UserBadgeRepo) Revoke(ctx context.Context, items []*model.UserBadge) (i
 	}
 	return r.db.UserBadge.Delete().Where(userbadge.Or(predicates...)).Exec(ctx)
 }
-func (r *UserBadgeRepo) UpdatePresentation(ctx context.Context, userID, badgeID int64, displayed bool, displayOrder int32) (*model.UserBadge, error) {
+func (r *UserBadgeRepo) UpdatePresentation(ctx context.Context, req *contractrepository.UserBadgeUpdatePresentationReq) (*model.UserBadge, error) {
+	if req == nil {
+		return nil, nil
+	}
 	updated, err := r.db.UserBadge.Update().
-		Where(userbadge.UserIDEQ(userID), userbadge.BadgeIDEQ(badgeID)).
-		SetDisplayed(displayed).
-		SetDisplayOrder(displayOrder).
+		Where(userbadge.UserIDEQ(req.UserID), userbadge.BadgeIDEQ(req.BadgeID)).
+		SetDisplayed(req.Displayed).
+		SetDisplayOrder(req.DisplayOrder).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -131,8 +150,8 @@ func (r *UserBadgeRepo) UpdatePresentation(ctx context.Context, userID, badgeID 
 		return nil, nil
 	}
 	return r.Get(ctx, &contractrepository.UserBadgeGetReq{
-		UserID:  &userID,
-		BadgeID: &badgeID,
+		UserID:  &req.UserID,
+		BadgeID: &req.BadgeID,
 	})
 }
 

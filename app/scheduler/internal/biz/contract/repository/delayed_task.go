@@ -11,8 +11,10 @@ import (
 type DelayedTaskRepo interface {
 	Get(ctx context.Context, req *DelayedTaskGetReq) (*model.DelayedTask, error)
 	List(ctx context.Context, req *DelayedTaskGetReq) ([]*model.DelayedTask, error)
-	Page(ctx context.Context, req *DelayedTaskPageReq) (*DelayedTaskPageResp, error)
-	MapByHandlerName(ctx context.Context, handlerNames []schedulerenum.TaskHandlerName) (map[schedulerenum.TaskHandlerName]*model.DelayedTask, error)
+	Map(ctx context.Context, req *DelayedTaskGetReq) (map[int64]*model.DelayedTask, error)
+	Page(ctx context.Context, req *DelayedTaskGetReq, page *commonmodel.PageReq) (*DelayedTaskPageResp, error)
+	Count(ctx context.Context, req *DelayedTaskGetReq) (int, error)
+	Exist(ctx context.Context, req *DelayedTaskGetReq) (bool, error)
 	Upsert(ctx context.Context, row *model.DelayedTask) (*model.DelayedTask, error)
 	Lock(ctx context.Context, id int64) error
 }
@@ -24,11 +26,6 @@ type DelayedTaskGetReq struct {
 	HandlerName  *schedulerenum.TaskHandlerName
 	Title        *string
 	Enabled      *bool
-}
-
-type DelayedTaskPageReq struct {
-	Page *commonmodel.PageReq
-	DelayedTaskGetReq
 }
 
 type DelayedTaskPageResp struct {

@@ -18,7 +18,7 @@ type CommentActionRecordRepo interface {
 	List(ctx context.Context, req *CommentActionRecordReq) ([]*model.CommentActionRecord, error)
 	Map(ctx context.Context, req *CommentActionRecordReq) (map[int64]*model.CommentActionRecord, error)
 	Count(ctx context.Context, req *CommentActionRecordReq) (int, error)
-	Page(ctx context.Context, req *CommentActionRecordReq) (*CommentActionRecordPageResp, error)
+	Page(ctx context.Context, req *CommentActionRecordReq, page *commonmodel.PageReq) (*CommentActionRecordPageResp, error)
 }
 
 type CommentActionRecordDeleteReq struct {
@@ -33,7 +33,6 @@ type CommentActionRecordPageResp struct {
 }
 
 type CommentActionRecordReq struct {
-	Page       *commonmodel.PageReq
 	ID         *int64
 	IDs        []int64
 	CommentID  *int64

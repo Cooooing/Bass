@@ -71,7 +71,7 @@ func (d *RelationUsecase) Follow(ctx context.Context, req *FollowRelationReq) er
 		if status := statuses[req.TargetID]; status != nil && (status.Blocking || status.BlockedBy) {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
 		}
-		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
+		exists, err := d.relationRepo.Exist(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeFollow),
@@ -149,7 +149,7 @@ func (d *RelationUsecase) Unfollow(ctx context.Context, req *UnfollowRelationReq
 		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.TargetID}); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
+		exists, err := d.relationRepo.Exist(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeFollow),
@@ -228,7 +228,7 @@ func (d *RelationUsecase) Block(ctx context.Context, req *BlockRelationReq) erro
 		if err := d.ensureNormalAccounts(ctx, req.ActorID, req.TargetID); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
+		exists, err := d.relationRepo.Exist(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeBlock),
@@ -335,7 +335,7 @@ func (d *RelationUsecase) Unblock(ctx context.Context, req *UnblockRelationReq) 
 		if _, err := d.accountRepo.Get(ctx, &contractrepository.AccountGetReq{UserID: &req.TargetID}); err != nil {
 			return err
 		}
-		exists, err := d.relationRepo.Exists(ctx, &contractrepository.RelationGetReq{
+		exists, err := d.relationRepo.Exist(ctx, &contractrepository.RelationGetReq{
 			ActorID:  &req.ActorID,
 			TargetID: &req.TargetID,
 			Type:     new(enum.RelationTypeBlock),
@@ -395,14 +395,11 @@ type ListFollowingRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListFollowing(ctx context.Context, req *ListFollowingRelationsReq) (*ListFollowingRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
-		Page: *commonmodel.NormalizePage(req.Page),
-		Query: contractrepository.RelationGetReq{
-			ActorID:           &req.ActorID,
-			Type:              new(enum.RelationTypeFollow),
-			ExcludedTargetIDs: req.ExcludedUserIDs,
-		},
-	})
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationGetReq{
+		ActorID:           &req.ActorID,
+		Type:              new(enum.RelationTypeFollow),
+		ExcludedTargetIDs: req.ExcludedUserIDs,
+	}, commonmodel.NormalizePage(req.Page))
 	if err != nil {
 		return nil, err
 	}
@@ -424,14 +421,11 @@ type ListFollowersRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListFollowers(ctx context.Context, req *ListFollowersRelationsReq) (*ListFollowersRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
-		Page: *commonmodel.NormalizePage(req.Page),
-		Query: contractrepository.RelationGetReq{
-			TargetID:         &req.TargetID,
-			Type:             new(enum.RelationTypeFollow),
-			ExcludedActorIDs: req.ExcludedUserIDs,
-		},
-	})
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationGetReq{
+		TargetID:         &req.TargetID,
+		Type:             new(enum.RelationTypeFollow),
+		ExcludedActorIDs: req.ExcludedUserIDs,
+	}, commonmodel.NormalizePage(req.Page))
 	if err != nil {
 		return nil, err
 	}
@@ -452,13 +446,10 @@ type ListBlockedRelationsResp struct {
 }
 
 func (d *RelationUsecase) ListBlocked(ctx context.Context, req *ListBlockedRelationsReq) (*ListBlockedRelationsResp, error) {
-	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationPageReq{
-		Page: *commonmodel.NormalizePage(req.Page),
-		Query: contractrepository.RelationGetReq{
-			ActorID: &req.ActorID,
-			Type:    new(enum.RelationTypeBlock),
-		},
-	})
+	pageResp, err := d.relationRepo.Page(ctx, &contractrepository.RelationGetReq{
+		ActorID: &req.ActorID,
+		Type:    new(enum.RelationTypeBlock),
+	}, commonmodel.NormalizePage(req.Page))
 	if err != nil {
 		return nil, err
 	}

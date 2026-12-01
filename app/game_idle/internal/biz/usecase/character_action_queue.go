@@ -69,7 +69,7 @@ type AddActionReq struct {
 }
 
 func (u *CharacterActionQueueUsecase) Add(ctx context.Context, req *AddActionReq) error {
-	character, err := u.characterRepo.Get(ctx, req.CharacterID)
+	character, err := u.characterRepo.Get(ctx, &contractrepository.CharacterGetReq{CharacterID: new(req.CharacterID)})
 	if err != nil {
 		return err
 	}

@@ -28,7 +28,7 @@ func (s *TCCGlobalChatTopicService) RegisterGrpc(server *grpc.Server) {
 func (*TCCGlobalChatTopicService) RegisterHTTP(*http.Server) {}
 
 func (s *TCCGlobalChatTopicService) Try(ctx context.Context, req *imv1.TCCGlobalChatTopic_Req) (*imv1.TCCGlobalChatTopic_Resp, error) {
-	if err := s.tccTopic.Try(ctx, req.GetTopicId(), req.GetUserId(), req.GetContent(), req.GetPointsCost()); err != nil {
+	if err := s.tccTopic.Try(ctx, &usecase.TCCGlobalChatTopicTryReq{TopicID: req.GetTopicId(), UserID: req.GetUserId(), Content: req.GetContent(), PointsCost: req.GetPointsCost()}); err != nil {
 		return nil, err
 	}
 	return &imv1.TCCGlobalChatTopic_Resp{}, nil

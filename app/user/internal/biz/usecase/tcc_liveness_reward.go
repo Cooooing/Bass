@@ -31,7 +31,8 @@ func (u *TCCLivenessRewardUsecase) Try(ctx context.Context, req *userv1.TCCLiven
 		if req.GetUserId() <= 0 || req.GetDate() == nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
-		row, err := u.records.Get(ctx, req.GetUserId(), req.GetDate().AsTime())
+		date := req.GetDate().AsTime()
+		row, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil {
 			return err
 		}
@@ -46,7 +47,8 @@ func (u *TCCLivenessRewardUsecase) Try(ctx context.Context, req *userv1.TCCLiven
 // Confirm 将预留奖励标记为已领取。
 func (u *TCCLivenessRewardUsecase) Confirm(ctx context.Context, req *userv1.TCCLivenessReward_Req) error {
 	return u.branch.Execute(ctx, func(ctx context.Context) error {
-		row, err := u.records.Get(ctx, req.GetUserId(), req.GetDate().AsTime())
+		date := req.GetDate().AsTime()
+		row, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil {
 			return err
 		}
@@ -65,7 +67,8 @@ func (u *TCCLivenessRewardUsecase) Confirm(ctx context.Context, req *userv1.TCCL
 // Cancel 释放领取中状态，以便后续请求重新领取。
 func (u *TCCLivenessRewardUsecase) Cancel(ctx context.Context, req *userv1.TCCLivenessReward_Req) error {
 	return u.branch.Execute(ctx, func(ctx context.Context) error {
-		row, err := u.records.Get(ctx, req.GetUserId(), req.GetDate().AsTime())
+		date := req.GetDate().AsTime()
+		row, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: new(req.GetUserId()), Date: &date})
 		if err != nil {
 			return err
 		}

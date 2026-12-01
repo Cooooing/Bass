@@ -78,7 +78,7 @@ func (r *InboxEventRepo) SaveProcessing(ctx context.Context, req *contractreposi
 	}, nil
 }
 
-func (r *InboxEventRepo) Get(ctx context.Context, req *contractrepository.InboxEventQuery) (*model.InboxEvent, error) {
+func (r *InboxEventRepo) Get(ctx context.Context, req *contractrepository.InboxEventReq) (*model.InboxEvent, error) {
 	query := r.getClient(ctx).InboxEvent.Query()
 	query = r.getQuery(query, req)
 	row, err := query.First(ctx)
@@ -91,7 +91,7 @@ func (r *InboxEventRepo) Get(ctx context.Context, req *contractrepository.InboxE
 	return r.inboxEvent(row), nil
 }
 
-func (r *InboxEventRepo) List(ctx context.Context, req *contractrepository.InboxEventQuery) ([]*model.InboxEvent, error) {
+func (r *InboxEventRepo) List(ctx context.Context, req *contractrepository.InboxEventReq) ([]*model.InboxEvent, error) {
 	query := r.getClient(ctx).InboxEvent.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -105,7 +105,7 @@ func (r *InboxEventRepo) List(ctx context.Context, req *contractrepository.Inbox
 	return result, nil
 }
 
-func (r *InboxEventRepo) Map(ctx context.Context, req *contractrepository.InboxEventQuery) (map[int64]*model.
+func (r *InboxEventRepo) Map(ctx context.Context, req *contractrepository.InboxEventReq) (map[int64]*model.
 	InboxEvent, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
@@ -118,7 +118,7 @@ func (r *InboxEventRepo) Map(ctx context.Context, req *contractrepository.InboxE
 	return result, nil
 }
 
-func (r *InboxEventRepo) Count(ctx context.Context, req *contractrepository.InboxEventQuery) (int, error) {
+func (r *InboxEventRepo) Count(ctx context.Context, req *contractrepository.InboxEventReq) (int, error) {
 	query := r.getClient(ctx).InboxEvent.Query()
 	query = r.getQuery(query, req)
 	count, err := query.Count(ctx)
@@ -128,15 +128,14 @@ func (r *InboxEventRepo) Count(ctx context.Context, req *contractrepository.Inbo
 	return count, nil
 }
 
-func (r *InboxEventRepo) Page(ctx context.Context, req *contractrepository.InboxEventQuery) (*contractrepository.InboxEventPageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *InboxEventRepo) Exist(ctx context.Context, req *contractrepository.InboxEventReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).InboxEvent.Query(), req).Exist(ctx)
+}
+
+func (r *InboxEventRepo) Page(ctx context.Context, req *contractrepository.InboxEventReq, pageReq *commonmodel.PageReq) (*contractrepository.InboxEventPageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).InboxEvent.Query()
-	query = r.getQuery(query, queryReq)
+	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -274,7 +273,7 @@ func (r *InboxEventRepo) MarkDead(ctx context.Context, req *contractrepository.I
 		Exec(ctx)
 }
 
-func (r *InboxEventRepo) getQuery(query *gen.InboxEventQuery, req *contractrepository.InboxEventQuery) *gen.InboxEventQuery {
+func (r *InboxEventRepo) getQuery(query *gen.InboxEventQuery, req *contractrepository.InboxEventReq) *gen.InboxEventQuery {
 	if req == nil {
 		return query
 	}

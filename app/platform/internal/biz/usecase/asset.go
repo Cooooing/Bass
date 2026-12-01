@@ -98,7 +98,7 @@ func (u *AssetUsecase) PrepareDirectUpload(ctx context.Context, req *PrepareDire
 	if !ok {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	asset, err := u.assetRepo.GetByHash(ctx, hash)
+	asset, err := u.assetRepo.Get(ctx, &contractrepository.AssetReq{Hash: &hash})
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +165,7 @@ func (u *AssetUsecase) RecordAssetUploadEvent(
 	ctx context.Context,
 	event *contractevent.AssetUploadEvent,
 ) error {
-	if event == nil || event.Bucket != u.StorageBucket() || !u.isAssetObjectKey(event.ObjectKey) {
+	if event == nil || event.Bucket != u.StorageBucket(ctx) || !u.isAssetObjectKey(event.ObjectKey) {
 		return &contractevent.InvalidAssetUploadEventError{}
 	}
 	_, err := u.RecordMinioUpload(ctx, event.ObjectKey)
@@ -177,7 +177,7 @@ func (u *AssetUsecase) GetAvailableByHash(ctx context.Context, hash string) (*mo
 	if !ok {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	asset, err := u.assetRepo.GetByHash(ctx, canonicalHash)
+	asset, err := u.assetRepo.Get(ctx, &contractrepository.AssetReq{Hash: &canonicalHash})
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +193,7 @@ func (u *AssetUsecase) GetAvailableByHash(ctx context.Context, hash string) (*mo
 }
 
 func (u *AssetUsecase) ResolvePublic(ctx context.Context, ids []int64) (map[int64]string, error) {
-	assets, err := u.assetRepo.Map(ctx, ids)
+	assets, err := u.assetRepo.Map(ctx, &contractrepository.AssetReq{IDs: ids})
 	if err != nil {
 		return nil, err
 	}
@@ -207,7 +207,7 @@ func (u *AssetUsecase) ResolvePublic(ctx context.Context, ids []int64) (map[int6
 }
 
 func (u *AssetUsecase) ValidateAvailable(ctx context.Context, assetID int64) error {
-	asset, err := u.assetRepo.Get(ctx, assetID)
+	asset, err := u.assetRepo.Get(ctx, &contractrepository.AssetReq{ID: &assetID})
 	if err != nil {
 		return err
 	}
@@ -230,11 +230,11 @@ func (u *AssetUsecase) Block(ctx context.Context, assetID int64, reason string, 
 // StorageBucket returns the single bucket governed by this asset directory.
 // The NATS consumer uses it to reject events emitted by unrelated buckets
 // before it asks the provider for object metadata.
-func (u *AssetUsecase) StorageBucket() string {
+func (u *AssetUsecase) StorageBucket(_ context.Context) string {
 	return u.storageClient.Bucket()
 }
 
-func (u *AssetUsecase) PublicURL(asset *model.Asset) string {
+func (u *AssetUsecase) PublicURL(_ context.Context, asset *model.Asset) string {
 	if asset == nil || asset.Status != enum.AssetStatusAvailable {
 		return ""
 	}

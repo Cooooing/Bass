@@ -15,11 +15,11 @@ type AccountRepo interface {
 	List(ctx context.Context, req *AccountGetReq) ([]*model.Account, error)
 	Map(ctx context.Context, req *AccountGetReq) (map[int64]*model.Account, error)
 	Count(ctx context.Context, req *AccountGetReq) (int, error)
-	Page(ctx context.Context, req *AccountGetReq) (*AccountPageResp, error)
+	Exist(ctx context.Context, req *AccountGetReq) (bool, error)
+	Page(ctx context.Context, req *AccountGetReq, page *commonmodel.PageReq) (*AccountPageResp, error)
 }
 
 type AccountGetReq struct {
-	Page    *commonmodel.PageReq
 	ID      *int64
 	IDs     []int64
 	UserID  *int64

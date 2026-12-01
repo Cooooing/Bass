@@ -14,7 +14,8 @@ type ContentModerationRecordRepo interface {
 	List(ctx context.Context, req *ContentModerationRecordGetReq) ([]*model.ContentModerationRecord, error)
 	Map(ctx context.Context, req *ContentModerationRecordGetReq) (map[int64]*model.ContentModerationRecord, error)
 	Count(ctx context.Context, req *ContentModerationRecordGetReq) (int, error)
-	Page(ctx context.Context, req *ContentModerationRecordGetReq) (*ContentModerationRecordPageResp, error)
+	Exist(ctx context.Context, req *ContentModerationRecordGetReq) (bool, error)
+	Page(ctx context.Context, req *ContentModerationRecordGetReq, page *commonmodel.PageReq) (*ContentModerationRecordPageResp, error)
 }
 
 type ContentModerationRecordPageResp struct {
@@ -23,7 +24,6 @@ type ContentModerationRecordPageResp struct {
 }
 
 type ContentModerationRecordGetReq struct {
-	Page       *commonmodel.PageReq
 	ID         *int64
 	IDs        []int64
 	Target     *enum.ContentModerationTarget

@@ -24,9 +24,16 @@ func NewStatisticsUsecase(repo contractrepository.StatisticsRepo) *StatisticsUse
 }
 
 // BatchCountUserBehaviors 返回指定账号在时间窗口内的内容原始行为数量。
-func (u *StatisticsUsecase) BatchCountUserBehaviors(ctx context.Context, userIDs []int64, start, end time.Time, actionStatuses []enum.ContentActionStatus) ([]*model.UserBehaviorCount, error) {
-	if len(userIDs) == 0 || !end.After(start) || len(actionStatuses) == 0 {
+func (u *StatisticsUsecase) BatchCountUserBehaviors(ctx context.Context, req *BatchCountUserBehaviorsReq) ([]*model.UserBehaviorCount, error) {
+	if req == nil || len(req.UserIDs) == 0 || !req.End.After(req.Start) || len(req.ActionStatuses) == 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return u.repo.BatchCountUserBehaviors(ctx, userIDs, start, end, actionStatuses)
+	return u.repo.BatchCountUserBehaviors(ctx, &contractrepository.BatchCountUserBehaviorsReq{UserIDs: req.UserIDs, Start: req.Start, End: req.End, Statuses: req.ActionStatuses})
+}
+
+type BatchCountUserBehaviorsReq struct {
+	UserIDs        []int64
+	Start          time.Time
+	End            time.Time
+	ActionStatuses []enum.ContentActionStatus
 }

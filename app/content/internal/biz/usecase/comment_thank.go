@@ -43,7 +43,7 @@ func (u *CommentThankUsecase) Thank(ctx context.Context, access *model.ContentAc
 	if err != nil {
 		return false, err
 	}
-	if err = u.access.CanInteract(access, c, a); err != nil {
+	if err = u.access.CanInteract(ctx, access, c, a); err != nil {
 		return false, err
 	}
 	if c.CreatedBy == nil || *c.CreatedBy == access.ActorUserID {

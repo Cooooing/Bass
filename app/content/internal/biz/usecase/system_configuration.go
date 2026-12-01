@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"context"
 	"time"
 
 	"content/internal/config"
@@ -37,7 +38,7 @@ type CommentBusinessConfiguration struct {
 	ThankPoints int64
 }
 
-func (u *SystemConfigurationUsecase) GetBusinessConfiguration() *ContentBusinessConfiguration {
+func (u *SystemConfigurationUsecase) GetBusinessConfiguration(ctx context.Context) *ContentBusinessConfiguration {
 	result := &ContentBusinessConfiguration{
 		Article: &ArticleBusinessConfiguration{},
 		Comment: &CommentBusinessConfiguration{},

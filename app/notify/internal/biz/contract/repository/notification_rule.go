@@ -11,11 +11,12 @@ import (
 type NotificationRuleRepo interface {
 	Upsert(ctx context.Context, rule *model.NotificationRule) (*model.NotificationRule, error)
 	BulkUpsert(ctx context.Context, rules []*model.NotificationRule) error
-	Get(ctx context.Context, query *NotificationRuleQuery) (*model.NotificationRule, error)
-	List(ctx context.Context, query *NotificationRuleQuery) ([]*model.NotificationRule, error)
-	Map(ctx context.Context, query *NotificationRuleQuery) (map[int64]*model.NotificationRule, error)
-	Count(ctx context.Context, query *NotificationRuleQuery) (int, error)
-	Page(ctx context.Context, query *NotificationRuleQuery) (*NotificationRulePageResp, error)
+	Get(ctx context.Context, req *NotificationRuleReq) (*model.NotificationRule, error)
+	List(ctx context.Context, req *NotificationRuleReq) ([]*model.NotificationRule, error)
+	Map(ctx context.Context, req *NotificationRuleReq) (map[int64]*model.NotificationRule, error)
+	Count(ctx context.Context, req *NotificationRuleReq) (int, error)
+	Page(ctx context.Context, req *NotificationRuleReq, page *commonmodel.PageReq) (*NotificationRulePageResp, error)
+	Exist(ctx context.Context, req *NotificationRuleReq) (bool, error)
 }
 
 type NotificationRulePageResp struct {
@@ -23,7 +24,7 @@ type NotificationRulePageResp struct {
 	Page *commonmodel.PageResp
 }
 
-type NotificationRuleQuery struct {
+type NotificationRuleReq struct {
 	Page              *commonmodel.PageReq
 	ID                *int64
 	IDs               []int64

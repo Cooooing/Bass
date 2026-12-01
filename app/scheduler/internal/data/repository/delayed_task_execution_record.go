@@ -48,9 +48,21 @@ func (r *DelayedTaskExecutionRecordRepo) List(ctx context.Context, req *contract
 	return result, nil
 }
 
-func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordPageReq) (*contractrepository.DelayedTaskExecutionRecordPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
-	query := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), &req.DelayedTaskExecutionRecordGetReq)
+func (r *DelayedTaskExecutionRecordRepo) Map(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) (map[int64]*model.DelayedTaskExecutionRecord, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.DelayedTaskExecutionRecord, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq, pageReq *commonmodel.PageReq) (*contractrepository.DelayedTaskExecutionRecordPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -64,6 +76,14 @@ func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contract
 		result = append(result, r.model(row))
 	}
 	return &contractrepository.DelayedTaskExecutionRecordPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *DelayedTaskExecutionRecordRepo) Count(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) (int, error) {
+	return r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req).Count(ctx)
+}
+
+func (r *DelayedTaskExecutionRecordRepo) Exist(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req).Exist(ctx)
 }
 
 func (r *DelayedTaskExecutionRecordRepo) CreatePending(ctx context.Context, record *model.DelayedTaskExecutionRecord) (*contractrepository.DelayedTaskExecutionRecordCreateResp, error) {

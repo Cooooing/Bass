@@ -53,7 +53,7 @@ func (r *NotificationRuleRepo) Upsert(ctx context.Context, rule *model.Notificat
 	if err != nil {
 		return nil, err
 	}
-	return r.Get(ctx, &contractrepository.NotificationRuleQuery{
+	return r.Get(ctx, &contractrepository.NotificationRuleReq{
 		NotificationType: &rule.NotificationType,
 		Channel:          &rule.Channel,
 		Language:         &rule.Language,
@@ -88,7 +88,7 @@ func (r *NotificationRuleRepo) BulkUpsert(ctx context.Context, rules []*model.No
 		Exec(ctx)
 }
 
-func (r *NotificationRuleRepo) Get(ctx context.Context, req *contractrepository.NotificationRuleQuery) (*model.NotificationRule, error) {
+func (r *NotificationRuleRepo) Get(ctx context.Context, req *contractrepository.NotificationRuleReq) (*model.NotificationRule, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -96,7 +96,7 @@ func (r *NotificationRuleRepo) Get(ctx context.Context, req *contractrepository.
 	return list[0], nil
 }
 
-func (r *NotificationRuleRepo) List(ctx context.Context, req *contractrepository.NotificationRuleQuery) ([]*model.NotificationRule, error) {
+func (r *NotificationRuleRepo) List(ctx context.Context, req *contractrepository.NotificationRuleReq) ([]*model.NotificationRule, error) {
 	query := r.getClient(ctx).NotificationRule.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -119,7 +119,7 @@ func (r *NotificationRuleRepo) List(ctx context.Context, req *contractrepository
 	return rules, nil
 }
 
-func (r *NotificationRuleRepo) Map(ctx context.Context, req *contractrepository.NotificationRuleQuery) (map[int64]*model.NotificationRule, error) {
+func (r *NotificationRuleRepo) Map(ctx context.Context, req *contractrepository.NotificationRuleReq) (map[int64]*model.NotificationRule, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -131,7 +131,7 @@ func (r *NotificationRuleRepo) Map(ctx context.Context, req *contractrepository.
 	return result, nil
 }
 
-func (r *NotificationRuleRepo) Count(ctx context.Context, req *contractrepository.NotificationRuleQuery) (int, error) {
+func (r *NotificationRuleRepo) Count(ctx context.Context, req *contractrepository.NotificationRuleReq) (int, error) {
 	query := r.getClient(ctx).NotificationRule.Query()
 	query = r.getQuery(query, req)
 	count, err := query.Count(ctx)
@@ -141,15 +141,14 @@ func (r *NotificationRuleRepo) Count(ctx context.Context, req *contractrepositor
 	return count, nil
 }
 
-func (r *NotificationRuleRepo) Page(ctx context.Context, req *contractrepository.NotificationRuleQuery) (*contractrepository.NotificationRulePageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *NotificationRuleRepo) Exist(ctx context.Context, req *contractrepository.NotificationRuleReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationRule.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationRuleRepo) Page(ctx context.Context, req *contractrepository.NotificationRuleReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationRulePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationRule.Query()
-	query = r.getQuery(query, queryReq)
+	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -184,7 +183,7 @@ func (r *NotificationRuleRepo) Page(ctx context.Context, req *contractrepository
 	}, nil
 }
 
-func (r *NotificationRuleRepo) getQuery(query *gen.NotificationRuleQuery, req *contractrepository.NotificationRuleQuery) *gen.NotificationRuleQuery {
+func (r *NotificationRuleRepo) getQuery(query *gen.NotificationRuleQuery, req *contractrepository.NotificationRuleReq) *gen.NotificationRuleQuery {
 	query = query.Where(notificationrule.DeletedAtIsNil())
 	if req == nil {
 		return query

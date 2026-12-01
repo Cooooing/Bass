@@ -11,11 +11,12 @@ import (
 
 type NotificationLarkWebhookDeliveryRepo interface {
 	SaveOrGet(ctx context.Context, delivery *model.NotificationLarkWebhookDelivery) (*model.NotificationLarkWebhookDelivery, error)
-	Get(ctx context.Context, query *NotificationLarkWebhookDeliveryQuery) (*model.NotificationLarkWebhookDelivery, error)
-	List(ctx context.Context, query *NotificationLarkWebhookDeliveryQuery) ([]*model.NotificationLarkWebhookDelivery, error)
-	Map(ctx context.Context, query *NotificationLarkWebhookDeliveryQuery) (map[int64]*model.NotificationLarkWebhookDelivery, error)
-	Count(ctx context.Context, query *NotificationLarkWebhookDeliveryQuery) (int, error)
-	Page(ctx context.Context, query *NotificationLarkWebhookDeliveryQuery) (*NotificationLarkWebhookDeliveryPageResp, error)
+	Get(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (*model.NotificationLarkWebhookDelivery, error)
+	List(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) ([]*model.NotificationLarkWebhookDelivery, error)
+	Map(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (map[int64]*model.NotificationLarkWebhookDelivery, error)
+	Count(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (int, error)
+	Page(ctx context.Context, req *NotificationLarkWebhookDeliveryReq, page *commonmodel.PageReq) (*NotificationLarkWebhookDeliveryPageResp, error)
+	Exist(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (bool, error)
 	Claim(ctx context.Context, req *NotificationLarkWebhookDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationLarkWebhookDeliveryUpdateStatusReq) error
 }
@@ -40,7 +41,7 @@ type NotificationLarkWebhookDeliveryUpdateStatusReq struct {
 	SentAt     *time.Time
 }
 
-type NotificationLarkWebhookDeliveryQuery struct {
+type NotificationLarkWebhookDeliveryReq struct {
 	Page             *commonmodel.PageReq
 	ID               *int64
 	IDs              []int64

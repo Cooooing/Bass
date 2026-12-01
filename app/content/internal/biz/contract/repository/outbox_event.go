@@ -26,7 +26,8 @@ type OutboxEventRepo interface {
 	List(ctx context.Context, req *OutboxEventGetReq) ([]*OutboxEvent, error)
 	Map(ctx context.Context, req *OutboxEventGetReq) (map[int64]*OutboxEvent, error)
 	Count(ctx context.Context, req *OutboxEventGetReq) (int, error)
-	Page(ctx context.Context, req *OutboxEventGetReq) (*OutboxEventPageResp, error)
+	Exist(ctx context.Context, req *OutboxEventGetReq) (bool, error)
+	Page(ctx context.Context, req *OutboxEventGetReq, page *commonmodel.PageReq) (*OutboxEventPageResp, error)
 	ClaimOneForPublish(ctx context.Context, req *OutboxEventClaimOneForPublishReq) (*OutboxEvent, error)
 	ClaimForPublish(ctx context.Context, req *OutboxEventClaimForPublishReq) ([]*OutboxEvent, error)
 	MarkPublished(ctx context.Context, req *OutboxEventMarkPublishedReq) error
@@ -39,7 +40,6 @@ type OutboxEventPageResp struct {
 }
 
 type OutboxEventGetReq struct {
-	Page     *commonmodel.PageReq
 	ID       *int64
 	IDs      []int64
 	EventID  *string

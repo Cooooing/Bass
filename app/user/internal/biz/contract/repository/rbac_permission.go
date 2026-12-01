@@ -1,20 +1,51 @@
 package repository
 
 import (
+	"context"
+
 	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
-	"context"
 
 	"user/internal/biz/model"
 	"user/internal/enum"
 )
 
 type RbacPermissionRepo interface {
-	GetPermission(ctx context.Context, realm commonenum.LoginRealm, permissionID int64) (*model.RbacPermission, error)
-	ListPermissions(ctx context.Context, realm commonenum.LoginRealm) ([]*model.RbacPermission, error)
-	PagePermissions(ctx context.Context, realm commonenum.LoginRealm, page *commonmodel.PageReq, keyword string, permissionType *enum.RbacPermissionType) ([]*model.RbacPermission, *commonmodel.PageResp, error)
-	SavePermission(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error)
-	DeletePermission(ctx context.Context, realm commonenum.LoginRealm, permissionID int64) error
-	ListAPIIDsByPermissions(ctx context.Context, permissionIDs []int64) ([]int64, error)
-	ReplacePermissionAPIs(ctx context.Context, permissionID int64, apiIDs []int64) error
+	Create(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error)
+	Update(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error)
+	DeleteByIDs(ctx context.Context, req *RbacPermissionDeleteByIDsReq) error
+
+	Get(ctx context.Context, req *RbacPermissionReq) (*model.RbacPermission, error)
+	List(ctx context.Context, req *RbacPermissionReq) ([]*model.RbacPermission, error)
+	Map(ctx context.Context, req *RbacPermissionReq) (map[int64]*model.RbacPermission, error)
+	Page(ctx context.Context, req *RbacPermissionReq, page *commonmodel.PageReq) ([]*model.RbacPermission, *commonmodel.PageResp, error)
+	Count(ctx context.Context, req *RbacPermissionReq) (int, error)
+	Exist(ctx context.Context, req *RbacPermissionReq) (bool, error)
+
+	ListAPIIDsByPermissions(ctx context.Context, req *RbacPermissionListAPIIDsReq) ([]int64, error)
+	ReplacePermissionAPIs(ctx context.Context, req *RbacPermissionReplaceAPIsReq) error
+}
+
+// RbacPermissionReq 收敛权限实体的可组合筛选条件。
+type RbacPermissionReq struct {
+	Realm          commonenum.LoginRealm
+	IDs            []int64
+	ID             *int64
+	Keyword        *string
+	PermissionType *enum.RbacPermissionType
+}
+
+// RbacPermissionDeleteByIDsReq 描述同一登录域内待删除的权限标识。
+type RbacPermissionDeleteByIDsReq struct {
+	Realm commonenum.LoginRealm
+	IDs   []int64
+}
+
+// RbacPermissionListAPIIDsReq 描述按权限集合查询关联接口标识的条件。
+type RbacPermissionListAPIIDsReq struct{ PermissionIDs []int64 }
+
+// RbacPermissionReplaceAPIsReq 描述权限关联接口的整体替换条件。
+type RbacPermissionReplaceAPIsReq struct {
+	PermissionID int64
+	APIIDs       []int64
 }

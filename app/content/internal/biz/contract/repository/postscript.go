@@ -14,7 +14,8 @@ type PostscriptRepo interface {
 	List(ctx context.Context, req *PostscriptGetReq) ([]*model.Postscript, error)
 	Map(ctx context.Context, req *PostscriptGetReq) (map[int64]*model.Postscript, error)
 	Count(ctx context.Context, req *PostscriptGetReq) (int, error)
-	Page(ctx context.Context, req *PostscriptGetReq) (*PostscriptPageResp, error)
+	Exist(ctx context.Context, req *PostscriptGetReq) (bool, error)
+	Page(ctx context.Context, req *PostscriptGetReq, page *commonmodel.PageReq) (*PostscriptPageResp, error)
 }
 
 type PostscriptPageResp struct {
@@ -23,7 +24,6 @@ type PostscriptPageResp struct {
 }
 
 type PostscriptGetReq struct {
-	Page         *commonmodel.PageReq
 	ID           *int64
 	IDs          []int64
 	ArticleID    *int64

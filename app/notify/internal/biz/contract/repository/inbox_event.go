@@ -11,11 +11,12 @@ import (
 
 type InboxEventRepo interface {
 	SaveProcessing(ctx context.Context, req *InboxEventSaveProcessingReq) (*InboxEventSaveProcessingResp, error)
-	Get(ctx context.Context, query *InboxEventQuery) (*model.InboxEvent, error)
-	List(ctx context.Context, query *InboxEventQuery) ([]*model.InboxEvent, error)
-	Map(ctx context.Context, query *InboxEventQuery) (map[int64]*model.InboxEvent, error)
-	Count(ctx context.Context, query *InboxEventQuery) (int, error)
-	Page(ctx context.Context, query *InboxEventQuery) (*InboxEventPageResp, error)
+	Get(ctx context.Context, req *InboxEventReq) (*model.InboxEvent, error)
+	List(ctx context.Context, req *InboxEventReq) ([]*model.InboxEvent, error)
+	Map(ctx context.Context, req *InboxEventReq) (map[int64]*model.InboxEvent, error)
+	Count(ctx context.Context, req *InboxEventReq) (int, error)
+	Page(ctx context.Context, req *InboxEventReq, page *commonmodel.PageReq) (*InboxEventPageResp, error)
+	Exist(ctx context.Context, req *InboxEventReq) (bool, error)
 	ClaimRetry(ctx context.Context, req *InboxEventClaimRetryReq) (bool, error)
 	MarkProcessed(ctx context.Context, req *InboxEventMarkProcessedReq) error
 	MarkFailed(ctx context.Context, req *InboxEventMarkFailedReq) error
@@ -62,7 +63,7 @@ type InboxEventMarkDeadReq struct {
 	LastError string
 }
 
-type InboxEventQuery struct {
+type InboxEventReq struct {
 	Page     *commonmodel.PageReq
 	ID       *int64
 	IDs      []int64

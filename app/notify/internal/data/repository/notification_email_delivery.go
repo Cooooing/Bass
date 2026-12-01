@@ -69,7 +69,7 @@ func (r *NotificationEmailDeliveryRepo) SaveOrGet(ctx context.Context, delivery 
 	return r.emailDelivery(exist), nil
 }
 
-func (r *NotificationEmailDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationEmailDeliveryQuery) (*model.NotificationEmailDelivery, error) {
+func (r *NotificationEmailDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq) (*model.NotificationEmailDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -77,7 +77,7 @@ func (r *NotificationEmailDeliveryRepo) Get(ctx context.Context, req *contractre
 	return list[0], nil
 }
 
-func (r *NotificationEmailDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationEmailDeliveryQuery) ([]*model.NotificationEmailDelivery, error) {
+func (r *NotificationEmailDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq) ([]*model.NotificationEmailDelivery, error) {
 	query := r.getClient(ctx).NotificationEmailDelivery.Query()
 	query = r.getEmailQuery(query, req)
 	list, err := query.All(ctx)
@@ -91,7 +91,7 @@ func (r *NotificationEmailDeliveryRepo) List(ctx context.Context, req *contractr
 	return result, nil
 }
 
-func (r *NotificationEmailDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationEmailDeliveryQuery) (map[int64]*model.
+func (r *NotificationEmailDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq) (map[int64]*model.
 	NotificationEmailDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
@@ -104,7 +104,7 @@ func (r *NotificationEmailDeliveryRepo) Map(ctx context.Context, req *contractre
 	return result, nil
 }
 
-func (r *NotificationEmailDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationEmailDeliveryQuery) (int, error) {
+func (r *NotificationEmailDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq) (int, error) {
 	query := r.getClient(ctx).NotificationEmailDelivery.Query()
 	query = r.getEmailQuery(query, req)
 	count, err := query.Count(ctx)
@@ -114,15 +114,14 @@ func (r *NotificationEmailDeliveryRepo) Count(ctx context.Context, req *contract
 	return count, nil
 }
 
-func (r *NotificationEmailDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationEmailDeliveryQuery) (*contractrepository.NotificationEmailDeliveryPageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *NotificationEmailDeliveryRepo) Exist(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq) (bool, error) {
+	return r.getEmailQuery(r.getClient(ctx).NotificationEmailDelivery.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationEmailDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationEmailDeliveryReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationEmailDeliveryPageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationEmailDelivery.Query()
-	query = r.getEmailQuery(query, queryReq)
+	query = r.getEmailQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -183,7 +182,7 @@ func (r *NotificationEmailDeliveryRepo) UpdateStatus(ctx context.Context, req *c
 	return update.Exec(ctx)
 }
 
-func (r *NotificationEmailDeliveryRepo) getEmailQuery(query *gen.NotificationEmailDeliveryQuery, req *contractrepository.NotificationEmailDeliveryQuery) *gen.NotificationEmailDeliveryQuery {
+func (r *NotificationEmailDeliveryRepo) getEmailQuery(query *gen.NotificationEmailDeliveryQuery, req *contractrepository.NotificationEmailDeliveryReq) *gen.NotificationEmailDeliveryQuery {
 	if req == nil {
 		return query
 	}

@@ -15,9 +15,9 @@ type CommentRepo interface {
 	Exist(ctx context.Context, req *CommentGetReq) (bool, error)
 	Get(ctx context.Context, req *CommentGetReq) (*model.Comment, error)
 	List(ctx context.Context, req *CommentGetReq) ([]*model.Comment, error)
-	Map(ctx context.Context, commentGetReq *CommentGetReq) (map[int64]*model.Comment, error)
+	Map(ctx context.Context, req *CommentGetReq) (map[int64]*model.Comment, error)
 	Count(ctx context.Context, req *CommentGetReq) (int, error)
-	Page(ctx context.Context, req *CommentGetReq) (*CommentPageResp, error)
+	Page(ctx context.Context, req *CommentGetReq, page *commonmodel.PageReq) (*CommentPageResp, error)
 	ListReplyPreviews(ctx context.Context, req *CommentReplyPreviewReq) ([]*CommentReplyPreview, error)
 	GetArticleLastComment(ctx context.Context, req *CommentGetReq) (*model.Comment, error)
 	MapArticleLastComments(ctx context.Context, req *CommentGetReq) (map[int64]*model.Comment, error)
@@ -47,7 +47,6 @@ type CommentPageResp struct {
 }
 
 type CommentGetReq struct {
-	Page   *commonmodel.PageReq
 	Filter *model.CommentFilter
 	Scope  *model.CommentScopeFilter
 }

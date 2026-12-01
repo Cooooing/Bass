@@ -141,12 +141,14 @@ linters:
     - inamedparam
     # Proto 消息统一 GetXxx 访问，保证 nil 安全。
     - protogetter
-    # 服务依赖、配置、并发与基础设施边界。
-    - bassdep
-    # 内部枚举与 Proto 映射契约。
-    - bassenum
-    # Ent schema 文件结构与业务说明。
-    - bassschema
+    # 模块依赖、层级、基础设施和装配边界。
+    - bassarch
+    # Repository 查询契约、业务对象文件结构和方法签名。
+    - basscontract
+    # Context 生命周期、并发退出和阻塞调用。
+    - bassruntime
+    # 内部枚举映射与 Ent schema 约束。
+    - bassmodel
 
   settings:
     errchkjson:
@@ -245,18 +247,22 @@ linters:
             - { pkg: "plugin", desc: "禁止运行时加载 Go 插件" }
             - { pkg: "syscall", desc: "禁止直接调用系统调用" }
     custom:
-      bassdep:
-        # 依赖、配置、并发与基础设施边界规则。
+      bassarch:
+        # 模块依赖、分层、基础设施和 Wire 装配规则。
         type: module
-        description: 服务依赖、配置、并发与基础设施边界约束
-      bassenum:
-        # 内部 enum 与 Proto 映射规则。
+        description: Bass 模块依赖与架构边界
+      basscontract:
+        # 业务契约、Repository 查询和对象文件结构规则。
         type: module
-        description: 内部枚举和 Proto 映射约束
-      bassschema:
-        # Ent schema 文件和说明规则。
+        description: Bass 业务契约和代码结构
+      bassruntime:
+        # Context、goroutine 生命周期和阻塞调用规则。
         type: module
-        description: Ent schema 文件结构和业务说明约束
+        description: Bass 运行时 context 与并发约束
+      bassmodel:
+        # 内部枚举与 Ent schema 领域模型规则。
+        type: module
+        description: Bass 枚举和 Ent schema 约束
     forbidigo:
       forbid:
         - { pattern: '^(fmt\.Println|fmt\.Printf)$', msg: "库代码禁止直接打印" }

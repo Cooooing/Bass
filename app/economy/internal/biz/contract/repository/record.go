@@ -14,11 +14,11 @@ type RecordRepo interface {
 	List(ctx context.Context, req *RecordGetReq) ([]*model.Record, error)
 	Map(ctx context.Context, req *RecordGetReq) (map[int64]*model.Record, error)
 	Count(ctx context.Context, req *RecordGetReq) (int, error)
-	Page(ctx context.Context, req *RecordGetReq) (*RecordPageResp, error)
+	Exist(ctx context.Context, req *RecordGetReq) (bool, error)
+	Page(ctx context.Context, req *RecordGetReq, page *commonmodel.PageReq) (*RecordPageResp, error)
 }
 
 type RecordGetReq struct {
-	Page           *commonmodel.PageReq
 	ID             *int64
 	IDs            []int64
 	TransactionNo  *string

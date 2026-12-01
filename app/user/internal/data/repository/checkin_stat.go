@@ -65,20 +65,17 @@ func (r *CheckinStatRepo) Count(ctx context.Context, req *contractrepository.Che
 	return count, nil
 }
 
-func (r *CheckinStatRepo) Page(ctx context.Context, req *contractrepository.CheckinStatPageReq) (*contractrepository.CheckinStatPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *CheckinStatRepo) Page(ctx context.Context, req *contractrepository.CheckinStatGetReq, page *commonmodel.PageReq) (*contractrepository.CheckinStatPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.CheckinStatPageResp{
@@ -87,12 +84,24 @@ func (r *CheckinStatRepo) Page(ctx context.Context, req *contractrepository.Chec
 	}, nil
 }
 
-func (r *CheckinStatRepo) UpsertStat(ctx context.Context, stat *model.CheckinStat) (*model.CheckinStat, error) {
+func (r *CheckinStatRepo) Upsert(ctx context.Context, stat *model.CheckinStat) (*model.CheckinStat, error) {
 	stat, err := r.upsertStat(ctx, stat)
 	if err != nil {
 		return nil, err
 	}
 	return stat, nil
+}
+
+func (r *CheckinStatRepo) Exist(ctx context.Context, req *contractrepository.CheckinStatGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).CheckinStat.Query(), req).Exist(ctx)
+}
+
+func (r *CheckinStatRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).CheckinStat.Delete().Where(checkinstat.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 func (r *CheckinStatRepo) get(ctx context.Context, req *contractrepository.CheckinStatGetReq) (*model.CheckinStat, error) {

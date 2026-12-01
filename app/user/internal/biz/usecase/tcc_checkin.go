@@ -40,7 +40,7 @@ func (u *TCCCheckinUsecase) Try(ctx context.Context, req *userv1.TCCCheckin_Req)
 		}
 		checkinPoints := req.GetCheckinPoints()
 		streakPoints := req.GetStreakPoints()
-		_, err = u.records.UpsertRecord(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, CheckinPoints: &checkinPoints, StreakPoints: &streakPoints, Status: enum.CheckinStatusPending})
+		_, err = u.records.Upsert(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, CheckinPoints: &checkinPoints, StreakPoints: &streakPoints, Status: enum.CheckinStatusPending})
 		return err
 	})
 }
@@ -62,12 +62,12 @@ func (u *TCCCheckinUsecase) Confirm(ctx context.Context, req *userv1.TCCCheckin_
 		checkinPoints := req.GetCheckinPoints()
 		streakPoints := req.GetStreakPoints()
 		now := time.Now()
-		if _, err = u.records.UpsertRecord(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, CheckinPoints: &checkinPoints, StreakPoints: &streakPoints, Status: enum.CheckinStatusCompleted, CheckedAt: &now}); err != nil {
+		if _, err = u.records.Upsert(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, CheckinPoints: &checkinPoints, StreakPoints: &streakPoints, Status: enum.CheckinStatusCompleted, CheckedAt: &now}); err != nil {
 			return err
 		}
 		currentStreak := req.GetCurrentStreak()
 		longestStreak := req.GetLongestStreak()
-		_, err = u.stats.UpsertStat(ctx, &model.CheckinStat{UserID: req.GetUserId(), CurrentStreak: &currentStreak, LongestStreak: &longestStreak})
+		_, err = u.stats.Upsert(ctx, &model.CheckinStat{UserID: req.GetUserId(), CurrentStreak: &currentStreak, LongestStreak: &longestStreak})
 		return err
 	})
 }
@@ -86,7 +86,7 @@ func (u *TCCCheckinUsecase) Cancel(ctx context.Context, req *userv1.TCCCheckin_R
 		if record.Status == enum.CheckinStatusCanceled || record.Status == enum.CheckinStatusCompleted {
 			return nil
 		}
-		_, err = u.records.UpsertRecord(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, Status: enum.CheckinStatusCanceled})
+		_, err = u.records.Upsert(ctx, &model.CheckinRecord{UserID: req.GetUserId(), Date: &date, Status: enum.CheckinStatusCanceled})
 		return err
 	})
 }

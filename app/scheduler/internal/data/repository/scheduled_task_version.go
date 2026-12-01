@@ -2,6 +2,7 @@ package repository
 
 import (
 	"common/pkg/apperror"
+	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
@@ -53,6 +54,44 @@ func (r *ScheduledTaskVersionRepo) List(ctx context.Context, req *contractreposi
 		result = append(result, r.model(row))
 	}
 	return result, nil
+}
+
+func (r *ScheduledTaskVersionRepo) Map(ctx context.Context, req *contractrepository.ScheduledTaskVersionGetReq) (map[int64]*model.ScheduledTaskVersion, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ScheduledTaskVersion, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ScheduledTaskVersionRepo) Page(ctx context.Context, req *contractrepository.ScheduledTaskVersionGetReq, pageReq *commonmodel.PageReq) (*contractrepository.ScheduledTaskVersionPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.getQuery(r.getClient(ctx).ScheduledTaskVersion.Query(), req)
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := query.Order(scheduledtaskversion.ByScheduledTaskID(), scheduledtaskversion.ByVersion(entsql.OrderDesc())).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.ScheduledTaskVersion, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.model(row))
+	}
+	return &contractrepository.ScheduledTaskVersionPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *ScheduledTaskVersionRepo) Count(ctx context.Context, req *contractrepository.ScheduledTaskVersionGetReq) (int, error) {
+	return r.getQuery(r.getClient(ctx).ScheduledTaskVersion.Query(), req).Count(ctx)
+}
+
+func (r *ScheduledTaskVersionRepo) Exist(ctx context.Context, req *contractrepository.ScheduledTaskVersionGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).ScheduledTaskVersion.Query(), req).Exist(ctx)
 }
 
 func (r *ScheduledTaskVersionRepo) Create(ctx context.Context, task *model.ScheduledTask) (*model.ScheduledTaskVersion, error) {

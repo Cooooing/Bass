@@ -64,11 +64,12 @@ func (r *LoginLogRepo) Count(ctx context.Context, req *contractrepository.LoginL
 	return r.getQuery(query, req).Count(ctx)
 }
 
-func (r *LoginLogRepo) Page(ctx context.Context, req *contractrepository.LoginLogPageReq) (*contractrepository.LoginLogPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *LoginLogRepo) Exist(ctx context.Context, req *contractrepository.LoginLogGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).LoginLog.Query(), req).Exist(ctx)
+}
+
+func (r *LoginLogRepo) Page(ctx context.Context, req *contractrepository.LoginLogGetReq, pageReq *commonmodel.PageReq) (*contractrepository.LoginLogPageResp, error) {
+	rows, page, err := r.page(ctx, pageReq, req)
 	if err != nil {
 		return nil, err
 	}

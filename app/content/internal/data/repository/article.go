@@ -601,8 +601,8 @@ func (r *ArticleRepo) Count(ctx context.Context, req *contractrepository.Article
 	return count, nil
 }
 
-func (r *ArticleRepo) Page(ctx context.Context, req *contractrepository.ArticleGetReq) (*contractrepository.ArticlePageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *ArticleRepo) Page(ctx context.Context, req *contractrepository.ArticleGetReq, pageReq *commonmodel.PageReq) (*contractrepository.ArticlePageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).Article.Query()
 	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)

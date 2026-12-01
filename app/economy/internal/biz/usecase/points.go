@@ -394,7 +394,7 @@ func (u *PointsUsecase) ListRecords(ctx context.Context, req *EconomyListRecords
 	if req.UserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	page, err := u.recordRepo.Page(ctx, &contractrepository.RecordGetReq{Page: req.Page, UserID: new(req.UserID), Direction: req.Direction, RecordType: req.RecordType})
+	page, err := u.recordRepo.Page(ctx, &contractrepository.RecordGetReq{UserID: new(req.UserID), Direction: req.Direction, RecordType: req.RecordType}, req.Page)
 	if err != nil {
 		return nil, err
 	}

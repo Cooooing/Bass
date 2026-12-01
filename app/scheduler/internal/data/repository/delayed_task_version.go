@@ -2,6 +2,7 @@ package repository
 
 import (
 	"common/pkg/apperror"
+	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
@@ -48,6 +49,44 @@ func (r *DelayedTaskVersionRepo) List(ctx context.Context, req *contractreposito
 		result = append(result, r.model(row))
 	}
 	return result, nil
+}
+
+func (r *DelayedTaskVersionRepo) Map(ctx context.Context, req *contractrepository.DelayedTaskVersionGetReq) (map[int64]*model.DelayedTaskVersion, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.DelayedTaskVersion, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *DelayedTaskVersionRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskVersionGetReq, pageReq *commonmodel.PageReq) (*contractrepository.DelayedTaskVersionPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.getQuery(r.getClient(ctx).DelayedTaskVersion.Query(), req)
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := query.Order(delayedtaskversion.ByDelayedTaskID(), delayedtaskversion.ByVersion(entsql.OrderDesc())).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.DelayedTaskVersion, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.model(row))
+	}
+	return &contractrepository.DelayedTaskVersionPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *DelayedTaskVersionRepo) Count(ctx context.Context, req *contractrepository.DelayedTaskVersionGetReq) (int, error) {
+	return r.getQuery(r.getClient(ctx).DelayedTaskVersion.Query(), req).Count(ctx)
+}
+
+func (r *DelayedTaskVersionRepo) Exist(ctx context.Context, req *contractrepository.DelayedTaskVersionGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).DelayedTaskVersion.Query(), req).Exist(ctx)
 }
 
 func (r *DelayedTaskVersionRepo) Create(ctx context.Context, task *model.DelayedTask) (*model.DelayedTaskVersion, error) {

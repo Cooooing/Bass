@@ -60,7 +60,7 @@ func (s *ArticlePinService) CancelAuthorArticlePin(ctx context.Context, req *con
 	return &contentv1.CancelAuthorArticlePin_Resp{}, nil
 }
 func (s *ArticlePinService) PagePinnedArticles(ctx context.Context, req *contentv1.PagePinnedArticles_Req) (*contentv1.PagePinnedArticles_Resp, error) {
-	result, err := s.pins.PagePinned(ctx, req.TagId, req.DomainId, commonmodel.PageReqFromProto(req.GetPage()), false)
+	result, err := s.pins.PagePinned(ctx, &usecase.PagePinnedReq{TagID: req.TagId, DomainID: req.DomainId, Page: commonmodel.PageReqFromProto(req.GetPage())})
 	if err != nil {
 		return nil, err
 	}

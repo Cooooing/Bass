@@ -27,15 +27,8 @@ func NewRbacPermissionRepo(db *gen.Client) contractrepository.RbacPermissionRepo
 	return &RbacPermissionRepo{db: db}
 }
 
-func (r *RbacPermissionRepo) getClient(ctx context.Context) *gen.Client {
-	if client, ok := utilent.ClientFromCtx[*gen.Client](ctx); ok {
-		return client
-	}
-	return r.db
-}
-
-func (r *RbacPermissionRepo) GetPermission(ctx context.Context, realm commonenum.LoginRealm, permissionID int64) (*model.RbacPermission, error) {
-	row, err := r.getClient(ctx).RbacPermission.Query().Where(rbacpermission.ID(permissionID), rbacpermission.RealmEQ(rbacpermission.Realm(realm))).Only(ctx)
+func (r *RbacPermissionRepo) Get(ctx context.Context, req *contractrepository.RbacPermissionReq) (*model.RbacPermission, error) {
+	row, err := r.permissionQuery(ctx, req).Only(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
@@ -45,33 +38,29 @@ func (r *RbacPermissionRepo) GetPermission(ctx context.Context, realm commonenum
 	return r.permission(ctx, row)
 }
 
-func (r *RbacPermissionRepo) ListPermissions(ctx context.Context, realm commonenum.LoginRealm) ([]*model.RbacPermission, error) {
-	rows, err := r.getClient(ctx).RbacPermission.Query().Where(rbacpermission.RealmEQ(rbacpermission.Realm(realm))).Order(rbacpermission.BySort(), rbacpermission.ByID()).All(ctx)
+func (r *RbacPermissionRepo) List(ctx context.Context, req *contractrepository.RbacPermissionReq) ([]*model.RbacPermission, error) {
+	rows, err := r.permissionQuery(ctx, req).Order(rbacpermission.BySort(), rbacpermission.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	apiIDs, err := r.permissionAPIIDs(ctx, r.permissionIDs(rows))
+	return r.permissions(ctx, rows)
+}
+
+func (r *RbacPermissionRepo) Map(ctx context.Context, req *contractrepository.RbacPermissionReq) (map[int64]*model.RbacPermission, error) {
+	rows, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]*model.RbacPermission, 0, len(rows))
+	result := make(map[int64]*model.RbacPermission, len(rows))
 	for _, row := range rows {
-		item := r.permissionRow(row)
-		item.APIIDs = apiIDs[row.ID]
-		result = append(result, item)
+		result[row.ID] = row
 	}
 	return result, nil
 }
 
-func (r *RbacPermissionRepo) PagePermissions(ctx context.Context, realm commonenum.LoginRealm, page *commonmodel.PageReq, keyword string, permissionType *enum.RbacPermissionType) ([]*model.RbacPermission, *commonmodel.PageResp, error) {
+func (r *RbacPermissionRepo) Page(ctx context.Context, req *contractrepository.RbacPermissionReq, page *commonmodel.PageReq) ([]*model.RbacPermission, *commonmodel.PageResp, error) {
 	page = commonmodel.NormalizePage(page)
-	query := r.getClient(ctx).RbacPermission.Query().Where(rbacpermission.RealmEQ(rbacpermission.Realm(realm)))
-	if keyword = strings.TrimSpace(keyword); keyword != "" {
-		query = query.Where(rbacpermission.Or(rbacpermission.NameContainsFold(keyword), rbacpermission.CodeContainsFold(keyword), rbacpermission.RouteContainsFold(keyword)))
-	}
-	if permissionType != nil {
-		query = query.Where(rbacpermission.TypeEQ(rbacpermission.Type(*permissionType)))
-	}
+	query := r.permissionQuery(ctx, req)
 	total, err := query.Count(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -80,34 +69,23 @@ func (r *RbacPermissionRepo) PagePermissions(ctx context.Context, realm commonen
 	if err != nil {
 		return nil, nil, err
 	}
-	apiIDs, err := r.permissionAPIIDs(ctx, r.permissionIDs(rows))
+	result, err := r.permissions(ctx, rows)
 	if err != nil {
 		return nil, nil, err
-	}
-	result := make([]*model.RbacPermission, 0, len(rows))
-	for _, row := range rows {
-		item := r.permissionRow(row)
-		item.APIIDs = apiIDs[row.ID]
-		result = append(result, item)
 	}
 	return result, &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
 }
 
-func (r *RbacPermissionRepo) SavePermission(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error) {
-	client := r.getClient(ctx)
-	if row.ID != 0 {
-		update := client.RbacPermission.UpdateOneID(row.ID).SetRealm(rbacpermission.Realm(row.Realm)).SetCode(row.Code).SetName(row.Name).SetType(rbacpermission.Type(row.Type)).SetSort(row.Sort).SetEnabled(row.Enabled)
-		if row.UpdatedBy != nil {
-			update.SetUpdatedBy(*row.UpdatedBy)
-		}
-		r.setPermissionOptionalFields(update, row)
-		saved, err := update.Save(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return r.permission(ctx, saved)
-	}
-	create := client.RbacPermission.Create().SetRealm(rbacpermission.Realm(row.Realm)).SetCode(row.Code).SetName(row.Name).SetType(rbacpermission.Type(row.Type)).SetSort(row.Sort).SetEnabled(row.Enabled)
+func (r *RbacPermissionRepo) Count(ctx context.Context, req *contractrepository.RbacPermissionReq) (int, error) {
+	return r.permissionQuery(ctx, req).Count(ctx)
+}
+
+func (r *RbacPermissionRepo) Exist(ctx context.Context, req *contractrepository.RbacPermissionReq) (bool, error) {
+	return r.permissionQuery(ctx, req).Exist(ctx)
+}
+
+func (r *RbacPermissionRepo) Create(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error) {
+	create := r.getClient(ctx).RbacPermission.Create().SetRealm(rbacpermission.Realm(row.Realm)).SetCode(row.Code).SetName(row.Name).SetType(rbacpermission.Type(row.Type)).SetSort(row.Sort).SetEnabled(row.Enabled)
 	if row.ParentID != nil {
 		create.SetParentID(*row.ParentID)
 	}
@@ -130,6 +108,74 @@ func (r *RbacPermissionRepo) SavePermission(ctx context.Context, row *model.Rbac
 	return r.permission(ctx, saved)
 }
 
+func (r *RbacPermissionRepo) Update(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error) {
+	update := r.getClient(ctx).RbacPermission.UpdateOneID(row.ID).SetRealm(rbacpermission.Realm(row.Realm)).SetCode(row.Code).SetName(row.Name).SetType(rbacpermission.Type(row.Type)).SetSort(row.Sort).SetEnabled(row.Enabled)
+	if row.UpdatedBy != nil {
+		update.SetUpdatedBy(*row.UpdatedBy)
+	}
+	r.setPermissionOptionalFields(update, row)
+	saved, err := update.Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return r.permission(ctx, saved)
+}
+
+func (r *RbacPermissionRepo) DeleteByIDs(ctx context.Context, req *contractrepository.RbacPermissionDeleteByIDsReq) error {
+	if req == nil || len(req.IDs) == 0 {
+		return nil
+	}
+	client := r.getClient(ctx)
+	if err := client.RbacPermission.Update().Where(rbacpermission.IDIn(req.IDs...), rbacpermission.RealmEQ(rbacpermission.Realm(req.Realm))).ClearRoles().ClearApis().Exec(ctx); err != nil {
+		return err
+	}
+	_, err := client.RbacPermission.Delete().Where(rbacpermission.IDIn(req.IDs...), rbacpermission.RealmEQ(rbacpermission.Realm(req.Realm))).Exec(ctx)
+	return err
+}
+
+func (r *RbacPermissionRepo) ListAPIIDsByPermissions(ctx context.Context, req *contractrepository.RbacPermissionListAPIIDsReq) ([]int64, error) {
+	if req == nil || len(req.PermissionIDs) == 0 {
+		return nil, nil
+	}
+	return r.getClient(ctx).RbacPermission.Query().Where(rbacpermission.IDIn(req.PermissionIDs...)).QueryApis().IDs(ctx)
+}
+
+func (r *RbacPermissionRepo) ReplacePermissionAPIs(ctx context.Context, req *contractrepository.RbacPermissionReplaceAPIsReq) error {
+	if req == nil || req.PermissionID == 0 {
+		return nil
+	}
+	return r.getClient(ctx).RbacPermission.UpdateOneID(req.PermissionID).ClearApis().AddAPIIDs(r.uniqueIDs(req.APIIDs)...).Exec(ctx)
+}
+
+func (r *RbacPermissionRepo) permissionQuery(ctx context.Context, req *contractrepository.RbacPermissionReq) *gen.RbacPermissionQuery {
+	query := r.getClient(ctx).RbacPermission.Query()
+	if req == nil {
+		return query
+	}
+	query = query.Where(rbacpermission.RealmEQ(rbacpermission.Realm(req.Realm)))
+	if req.ID != nil {
+		query = query.Where(rbacpermission.ID(*req.ID))
+	}
+	if len(req.IDs) > 0 {
+		query = query.Where(rbacpermission.IDIn(req.IDs...))
+	}
+	if req.Keyword != nil && strings.TrimSpace(*req.Keyword) != "" {
+		keyword := strings.TrimSpace(*req.Keyword)
+		query = query.Where(rbacpermission.Or(rbacpermission.NameContainsFold(keyword), rbacpermission.CodeContainsFold(keyword), rbacpermission.RouteContainsFold(keyword)))
+	}
+	if req.PermissionType != nil {
+		query = query.Where(rbacpermission.TypeEQ(rbacpermission.Type(*req.PermissionType)))
+	}
+	return query
+}
+
+func (r *RbacPermissionRepo) getClient(ctx context.Context) *gen.Client {
+	if client, ok := utilent.ClientFromCtx[*gen.Client](ctx); ok {
+		return client
+	}
+	return r.db
+}
+
 func (r *RbacPermissionRepo) setPermissionOptionalFields(update *gen.RbacPermissionUpdateOne, row *model.RbacPermission) {
 	if row.ParentID == nil {
 		update.ClearParentID()
@@ -148,31 +194,6 @@ func (r *RbacPermissionRepo) setPermissionOptionalFields(update *gen.RbacPermiss
 	}
 }
 
-func (r *RbacPermissionRepo) DeletePermission(ctx context.Context, realm commonenum.LoginRealm, permissionID int64) error {
-	client := r.getClient(ctx)
-	if err := client.RbacPermission.UpdateOneID(permissionID).ClearRoles().ClearApis().Exec(ctx); err != nil {
-		return err
-	}
-	_, err := client.RbacPermission.Delete().Where(rbacpermission.ID(permissionID), rbacpermission.RealmEQ(rbacpermission.Realm(realm))).Exec(ctx)
-	return err
-}
-
-func (r *RbacPermissionRepo) ListAPIIDsByPermissions(ctx context.Context, permissionIDs []int64) ([]int64, error) {
-	if len(permissionIDs) == 0 {
-		return nil, nil
-	}
-	ids, err := r.getClient(ctx).RbacPermission.Query().Where(rbacpermission.IDIn(permissionIDs...)).QueryApis().IDs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return ids, nil
-}
-
-func (r *RbacPermissionRepo) ReplacePermissionAPIs(ctx context.Context, permissionID int64, apiIDs []int64) error {
-	client := r.getClient(ctx)
-	return client.RbacPermission.UpdateOneID(permissionID).ClearApis().AddAPIIDs(r.uniqueIDs(apiIDs)...).Exec(ctx)
-}
-
 func (r *RbacPermissionRepo) permission(ctx context.Context, row *gen.RbacPermission) (*model.RbacPermission, error) {
 	item := r.permissionRow(row)
 	apiIDs, err := r.permissionAPIIDs(ctx, []int64{row.ID})
@@ -181,6 +202,20 @@ func (r *RbacPermissionRepo) permission(ctx context.Context, row *gen.RbacPermis
 	}
 	item.APIIDs = apiIDs[row.ID]
 	return item, nil
+}
+
+func (r *RbacPermissionRepo) permissions(ctx context.Context, rows []*gen.RbacPermission) ([]*model.RbacPermission, error) {
+	apiIDs, err := r.permissionAPIIDs(ctx, r.permissionIDs(rows))
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.RbacPermission, 0, len(rows))
+	for _, row := range rows {
+		item := r.permissionRow(row)
+		item.APIIDs = apiIDs[row.ID]
+		result = append(result, item)
+	}
+	return result, nil
 }
 
 func (r *RbacPermissionRepo) permissionAPIIDs(ctx context.Context, permissionIDs []int64) (map[int64][]int64, error) {
@@ -212,7 +247,7 @@ func (r *RbacPermissionRepo) uniqueIDs(ids []int64) []int64 {
 	if len(ids) == 0 {
 		return nil
 	}
-	result := append([]int64(nil), ids...)
+	result := slices.Clone(ids)
 	slices.Sort(result)
 	return slices.Compact(result)
 }

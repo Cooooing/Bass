@@ -65,7 +65,7 @@ func (s *RbacPermissionService) PagePermissions(ctx context.Context, req *v1.Pag
 		}
 		permissionType = &value
 	}
-	rows, page, err := s.rbacPermissionUsecase.PagePermissions(ctx, commonmodel.PageReqFromProto(req.GetPage()), strings.TrimSpace(req.GetKeyword()), permissionType)
+	rows, page, err := s.rbacPermissionUsecase.PagePermissions(ctx, &usecase.PagePermissionsReq{Page: commonmodel.PageReqFromProto(req.GetPage()), Keyword: strings.TrimSpace(req.GetKeyword()), PermissionType: permissionType})
 	if err != nil {
 		return nil, err
 	}

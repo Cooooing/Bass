@@ -12,7 +12,10 @@ import (
 type DelayedTaskExecutionRecordRepo interface {
 	Get(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (*model.DelayedTaskExecutionRecord, error)
 	List(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) ([]*model.DelayedTaskExecutionRecord, error)
-	Page(ctx context.Context, req *DelayedTaskExecutionRecordPageReq) (*DelayedTaskExecutionRecordPageResp, error)
+	Map(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (map[int64]*model.DelayedTaskExecutionRecord, error)
+	Page(ctx context.Context, req *DelayedTaskExecutionRecordGetReq, page *commonmodel.PageReq) (*DelayedTaskExecutionRecordPageResp, error)
+	Count(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (int, error)
+	Exist(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (bool, error)
 	CreatePending(ctx context.Context, record *model.DelayedTaskExecutionRecord) (*DelayedTaskExecutionRecordCreateResp, error)
 	Claim(ctx context.Context, req *DelayedTaskExecutionRecordClaimReq) (*DelayedTaskExecutionRecordClaimResp, error)
 	MarkFinished(ctx context.Context, req *DelayedTaskExecutionRecordMarkFinishedReq) (*model.DelayedTaskExecutionRecord, error)
@@ -28,11 +31,6 @@ type DelayedTaskExecutionRecordGetReq struct {
 	BusinessKey    *string
 	Status         *schedulerenum.TaskExecutionStatus
 	TriggerType    *schedulerenum.TaskTriggerType
-}
-
-type DelayedTaskExecutionRecordPageReq struct {
-	Page *commonmodel.PageReq
-	DelayedTaskExecutionRecordGetReq
 }
 
 type DelayedTaskExecutionRecordPageResp struct {

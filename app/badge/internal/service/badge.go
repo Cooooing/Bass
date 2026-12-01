@@ -67,14 +67,7 @@ func (s *BadgeService) UpsertBadgeDraft(ctx context.Context, req *v1.UpsertBadge
 	if err != nil {
 		return nil, err
 	}
-	item, err := s.badgeUsecase.UpsertDraft(
-		ctx,
-		req.GetDesignerUserId(),
-		req.BadgeId,
-		req.GetName(),
-		req.GetDescription(),
-		params,
-	)
+	item, err := s.badgeUsecase.UpsertDraft(ctx, &usecase.UpsertDraftReq{DesignerUserID: req.GetDesignerUserId(), BadgeID: req.BadgeId, Name: req.GetName(), Description: req.GetDescription(), RenderParams: params})
 	if err != nil {
 		return nil, err
 	}
@@ -175,13 +168,7 @@ func (s *BadgeService) RevokeBadge(ctx context.Context, req *v1.RevokeBadge_Req)
 
 // UpdatePresentation persists a user's public visibility and ordering choice.
 func (s *BadgeService) UpdateUserBadgePresentation(ctx context.Context, req *v1.UpdateUserBadgePresentation_Req) (*v1.UpdateUserBadgePresentation_Resp, error) {
-	item, err := s.badgeUsecase.UpdatePresentation(
-		ctx,
-		req.GetUserId(),
-		req.GetBadgeCode(),
-		req.GetDisplayed(),
-		req.GetDisplayOrder(),
-	)
+	item, err := s.badgeUsecase.UpdatePresentation(ctx, &usecase.UpdatePresentationReq{UserID: req.GetUserId(), BadgeCode: req.GetBadgeCode(), Displayed: req.GetDisplayed(), DisplayOrder: req.GetDisplayOrder()})
 	if err != nil {
 		return nil, err
 	}

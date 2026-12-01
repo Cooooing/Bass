@@ -20,33 +20,40 @@ type TCCGlobalChatTopicUsecase struct {
 	tccBranch commonclient.TCCBranchExecutor
 }
 
+type TCCGlobalChatTopicTryReq struct {
+	TopicID    int64
+	UserID     int64
+	Content    string
+	PointsCost int64
+}
+
 func NewTCCGlobalChatTopicUsecase(topics contractrepository.GlobalChatTopicRepo, mutes contractrepository.GlobalChatMuteRepo, tccBranch commonclient.TCCBranchExecutor) *TCCGlobalChatTopicUsecase {
 	return &TCCGlobalChatTopicUsecase{topics: topics, mutes: mutes, tccBranch: tccBranch}
 }
 
-func (u *TCCGlobalChatTopicUsecase) Try(ctx context.Context, topicID, userID int64, content string, pointsCost int64) error {
-	if topicID <= 0 || userID <= 0 || content == "" || pointsCost <= 0 {
+func (u *TCCGlobalChatTopicUsecase) Try(ctx context.Context, req *TCCGlobalChatTopicTryReq) error {
+	if req.TopicID <= 0 || req.UserID <= 0 || req.Content == "" || req.PointsCost <= 0 {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	return u.tccBranch.Execute(ctx, func(ctx context.Context) error {
-		mute, err := u.mutes.Get(ctx, userID)
+		mute, err := u.mutes.Get(ctx, &contractrepository.GlobalChatMuteReq{UserID: &req.UserID})
 		if err != nil {
 			return err
 		}
 		if mute != nil && mute.MutedUntil.After(time.Now()) {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
 		}
-		existing, err := u.topics.Get(ctx, topicID)
+		existing, err := u.topics.Get(ctx, &contractrepository.GlobalChatTopicReq{ID: &req.TopicID})
 		if err != nil {
 			return err
 		}
 		if existing != nil {
-			if existing.UserID != userID || existing.Content != content || existing.PointsCost != pointsCost {
+			if existing.UserID != req.UserID || existing.Content != req.Content || existing.PointsCost != req.PointsCost {
 				return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
 			}
 			return nil
 		}
-		_, err = u.topics.CreatePending(ctx, &model.GlobalChatTopic{ID: topicID, UserID: userID, Content: content, PointsCost: pointsCost})
+		_, err = u.topics.CreatePending(ctx, &model.GlobalChatTopic{ID: req.TopicID, UserID: req.UserID, Content: req.Content, PointsCost: req.PointsCost})
 		return err
 	})
 }

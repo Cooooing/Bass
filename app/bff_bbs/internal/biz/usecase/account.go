@@ -726,9 +726,20 @@ func (u *AccountUsecase) TransferPoints(ctx context.Context, req *TransferAccoun
 	})
 }
 
+// ListProfilePointRecordsReq 描述用户资料页积分流水的查询条件。
+type ListProfilePointRecordsReq struct {
+	Name     string
+	ViewerID int64
+	Page     *commonmodel.PageReq
+	Language commonenums.Language
+}
+
 // ListProfilePointRecords 返回账号按隐私规则可查看的积分流水。
-func (u *AccountUsecase) ListProfilePointRecords(ctx context.Context, name string, viewerID int64, page *commonmodel.PageReq, language commonenums.Language) (*ListAccountEconomyRecordsResp, error) {
-	account, _, err := u.accountClient.GetProfile(ctx, name)
+func (u *AccountUsecase) ListProfilePointRecords(ctx context.Context, req *ListProfilePointRecordsReq) (*ListAccountEconomyRecordsResp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	account, _, err := u.accountClient.GetProfile(ctx, req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -736,10 +747,10 @@ func (u *AccountUsecase) ListProfilePointRecords(ctx context.Context, name strin
 	if err != nil {
 		return nil, err
 	}
-	if viewerID != account.ID && privacy.PublicPoints != nil && !*privacy.PublicPoints {
+	if req.ViewerID != account.ID && privacy.PublicPoints != nil && !*privacy.PublicPoints {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 	}
-	return u.ListEconomyRecords(ctx, &ListAccountEconomyRecordsReq{UserID: account.ID, Page: page, Language: language})
+	return u.ListEconomyRecords(ctx, &ListAccountEconomyRecordsReq{UserID: account.ID, Page: req.Page, Language: req.Language})
 }
 
 type ListAccountEconomyRecordsReq struct {

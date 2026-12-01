@@ -123,26 +123,27 @@ func (r *AccountRepo) Count(ctx context.Context, req *contractrepository.Account
 	return r.count(ctx, req)
 }
 
-func (r *AccountRepo) Page(ctx context.Context, req *contractrepository.AccountPageReq) (*contractrepository.AccountPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *AccountRepo) Page(ctx context.Context, req *contractrepository.AccountGetReq, page *commonmodel.PageReq) (*contractrepository.AccountPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.AccountPageResp{
 		Rows: rows,
 		Page: resp,
 	}, nil
+}
+
+func (r *AccountRepo) Exist(ctx context.Context, req *contractrepository.AccountGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).Account.Query(), req).Exist(ctx)
 }
 
 func (r *AccountRepo) create(ctx context.Context, u *model.Account) (*model.Account, error) {

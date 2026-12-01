@@ -12,8 +12,10 @@ type TotpRepo interface {
 	List(ctx context.Context, req *TotpGetReq) ([]*model.Totp, error)
 	Map(ctx context.Context, req *TotpGetReq) (map[int64]*model.Totp, error)
 	Count(ctx context.Context, req *TotpGetReq) (int, error)
-	Page(ctx context.Context, req *TotpPageReq) (*TotpPageResp, error)
-	UpsertEnabledByUserID(ctx context.Context, req *TotpUpsertEnabledByUserIDReq) (*model.Totp, error)
+	Page(ctx context.Context, req *TotpGetReq, page *commonmodel.PageReq) (*TotpPageResp, error)
+	Exist(ctx context.Context, req *TotpGetReq) (bool, error)
+	DeleteByIDs(ctx context.Context, ids []int64) error
+	Upsert(ctx context.Context, req *TotpUpsertEnabledByUserIDReq) (*model.Totp, error)
 	DisableByUserID(ctx context.Context, userID int64) (*model.Totp, error)
 }
 
@@ -23,11 +25,6 @@ type TotpGetReq struct {
 	UserID  *int64
 	UserIDs []int64
 	Enable  *bool
-}
-
-type TotpPageReq struct {
-	Page  commonmodel.PageReq
-	Query TotpGetReq
 }
 
 type TotpPageResp struct {

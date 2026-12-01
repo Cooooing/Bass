@@ -50,11 +50,11 @@ func (s *RealtimeService) HandleSSE(writer http.ResponseWriter, request *http.Re
 	deliveries := make(chan *realtimehubv1.Delivery, 32)
 	connectionCtx, cancel := context.WithCancel(request.Context())
 	defer cancel()
-	if err := s.realtime.Connect(connectionCtx, userID, connectionID, deliveries, cancel); err != nil {
+	if err := s.realtime.Connect(connectionCtx, &usecase.ConnectReq{UserID: userID, ConnectionID: connectionID, Deliveries: deliveries, Cancel: cancel}); err != nil {
 		http.Error(writer, "unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	defer s.realtime.Disconnect(userID, connectionID)
+	defer s.realtime.Disconnect(connectionCtx, userID, connectionID)
 	writer.Header().Set("Content-Type", "text/event-stream")
 	writer.Header().Set("Cache-Control", "no-cache")
 	writer.Header().Set("Referrer-Policy", "no-referrer")
@@ -69,7 +69,7 @@ func (s *RealtimeService) HandleSSE(writer http.ResponseWriter, request *http.Re
 		case <-connectionCtx.Done():
 			return
 		case delivery := <-deliveries:
-			event, ok := s.realtime.ClientEvent(delivery)
+			event, ok := s.realtime.ClientEvent(connectionCtx, delivery)
 			if !ok {
 				continue
 			}

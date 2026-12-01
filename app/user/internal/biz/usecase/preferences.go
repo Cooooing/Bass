@@ -38,5 +38,5 @@ func (s *PreferencesUsecase) GetByUserID(ctx context.Context, userID int64) (*mo
 }
 
 func (s *PreferencesUsecase) UpsertByUserID(ctx context.Context, preferences *model.Preferences) (*model.Preferences, error) {
-	return s.preferencesRepo.UpsertByUserID(ctx, preferences)
+	return s.preferencesRepo.Upsert(ctx, preferences)
 }

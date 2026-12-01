@@ -71,7 +71,7 @@ func (s *ArticlePinManagementService) PageArticlePinAudits(ctx context.Context, 
 }
 
 func (s *ArticlePinManagementService) PageAdminPinnedArticles(ctx context.Context, req *contentv1.PageAdminPinnedArticles_Req) (*contentv1.PageAdminPinnedArticles_Resp, error) {
-	result, err := s.pins.PagePinned(ctx, req.TagId, req.DomainId, commonmodel.PageReqFromProto(req.GetPage()), req.GetIncludeUnavailable())
+	result, err := s.pins.PagePinned(ctx, &usecase.PagePinnedReq{TagID: req.TagId, DomainID: req.DomainId, Page: commonmodel.PageReqFromProto(req.GetPage()), IncludeUnavailable: req.GetIncludeUnavailable()})
 	if err != nil {
 		return nil, err
 	}

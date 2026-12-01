@@ -47,7 +47,7 @@ func (s *RbacRoleService) GetRole(ctx context.Context, req *v1.GetRole_Req) (*v1
 	if req == nil || req.GetId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	row, err := s.rbacRoleUsecase.GetRole(ctx, req.GetId())
+	row, err := s.rbacRoleUsecase.GetRole(ctx, &usecase.GetRoleReq{RoleID: req.GetId()})
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (s *RbacRoleService) UpsertRole(ctx context.Context, req *v1.UpsertRole_Req
 	if req == nil || req.GetOperatorId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	row, err := s.rbacRoleUsecase.UpsertRole(ctx, &model.RbacRole{ID: req.GetId(), Name: strings.TrimSpace(req.GetName()), Description: strings.TrimSpace(req.GetDescription()), Enabled: req.GetEnabled()}, req.GetOperatorId(), strings.TrimSpace(req.GetRootRoleName()))
+	row, err := s.rbacRoleUsecase.UpsertRole(ctx, &usecase.UpsertRoleReq{Row: &model.RbacRole{ID: req.GetId(), Name: strings.TrimSpace(req.GetName()), Description: strings.TrimSpace(req.GetDescription()), Enabled: req.GetEnabled()}, OperatorID: req.GetOperatorId(), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 	if err != nil {
 		return nil, err
 	}
@@ -69,11 +69,11 @@ func (s *RbacRoleService) DeleteRole(ctx context.Context, req *v1.DeleteRole_Req
 	if req == nil || req.GetId() == 0 || req.GetOperatorId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	return &v1.DeleteRole_Resp{}, s.rbacRoleUsecase.DeleteRole(ctx, req.GetId(), strings.TrimSpace(req.GetRootRoleName()))
+	return &v1.DeleteRole_Resp{}, s.rbacRoleUsecase.DeleteRole(ctx, &usecase.DeleteRoleReq{RoleID: req.GetId(), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 }
 
 func (s *RbacRoleService) PageRoles(ctx context.Context, req *v1.PageRoles_Req) (*v1.PageRoles_Resp, error) {
-	rows, page, err := s.rbacRoleUsecase.PageRoles(ctx, commonmodel.PageReqFromProto(req.GetPage()), strings.TrimSpace(req.GetKeyword()))
+	rows, page, err := s.rbacRoleUsecase.PageRoles(ctx, &usecase.PageRolesReq{Page: commonmodel.PageReqFromProto(req.GetPage()), Keyword: strings.TrimSpace(req.GetKeyword())})
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (s *RbacRoleService) PageUserRoles(ctx context.Context, req *v1.PageUserRol
 	if req == nil || req.GetUserId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	rows, page, err := s.rbacRoleUsecase.PageUserRoles(ctx, req.GetUserId(), commonmodel.PageReqFromProto(req.GetPage()))
+	rows, page, err := s.rbacRoleUsecase.PageUserRoles(ctx, &usecase.PageUserRolesReq{UserID: req.GetUserId(), Page: commonmodel.PageReqFromProto(req.GetPage())})
 	if err != nil {
 		return nil, err
 	}
@@ -103,21 +103,21 @@ func (s *RbacRoleService) SetRolePermissions(ctx context.Context, req *v1.SetRol
 	if req == nil || req.GetRoleId() == 0 || req.GetOperatorId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	return &v1.SetRolePermissions_Resp{}, s.rbacRoleUsecase.SetRolePermissions(ctx, req.GetRoleId(), req.GetPermissionIds(), req.GetOperatorId(), strings.TrimSpace(req.GetRootRoleName()))
+	return &v1.SetRolePermissions_Resp{}, s.rbacRoleUsecase.SetRolePermissions(ctx, &usecase.SetRolePermissionsReq{RoleID: req.GetRoleId(), PermissionIDs: req.GetPermissionIds(), OperatorID: req.GetOperatorId(), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 }
 
 func (s *RbacRoleService) GrantRole(ctx context.Context, req *v1.GrantRole_Req) (*v1.GrantRole_Resp, error) {
 	if req == nil || req.GetUserId() == 0 || req.GetRoleId() == 0 || req.GetOperatorId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	return &v1.GrantRole_Resp{}, s.rbacRoleUsecase.GrantRole(ctx, req.GetUserId(), req.GetRoleId(), req.GetOperatorId(), strings.TrimSpace(req.GetRootRoleName()))
+	return &v1.GrantRole_Resp{}, s.rbacRoleUsecase.GrantRole(ctx, &usecase.GrantRoleReq{UserID: req.GetUserId(), RoleID: req.GetRoleId(), OperatorID: req.GetOperatorId(), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 }
 
 func (s *RbacRoleService) RevokeRole(ctx context.Context, req *v1.RevokeRole_Req) (*v1.RevokeRole_Resp, error) {
 	if req == nil || req.GetUserId() == 0 || req.GetRoleId() == 0 || req.GetOperatorId() == 0 {
 		return nil, s.invalidArgument()
 	}
-	return &v1.RevokeRole_Resp{}, s.rbacRoleUsecase.RevokeRole(ctx, req.GetUserId(), req.GetRoleId(), strings.TrimSpace(req.GetRootRoleName()))
+	return &v1.RevokeRole_Resp{}, s.rbacRoleUsecase.RevokeRole(ctx, &usecase.RevokeRoleReq{UserID: req.GetUserId(), RoleID: req.GetRoleId(), RootRoleName: strings.TrimSpace(req.GetRootRoleName())})
 }
 
 func (s *RbacRoleService) invalidArgument() error {

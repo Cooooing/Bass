@@ -31,17 +31,24 @@ func NewPrivateChatUsecase(log *slog.Logger, tx utilent.TxFunc, sessions contrac
 	return &PrivateChatUsecase{log: log, tx: tx, sessions: sessions, messages: messages, relations: relations, events: events}
 }
 
-func (u *PrivateChatUsecase) Send(ctx context.Context, senderID, receiverID int64, clientMessageID, content string) (*model.PrivateChatMessage, error) {
-	if senderID <= 0 || receiverID <= 0 || senderID == receiverID || clientMessageID == "" || content == "" {
+type PrivateChatSendReq struct {
+	SenderID        int64
+	ReceiverID      int64
+	ClientMessageID string
+	Content         string
+}
+
+func (u *PrivateChatUsecase) Send(ctx context.Context, req *PrivateChatSendReq) (*model.PrivateChatMessage, error) {
+	if req.SenderID <= 0 || req.ReceiverID <= 0 || req.SenderID == req.ReceiverID || req.ClientMessageID == "" || req.Content == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	if err := u.ensureVisible(ctx, senderID, receiverID); err != nil {
+	if err := u.ensureVisible(ctx, req.SenderID, req.ReceiverID); err != nil {
 		return nil, err
 	}
 	var result *model.PrivateChatMessage
 	created := false
 	err := u.tx(ctx, func(txCtx context.Context) error {
-		existing, err := u.messages.GetByClientMessageID(txCtx, senderID, clientMessageID)
+		existing, err := u.messages.Get(txCtx, &contractrepository.PrivateChatMessageReq{SenderID: &req.SenderID, ClientMessageID: &req.ClientMessageID})
 		if err != nil {
 			return err
 		}
@@ -49,8 +56,8 @@ func (u *PrivateChatUsecase) Send(ctx context.Context, senderID, receiverID int6
 			result = existing
 			return nil
 		}
-		for _, item := range [][2]int64{{senderID, receiverID}, {receiverID, senderID}} {
-			session, err := u.sessions.Get(txCtx, item[0], item[1])
+		for _, item := range [][2]int64{{req.SenderID, req.ReceiverID}, {req.ReceiverID, req.SenderID}} {
+			session, err := u.sessions.Get(txCtx, &contractrepository.PrivateChatSessionReq{UserID: &item[0], CounterpartID: &item[1]})
 			if err != nil {
 				return err
 			}
@@ -60,14 +67,14 @@ func (u *PrivateChatUsecase) Send(ctx context.Context, senderID, receiverID int6
 				}
 			}
 		}
-		result, err = u.messages.Save(txCtx, &model.PrivateChatMessage{SenderID: senderID, ReceiverID: receiverID, ClientMessageID: clientMessageID, Content: content, Type: enum.MessageTypeText})
+		result, err = u.messages.Save(txCtx, &model.PrivateChatMessage{SenderID: req.SenderID, ReceiverID: req.ReceiverID, ClientMessageID: req.ClientMessageID, Content: req.Content, Type: enum.MessageTypeText})
 		if err != nil {
 			return err
 		}
-		if err = u.sessions.UpdateAfterSend(txCtx, senderID, receiverID, result.ID, false); err != nil {
+		if err = u.sessions.UpdateAfterSend(txCtx, &contractrepository.PrivateChatSessionUpdateAfterSendReq{UserID: req.SenderID, CounterpartID: req.ReceiverID, MessageID: result.ID}); err != nil {
 			return err
 		}
-		if err = u.sessions.UpdateAfterSend(txCtx, receiverID, senderID, result.ID, true); err != nil {
+		if err = u.sessions.UpdateAfterSend(txCtx, &contractrepository.PrivateChatSessionUpdateAfterSendReq{UserID: req.ReceiverID, CounterpartID: req.SenderID, MessageID: result.ID, IncrementUnread: true}); err != nil {
 			return err
 		}
 		created = true
@@ -83,7 +90,7 @@ func (u *PrivateChatUsecase) Send(ctx context.Context, senderID, receiverID int6
 }
 
 func (u *PrivateChatUsecase) Revoke(ctx context.Context, userID, messageID int64) (*model.PrivateChatMessage, error) {
-	message, err := u.messages.Get(ctx, messageID)
+	message, err := u.messages.Get(ctx, &contractrepository.PrivateChatMessageReq{ID: &messageID})
 	if err != nil {
 		return nil, err
 	}
@@ -98,10 +105,11 @@ func (u *PrivateChatUsecase) Revoke(ctx context.Context, userID, messageID int64
 
 func (u *PrivateChatUsecase) ListSessions(ctx context.Context, userID int64, page *commonmodel.PageReq) ([]*model.PrivateChatSession, *commonmodel.PageResp, error) {
 	p := commonmodel.NormalizePage(page)
-	rows, total, err := u.sessions.List(ctx, userID, p.Limit(), p.Offset())
+	pageResp, err := u.sessions.Page(ctx, &contractrepository.PrivateChatSessionReq{UserID: &userID}, p)
 	if err != nil {
 		return nil, nil, err
 	}
+	rows, total := pageResp.Rows, pageResp.Page.Total
 	blocked, err := u.blocked(ctx, userID)
 	if err != nil {
 		return nil, nil, err
@@ -116,7 +124,7 @@ func (u *PrivateChatUsecase) ListSessions(ctx context.Context, userID int64, pag
 			}
 		}
 	}
-	messages, err := u.messages.Map(ctx, messageIDs)
+	messages, err := u.messages.Map(ctx, &contractrepository.PrivateChatMessageReq{IDs: messageIDs})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -128,16 +136,23 @@ func (u *PrivateChatUsecase) ListSessions(ctx context.Context, userID int64, pag
 	return visible, &commonmodel.PageResp{Page: p.Page, Size: p.Size, Total: total}, nil
 }
 
-func (u *PrivateChatUsecase) ListMessages(ctx context.Context, userID, peerUserID, beforeID int64, page *commonmodel.PageReq) ([]*model.PrivateChatMessage, *commonmodel.PageResp, error) {
-	if err := u.ensureVisible(ctx, userID, peerUserID); err != nil {
+type PrivateChatListMessagesReq struct {
+	UserID        int64
+	CounterpartID int64
+	BeforeID      int64
+	Page          *commonmodel.PageReq
+}
+
+func (u *PrivateChatUsecase) ListMessages(ctx context.Context, req *PrivateChatListMessagesReq) ([]*model.PrivateChatMessage, *commonmodel.PageResp, error) {
+	if err := u.ensureVisible(ctx, req.UserID, req.CounterpartID); err != nil {
 		return nil, nil, err
 	}
-	p := commonmodel.NormalizePage(page)
-	rows, total, err := u.messages.List(ctx, userID, peerUserID, beforeID, p.Limit(), p.Offset())
+	p := commonmodel.NormalizePage(req.Page)
+	pageResp, err := u.messages.Page(ctx, &contractrepository.PrivateChatMessageReq{UserID: &req.UserID, CounterpartID: &req.CounterpartID, BeforeID: &req.BeforeID}, p)
 	if err != nil {
 		return nil, nil, err
 	}
-	return rows, &commonmodel.PageResp{Page: p.Page, Size: p.Size, Total: total}, nil
+	return pageResp.Rows, pageResp.Page, nil
 }
 
 func (u *PrivateChatUsecase) CountUnread(ctx context.Context, userID int64) (uint32, error) {
@@ -151,7 +166,7 @@ func (u *PrivateChatUsecase) MarkRead(ctx context.Context, userID, peerUserID, m
 	if err := u.ensureVisible(ctx, userID, peerUserID); err != nil {
 		return err
 	}
-	message, err := u.messages.Get(ctx, messageID)
+	message, err := u.messages.Get(ctx, &contractrepository.PrivateChatMessageReq{ID: &messageID})
 	if err != nil {
 		return err
 	}

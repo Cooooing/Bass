@@ -27,8 +27,8 @@ func (s *SystemConfigurationService) RegisterGrpc(server *grpc.Server) {
 
 func (*SystemConfigurationService) RegisterHTTP(*http.Server) {}
 
-func (s *SystemConfigurationService) GetBusinessConfiguration(_ context.Context, _ *contentv1.GetBusinessConfiguration_Req) (*contentv1.GetBusinessConfiguration_Resp, error) {
-	configuration := s.configuration.GetBusinessConfiguration()
+func (s *SystemConfigurationService) GetBusinessConfiguration(ctx context.Context, _ *contentv1.GetBusinessConfiguration_Req) (*contentv1.GetBusinessConfiguration_Resp, error) {
+	configuration := s.configuration.GetBusinessConfiguration(ctx)
 	article := configuration.Article
 	comment := configuration.Comment
 	return &contentv1.GetBusinessConfiguration_Resp{

@@ -66,20 +66,17 @@ func (r *CheckinRecordRepo) Count(ctx context.Context, req *contractrepository.C
 	return count, nil
 }
 
-func (r *CheckinRecordRepo) Page(ctx context.Context, req *contractrepository.CheckinRecordPageReq) (*contractrepository.CheckinRecordPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *CheckinRecordRepo) Page(ctx context.Context, req *contractrepository.CheckinRecordGetReq, page *commonmodel.PageReq) (*contractrepository.CheckinRecordPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.CheckinRecordPageResp{
@@ -88,12 +85,24 @@ func (r *CheckinRecordRepo) Page(ctx context.Context, req *contractrepository.Ch
 	}, nil
 }
 
-func (r *CheckinRecordRepo) UpsertRecord(ctx context.Context, record *model.CheckinRecord) (*model.CheckinRecord, error) {
+func (r *CheckinRecordRepo) Upsert(ctx context.Context, record *model.CheckinRecord) (*model.CheckinRecord, error) {
 	record, err := r.upsertRecord(ctx, record)
 	if err != nil {
 		return nil, err
 	}
 	return record, nil
+}
+
+func (r *CheckinRecordRepo) Exist(ctx context.Context, req *contractrepository.CheckinRecordGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).CheckinRecord.Query(), req).Exist(ctx)
+}
+
+func (r *CheckinRecordRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).CheckinRecord.Delete().Where(checkinrecord.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 func (r *CheckinRecordRepo) get(ctx context.Context, req *contractrepository.CheckinRecordGetReq) (*model.CheckinRecord, error) {

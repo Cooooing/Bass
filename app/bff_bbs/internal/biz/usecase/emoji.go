@@ -5,7 +5,9 @@ import (
 
 	contractrpc "bff_bbs/internal/biz/contract/rpc"
 
+	"common/pkg/apperror"
 	"common/pkg/client/rpc"
+	cerrors "common/proto/gen/common/errors/v1"
 	imv1 "common/proto/gen/im/v1"
 
 	"bff_bbs/internal/biz/model"
@@ -82,8 +84,19 @@ func (u *EmojiUsecase) DeleteGroup(ctx context.Context, userID, groupID int64) e
 	return err
 }
 
-func (u *EmojiUsecase) AddItem(ctx context.Context, userID int64, groupID *int64, assetID int64, name string) (*imv1.EmojiItem, error) {
-	response, err := u.emojis.AddEmojiItem(ctx, &imv1.AddEmojiItem_Req{UserId: userID, GroupId: groupID, AssetId: assetID, Name: name})
+// AddEmojiItemReq 描述向表情分组新增素材的条件。
+type AddEmojiItemReq struct {
+	UserID  int64
+	GroupID *int64
+	AssetID int64
+	Name    string
+}
+
+func (u *EmojiUsecase) AddItem(ctx context.Context, req *AddEmojiItemReq) (*imv1.EmojiItem, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	response, err := u.emojis.AddEmojiItem(ctx, &imv1.AddEmojiItem_Req{UserId: req.UserID, GroupId: req.GroupID, AssetId: req.AssetID, Name: req.Name})
 	if err != nil {
 		return nil, err
 	}

@@ -53,10 +53,22 @@ func (r *DelayedTaskRepo) List(ctx context.Context, req *contractrepository.Dela
 	return result, nil
 }
 
-func (r *DelayedTaskRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskPageReq) (*contractrepository.DelayedTaskPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *DelayedTaskRepo) Map(ctx context.Context, req *contractrepository.DelayedTaskGetReq) (map[int64]*model.DelayedTask, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.DelayedTask, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *DelayedTaskRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskGetReq, pageReq *commonmodel.PageReq) (*contractrepository.DelayedTaskPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.DeletedAtIsNil())
-	query = r.getQuery(query, &req.DelayedTaskGetReq)
+	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -72,19 +84,14 @@ func (r *DelayedTaskRepo) Page(ctx context.Context, req *contractrepository.Dela
 	return &contractrepository.DelayedTaskPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
 }
 
-func (r *DelayedTaskRepo) MapByHandlerName(ctx context.Context, handlerNames []schedulerenum.TaskHandlerName) (map[schedulerenum.TaskHandlerName]*model.DelayedTask, error) {
-	if len(handlerNames) == 0 {
-		return map[schedulerenum.TaskHandlerName]*model.DelayedTask{}, nil
-	}
-	rows, err := r.List(ctx, &contractrepository.DelayedTaskGetReq{HandlerNames: handlerNames})
-	if err != nil {
-		return nil, err
-	}
-	result := make(map[schedulerenum.TaskHandlerName]*model.DelayedTask, len(rows))
-	for _, row := range rows {
-		result[row.HandlerName] = row
-	}
-	return result, nil
+func (r *DelayedTaskRepo) Count(ctx context.Context, req *contractrepository.DelayedTaskGetReq) (int, error) {
+	query := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.DeletedAtIsNil())
+	return r.getQuery(query, req).Count(ctx)
+}
+
+func (r *DelayedTaskRepo) Exist(ctx context.Context, req *contractrepository.DelayedTaskGetReq) (bool, error) {
+	query := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.DeletedAtIsNil())
+	return r.getQuery(query, req).Exist(ctx)
 }
 
 func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*model.DelayedTask, error) {

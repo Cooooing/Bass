@@ -38,7 +38,7 @@ func (s *StatisticsService) BatchCountContentUserBehaviors(ctx context.Context, 
 		}
 		statuses = append(statuses, value)
 	}
-	rows, err := s.usecase.BatchCountUserBehaviors(ctx, req.GetUserIds(), req.GetStart().AsTime(), req.GetEnd().AsTime(), statuses)
+	rows, err := s.usecase.BatchCountUserBehaviors(ctx, &usecase.BatchCountUserBehaviorsReq{UserIDs: req.GetUserIds(), Start: req.GetStart().AsTime(), End: req.GetEnd().AsTime(), ActionStatuses: statuses})
 	if err != nil {
 		return nil, err
 	}

@@ -40,13 +40,12 @@ func (u *StationMessageUsecase) Page(ctx context.Context, req *StationMessagePag
 	if req == nil {
 		req = &StationMessagePageReq{}
 	}
-	pageResp, err := u.stationMessageRepo.Page(ctx, &contractrepository.NotificationStationMessageQuery{
-		Page:             req.Page,
+	pageResp, err := u.stationMessageRepo.Page(ctx, &contractrepository.NotificationStationMessageReq{
 		IDs:              req.IDs,
 		ReceiverID:       req.ReceiverID,
 		NotificationType: req.NotificationType,
 		Unread:           req.Unread,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}

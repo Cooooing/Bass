@@ -84,7 +84,7 @@ func (u *GlobalChatBarrageUsecase) Send(ctx context.Context, userID int64, conte
 	if err != nil {
 		return nil, err
 	}
-	barrage, err := u.barrages.Get(ctx, barrageID)
+	barrage, err := u.barrages.Get(ctx, &contractrepository.GlobalChatBarrageReq{ID: &barrageID})
 	if err != nil || barrage == nil {
 		return barrage, err
 	}
@@ -100,10 +100,9 @@ func (u *GlobalChatBarrageUsecase) Send(ctx context.Context, userID int64, conte
 }
 
 func (u *GlobalChatBarrageUsecase) List(ctx context.Context, userID *int64, page *commonmodel.PageReq) ([]*model.GlobalChatBarrage, *commonmodel.PageResp, error) {
-	p := commonmodel.NormalizePage(page)
-	rows, total, err := u.barrages.List(ctx, userID, p.Limit(), p.Offset())
+	pageResp, err := u.barrages.Page(ctx, &contractrepository.GlobalChatBarrageReq{UserID: userID, PublishedOnly: true}, page)
 	if err != nil {
 		return nil, nil, err
 	}
-	return rows, &commonmodel.PageResp{Page: p.Page, Size: p.Size, Total: total}, nil
+	return pageResp.Rows, pageResp.Page, nil
 }

@@ -52,7 +52,7 @@ func (r *RelationRepo) Delete(ctx context.Context, req *contractrepository.Relat
 	return deleted, nil
 }
 
-func (r *RelationRepo) Exists(ctx context.Context, req *contractrepository.RelationGetReq) (bool, error) {
+func (r *RelationRepo) Exist(ctx context.Context, req *contractrepository.RelationGetReq) (bool, error) {
 	exists, err := r.exists(ctx, req)
 	if err != nil {
 		return false, err
@@ -92,11 +92,8 @@ func (r *RelationRepo) Count(ctx context.Context, req *contractrepository.Relati
 	return count, nil
 }
 
-func (r *RelationRepo) Page(ctx context.Context, req *contractrepository.RelationPageReq) (*contractrepository.RelationPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *RelationRepo) Page(ctx context.Context, req *contractrepository.RelationGetReq, pageReq *commonmodel.PageReq) (*contractrepository.RelationPageResp, error) {
+	rows, page, err := r.page(ctx, pageReq, req)
 	if err != nil {
 		return nil, err
 	}

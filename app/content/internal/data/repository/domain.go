@@ -224,8 +224,13 @@ func (r *DomainRepo) Count(ctx context.Context, req *contractrepository.DomainGe
 	return count, nil
 }
 
-func (r *DomainRepo) Page(ctx context.Context, req *contractrepository.DomainGetReq) (*contractrepository.DomainPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *DomainRepo) Exist(ctx context.Context, req *contractrepository.DomainGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *DomainRepo) Page(ctx context.Context, req *contractrepository.DomainGetReq, pageReq *commonmodel.PageReq) (*contractrepository.DomainPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).Domain.Query()
 	query = r.getQuery(query, req)
 	countQuery := query.Clone()

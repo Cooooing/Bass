@@ -101,7 +101,7 @@ func (u *TemplateUsecase) ListEnabledRulesWithTemplates(ctx context.Context, req
 	if req == nil {
 		return nil, nil
 	}
-	rules, err := u.notificationRuleRepo.List(ctx, &contractrepository.NotificationRuleQuery{
+	rules, err := u.notificationRuleRepo.List(ctx, &contractrepository.NotificationRuleReq{
 		NotificationType: &req.NotificationType,
 		Language:         &req.Language,
 		Channels:         req.Channels,
@@ -143,7 +143,7 @@ func (u *TemplateUsecase) loadStationTemplates(ctx context.Context, ruleIDs []in
 	if len(ruleIDs) == 0 {
 		return nil
 	}
-	templates, err := u.notificationStationTemplateRepo.List(ctx, &contractrepository.NotificationStationTemplateQuery{RuleIDs: ruleIDs})
+	templates, err := u.notificationStationTemplateRepo.List(ctx, &contractrepository.NotificationStationTemplateReq{RuleIDs: ruleIDs})
 	if err != nil {
 		return err
 	}
@@ -159,7 +159,7 @@ func (u *TemplateUsecase) loadEmailTemplates(ctx context.Context, ruleIDs []int6
 	if len(ruleIDs) == 0 {
 		return nil
 	}
-	templates, err := u.notificationEmailTemplateRepo.List(ctx, &contractrepository.NotificationEmailTemplateQuery{RuleIDs: ruleIDs})
+	templates, err := u.notificationEmailTemplateRepo.List(ctx, &contractrepository.NotificationEmailTemplateReq{RuleIDs: ruleIDs})
 	if err != nil {
 		return err
 	}
@@ -175,7 +175,7 @@ func (u *TemplateUsecase) loadTencentSMSTemplates(ctx context.Context, ruleIDs [
 	if len(ruleIDs) == 0 {
 		return nil
 	}
-	templates, err := u.notificationTencentSMSTemplateRepo.List(ctx, &contractrepository.NotificationTencentSMSTemplateQuery{RuleIDs: ruleIDs})
+	templates, err := u.notificationTencentSMSTemplateRepo.List(ctx, &contractrepository.NotificationTencentSMSTemplateReq{RuleIDs: ruleIDs})
 	if err != nil {
 		return err
 	}
@@ -191,7 +191,7 @@ func (u *TemplateUsecase) loadLarkWebhookTemplates(ctx context.Context, ruleIDs 
 	if len(ruleIDs) == 0 {
 		return nil
 	}
-	templates, err := u.notificationLarkWebhookTemplateRepo.List(ctx, &contractrepository.NotificationLarkWebhookTemplateQuery{RuleIDs: ruleIDs})
+	templates, err := u.notificationLarkWebhookTemplateRepo.List(ctx, &contractrepository.NotificationLarkWebhookTemplateReq{RuleIDs: ruleIDs})
 	if err != nil {
 		return err
 	}
@@ -271,7 +271,7 @@ func (u *TemplateUsecase) saveDefaultTemplateDefinitions(ctx context.Context, de
 		if err := u.notificationRuleRepo.BulkUpsert(txCtx, definitions.rules); err != nil {
 			return err
 		}
-		rules, err := u.notificationRuleRepo.List(txCtx, &contractrepository.NotificationRuleQuery{
+		rules, err := u.notificationRuleRepo.List(txCtx, &contractrepository.NotificationRuleReq{
 			NotificationTypes: definitions.notificationTypes,
 			Channels:          definitions.channels,
 			Languages:         definitions.languages,

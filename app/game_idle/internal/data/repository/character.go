@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"sync"
 	"time"
@@ -66,7 +67,11 @@ func (r *CharacterRepo) Save(ctx context.Context, character *model.Character) (*
 	return character, nil
 }
 
-func (r *CharacterRepo) Get(ctx context.Context, characterID int64) (*model.Character, error) {
+func (r *CharacterRepo) Get(ctx context.Context, req *contractrepository.CharacterGetReq) (*model.Character, error) {
+	if req == nil || req.CharacterID == nil {
+		return nil, nil
+	}
+	characterID := *req.CharacterID
 	r.mutex.RLock()
 	if cachedCharacter := r.characters[characterID]; cachedCharacter != nil {
 		character := *cachedCharacter
@@ -111,7 +116,7 @@ func (r *CharacterRepo) GetName(ctx context.Context, characterID int64) (string,
 	if character != nil {
 		return character.Name, nil
 	}
-	character, err := r.Get(ctx, characterID)
+	character, err := r.Get(ctx, &contractrepository.CharacterGetReq{CharacterID: new(characterID)})
 	if err != nil {
 		return "", err
 	}
@@ -121,7 +126,10 @@ func (r *CharacterRepo) GetName(ctx context.Context, characterID int64) (string,
 	return character.Name, nil
 }
 
-func (r *CharacterRepo) List(ctx context.Context, req *contractrepository.ListCharacterReq) ([]*model.Character, error) {
+func (r *CharacterRepo) List(ctx context.Context, req *contractrepository.CharacterGetReq) ([]*model.Character, error) {
+	if req == nil {
+		req = &contractrepository.CharacterGetReq{}
+	}
 	query := r.db.Character.Query().
 		Where(characterent.DeletedAtIsNil())
 	if req.UserID != nil {
@@ -162,6 +170,56 @@ func (r *CharacterRepo) List(ctx context.Context, req *contractrepository.ListCh
 		r.mutex.Unlock()
 	}
 	return characters, nil
+}
+
+func (r *CharacterRepo) Map(ctx context.Context, req *contractrepository.CharacterGetReq) (map[int64]*model.Character, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.Character, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *CharacterRepo) Count(ctx context.Context, req *contractrepository.CharacterGetReq) (int, error) {
+	if req == nil {
+		req = &contractrepository.CharacterGetReq{}
+	}
+	query := r.db.Character.Query().Where(characterent.DeletedAtIsNil())
+	if req.UserID != nil {
+		query = query.Where(characterent.UserIDEQ(*req.UserID))
+	}
+	if req.CharacterID != nil && *req.CharacterID > 0 {
+		query = query.Where(characterent.IDEQ(*req.CharacterID))
+	}
+	if req.NameKey != nil && *req.NameKey != "" {
+		query = query.Where(characterent.NameKeyEQ(*req.NameKey))
+	}
+	return query.Count(ctx)
+}
+
+func (r *CharacterRepo) Exist(ctx context.Context, req *contractrepository.CharacterGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *CharacterRepo) Page(ctx context.Context, req *contractrepository.CharacterGetReq, pageReq *commonmodel.PageReq) (*contractrepository.CharacterPageResp, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	page := commonmodel.NormalizePage(pageReq)
+	start, end := page.Offset(), page.Offset()+page.Limit()
+	if start > len(rows) {
+		start = len(rows)
+	}
+	if end > len(rows) {
+		end = len(rows)
+	}
+	return &contractrepository.CharacterPageResp{Rows: rows[start:end], Page: &commonmodel.PageResp{Total: int64(len(rows)), Page: page.Page, Size: page.Size}}, nil
 }
 
 func (r *CharacterRepo) UpdateLastOfflineAt(ctx context.Context, characterID int64, at time.Time) (bool, error) {

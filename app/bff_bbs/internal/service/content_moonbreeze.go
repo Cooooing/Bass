@@ -89,7 +89,7 @@ func (s *ContentMoonbreezeService) PageMemberMoonbreezes(
 	req *bbscontentv1.PageMemberMoonbreezes_Req,
 ) (*bbscontentv1.PageMemberMoonbreezes_Resp, error) {
 	viewerID := s.currentUserID(ctx)
-	page, err := s.moonbreezeUsecase.PageMember(ctx, viewerID, req.GetName(), req.Cursor, req.GetSize())
+	page, err := s.moonbreezeUsecase.PageMember(ctx, &usecase.PageMemberReq{ViewerID: viewerID, Name: req.GetName(), Cursor: req.Cursor, Size: req.GetSize()})
 	if err != nil {
 		return nil, err
 	}

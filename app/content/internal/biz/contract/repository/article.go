@@ -33,7 +33,7 @@ type ArticleRepo interface {
 	List(ctx context.Context, req *ArticleGetReq) ([]*model.Article, error)
 	Map(ctx context.Context, req *ArticleGetReq) (map[int64]*model.Article, error)
 	Count(ctx context.Context, req *ArticleGetReq) (int, error)
-	Page(ctx context.Context, req *ArticleGetReq) (*ArticlePageResp, error)
+	Page(ctx context.Context, req *ArticleGetReq, page *commonmodel.PageReq) (*ArticlePageResp, error)
 }
 
 type ArticleUpdatePinProjectionReq struct {
@@ -131,7 +131,6 @@ type ArticlePageResp struct {
 }
 
 type ArticleGetReq struct {
-	Page   *commonmodel.PageReq
 	Filter *model.ArticleFilter
 	Scope  *model.ArticleScopeFilter
 }

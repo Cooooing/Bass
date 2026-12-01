@@ -11,11 +11,12 @@ import (
 
 type NotificationTencentSMSDeliveryRepo interface {
 	SaveOrGet(ctx context.Context, delivery *model.NotificationTencentSMSDelivery) (*model.NotificationTencentSMSDelivery, error)
-	Get(ctx context.Context, query *NotificationTencentSMSDeliveryQuery) (*model.NotificationTencentSMSDelivery, error)
-	List(ctx context.Context, query *NotificationTencentSMSDeliveryQuery) ([]*model.NotificationTencentSMSDelivery, error)
-	Map(ctx context.Context, query *NotificationTencentSMSDeliveryQuery) (map[int64]*model.NotificationTencentSMSDelivery, error)
-	Count(ctx context.Context, query *NotificationTencentSMSDeliveryQuery) (int, error)
-	Page(ctx context.Context, query *NotificationTencentSMSDeliveryQuery) (*NotificationTencentSMSDeliveryPageResp, error)
+	Get(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (*model.NotificationTencentSMSDelivery, error)
+	List(ctx context.Context, req *NotificationTencentSMSDeliveryReq) ([]*model.NotificationTencentSMSDelivery, error)
+	Map(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (map[int64]*model.NotificationTencentSMSDelivery, error)
+	Count(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (int, error)
+	Page(ctx context.Context, req *NotificationTencentSMSDeliveryReq, page *commonmodel.PageReq) (*NotificationTencentSMSDeliveryPageResp, error)
+	Exist(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (bool, error)
 	Claim(ctx context.Context, req *NotificationTencentSMSDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationTencentSMSDeliveryUpdateStatusReq) error
 }
@@ -41,7 +42,7 @@ type NotificationTencentSMSDeliveryUpdateStatusReq struct {
 	SentAt            *time.Time
 }
 
-type NotificationTencentSMSDeliveryQuery struct {
+type NotificationTencentSMSDeliveryReq struct {
 	Page             *commonmodel.PageReq
 	ID               *int64
 	IDs              []int64

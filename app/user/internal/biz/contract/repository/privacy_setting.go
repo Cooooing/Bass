@@ -12,9 +12,10 @@ type PrivacySettingRepo interface {
 	List(ctx context.Context, req *PrivacySettingGetReq) ([]*model.PrivacySetting, error)
 	Map(ctx context.Context, req *PrivacySettingGetReq) (map[int64]*model.PrivacySetting, error)
 	Count(ctx context.Context, req *PrivacySettingGetReq) (int, error)
-	Page(ctx context.Context, req *PrivacySettingPageReq) (*PrivacySettingPageResp, error)
-	UpsertByUserID(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error)
-	Update(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error)
+	Page(ctx context.Context, req *PrivacySettingGetReq, page *commonmodel.PageReq) (*PrivacySettingPageResp, error)
+	Exist(ctx context.Context, req *PrivacySettingGetReq) (bool, error)
+	DeleteByIDs(ctx context.Context, ids []int64) error
+	Upsert(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error)
 }
 
 type PrivacySettingGetReq struct {
@@ -22,11 +23,6 @@ type PrivacySettingGetReq struct {
 	IDs     []int64
 	UserID  *int64
 	UserIDs []int64
-}
-
-type PrivacySettingPageReq struct {
-	Page  commonmodel.PageReq
-	Query PrivacySettingGetReq
 }
 
 type PrivacySettingPageResp struct {

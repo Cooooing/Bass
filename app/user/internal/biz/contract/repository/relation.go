@@ -13,12 +13,12 @@ type RelationRepo interface {
 
 	Delete(ctx context.Context, req *RelationDeleteReq) (int, error)
 
-	Exists(ctx context.Context, req *RelationGetReq) (bool, error)
+	Exist(ctx context.Context, req *RelationGetReq) (bool, error)
 	Get(ctx context.Context, req *RelationGetReq) (*model.Relation, error)
 	List(ctx context.Context, req *RelationGetReq) ([]*model.Relation, error)
 	Map(ctx context.Context, req *RelationGetReq) (map[int64]*model.Relation, error)
 	Count(ctx context.Context, req *RelationGetReq) (int, error)
-	Page(ctx context.Context, req *RelationPageReq) (*RelationPageResp, error)
+	Page(ctx context.Context, req *RelationGetReq, page *commonmodel.PageReq) (*RelationPageResp, error)
 }
 
 type RelationDeleteReq struct {
@@ -41,11 +41,6 @@ type RelationGetReq struct {
 
 	WithActor  bool
 	WithTarget bool
-}
-
-type RelationPageReq struct {
-	Page  commonmodel.PageReq
-	Query RelationGetReq
 }
 
 type RelationPageResp struct {

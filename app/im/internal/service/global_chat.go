@@ -91,7 +91,7 @@ func (s *GlobalChatService) SetGlobalChatTopic(ctx context.Context, req *imv1.Se
 }
 
 func (s *GlobalChatService) MuteGlobalChatUser(ctx context.Context, req *imv1.MuteGlobalChatUser_Req) (*imv1.MuteGlobalChatUser_Resp, error) {
-	if err := s.globalChat.Mute(ctx, req.GetOperatorUserId(), req.GetUserId(), time.Duration(req.GetMutedSeconds())*time.Second, req.Reason); err != nil {
+	if err := s.globalChat.Mute(ctx, &usecase.GlobalChatMuteReq{OperatorUserID: req.GetOperatorUserId(), UserID: req.GetUserId(), Duration: time.Duration(req.GetMutedSeconds()) * time.Second, Reason: req.Reason}); err != nil {
 		return nil, err
 	}
 	return &imv1.MuteGlobalChatUser_Resp{}, nil

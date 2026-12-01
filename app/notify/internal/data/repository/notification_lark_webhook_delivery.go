@@ -63,7 +63,7 @@ func (r *NotificationLarkWebhookDeliveryRepo) SaveOrGet(ctx context.Context, del
 	return r.larkWebhookDelivery(exist), nil
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryQuery) (*model.NotificationLarkWebhookDelivery, error) {
+func (r *NotificationLarkWebhookDeliveryRepo) Get(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq) (*model.NotificationLarkWebhookDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -71,7 +71,7 @@ func (r *NotificationLarkWebhookDeliveryRepo) Get(ctx context.Context, req *cont
 	return list[0], nil
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryQuery) ([]*model.NotificationLarkWebhookDelivery, error) {
+func (r *NotificationLarkWebhookDeliveryRepo) List(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq) ([]*model.NotificationLarkWebhookDelivery, error) {
 	query := r.getClient(ctx).NotificationLarkWebhookDelivery.Query()
 	query = r.getLarkWebhookQuery(query, req)
 	list, err := query.All(ctx)
@@ -85,7 +85,7 @@ func (r *NotificationLarkWebhookDeliveryRepo) List(ctx context.Context, req *con
 	return result, nil
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryQuery) (map[int64]*model.
+func (r *NotificationLarkWebhookDeliveryRepo) Map(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq) (map[int64]*model.
 	NotificationLarkWebhookDelivery, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
@@ -98,7 +98,7 @@ func (r *NotificationLarkWebhookDeliveryRepo) Map(ctx context.Context, req *cont
 	return result, nil
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryQuery) (int, error) {
+func (r *NotificationLarkWebhookDeliveryRepo) Count(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq) (int, error) {
 	query := r.getClient(ctx).NotificationLarkWebhookDelivery.Query()
 	query = r.getLarkWebhookQuery(query, req)
 	count, err := query.Count(ctx)
@@ -108,15 +108,14 @@ func (r *NotificationLarkWebhookDeliveryRepo) Count(ctx context.Context, req *co
 	return count, nil
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryQuery) (*contractrepository.NotificationLarkWebhookDeliveryPageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *NotificationLarkWebhookDeliveryRepo) Exist(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq) (bool, error) {
+	return r.getLarkWebhookQuery(r.getClient(ctx).NotificationLarkWebhookDelivery.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationLarkWebhookDeliveryRepo) Page(ctx context.Context, req *contractrepository.NotificationLarkWebhookDeliveryReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationLarkWebhookDeliveryPageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationLarkWebhookDelivery.Query()
-	query = r.getLarkWebhookQuery(query, queryReq)
+	query = r.getLarkWebhookQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -174,7 +173,7 @@ func (r *NotificationLarkWebhookDeliveryRepo) UpdateStatus(ctx context.Context, 
 	return update.Exec(ctx)
 }
 
-func (r *NotificationLarkWebhookDeliveryRepo) getLarkWebhookQuery(query *gen.NotificationLarkWebhookDeliveryQuery, req *contractrepository.NotificationLarkWebhookDeliveryQuery) *gen.NotificationLarkWebhookDeliveryQuery {
+func (r *NotificationLarkWebhookDeliveryRepo) getLarkWebhookQuery(query *gen.NotificationLarkWebhookDeliveryQuery, req *contractrepository.NotificationLarkWebhookDeliveryReq) *gen.NotificationLarkWebhookDeliveryQuery {
 	if req == nil {
 		return query
 	}

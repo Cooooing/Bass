@@ -65,7 +65,7 @@ type AuthorArticlePinPurchase struct {
 	PointsCost int64
 }
 
-func (u *ArticlePinUsecase) AuthorPricing() (*AuthorArticlePinPricing, error) {
+func (u *ArticlePinUsecase) AuthorPricing(ctx context.Context) (*AuthorArticlePinPricing, error) {
 	if u.business == nil || u.business.GetArticle() == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
@@ -92,7 +92,7 @@ func (u *ArticlePinUsecase) CreateAuthor(ctx context.Context, access *model.Cont
 	if articleID <= 0 || access.ActorUserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	points, err := u.authorPinPoints(duration)
+	points, err := u.authorPinPoints(ctx, duration)
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +152,7 @@ func (u *ArticlePinUsecase) ConfirmAuthor(ctx context.Context, req *ArticlePinRe
 }
 
 func (u *ArticlePinUsecase) TryAuthor(ctx context.Context, req *ArticlePinReq, points int64, duration time.Duration) error {
-	quotedPoints, err := u.authorPinPoints(duration)
+	quotedPoints, err := u.authorPinPoints(ctx, duration)
 	if err != nil {
 		return err
 	}
@@ -162,8 +162,8 @@ func (u *ArticlePinUsecase) TryAuthor(ctx context.Context, req *ArticlePinReq, p
 	return u.checkAuthor(ctx, req)
 }
 
-func (u *ArticlePinUsecase) authorPinPoints(duration time.Duration) (int64, error) {
-	pricing, err := u.AuthorPricing()
+func (u *ArticlePinUsecase) authorPinPoints(ctx context.Context, duration time.Duration) (int64, error) {
+	pricing, err := u.AuthorPricing(ctx)
 	if err != nil {
 		return 0, err
 	}
@@ -476,7 +476,11 @@ func (*ArticlePinUsecase) isAuthorPin(audit *model.ArticlePinAudit) bool {
 }
 
 func (u *ArticlePinUsecase) PageAudits(ctx context.Context, articleID int64, page *commonmodel.PageReq) ([]*model.ArticlePinAudit, *commonmodel.PageResp, error) {
-	return u.audits.Page(ctx, articleID, page)
+	result, err := u.audits.Page(ctx, &contractrepository.ArticlePinAuditReq{ArticleID: new(articleID)}, page)
+	if err != nil {
+		return nil, nil, err
+	}
+	return result.Rows, result.Page, nil
 }
 
 func (u *ArticlePinUsecase) Current(ctx context.Context, articleID int64) (*model.Article, error) {
@@ -500,10 +504,13 @@ func (u *ArticlePinUsecase) Current(ctx context.Context, articleID int64) (*mode
 	return article, nil
 }
 
-func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int64, page *commonmodel.PageReq, includeUnavailable bool) (*ArticlePageResp, error) {
+func (u *ArticlePinUsecase) PagePinned(ctx context.Context, req *PagePinnedReq) (*ArticlePageResp, error) {
+	if req == nil {
+		req = &PagePinnedReq{}
+	}
 	pinned := true
-	filter := &model.ArticleFilter{IsPinned: &pinned, TagID: tagID, DomainID: domainID}
-	if !includeUnavailable {
+	filter := &model.ArticleFilter{IsPinned: &pinned, TagID: req.TagID, DomainID: req.DomainID}
+	if !req.IncludeUnavailable {
 		published := enum.ArticlePublishStatusPublished
 		visibility := enum.ArticleVisibilityPublic
 		restriction := enum.ContentRestrictionNone
@@ -511,7 +518,7 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int
 		filter.Visibility = &visibility
 		filter.Restriction = &restriction
 	}
-	rows, err := u.articles.Page(ctx, &contractrepository.ArticleGetReq{Page: page, Filter: filter})
+	rows, err := u.articles.Page(ctx, &contractrepository.ArticleGetReq{Filter: filter}, req.Page)
 	if err != nil {
 		return nil, err
 	}
@@ -529,6 +536,13 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int
 		}
 	}
 	return &ArticlePageResp{Rows: rows.Rows, Page: rows.Page}, nil
+}
+
+type PagePinnedReq struct {
+	TagID              *int64
+	DomainID           *int64
+	Page               *commonmodel.PageReq
+	IncludeUnavailable bool
 }
 
 func (*ArticlePinUsecase) articleIDs(rows []*model.Article) []int64 {

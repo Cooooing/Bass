@@ -164,12 +164,13 @@ func (r *OutboxEventRepo) Count(ctx context.Context, req *contractrepository.Out
 	return r.getQuery(r.getClient(ctx).OutboxEvent.Query(), req).Count(ctx)
 }
 
-func (r *OutboxEventRepo) Page(ctx context.Context, req *contractrepository.OutboxEventPageReq) (*contractrepository.OutboxEventPageResp, error) {
-	page := commonmodel.NormalizePage(&commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	})
-	query := r.getQuery(r.getClient(ctx).OutboxEvent.Query(), &req.Query)
+func (r *OutboxEventRepo) Exist(ctx context.Context, req *contractrepository.OutboxEventGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).OutboxEvent.Query(), req).Exist(ctx)
+}
+
+func (r *OutboxEventRepo) Page(ctx context.Context, req *contractrepository.OutboxEventGetReq, pageReq *commonmodel.PageReq) (*contractrepository.OutboxEventPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.getQuery(r.getClient(ctx).OutboxEvent.Query(), req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err

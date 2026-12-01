@@ -128,10 +128,7 @@ func (*AccountUsecase) accountGetRequest(query *model.AccountListQuery) *contrac
 func (s *AccountUsecase) SearchMention(ctx context.Context, query string, page *commonmodel.PageReq, excludedUserIDs []int64) (*contractrepository.AccountPageResp, error) {
 	query = strings.TrimSpace(query)
 	status := enum.AccountStatusNormal
-	return s.accountRepo.Page(ctx, &contractrepository.AccountPageReq{
-		Page:  *commonmodel.NormalizePage(page),
-		Query: contractrepository.AccountGetReq{MentionQuery: &query, Status: &status, ExcludedUserIDs: excludedUserIDs},
-	})
+	return s.accountRepo.Page(ctx, &contractrepository.AccountGetReq{MentionQuery: &query, Status: &status, ExcludedUserIDs: excludedUserIDs}, page)
 }
 
 // Page 分页返回符合筛选条件的账号基础资料。
@@ -141,7 +138,7 @@ func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery
 		request.Keyword = query.Keyword
 		request.Status = query.Status
 	}
-	return s.accountRepo.Page(ctx, &contractrepository.AccountPageReq{Page: *commonmodel.NormalizePage(page), Query: request})
+	return s.accountRepo.Page(ctx, &request, page)
 }
 
 func (s *AccountUsecase) UpdateProfile(ctx context.Context, profile *model.AccountProfileUpdate) (*model.Account, error) {
@@ -273,7 +270,7 @@ func (s *AccountUsecase) UpdateSetting(ctx context.Context, req *UpdateAccountSe
 		}
 
 		req.Preferences.UserID = req.UserID
-		if _, err := s.preferencesRepo.UpsertByUserID(ctx, req.Preferences); err != nil {
+		if _, err := s.preferencesRepo.Upsert(ctx, req.Preferences); err != nil {
 			return err
 		}
 

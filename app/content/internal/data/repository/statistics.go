@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"math"
-	"time"
 
 	contractrepository "content/internal/biz/contract/repository"
 
@@ -28,9 +27,9 @@ func NewStatisticsRepo(db *gen.Client) contractrepository.StatisticsRepo {
 }
 
 // BatchCountUserBehaviors 以用户维度聚合所有内容行为，避免为每个账号重复查询。
-func (r *StatisticsRepo) BatchCountUserBehaviors(ctx context.Context, userIDs []int64, start, end time.Time, actionStatuses []enum.ContentActionStatus) ([]*model.UserBehaviorCount, error) {
-	counts := make(map[int64]*model.UserBehaviorCount, len(userIDs))
-	for _, userID := range userIDs {
+func (r *StatisticsRepo) BatchCountUserBehaviors(ctx context.Context, req *contractrepository.BatchCountUserBehaviorsReq) ([]*model.UserBehaviorCount, error) {
+	counts := make(map[int64]*model.UserBehaviorCount, len(req.UserIDs))
+	for _, userID := range req.UserIDs {
 		counts[userID] = &model.UserBehaviorCount{UserID: userID}
 	}
 	type row struct {
@@ -44,27 +43,27 @@ func (r *StatisticsRepo) BatchCountUserBehaviors(ctx context.Context, userIDs []
 	}
 	var rows []row
 	var creators []creatorRow
-	if err := r.db.Article.Query().Where(article.CreatedByIn(userIDs...), article.CreatedAtGTE(start), article.CreatedAtLT(end), article.DeletedAtIsNil(), article.PublishStatusEQ(article.PublishStatus(enum.ArticlePublishStatusPublished))).GroupBy(article.FieldCreatedBy).Aggregate(gen.Count()).Scan(ctx, &creators); err != nil {
+	if err := r.db.Article.Query().Where(article.CreatedByIn(req.UserIDs...), article.CreatedAtGTE(req.Start), article.CreatedAtLT(req.End), article.DeletedAtIsNil(), article.PublishStatusEQ(article.PublishStatus(enum.ArticlePublishStatusPublished))).GroupBy(article.FieldCreatedBy).Aggregate(gen.Count()).Scan(ctx, &creators); err != nil {
 		return nil, err
 	}
 	for _, item := range creators {
 		counts[item.UserID].ArticleCount = int32(min(item.Count, math.MaxInt32)) // #nosec G115 -- count 已限制为 MaxInt32。
 	}
 	creators = nil
-	if err := r.db.Comment.Query().Where(comment.CreatedByIn(userIDs...), comment.CreatedAtGTE(start), comment.CreatedAtLT(end), comment.DeletedAtIsNil()).GroupBy(comment.FieldCreatedBy).Aggregate(gen.Count()).Scan(ctx, &creators); err != nil {
+	if err := r.db.Comment.Query().Where(comment.CreatedByIn(req.UserIDs...), comment.CreatedAtGTE(req.Start), comment.CreatedAtLT(req.End), comment.DeletedAtIsNil()).GroupBy(comment.FieldCreatedBy).Aggregate(gen.Count()).Scan(ctx, &creators); err != nil {
 		return nil, err
 	}
 	for _, item := range creators {
 		counts[item.UserID].CommentCount = int32(min(item.Count, math.MaxInt32)) // #nosec G115 -- count 已限制为 MaxInt32。
 	}
 	rows = nil
-	articleStatuses := make([]articleactionrecord.Status, 0, len(actionStatuses))
-	commentStatuses := make([]commentactionrecord.Status, 0, len(actionStatuses))
-	for _, status := range actionStatuses {
+	articleStatuses := make([]articleactionrecord.Status, 0, len(req.Statuses))
+	commentStatuses := make([]commentactionrecord.Status, 0, len(req.Statuses))
+	for _, status := range req.Statuses {
 		articleStatuses = append(articleStatuses, articleactionrecord.Status(status))
 		commentStatuses = append(commentStatuses, commentactionrecord.Status(status))
 	}
-	if err := r.db.ArticleActionRecord.Query().Where(articleactionrecord.UserIDIn(userIDs...), articleactionrecord.StatusIn(articleStatuses...), articleactionrecord.CreatedAtGTE(start), articleactionrecord.CreatedAtLT(end)).GroupBy(articleactionrecord.FieldUserID, articleactionrecord.FieldType).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
+	if err := r.db.ArticleActionRecord.Query().Where(articleactionrecord.UserIDIn(req.UserIDs...), articleactionrecord.StatusIn(articleStatuses...), articleactionrecord.CreatedAtGTE(req.Start), articleactionrecord.CreatedAtLT(req.End)).GroupBy(articleactionrecord.FieldUserID, articleactionrecord.FieldType).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
 		return nil, err
 	}
 	for _, item := range rows {
@@ -78,7 +77,7 @@ func (r *StatisticsRepo) BatchCountUserBehaviors(ctx context.Context, userIDs []
 		}
 	}
 	rows = nil
-	if err := r.db.CommentActionRecord.Query().Where(commentactionrecord.UserIDIn(userIDs...), commentactionrecord.StatusIn(commentStatuses...), commentactionrecord.CreatedAtGTE(start), commentactionrecord.CreatedAtLT(end)).GroupBy(commentactionrecord.FieldUserID, commentactionrecord.FieldType).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
+	if err := r.db.CommentActionRecord.Query().Where(commentactionrecord.UserIDIn(req.UserIDs...), commentactionrecord.StatusIn(commentStatuses...), commentactionrecord.CreatedAtGTE(req.Start), commentactionrecord.CreatedAtLT(req.End)).GroupBy(commentactionrecord.FieldUserID, commentactionrecord.FieldType).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
 		return nil, err
 	}
 	for _, item := range rows {
@@ -90,14 +89,14 @@ func (r *StatisticsRepo) BatchCountUserBehaviors(ctx context.Context, userIDs []
 		}
 	}
 	rows = nil
-	if err := r.db.ArticleViewRecord.Query().Where(articleviewrecord.UserIDIn(userIDs...), articleviewrecord.ViewedAtGTE(start), articleviewrecord.ViewedAtLT(end)).GroupBy(articleviewrecord.FieldUserID).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
+	if err := r.db.ArticleViewRecord.Query().Where(articleviewrecord.UserIDIn(req.UserIDs...), articleviewrecord.ViewedAtGTE(req.Start), articleviewrecord.ViewedAtLT(req.End)).GroupBy(articleviewrecord.FieldUserID).Aggregate(gen.Count()).Scan(ctx, &rows); err != nil {
 		return nil, err
 	}
 	for _, item := range rows {
 		counts[item.UserID].ViewCount = int32(min(item.Count, math.MaxInt32)) // #nosec G115 -- count 已限制为 MaxInt32。
 	}
-	result := make([]*model.UserBehaviorCount, 0, len(userIDs))
-	for _, userID := range userIDs {
+	result := make([]*model.UserBehaviorCount, 0, len(req.UserIDs))
+	for _, userID := range req.UserIDs {
 		result = append(result, counts[userID])
 	}
 	return result, nil

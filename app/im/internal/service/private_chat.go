@@ -28,7 +28,7 @@ func (s *PrivateChatService) RegisterGrpc(server *grpc.Server) {
 }
 func (*PrivateChatService) RegisterHTTP(*http.Server) {}
 func (s *PrivateChatService) SendPrivateChatMessage(ctx context.Context, req *imv1.SendPrivateChatMessage_Req) (*imv1.SendPrivateChatMessage_Resp, error) {
-	row, err := s.privateChat.Send(ctx, req.GetSenderId(), req.GetReceiverId(), req.GetClientMessageId(), req.GetContent())
+	row, err := s.privateChat.Send(ctx, &usecase.PrivateChatSendReq{SenderID: req.GetSenderId(), ReceiverID: req.GetReceiverId(), ClientMessageID: req.GetClientMessageId(), Content: req.GetContent()})
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ func (s *PrivateChatService) ListPrivateChatSessions(ctx context.Context, req *i
 	return &imv1.ListPrivateChatSessions_Resp{Page: page.ToProto(), Rows: out}, nil
 }
 func (s *PrivateChatService) ListPrivateChatMessages(ctx context.Context, req *imv1.ListPrivateChatMessages_Req) (*imv1.ListPrivateChatMessages_Resp, error) {
-	rows, page, err := s.privateChat.ListMessages(ctx, req.GetUserId(), req.GetPeerUserId(), req.GetBeforeId(), commonmodel.PageReqFromProto(req.GetPage()))
+	rows, page, err := s.privateChat.ListMessages(ctx, &usecase.PrivateChatListMessagesReq{UserID: req.GetUserId(), CounterpartID: req.GetPeerUserId(), BeforeID: req.GetBeforeId(), Page: commonmodel.PageReqFromProto(req.GetPage())})
 	if err != nil {
 		return nil, err
 	}

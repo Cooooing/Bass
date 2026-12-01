@@ -12,9 +12,10 @@ type LocationRepo interface {
 	List(ctx context.Context, req *LocationGetReq) ([]*model.Location, error)
 	Map(ctx context.Context, req *LocationGetReq) (map[int64]*model.Location, error)
 	Count(ctx context.Context, req *LocationGetReq) (int, error)
-	Page(ctx context.Context, req *LocationPageReq) (*LocationPageResp, error)
-	UpsertByUserID(ctx context.Context, location *model.Location) (*model.Location, error)
-	Update(ctx context.Context, location *model.Location) (*model.Location, error)
+	Page(ctx context.Context, req *LocationGetReq, page *commonmodel.PageReq) (*LocationPageResp, error)
+	Exist(ctx context.Context, req *LocationGetReq) (bool, error)
+	DeleteByIDs(ctx context.Context, ids []int64) error
+	Upsert(ctx context.Context, location *model.Location) (*model.Location, error)
 }
 
 type LocationGetReq struct {
@@ -22,11 +23,6 @@ type LocationGetReq struct {
 	IDs     []int64
 	UserID  *int64
 	UserIDs []int64
-}
-
-type LocationPageReq struct {
-	Page  commonmodel.PageReq
-	Query LocationGetReq
 }
 
 type LocationPageResp struct {

@@ -3,6 +3,7 @@ package usecase
 import (
 	"common/pkg/apperror"
 	cerrors "common/proto/gen/common/errors/v1"
+	"context"
 	"time"
 
 	"content/internal/biz/model"
@@ -15,7 +16,7 @@ func NewArticleAccessUsecase() *ArticleAccessUsecase {
 	return &ArticleAccessUsecase{}
 }
 
-func (u *ArticleAccessUsecase) BuildScope(access *model.ContentAccess, _ *model.ArticleFilter) (*model.ArticleScopeFilter, error) {
+func (u *ArticleAccessUsecase) BuildScope(ctx context.Context, access *model.ContentAccess, _ *model.ArticleFilter) (*model.ArticleScopeFilter, error) {
 	access, err := access.Normalize(enum.ContentAccessScopeGuest)
 	if err != nil {
 		return nil, err
@@ -49,7 +50,7 @@ func (u *ArticleAccessUsecase) BuildScope(access *model.ContentAccess, _ *model.
 	return scope, nil
 }
 
-func (u *ArticleAccessUsecase) CanGet(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanGet(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize(enum.ContentAccessScopeGuest)
 	if err != nil {
 		return err
@@ -60,7 +61,7 @@ func (u *ArticleAccessUsecase) CanGet(access *model.ContentAccess, article *mode
 	return article.CanView(access)
 }
 
-func (u *ArticleAccessUsecase) CanCreateDraft(access *model.ContentAccess) error {
+func (u *ArticleAccessUsecase) CanCreateDraft(ctx context.Context, access *model.ContentAccess) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -71,7 +72,7 @@ func (u *ArticleAccessUsecase) CanCreateDraft(access *model.ContentAccess) error
 	return nil
 }
 
-func (u *ArticleAccessUsecase) CanUpdateDraft(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanUpdateDraft(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -82,7 +83,7 @@ func (u *ArticleAccessUsecase) CanUpdateDraft(access *model.ContentAccess, artic
 	return article.CanEditDraft(access.ActorUserID)
 }
 
-func (u *ArticleAccessUsecase) CanPublish(access *model.ContentAccess, article *model.Article, now time.Time) error {
+func (u *ArticleAccessUsecase) CanPublish(ctx context.Context, access *model.ContentAccess, article *model.Article, now time.Time) error {
 	access, err := access.Normalize(enum.ContentAccessScopeInternalTask)
 	if err != nil {
 		return err
@@ -97,7 +98,7 @@ func (u *ArticleAccessUsecase) CanPublish(access *model.ContentAccess, article *
 	}
 }
 
-func (u *ArticleAccessUsecase) CanCancelPublish(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanCancelPublish(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -108,7 +109,7 @@ func (u *ArticleAccessUsecase) CanCancelPublish(access *model.ContentAccess, art
 	return article.CanCancelSchedule(access.ActorUserID)
 }
 
-func (u *ArticleAccessUsecase) CanArchive(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanArchive(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -119,11 +120,11 @@ func (u *ArticleAccessUsecase) CanArchive(access *model.ContentAccess, article *
 	return article.CanArchive(access.ActorUserID)
 }
 
-func (u *ArticleAccessUsecase) CanUnarchive(access *model.ContentAccess, _ *model.Article) error {
-	return u.CanManage(access)
+func (u *ArticleAccessUsecase) CanUnarchive(ctx context.Context, access *model.ContentAccess, _ *model.Article) error {
+	return u.CanManage(ctx, access)
 }
 
-func (u *ArticleAccessUsecase) CanManage(access *model.ContentAccess) error {
+func (u *ArticleAccessUsecase) CanManage(ctx context.Context, access *model.ContentAccess) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -134,7 +135,7 @@ func (u *ArticleAccessUsecase) CanManage(access *model.ContentAccess) error {
 	return nil
 }
 
-func (u *ArticleAccessUsecase) CanInteract(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanInteract(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -148,7 +149,7 @@ func (u *ArticleAccessUsecase) CanInteract(access *model.ContentAccess, article 
 	return article.CanInteract()
 }
 
-func (u *ArticleAccessUsecase) CanBindTags(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanBindTags(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -162,7 +163,7 @@ func (u *ArticleAccessUsecase) CanBindTags(access *model.ContentAccess, article 
 	return article.CanEditDraft(access.ActorUserID)
 }
 
-func (u *ArticleAccessUsecase) CanAddPostscript(access *model.ContentAccess, article *model.Article) error {
+func (u *ArticleAccessUsecase) CanAddPostscript(ctx context.Context, access *model.ContentAccess, article *model.Article) error {
 	access, err := access.Normalize("")
 	if err != nil {
 		return err
@@ -173,7 +174,7 @@ func (u *ArticleAccessUsecase) CanAddPostscript(access *model.ContentAccess, art
 	return article.CanAddPostscript(access.ActorUserID)
 }
 
-func (u *ArticleAccessUsecase) CanViewRewardContent(access *model.ContentAccess, article *model.Article, rewarded bool) error {
+func (u *ArticleAccessUsecase) CanViewRewardContent(ctx context.Context, access *model.ContentAccess, article *model.Article, rewarded bool) error {
 	access, err := access.Normalize(enum.ContentAccessScopeGuest)
 	if err != nil {
 		return err

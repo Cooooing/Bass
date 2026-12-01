@@ -4,6 +4,7 @@ import (
 	commonenum "common/pkg/enum"
 	"common/pkg/util/jwt"
 	commonenums "common/proto/gen/common/enums/v1"
+	"context"
 	"time"
 
 	"user/internal/biz/model"
@@ -39,8 +40,8 @@ type GenerateAccessTokenReq struct {
 	Timezone  string
 }
 
-func (u *TokenUsecase) GenerateAccess(req *GenerateAccessTokenReq) (string, *time.Time, error) {
-	ttl := u.AccessTokenTTL()
+func (u *TokenUsecase) GenerateAccess(ctx context.Context, req *GenerateAccessTokenReq) (string, *time.Time, error) {
+	ttl := u.AccessTokenTTL(ctx)
 	expiresAt := time.Now().Add(ttl)
 	token, err := u.TokenGen.Generate(model.Token{
 		Type:      enum.TokenTypeAccess,
@@ -62,8 +63,8 @@ type GenerateRefreshTokenReq struct {
 	JTI       string
 }
 
-func (u *TokenUsecase) GenerateRefresh(req *GenerateRefreshTokenReq) (string, *time.Time, error) {
-	ttl := u.RefreshTokenTTL()
+func (u *TokenUsecase) GenerateRefresh(ctx context.Context, req *GenerateRefreshTokenReq) (string, *time.Time, error) {
+	ttl := u.RefreshTokenTTL(ctx)
 	expiresAt := time.Now().Add(ttl)
 	token, err := u.TokenGen.Generate(model.Token{
 		Type:      enum.TokenTypeRefresh,
@@ -75,11 +76,11 @@ func (u *TokenUsecase) GenerateRefresh(req *GenerateRefreshTokenReq) (string, *t
 	return token, new(expiresAt), err
 }
 
-func (u *TokenUsecase) Parse(token string) (model.Token, error) {
+func (u *TokenUsecase) Parse(ctx context.Context, token string) (model.Token, error) {
 	return u.TokenGen.Parse(token)
 }
 
-func (u *TokenUsecase) AccessTokenTTL() time.Duration {
+func (u *TokenUsecase) AccessTokenTTL(ctx context.Context) time.Duration {
 	ttl := u.conf.GetBusiness().GetAuth().GetSession().GetAccessTokenTtl()
 	if ttl == nil || ttl.AsDuration() <= 0 {
 		return 15 * time.Minute
@@ -87,7 +88,7 @@ func (u *TokenUsecase) AccessTokenTTL() time.Duration {
 	return ttl.AsDuration()
 }
 
-func (u *TokenUsecase) RefreshTokenTTL() time.Duration {
+func (u *TokenUsecase) RefreshTokenTTL(ctx context.Context) time.Duration {
 	ttl := u.conf.GetBusiness().GetAuth().GetSession().GetRefreshTokenTtl()
 	if ttl == nil || ttl.AsDuration() <= 0 {
 		return 30 * 24 * time.Hour
@@ -95,7 +96,7 @@ func (u *TokenUsecase) RefreshTokenTTL() time.Duration {
 	return ttl.AsDuration()
 }
 
-func (u *TokenUsecase) SessionTTL() time.Duration {
+func (u *TokenUsecase) SessionTTL(ctx context.Context) time.Duration {
 	ttl := u.conf.GetBusiness().GetAuth().GetSession().GetSessionTtl()
 	if ttl == nil || ttl.AsDuration() <= 0 {
 		return 180 * 24 * time.Hour

@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"common/pkg/apperror"
+	commonmodel "common/pkg/model"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
 	"crypto/sha256"
@@ -116,13 +117,12 @@ func (u *MoonbreezeUsecase) Page(ctx context.Context, req *PageMoonbreezesReq) (
 	// Reading one additional record tells callers whether a continuation exists.
 	// It also keeps the public cursor positioned exactly after the last returned
 	// row, which is essential when multiple rows share one created_at value.
-	page, err := u.moonbreezeRepo.Page(ctx, &contractrepository.MoonbreezePageReq{
+	page, err := u.moonbreezeRepo.Page(ctx, &contractrepository.MoonbreezeReq{
 		AuthorIDs:         req.AuthorIDs,
 		ExcludedAuthorIDs: req.ExcludedAuthorIDs,
 		BeforeAt:          beforeAt,
 		BeforeID:          beforeID,
-		Size:              size + 1,
-	})
+	}, &commonmodel.PageReq{Size: int64(size + 1)})
 	if err != nil {
 		return nil, err
 	}

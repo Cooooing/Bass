@@ -29,6 +29,62 @@ type nodeSession struct {
 	messages chan *model.NodeMessage
 }
 
+type ConnectionReq struct {
+	NodeID       string
+	Realm        string
+	UserID       int64
+	ConnectionID string
+}
+
+type PrivateChatMessageDeliveryReq struct {
+	Realm       string
+	SenderID    int64
+	ReceiverID  int64
+	MessageID   int64
+	MessageType int32
+	Content     string
+	CreatedAt   time.Time
+}
+
+type GlobalChatMessageDeliveryReq struct {
+	Realm       string
+	MessageID   int64
+	SenderID    int64
+	MessageType int32
+	Content     string
+	CreatedAt   time.Time
+}
+
+type GlobalChatBarrageDeliveryReq struct {
+	Realm     string
+	BarrageID int64
+	UserID    int64
+	Content   string
+	CreatedAt time.Time
+}
+
+type GlobalChatTopicDeliveryReq struct {
+	Realm     string
+	TopicID   int64
+	UserID    int64
+	Content   string
+	CreatedAt time.Time
+}
+
+type DeliveryReq struct {
+	Realm   string
+	UserID  int64
+	Kind    enum.DeliveryKind
+	Payload model.DeliveryPayload
+}
+
+type CloseConnectionReq struct {
+	Realm        string
+	NodeID       string
+	ConnectionID string
+	Reason       string
+}
+
 func NewRealtimeUsecase(log *slog.Logger, registry contractcache.Registry, control contractevent.ControlPublisher) *RealtimeUsecase {
 	return &RealtimeUsecase{log: log, registry: registry, control: control, nodes: map[string]map[string]*nodeSession{}}
 }
@@ -68,29 +124,29 @@ func (u *RealtimeUsecase) RenewSession(ctx context.Context, nodeID string, group
 	return nil
 }
 
-func (u *RealtimeUsecase) BindConnection(ctx context.Context, nodeID, realm string, userID int64, connectionID string) error {
-	evicted, err := u.registry.BindConnection(ctx, nodeID, realm, userID, connectionID)
+func (u *RealtimeUsecase) BindConnection(ctx context.Context, req *ConnectionReq) error {
+	evicted, err := u.registry.BindConnection(ctx, req.NodeID, req.Realm, req.UserID, req.ConnectionID)
 	if err != nil {
 		return err
 	}
 	for _, connection := range evicted {
-		if u.DeliverCloseConnection(ctx, realm, connection.NodeID, connection.ConnectionID, "connection limit exceeded") {
+		if u.DeliverCloseConnection(ctx, &CloseConnectionReq{Realm: req.Realm, NodeID: connection.NodeID, ConnectionID: connection.ConnectionID, Reason: "connection limit exceeded"}) {
 			continue
 		}
-		if err := u.control.PublishCloseConnection(ctx, realm, connection.NodeID, connection.ConnectionID, "connection limit exceeded"); err != nil {
-			u.log.WarnContext(ctx, "publish realtime close connection control failed", "realm", realm, "node_id", connection.NodeID, "connection_id", connection.ConnectionID, "error", err)
+		if err := u.control.PublishCloseConnection(ctx, req.Realm, connection.NodeID, connection.ConnectionID, "connection limit exceeded"); err != nil {
+			u.log.WarnContext(ctx, "publish realtime close connection control failed", "realm", req.Realm, "node_id", connection.NodeID, "connection_id", connection.ConnectionID, "error", err)
 		}
 	}
-	u.DeliverConnectionBound(ctx, realm, nodeID, connectionID)
+	u.DeliverConnectionBound(ctx, req.Realm, req.NodeID, req.ConnectionID)
 	return nil
 }
 
-func (u *RealtimeUsecase) UnbindConnection(ctx context.Context, nodeID, realm string, userID int64, connectionID string) error {
-	return u.registry.UnbindConnection(ctx, nodeID, realm, userID, connectionID)
+func (u *RealtimeUsecase) UnbindConnection(ctx context.Context, req *ConnectionReq) error {
+	return u.registry.UnbindConnection(ctx, req.NodeID, req.Realm, req.UserID, req.ConnectionID)
 }
 
-func (u *RealtimeUsecase) RenewConnection(ctx context.Context, nodeID, realm string, userID int64, connectionID string) error {
-	return u.registry.RenewConnection(ctx, nodeID, realm, userID, connectionID)
+func (u *RealtimeUsecase) RenewConnection(ctx context.Context, req *ConnectionReq) error {
+	return u.registry.RenewConnection(ctx, req.NodeID, req.Realm, req.UserID, req.ConnectionID)
 }
 
 func (u *RealtimeUsecase) QueryOnline(ctx context.Context, realm string, userIDs []int64) (map[int64]bool, error) {
@@ -118,27 +174,27 @@ func (u *RealtimeUsecase) ConsumeTicket(ctx context.Context, realm, ticket strin
 
 // DeliverNotification 将站内信变化路由到指定用户的本机 node stream。
 func (u *RealtimeUsecase) DeliverNotification(ctx context.Context, realm string, userID, notificationID int64) error {
-	return u.Deliver(ctx, realm, userID, enum.DeliveryKindNotification, model.NotificationDelivery{NotificationID: notificationID})
+	return u.Deliver(ctx, &DeliveryReq{Realm: realm, UserID: userID, Kind: enum.DeliveryKindNotification, Payload: model.NotificationDelivery{NotificationID: notificationID}})
 }
 
 // DeliverPrivateChatMessage 将私聊变化路由到双方当前的所有本机连接。
-func (u *RealtimeUsecase) DeliverPrivateChatMessage(ctx context.Context, realm string, senderID, receiverID, messageID int64, messageType int32, content string, createdAt time.Time) error {
-	payload := model.PrivateChatMessageDelivery{MessageID: messageID, SenderID: senderID, ReceiverID: receiverID, MessageType: messageType, Content: content, CreatedAt: createdAt}
-	if err := u.Deliver(ctx, realm, senderID, enum.DeliveryKindPrivateChatMessage, payload); err != nil {
+func (u *RealtimeUsecase) DeliverPrivateChatMessage(ctx context.Context, req *PrivateChatMessageDeliveryReq) error {
+	payload := model.PrivateChatMessageDelivery{MessageID: req.MessageID, SenderID: req.SenderID, ReceiverID: req.ReceiverID, MessageType: req.MessageType, Content: req.Content, CreatedAt: req.CreatedAt}
+	if err := u.Deliver(ctx, &DeliveryReq{Realm: req.Realm, UserID: req.SenderID, Kind: enum.DeliveryKindPrivateChatMessage, Payload: payload}); err != nil {
 		return err
 	}
-	if receiverID == senderID {
+	if req.ReceiverID == req.SenderID {
 		return nil
 	}
-	return u.Deliver(ctx, realm, receiverID, enum.DeliveryKindPrivateChatMessage, payload)
+	return u.Deliver(ctx, &DeliveryReq{Realm: req.Realm, UserID: req.ReceiverID, Kind: enum.DeliveryKindPrivateChatMessage, Payload: payload})
 }
 
 // DeliverGlobalChatMessage 将全局聊天室消息广播给实时域中的每个本机 node。
-func (u *RealtimeUsecase) DeliverGlobalChatMessage(realm string, messageID, senderID int64, messageType int32, content string, createdAt time.Time) {
-	message := &model.NodeMessage{Delivery: &model.Delivery{Kind: enum.DeliveryKindGlobalChatMessage, Payload: model.GlobalChatMessageDelivery{MessageID: messageID, SenderID: senderID, MessageType: messageType, Content: content, CreatedAt: createdAt}}}
+func (u *RealtimeUsecase) DeliverGlobalChatMessage(_ context.Context, req *GlobalChatMessageDeliveryReq) {
+	message := &model.NodeMessage{Delivery: &model.Delivery{Kind: enum.DeliveryKindGlobalChatMessage, Payload: model.GlobalChatMessageDelivery{MessageID: req.MessageID, SenderID: req.SenderID, MessageType: req.MessageType, Content: req.Content, CreatedAt: req.CreatedAt}}}
 	u.mu.RLock()
 	defer u.mu.RUnlock()
-	for _, node := range u.nodes[realm] {
+	for _, node := range u.nodes[req.Realm] {
 		select {
 		case node.messages <- message:
 		default:
@@ -147,19 +203,19 @@ func (u *RealtimeUsecase) DeliverGlobalChatMessage(realm string, messageID, send
 }
 
 // DeliverGlobalChatBarrage 将全局聊天室弹幕广播给实时域中的每个本机 node。
-func (u *RealtimeUsecase) DeliverGlobalChatBarrage(realm string, barrageID, userID int64, content string, createdAt time.Time) {
+func (u *RealtimeUsecase) DeliverGlobalChatBarrage(_ context.Context, req *GlobalChatBarrageDeliveryReq) {
 	message := &model.NodeMessage{Delivery: &model.Delivery{
 		Kind: enum.DeliveryKindGlobalChatBarrage,
 		Payload: model.GlobalChatBarrageDelivery{
-			BarrageID: barrageID,
-			UserID:    userID,
-			Content:   content,
-			CreatedAt: createdAt,
+			BarrageID: req.BarrageID,
+			UserID:    req.UserID,
+			Content:   req.Content,
+			CreatedAt: req.CreatedAt,
 		},
 	}}
 	u.mu.RLock()
 	defer u.mu.RUnlock()
-	for _, node := range u.nodes[realm] {
+	for _, node := range u.nodes[req.Realm] {
 		select {
 		case node.messages <- message:
 		default:
@@ -168,19 +224,19 @@ func (u *RealtimeUsecase) DeliverGlobalChatBarrage(realm string, barrageID, user
 }
 
 // DeliverGlobalChatTopic 将话题变化广播给实时域中的每个本机 node。
-func (u *RealtimeUsecase) DeliverGlobalChatTopic(realm string, topicID, userID int64, content string, createdAt time.Time) {
+func (u *RealtimeUsecase) DeliverGlobalChatTopic(_ context.Context, req *GlobalChatTopicDeliveryReq) {
 	message := &model.NodeMessage{Delivery: &model.Delivery{
 		Kind: enum.DeliveryKindGlobalChatTopic,
 		Payload: model.GlobalChatTopicDelivery{
-			TopicID:   topicID,
-			UserID:    userID,
-			Content:   content,
-			CreatedAt: createdAt,
+			TopicID:   req.TopicID,
+			UserID:    req.UserID,
+			Content:   req.Content,
+			CreatedAt: req.CreatedAt,
 		},
 	}}
 	u.mu.RLock()
 	defer u.mu.RUnlock()
-	for _, node := range u.nodes[realm] {
+	for _, node := range u.nodes[req.Realm] {
 		select {
 		case node.messages <- message:
 		default:
@@ -188,19 +244,19 @@ func (u *RealtimeUsecase) DeliverGlobalChatTopic(realm string, topicID, userID i
 	}
 }
 
-func (u *RealtimeUsecase) Deliver(ctx context.Context, realm string, userID int64, kind enum.DeliveryKind, payload model.DeliveryPayload) error {
-	if payload == nil {
+func (u *RealtimeUsecase) Deliver(ctx context.Context, req *DeliveryReq) error {
+	if req.Payload == nil {
 		return fmt.Errorf("delivery payload is required")
 	}
-	nodeIDs, err := u.registry.UserNodes(ctx, realm, userID)
+	nodeIDs, err := u.registry.UserNodes(ctx, req.Realm, req.UserID)
 	if err != nil {
 		return err
 	}
-	message := &model.NodeMessage{Delivery: &model.Delivery{UserID: userID, Kind: kind, Payload: payload}}
+	message := &model.NodeMessage{Delivery: &model.Delivery{UserID: req.UserID, Kind: req.Kind, Payload: req.Payload}}
 	u.mu.RLock()
 	defer u.mu.RUnlock()
 	for _, nodeID := range nodeIDs {
-		if node := u.nodes[realm][nodeID]; node != nil {
+		if node := u.nodes[req.Realm][nodeID]; node != nil {
 			select {
 			case node.messages <- message:
 			default:
@@ -210,15 +266,15 @@ func (u *RealtimeUsecase) Deliver(ctx context.Context, realm string, userID int6
 	return nil
 }
 
-func (u *RealtimeUsecase) DeliverCloseConnection(ctx context.Context, realm, nodeID, connectionID, reason string) bool {
+func (u *RealtimeUsecase) DeliverCloseConnection(ctx context.Context, req *CloseConnectionReq) bool {
 	u.mu.RLock()
-	node := u.nodes[realm][nodeID]
+	node := u.nodes[req.Realm][req.NodeID]
 	u.mu.RUnlock()
 	if node == nil {
 		return false
 	}
 	select {
-	case node.messages <- &model.NodeMessage{CloseConnection: &model.CloseConnection{ConnectionID: connectionID, Reason: reason}}:
+	case node.messages <- &model.NodeMessage{CloseConnection: &model.CloseConnection{ConnectionID: req.ConnectionID, Reason: req.Reason}}:
 		return true
 	case <-ctx.Done():
 	case <-node.ctx.Done():

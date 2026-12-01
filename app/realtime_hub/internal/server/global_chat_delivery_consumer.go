@@ -74,21 +74,21 @@ func (c *GlobalChatDeliveryConsumer) handle(ctx context.Context, message *nats.M
 		if payload.GetCreatedAt() != nil {
 			createdAt = payload.GetCreatedAt().AsTime()
 		}
-		c.realtime.DeliverGlobalChatMessage("bbs", payload.GetMessageId(), payload.GetSenderId(), int32(payload.GetMessageType()), payload.GetContent(), createdAt)
+		c.realtime.DeliverGlobalChatMessage(ctx, &usecase.GlobalChatMessageDeliveryReq{Realm: string(commonenum.LoginRealmBBS), MessageID: payload.GetMessageId(), SenderID: payload.GetSenderId(), MessageType: int32(payload.GetMessageType()), Content: payload.GetContent(), CreatedAt: createdAt})
 		return nil
 	}
 	if payload := event.GetImGlobalChatBarrageCreated(); event.GetSubject() == commonevent.EventSubject_EVENT_SUBJECT_IM_GLOBAL_CHAT_BARRAGE_CREATED && payload != nil && payload.GetBarrageId() > 0 {
 		if payload.GetCreatedAt() != nil {
 			createdAt = payload.GetCreatedAt().AsTime()
 		}
-		c.realtime.DeliverGlobalChatBarrage("bbs", payload.GetBarrageId(), payload.GetUserId(), payload.GetContent(), createdAt)
+		c.realtime.DeliverGlobalChatBarrage(ctx, &usecase.GlobalChatBarrageDeliveryReq{Realm: string(commonenum.LoginRealmBBS), BarrageID: payload.GetBarrageId(), UserID: payload.GetUserId(), Content: payload.GetContent(), CreatedAt: createdAt})
 		return nil
 	}
 	if payload := event.GetImGlobalChatTopicUpdated(); event.GetSubject() == commonevent.EventSubject_EVENT_SUBJECT_IM_GLOBAL_CHAT_TOPIC_UPDATED && payload != nil && payload.GetTopicId() > 0 {
 		if payload.GetCreatedAt() != nil {
 			createdAt = payload.GetCreatedAt().AsTime()
 		}
-		c.realtime.DeliverGlobalChatTopic("bbs", payload.GetTopicId(), payload.GetUserId(), payload.GetContent(), createdAt)
+		c.realtime.DeliverGlobalChatTopic(ctx, &usecase.GlobalChatTopicDeliveryReq{Realm: string(commonenum.LoginRealmBBS), TopicID: payload.GetTopicId(), UserID: payload.GetUserId(), Content: payload.GetContent(), CreatedAt: createdAt})
 	}
 	return nil
 }

@@ -45,6 +45,13 @@ type streamState struct {
 	done chan struct{}
 }
 
+type ConnectReq struct {
+	UserID       int64
+	ConnectionID string
+	Deliveries   chan *realtimehubv1.Delivery
+	Cancel       context.CancelFunc
+}
+
 func NewRealtimeUsecase(log *slog.Logger, hub contractrpc.Hub) *RealtimeUsecase {
 	return &RealtimeUsecase{
 		log:      log,
@@ -66,7 +73,7 @@ func (u *RealtimeUsecase) Start(ctx context.Context) error {
 	return nil
 }
 
-func (u *RealtimeUsecase) Stop(context.Context) error {
+func (u *RealtimeUsecase) Stop(_ context.Context) error {
 	u.mu.RLock()
 	cancel := u.cancel
 	u.mu.RUnlock()
@@ -81,50 +88,51 @@ func (u *RealtimeUsecase) Authenticate(ctx context.Context, ticket string) (int6
 	return u.hub.ConsumeTicket(ctx, u.realm, ticket)
 }
 
-func (u *RealtimeUsecase) Connect(ctx context.Context, userID int64, connectionID string, deliveries chan *realtimehubv1.Delivery, cancel context.CancelFunc) error {
-	if cancel == nil {
+func (u *RealtimeUsecase) Connect(ctx context.Context, req *ConnectReq) error {
+	if req.Cancel == nil {
 		return fmt.Errorf("connection cancel is required")
 	}
-	clientConnection := &connection{userID: userID, deliveries: deliveries, cancel: cancel, bound: make(chan struct{})}
+	clientConnection := &connection{userID: req.UserID, deliveries: req.Deliveries, cancel: req.Cancel, bound: make(chan struct{})}
 	u.mu.Lock()
 	stream := u.stream
 	if stream == nil {
 		u.mu.Unlock()
 		return fmt.Errorf("realtime hub stream is unavailable")
 	}
-	if u.users[userID] == nil {
-		u.users[userID] = map[string]*connection{}
+	if u.users[req.UserID] == nil {
+		u.users[req.UserID] = map[string]*connection{}
 	}
-	u.users[userID][connectionID] = clientConnection
-	u.byID[connectionID] = clientConnection
+	u.users[req.UserID][req.ConnectionID] = clientConnection
+	u.byID[req.ConnectionID] = clientConnection
 	u.mu.Unlock()
-	bind := &realtimehubv1.NodeToHub{Payload: &realtimehubv1.NodeToHub_BindConnection{BindConnection: &realtimehubv1.BindConnection{Realm: u.realm, UserId: userID, ConnectionId: connectionID}}}
+	bind := &realtimehubv1.NodeToHub{Payload: &realtimehubv1.NodeToHub_BindConnection{BindConnection: &realtimehubv1.BindConnection{Realm: u.realm, UserId: req.UserID, ConnectionId: req.ConnectionID}}}
 	if err := u.enqueue(ctx, bind); err != nil {
-		u.removeConnection(userID, connectionID)
+		u.removeConnection(req.UserID, req.ConnectionID)
 		return err
 	}
 	select {
 	case <-clientConnection.bound:
 		return nil
 	case <-ctx.Done():
-		u.Disconnect(userID, connectionID)
+		u.Disconnect(ctx, req.UserID, req.ConnectionID)
 		return ctx.Err()
 	case <-stream.done:
-		u.removeConnection(userID, connectionID)
+		u.removeConnection(req.UserID, req.ConnectionID)
 		return fmt.Errorf("realtime hub stream ended before connection binding completed")
 	}
 }
 
-func (u *RealtimeUsecase) Disconnect(userID int64, connectionID string) {
+func (u *RealtimeUsecase) Disconnect(_ context.Context, userID int64, connectionID string) {
 	if !u.removeConnection(userID, connectionID) {
 		return
 	}
 	unbind := &realtimehubv1.NodeToHub{Payload: &realtimehubv1.NodeToHub_UnbindConnection{UnbindConnection: &realtimehubv1.UnbindConnection{Realm: u.realm, UserId: userID, ConnectionId: connectionID}}}
 	u.mu.RLock()
-	ctx := u.runCtx
+	lifecycleCtx := u.runCtx
 	u.mu.RUnlock()
-	if ctx != nil {
-		_ = u.enqueue(ctx, unbind)
+	if lifecycleCtx != nil {
+		//nolint:contextcheck // 请求已结束也要继续通知 Hub 清理在线连接。
+		_ = u.enqueue(lifecycleCtx, unbind)
 	}
 }
 
@@ -286,7 +294,7 @@ func (u *RealtimeUsecase) dispatch(delivery *realtimehubv1.Delivery) {
 	}
 }
 
-func (*RealtimeUsecase) ClientEvent(delivery *realtimehubv1.Delivery) (*model.ClientEvent, bool) {
+func (*RealtimeUsecase) ClientEvent(_ context.Context, delivery *realtimehubv1.Delivery) (*model.ClientEvent, bool) {
 	if delivery == nil {
 		return nil, false
 	}

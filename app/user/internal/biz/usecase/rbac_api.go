@@ -37,7 +37,7 @@ func (u *RbacAPIUsecase) SyncAPIs(ctx context.Context, rows []*model.RbacAPI) er
 		row.Realm = commonenum.LoginRealmBBSAdmin
 	}
 	if err := u.tx(ctx, func(txCtx context.Context) error {
-		return u.apiRepo.SyncAPIs(txCtx, commonenum.LoginRealmBBSAdmin, rows)
+		return u.apiRepo.SyncAPIs(txCtx, &contractrepository.RbacAPISyncReq{Realm: commonenum.LoginRealmBBSAdmin, Rows: rows})
 	}); err != nil {
 		return err
 	}
@@ -45,6 +45,22 @@ func (u *RbacAPIUsecase) SyncAPIs(ctx context.Context, rows []*model.RbacAPI) er
 	return nil
 }
 
-func (u *RbacAPIUsecase) PageAPIs(ctx context.Context, page *commonmodel.PageReq, keyword string, authorizationRequired *bool, active *bool) ([]*model.RbacAPI, *commonmodel.PageResp, error) {
-	return u.apiRepo.PageAPIs(ctx, commonenum.LoginRealmBBSAdmin, page, keyword, authorizationRequired, active)
+// PageAPIsReq 描述管理端接口目录分页查询条件。
+type PageAPIsReq struct {
+	Page                  *commonmodel.PageReq
+	Keyword               string
+	AuthorizationRequired *bool
+	Active                *bool
+}
+
+func (u *RbacAPIUsecase) PageAPIs(ctx context.Context, req *PageAPIsReq) ([]*model.RbacAPI, *commonmodel.PageResp, error) {
+	if req == nil {
+		req = &PageAPIsReq{}
+	}
+	return u.apiRepo.Page(ctx, &contractrepository.RbacAPIReq{
+		Realm:                 commonenum.LoginRealmBBSAdmin,
+		Keyword:               new(strings.TrimSpace(req.Keyword)),
+		AuthorizationRequired: req.AuthorizationRequired,
+		Active:                req.Active,
+	}, req.Page)
 }

@@ -76,7 +76,7 @@ func (u *CharacterUsecase) Create(ctx context.Context, req *CreateCharacterReq) 
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_INVALID)
 	}
 	nameKey := strings.ToLower(req.Name)
-	sameNameRows, err := u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
+	sameNameRows, err := u.characterRepo.List(ctx, &contractrepository.CharacterGetReq{
 		NameKey: &nameKey,
 	})
 	if err != nil {
@@ -85,7 +85,7 @@ func (u *CharacterUsecase) Create(ctx context.Context, req *CreateCharacterReq) 
 	if len(sameNameRows) > 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_NAME_TAKEN)
 	}
-	rows, err := u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
+	rows, err := u.characterRepo.List(ctx, &contractrepository.CharacterGetReq{
 		UserID: &req.UserID,
 	})
 	if err != nil {
@@ -137,7 +137,7 @@ func (u *CharacterUsecase) Get(ctx context.Context, req *GetCharacterReq) ([]*mo
 	if req.UserID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_INVALID)
 	}
-	return u.characterRepo.List(ctx, &contractrepository.ListCharacterReq{
+	return u.characterRepo.List(ctx, &contractrepository.CharacterGetReq{
 		UserID:      &req.UserID,
 		CharacterID: &req.CharacterID,
 	})
@@ -150,7 +150,7 @@ type OnlineCharacterReq struct {
 func (u *CharacterUsecase) Online(ctx context.Context, req *OnlineCharacterReq) (*model.CharacterSession, error) {
 	var session *model.CharacterSession
 	err := u.stateUsecase.Execute(ctx, req.CharacterID, func(runCtx context.Context) error {
-		character, err := u.characterRepo.Get(runCtx, req.CharacterID)
+		character, err := u.characterRepo.Get(runCtx, &contractrepository.CharacterGetReq{CharacterID: new(req.CharacterID)})
 		if err != nil {
 			return err
 		}

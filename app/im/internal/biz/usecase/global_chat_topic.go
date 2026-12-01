@@ -43,7 +43,7 @@ func NewGlobalChatTopicUsecase(log *slog.Logger, topics contractrepository.Globa
 }
 
 func (u *GlobalChatTopicUsecase) Get(ctx context.Context) (*model.GlobalChatTopic, error) {
-	return u.topics.GetCurrent(ctx)
+	return u.topics.Get(ctx, &contractrepository.GlobalChatTopicReq{LatestPublishedOnly: true})
 }
 
 func (u *GlobalChatTopicUsecase) Set(ctx context.Context, userID int64, content string) (*model.GlobalChatTopic, error) {
@@ -92,7 +92,7 @@ func (u *GlobalChatTopicUsecase) Set(ctx context.Context, userID int64, content 
 	if err != nil {
 		return nil, err
 	}
-	topic, err := u.topics.Get(ctx, topicID)
+	topic, err := u.topics.Get(ctx, &contractrepository.GlobalChatTopicReq{ID: &topicID})
 	if err != nil {
 		return nil, err
 	}

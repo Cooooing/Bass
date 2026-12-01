@@ -53,6 +53,6 @@ func (c *ControlConsumer) handle(ctx context.Context, message *nats.Message) err
 	if control.GetRealm() == "" || control.GetNodeId() == "" || closeConnection == nil || closeConnection.GetConnectionId() == "" {
 		return fmt.Errorf("realtime control is invalid")
 	}
-	_ = c.realtime.DeliverCloseConnection(ctx, control.GetRealm(), control.GetNodeId(), closeConnection.GetConnectionId(), closeConnection.GetReason())
+	_ = c.realtime.DeliverCloseConnection(ctx, &usecase.CloseConnectionReq{Realm: control.GetRealm(), NodeID: control.GetNodeId(), ConnectionID: closeConnection.GetConnectionId(), Reason: closeConnection.GetReason()})
 	return nil
 }

@@ -65,20 +65,17 @@ func (r *PrivacySettingRepo) Count(ctx context.Context, req *contractrepository.
 	return count, nil
 }
 
-func (r *PrivacySettingRepo) Page(ctx context.Context, req *contractrepository.PrivacySettingPageReq) (*contractrepository.PrivacySettingPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *PrivacySettingRepo) Page(ctx context.Context, req *contractrepository.PrivacySettingGetReq, page *commonmodel.PageReq) (*contractrepository.PrivacySettingPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.PrivacySettingPageResp{
@@ -87,16 +84,8 @@ func (r *PrivacySettingRepo) Page(ctx context.Context, req *contractrepository.P
 	}, nil
 }
 
-func (r *PrivacySettingRepo) UpsertByUserID(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error) {
+func (r *PrivacySettingRepo) Upsert(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error) {
 	setting, err := r.upsertByUserID(ctx, setting)
-	if err != nil {
-		return nil, err
-	}
-	return setting, nil
-}
-
-func (r *PrivacySettingRepo) Update(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error) {
-	setting, err := r.update(ctx, setting)
 	if err != nil {
 		return nil, err
 	}
@@ -171,6 +160,18 @@ func (r *PrivacySettingRepo) count(ctx context.Context, req *contractrepository.
 	query := tx.PrivacySetting.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
+}
+
+func (r *PrivacySettingRepo) Exist(ctx context.Context, req *contractrepository.PrivacySettingGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).PrivacySetting.Query(), req).Exist(ctx)
+}
+
+func (r *PrivacySettingRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).PrivacySetting.Delete().Where(privacysetting.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 func (r *PrivacySettingRepo) page(ctx context.Context, page *commonmodel.PageReq, req *contractrepository.PrivacySettingGetReq) ([]*model.PrivacySetting, *commonmodel.PageResp, error) {

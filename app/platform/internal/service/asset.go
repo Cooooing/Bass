@@ -56,7 +56,7 @@ func (s *AssetService) GetAvailableAssetByHash(ctx context.Context, req *v1.GetA
 	if err != nil {
 		return nil, err
 	}
-	return &v1.GetAvailableAssetByHash_Resp{Asset: s.asset(asset)}, nil
+	return &v1.GetAvailableAssetByHash_Resp{Asset: s.asset(ctx, asset)}, nil
 }
 
 func (s *AssetService) ResolvePublicAssets(ctx context.Context, req *v1.ResolvePublicAssets_Req) (*v1.ResolvePublicAssets_Resp, error) {
@@ -81,7 +81,7 @@ func (s *AssetService) BlockAsset(ctx context.Context, req *v1.BlockAsset_Req) (
 	return &v1.BlockAsset_Resp{}, nil
 }
 
-func (s *AssetService) asset(asset *model.Asset) *v1.Asset {
+func (s *AssetService) asset(ctx context.Context, asset *model.Asset) *v1.Asset {
 	if asset == nil {
 		return nil
 	}
@@ -92,7 +92,7 @@ func (s *AssetService) asset(asset *model.Asset) *v1.Asset {
 	return &v1.Asset{
 		Id:       asset.ID,
 		Hash:     hash,
-		Url:      s.assetUsecase.PublicURL(asset),
+		Url:      s.assetUsecase.PublicURL(ctx, asset),
 		MimeType: asset.MimeType,
 		Size:     asset.Size,
 		Status:   s.assetStatus(asset.Status),

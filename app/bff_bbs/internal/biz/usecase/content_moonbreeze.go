@@ -174,21 +174,26 @@ func (u *ContentMoonbreezeUsecase) PageWatching(
 	})
 }
 
-func (u *ContentMoonbreezeUsecase) PageMember(
-	ctx context.Context,
-	viewerID int64,
-	name string,
-	cursor *string,
-	size uint32,
-) (*model.PageMoonbreezesResp, error) {
-	account, _, err := u.accountClient.GetProfile(ctx, name)
+// PageMemberReq 描述成员动态列表的查看者与游标条件。
+type PageMemberReq struct {
+	ViewerID int64
+	Name     string
+	Cursor   *string
+	Size     uint32
+}
+
+func (u *ContentMoonbreezeUsecase) PageMember(ctx context.Context, req *PageMemberReq) (*model.PageMoonbreezesResp, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	account, _, err := u.accountClient.GetProfile(ctx, req.Name)
 	if err != nil {
 		return nil, err
 	}
 	if account == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
 	}
-	if viewerID != account.ID {
+	if req.ViewerID != account.ID {
 		privacy, err := u.privacyClient.GetCurrentPrivacySetting(ctx, account.ID)
 		if err != nil {
 			return nil, err
@@ -198,10 +203,10 @@ func (u *ContentMoonbreezeUsecase) PageMember(
 		}
 	}
 	return u.Page(ctx, &PageMoonbreezesReq{
-		ViewerID:  viewerID,
+		ViewerID:  req.ViewerID,
 		AuthorIDs: []int64{account.ID},
-		Cursor:    cursor,
-		Size:      size,
+		Cursor:    req.Cursor,
+		Size:      req.Size,
 	})
 }
 

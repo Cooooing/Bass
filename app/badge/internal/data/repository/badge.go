@@ -39,13 +39,20 @@ func (r *BadgeRepo) List(ctx context.Context, req *contractrepository.BadgeGetRe
 	return r.models(rows), nil
 }
 
-func (r *BadgeRepo) Page(ctx context.Context, req *contractrepository.BadgeGetReq) (*contractrepository.BadgePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
+func (r *BadgeRepo) Map(ctx context.Context, req *contractrepository.BadgeGetReq) (map[int64]*model.Badge, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
 	}
+	result := make(map[int64]*model.Badge, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
 
-	page := commonmodel.NormalizePage(pageReq)
+func (r *BadgeRepo) Page(ctx context.Context, req *contractrepository.BadgeGetReq, page *commonmodel.PageReq) (*contractrepository.BadgePageResp, error) {
+	page = commonmodel.NormalizePage(page)
 	query := r.query(req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
@@ -59,6 +66,14 @@ func (r *BadgeRepo) Page(ctx context.Context, req *contractrepository.BadgeGetRe
 		Rows: r.models(rows),
 		Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size},
 	}, nil
+}
+
+func (r *BadgeRepo) Count(ctx context.Context, req *contractrepository.BadgeGetReq) (int, error) {
+	return r.query(req).Count(ctx)
+}
+
+func (r *BadgeRepo) Exist(ctx context.Context, req *contractrepository.BadgeGetReq) (bool, error) {
+	return r.query(req).Exist(ctx)
 }
 
 func (r *BadgeRepo) Create(ctx context.Context, item *model.Badge) (*model.Badge, error) {

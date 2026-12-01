@@ -51,7 +51,7 @@ func (r *NotificationEmailTemplateRepo) Upsert(ctx context.Context, template *mo
 	if err != nil {
 		return nil, err
 	}
-	return r.Get(ctx, &contractrepository.NotificationEmailTemplateQuery{
+	return r.Get(ctx, &contractrepository.NotificationEmailTemplateReq{
 		RuleID: &template.RuleID,
 	})
 }
@@ -83,7 +83,7 @@ func (r *NotificationEmailTemplateRepo) BulkUpsert(ctx context.Context, template
 		Exec(ctx)
 }
 
-func (r *NotificationEmailTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationEmailTemplateQuery) (*model.NotificationEmailTemplate, error) {
+func (r *NotificationEmailTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq) (*model.NotificationEmailTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -91,7 +91,7 @@ func (r *NotificationEmailTemplateRepo) Get(ctx context.Context, req *contractre
 	return list[0], nil
 }
 
-func (r *NotificationEmailTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationEmailTemplateQuery) ([]*model.NotificationEmailTemplate, error) {
+func (r *NotificationEmailTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq) ([]*model.NotificationEmailTemplate, error) {
 	query := r.getClient(ctx).NotificationEmailTemplate.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -113,7 +113,7 @@ func (r *NotificationEmailTemplateRepo) List(ctx context.Context, req *contractr
 	return result, nil
 }
 
-func (r *NotificationEmailTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationEmailTemplateQuery) (map[int64]*model.NotificationEmailTemplate, error) {
+func (r *NotificationEmailTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq) (map[int64]*model.NotificationEmailTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -125,17 +125,17 @@ func (r *NotificationEmailTemplateRepo) Map(ctx context.Context, req *contractre
 	return result, nil
 }
 
-func (r *NotificationEmailTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationEmailTemplateQuery) (int, error) {
+func (r *NotificationEmailTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq) (int, error) {
 	query := r.getClient(ctx).NotificationEmailTemplate.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
 }
 
-func (r *NotificationEmailTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationEmailTemplateQuery) (*contractrepository.NotificationEmailTemplatePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
-	}
+func (r *NotificationEmailTemplateRepo) Exist(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationEmailTemplate.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationEmailTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationEmailTemplateReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationEmailTemplatePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationEmailTemplate.Query()
 	query = r.getQuery(query, req)
@@ -172,7 +172,7 @@ func (r *NotificationEmailTemplateRepo) Page(ctx context.Context, req *contractr
 	}, nil
 }
 
-func (r *NotificationEmailTemplateRepo) getQuery(query *gen.NotificationEmailTemplateQuery, req *contractrepository.NotificationEmailTemplateQuery) *gen.NotificationEmailTemplateQuery {
+func (r *NotificationEmailTemplateRepo) getQuery(query *gen.NotificationEmailTemplateQuery, req *contractrepository.NotificationEmailTemplateReq) *gen.NotificationEmailTemplateQuery {
 	if req == nil {
 		return query
 	}

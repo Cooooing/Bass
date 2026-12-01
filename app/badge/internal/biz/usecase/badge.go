@@ -32,29 +32,38 @@ func NewBadgeUsecase(badges contractrepository.BadgeRepo, userBadges contractrep
 	}
 }
 
+// UpsertDraftReq 描述草稿创建或修改所需的全部输入。
+type UpsertDraftReq struct {
+	DesignerUserID int64
+	BadgeID        *int64
+	Name           string
+	Description    string
+	RenderParams   []byte
+}
+
 // UpsertDraft creates a draft or updates its owner's existing draft.
-func (u *BadgeUsecase) UpsertDraft(ctx context.Context, designerUserID int64, badgeID *int64, name, description string, renderParams []byte) (*model.Badge, error) {
-	if designerUserID <= 0 || name == "" || !json.Valid(renderParams) {
+func (u *BadgeUsecase) UpsertDraft(ctx context.Context, req *UpsertDraftReq) (*model.Badge, error) {
+	if req == nil || req.DesignerUserID <= 0 || req.Name == "" || !json.Valid(req.RenderParams) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	if badgeID != nil {
-		if *badgeID <= 0 {
+	if req.BadgeID != nil {
+		if *req.BadgeID <= 0 {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
-		current, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{BadgeID: badgeID})
+		current, err := u.badges.Get(ctx, &contractrepository.BadgeGetReq{BadgeID: req.BadgeID})
 		if err != nil {
 			return nil, err
 		}
-		if current == nil || current.Status != u.draftStatus || current.DesignerUserID != designerUserID {
+		if current == nil || current.Status != u.draftStatus || current.DesignerUserID != req.DesignerUserID {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
-		current.Name, current.Description, current.RenderParams = name, description, renderParams
+		current.Name, current.Description, current.RenderParams = req.Name, req.Description, req.RenderParams
 		return u.badges.Update(ctx, current)
 	}
 	count, err := u.badges.Page(ctx, &contractrepository.BadgeGetReq{
-		DesignerUserID: &designerUserID,
+		DesignerUserID: &req.DesignerUserID,
 		Status:         &u.draftStatus,
-	})
+	}, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -62,10 +71,10 @@ func (u *BadgeUsecase) UpsertDraft(ctx context.Context, designerUserID int64, ba
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	return u.badges.Create(ctx, &model.Badge{
-		Name:           name,
-		Description:    description,
-		RenderParams:   renderParams,
-		DesignerUserID: designerUserID,
+		Name:           req.Name,
+		Description:    req.Description,
+		RenderParams:   req.RenderParams,
+		DesignerUserID: req.DesignerUserID,
 		Status:         u.draftStatus,
 	})
 }
@@ -277,19 +286,27 @@ func (u *BadgeUsecase) Revoke(ctx context.Context, requests []*BadgeRevokeReq) (
 	return u.userBadges.Revoke(ctx, items)
 }
 
-// SetDisplay changes only the owner's public display preference.
-func (u *BadgeUsecase) UpdatePresentation(ctx context.Context, userID int64, badgeCode string, displayed bool, displayOrder int32) (*model.UserBadge, error) {
-	if userID <= 0 || badgeCode == "" {
+// UpdatePresentationReq 描述用户徽章展示状态和排序的修改条件。
+type UpdatePresentationReq struct {
+	UserID       int64
+	BadgeCode    string
+	Displayed    bool
+	DisplayOrder int32
+}
+
+// UpdatePresentation changes only the owner's public display preference.
+func (u *BadgeUsecase) UpdatePresentation(ctx context.Context, req *UpdatePresentationReq) (*model.UserBadge, error) {
+	if req == nil || req.UserID <= 0 || req.BadgeCode == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	badge, err := u.PublishedByCode(ctx, badgeCode)
+	badge, err := u.PublishedByCode(ctx, req.BadgeCode)
 	if err != nil {
 		return nil, err
 	}
 	if badge == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_NOT_FOUND)
 	}
-	award, err := u.userBadges.UpdatePresentation(ctx, userID, badge.ID, displayed, displayOrder)
+	award, err := u.userBadges.UpdatePresentation(ctx, &contractrepository.UserBadgeUpdatePresentationReq{UserID: req.UserID, BadgeID: badge.ID, Displayed: req.Displayed, DisplayOrder: req.DisplayOrder})
 	if err != nil {
 		return nil, err
 	}

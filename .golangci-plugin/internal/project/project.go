@@ -49,7 +49,7 @@ func NewFile(pass *analysis.Pass, file *ast.File) File {
 		Path:      path,
 		Module:    module,
 		Layer:     InternalLayer(path, module),
-		Generated: strings.HasSuffix(path, ".pb.go") || strings.HasSuffix(path, "wire_gen.go"),
+		Generated: strings.HasSuffix(path, ".pb.go") || strings.HasSuffix(path, "wire_gen.go") || strings.Contains(path, "/internal/data/gen/"),
 	}
 }
 

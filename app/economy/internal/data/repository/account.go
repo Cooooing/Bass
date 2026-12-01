@@ -158,8 +158,13 @@ func (r *AccountRepo) Count(ctx context.Context, req *contractrepository.Account
 	return query.Count(ctx)
 }
 
-func (r *AccountRepo) Page(ctx context.Context, req *contractrepository.AccountGetReq) (*contractrepository.AccountPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *AccountRepo) Exist(ctx context.Context, req *contractrepository.AccountGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *AccountRepo) Page(ctx context.Context, req *contractrepository.AccountGetReq, pageReq *commonmodel.PageReq) (*contractrepository.AccountPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).Account.Query()
 	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)

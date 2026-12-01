@@ -19,6 +19,6 @@ func (s *CommonSystemService) RegisterGrpc(server *grpc.Server) {
 func (s *CommonSystemService) RegisterHTTP(server *http.Server) {
 	commonv1.RegisterCommonSystemServiceHTTPServer(server, s)
 }
-func (*CommonSystemService) Health(context.Context, *commonv1.HealthSystem_Req) (*commonv1.HealthSystem_Resp, error) {
+func (*CommonSystemService) Health(_ context.Context, _ *commonv1.HealthSystem_Req) (*commonv1.HealthSystem_Resp, error) {
 	return &commonv1.HealthSystem_Resp{Message: "ok"}, nil
 }

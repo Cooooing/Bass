@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 
 	contractrepository "game_idle/internal/biz/contract/repository"
@@ -47,6 +48,68 @@ func (r *ChatMessageRepo) Create(ctx context.Context, message *model.ChatMessage
 		UpdatedAt:           row.UpdatedAt,
 		DeletedAt:           row.DeletedAt,
 	}, nil
+}
+
+func (r *ChatMessageRepo) Get(ctx context.Context, req *contractrepository.ChatMessageListReq) (*model.ChatMessage, error) {
+	if req == nil || req.ID == nil {
+		return nil, nil
+	}
+	rows, err := r.List(ctx, &contractrepository.ChatMessageListReq{ChannelType: req.ChannelType, ChannelID: req.ChannelID, BeforeID: *req.ID + 1, Size: 1})
+	if err != nil || len(rows) == 0 || rows[0].ID != *req.ID {
+		return nil, err
+	}
+	return rows[0], nil
+}
+
+func (r *ChatMessageRepo) Map(ctx context.Context, req *contractrepository.ChatMessageListReq) (map[int64]*model.ChatMessage, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ChatMessage, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ChatMessageRepo) Count(ctx context.Context, req *contractrepository.ChatMessageListReq) (int, error) {
+	if req == nil {
+		return 0, nil
+	}
+	query := r.db.ChatMessage.Query().Where(
+		chatmessageent.ChannelTypeEQ(chatmessageent.ChannelType(req.ChannelType)),
+		chatmessageent.ChannelIDEQ(req.ChannelID),
+		chatmessageent.StatusEQ(chatmessageent.Status(enum.ChatMessageStatusNormal)),
+		chatmessageent.DeletedAtIsNil(),
+	)
+	if req.BeforeID > 0 {
+		query = query.Where(chatmessageent.IDLT(req.BeforeID))
+	}
+	return query.Count(ctx)
+}
+
+func (r *ChatMessageRepo) Exist(ctx context.Context, req *contractrepository.ChatMessageListReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *ChatMessageRepo) Page(ctx context.Context, req *contractrepository.ChatMessageListReq, pageReq *commonmodel.PageReq) (*contractrepository.ChatMessagePageResp, error) {
+	if req == nil {
+		return &contractrepository.ChatMessagePageResp{}, nil
+	}
+	page := commonmodel.NormalizePage(pageReq)
+	pageRequest := *req
+	pageRequest.Size = page.Limit()
+	rows, err := r.List(ctx, &pageRequest)
+	if err != nil {
+		return nil, err
+	}
+	count, err := r.Count(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	return &contractrepository.ChatMessagePageResp{Rows: rows, Page: &commonmodel.PageResp{Total: int64(count), Page: page.Page, Size: page.Size}}, nil
 }
 
 func (r *ChatMessageRepo) List(ctx context.Context, req *contractrepository.ChatMessageListReq) ([]*model.ChatMessage, error) {

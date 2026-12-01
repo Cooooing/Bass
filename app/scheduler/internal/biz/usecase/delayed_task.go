@@ -147,9 +147,13 @@ func (u *DelayedTaskUsecase) SeedDefaultTasks(ctx context.Context) error {
 	for _, row := range defaultTasks {
 		handlerNames = append(handlerNames, row.HandlerName)
 	}
-	existingTasks, err := u.repo.MapByHandlerName(ctx, handlerNames)
+	existingRows, err := u.repo.Map(ctx, &contractrepository.DelayedTaskGetReq{HandlerNames: handlerNames})
 	if err != nil {
 		return err
+	}
+	existingTasks := make(map[schedulerenum.TaskHandlerName]*model.DelayedTask, len(existingRows))
+	for _, row := range existingRows {
+		existingTasks[row.HandlerName] = row
 	}
 	for _, row := range defaultTasks {
 		if existingTasks[row.HandlerName] != nil {
@@ -209,21 +213,19 @@ func (u *DelayedTaskUsecase) Page(ctx context.Context, req *DelayedTaskPageReq) 
 	if req == nil {
 		req = &DelayedTaskPageReq{}
 	}
-	resp, err := u.repo.Page(ctx, &contractrepository.DelayedTaskPageReq{
-		Page:        req.Page,
+	resp, err := u.repo.Page(ctx, &contractrepository.DelayedTaskGetReq{
 		IDs:         req.IDs,
 		HandlerName: req.HandlerName,
 		Title:       req.Title,
 		Enabled:     req.Enabled,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}
 	return &DelayedTaskPageResp{Rows: resp.Rows, Page: resp.Page}, nil
 }
 
-func (u *DelayedTaskUsecase) ListAvailableTasks(ctx context.Context, keyword string) ([]*model.AvailableTask, error) {
-	_ = ctx
+func (u *DelayedTaskUsecase) ListAvailableTasks(_ context.Context, keyword string) ([]*model.AvailableTask, error) {
 	keyword = strings.ToLower(strings.TrimSpace(keyword))
 	rows := make([]*model.AvailableTask, 0, len(u.tasks))
 	for _, item := range u.tasks {
@@ -585,13 +587,12 @@ func (u *DelayedTaskUsecase) PageExecutionRecords(ctx context.Context, req *Dela
 	if req == nil {
 		req = &DelayedTaskExecutionRecordPageReq{}
 	}
-	resp, err := u.executionRepo.Page(ctx, &contractrepository.DelayedTaskExecutionRecordPageReq{
-		Page:           req.Page,
+	resp, err := u.executionRepo.Page(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{
 		DelayedTaskID:  req.DelayedTaskID,
 		IdempotencyKey: req.IdempotencyKey,
 		Status:         req.Status,
 		TriggerType:    req.TriggerType,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}

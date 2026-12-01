@@ -11,11 +11,12 @@ import (
 
 type NotificationEmailDeliveryRepo interface {
 	SaveOrGet(ctx context.Context, delivery *model.NotificationEmailDelivery) (*model.NotificationEmailDelivery, error)
-	Get(ctx context.Context, query *NotificationEmailDeliveryQuery) (*model.NotificationEmailDelivery, error)
-	List(ctx context.Context, query *NotificationEmailDeliveryQuery) ([]*model.NotificationEmailDelivery, error)
-	Map(ctx context.Context, query *NotificationEmailDeliveryQuery) (map[int64]*model.NotificationEmailDelivery, error)
-	Count(ctx context.Context, query *NotificationEmailDeliveryQuery) (int, error)
-	Page(ctx context.Context, query *NotificationEmailDeliveryQuery) (*NotificationEmailDeliveryPageResp, error)
+	Get(ctx context.Context, req *NotificationEmailDeliveryReq) (*model.NotificationEmailDelivery, error)
+	List(ctx context.Context, req *NotificationEmailDeliveryReq) ([]*model.NotificationEmailDelivery, error)
+	Map(ctx context.Context, req *NotificationEmailDeliveryReq) (map[int64]*model.NotificationEmailDelivery, error)
+	Count(ctx context.Context, req *NotificationEmailDeliveryReq) (int, error)
+	Page(ctx context.Context, req *NotificationEmailDeliveryReq, page *commonmodel.PageReq) (*NotificationEmailDeliveryPageResp, error)
+	Exist(ctx context.Context, req *NotificationEmailDeliveryReq) (bool, error)
 	Claim(ctx context.Context, req *NotificationEmailDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationEmailDeliveryUpdateStatusReq) error
 }
@@ -40,7 +41,7 @@ type NotificationEmailDeliveryUpdateStatusReq struct {
 	SentAt            *time.Time
 }
 
-type NotificationEmailDeliveryQuery struct {
+type NotificationEmailDeliveryReq struct {
 	Page             *commonmodel.PageReq
 	ID               *int64
 	IDs              []int64

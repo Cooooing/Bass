@@ -51,9 +51,21 @@ func (r *ScheduledTaskExecutionRecordRepo) List(ctx context.Context, req *contra
 	return result, nil
 }
 
-func (r *ScheduledTaskExecutionRecordRepo) Page(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordPageReq) (*contractrepository.ScheduledTaskExecutionRecordPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
-	query := r.getQuery(r.getClient(ctx).ScheduledTaskExecutionRecord.Query(), &req.ScheduledTaskExecutionRecordGetReq)
+func (r *ScheduledTaskExecutionRecordRepo) Map(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordGetReq) (map[int64]*model.ScheduledTaskExecutionRecord, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ScheduledTaskExecutionRecord, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ScheduledTaskExecutionRecordRepo) Page(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordGetReq, pageReq *commonmodel.PageReq) (*contractrepository.ScheduledTaskExecutionRecordPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.getQuery(r.getClient(ctx).ScheduledTaskExecutionRecord.Query(), req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -67,6 +79,14 @@ func (r *ScheduledTaskExecutionRecordRepo) Page(ctx context.Context, req *contra
 		result = append(result, r.model(row))
 	}
 	return &contractrepository.ScheduledTaskExecutionRecordPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *ScheduledTaskExecutionRecordRepo) Count(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordGetReq) (int, error) {
+	return r.getQuery(r.getClient(ctx).ScheduledTaskExecutionRecord.Query(), req).Count(ctx)
+}
+
+func (r *ScheduledTaskExecutionRecordRepo) Exist(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).ScheduledTaskExecutionRecord.Query(), req).Exist(ctx)
 }
 
 func (r *ScheduledTaskExecutionRecordRepo) HasRunning(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordHasRunningReq) (bool, error) {

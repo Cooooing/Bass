@@ -198,8 +198,8 @@ func (r *CommentRepo) Count(ctx context.Context, req *contractrepository.Comment
 	return count, nil
 }
 
-func (r *CommentRepo) Page(ctx context.Context, req *contractrepository.CommentGetReq) (*contractrepository.CommentPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *CommentRepo) Page(ctx context.Context, req *contractrepository.CommentGetReq, pageReq *commonmodel.PageReq) (*contractrepository.CommentPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).Comment.Query().WithReply(func(q *gen.CommentQuery) {
 		q.Where(commentent.DeletedAtIsNil())
 	})

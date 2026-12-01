@@ -11,7 +11,10 @@ import (
 type BadgeRepo interface {
 	Get(ctx context.Context, req *BadgeGetReq) (*model.Badge, error)
 	List(ctx context.Context, req *BadgeGetReq) ([]*model.Badge, error)
-	Page(ctx context.Context, req *BadgeGetReq) (*BadgePageResp, error)
+	Map(ctx context.Context, req *BadgeGetReq) (map[int64]*model.Badge, error)
+	Page(ctx context.Context, req *BadgeGetReq, page *commonmodel.PageReq) (*BadgePageResp, error)
+	Count(ctx context.Context, req *BadgeGetReq) (int, error)
+	Exist(ctx context.Context, req *BadgeGetReq) (bool, error)
 	Create(ctx context.Context, badge *model.Badge) (*model.Badge, error)
 	Update(ctx context.Context, badge *model.Badge) (*model.Badge, error)
 	Delete(ctx context.Context, badgeID int64) error
@@ -19,7 +22,6 @@ type BadgeRepo interface {
 
 // BadgeGetReq describes reusable badge query conditions.
 type BadgeGetReq struct {
-	Page           *commonmodel.PageReq
 	BadgeID        *int64
 	Code           *string
 	DesignerUserID *int64

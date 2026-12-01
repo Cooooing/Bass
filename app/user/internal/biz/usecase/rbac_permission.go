@@ -29,8 +29,18 @@ func NewRbacPermissionUsecase(tx utilent.TxFunc, permissionRepo contractreposito
 	return &RbacPermissionUsecase{tx: tx, permissionRepo: permissionRepo, apiRepo: apiRepo, authCacheRepo: authCacheRepo}
 }
 
-func (u *RbacPermissionUsecase) PagePermissions(ctx context.Context, page *commonmodel.PageReq, keyword string, permissionType *enum.RbacPermissionType) ([]*model.RbacPermission, *commonmodel.PageResp, error) {
-	return u.permissionRepo.PagePermissions(ctx, commonenum.LoginRealmBBSAdmin, page, keyword, permissionType)
+// PagePermissionsReq 描述管理端权限目录分页查询条件。
+type PagePermissionsReq struct {
+	Page           *commonmodel.PageReq
+	Keyword        string
+	PermissionType *enum.RbacPermissionType
+}
+
+func (u *RbacPermissionUsecase) PagePermissions(ctx context.Context, req *PagePermissionsReq) ([]*model.RbacPermission, *commonmodel.PageResp, error) {
+	if req == nil {
+		req = &PagePermissionsReq{}
+	}
+	return u.permissionRepo.Page(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin, Keyword: new(strings.TrimSpace(req.Keyword)), PermissionType: req.PermissionType}, req.Page)
 }
 
 func (u *RbacPermissionUsecase) UpsertPermission(ctx context.Context, row *model.RbacPermission, operatorID int64) (*model.RbacPermission, error) {
@@ -41,7 +51,7 @@ func (u *RbacPermissionUsecase) UpsertPermission(ctx context.Context, row *model
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}
 	if row.ID != 0 {
-		existing, err := u.permissionRepo.GetPermission(ctx, commonenum.LoginRealmBBSAdmin, row.ID)
+		existing, err := u.permissionRepo.Get(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin, ID: new(row.ID)})
 		if err != nil || existing == nil || existing.Code != row.Code {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 		}
@@ -57,11 +67,15 @@ func (u *RbacPermissionUsecase) UpsertPermission(ctx context.Context, row *model
 	var saved *model.RbacPermission
 	err := u.tx(ctx, func(txCtx context.Context) error {
 		var err error
-		saved, err = u.permissionRepo.SavePermission(txCtx, row)
+		if row.ID == 0 {
+			saved, err = u.permissionRepo.Create(txCtx, row)
+		} else {
+			saved, err = u.permissionRepo.Update(txCtx, row)
+		}
 		if err != nil {
 			return err
 		}
-		return u.permissionRepo.ReplacePermissionAPIs(txCtx, saved.ID, row.APIIDs)
+		return u.permissionRepo.ReplacePermissionAPIs(txCtx, &contractrepository.RbacPermissionReplaceAPIsReq{PermissionID: saved.ID, APIIDs: row.APIIDs})
 	})
 	if err != nil {
 		return nil, err
@@ -71,7 +85,7 @@ func (u *RbacPermissionUsecase) UpsertPermission(ctx context.Context, row *model
 }
 
 func (u *RbacPermissionUsecase) DeletePermission(ctx context.Context, permissionID int64) error {
-	all, err := u.permissionRepo.ListPermissions(ctx, commonenum.LoginRealmBBSAdmin)
+	all, err := u.permissionRepo.List(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin})
 	if err != nil {
 		return err
 	}
@@ -88,7 +102,7 @@ func (u *RbacPermissionUsecase) DeletePermission(ctx context.Context, permission
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}
 	if err = u.tx(ctx, func(txCtx context.Context) error {
-		return u.permissionRepo.DeletePermission(txCtx, commonenum.LoginRealmBBSAdmin, permissionID)
+		return u.permissionRepo.DeleteByIDs(txCtx, &contractrepository.RbacPermissionDeleteByIDsReq{Realm: commonenum.LoginRealmBBSAdmin, IDs: []int64{permissionID}})
 	}); err != nil {
 		return err
 	}
@@ -109,7 +123,7 @@ func (u *RbacPermissionUsecase) validatePermission(ctx context.Context, row *mod
 	if row.Type != enum.RbacPermissionTypeMenu && row.Type != enum.RbacPermissionTypeButton || row.ParentID == nil || *row.ParentID == row.ID {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}
-	parent, err := u.permissionRepo.GetPermission(ctx, commonenum.LoginRealmBBSAdmin, *row.ParentID)
+	parent, err := u.permissionRepo.Get(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin, ID: new(*row.ParentID)})
 	if err != nil || parent == nil || parent.Type == enum.RbacPermissionTypeButton {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}
@@ -117,7 +131,7 @@ func (u *RbacPermissionUsecase) validatePermission(ctx context.Context, row *mod
 		if *current.ParentID == row.ID {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 		}
-		current, err = u.permissionRepo.GetPermission(ctx, commonenum.LoginRealmBBSAdmin, *current.ParentID)
+		current, err = u.permissionRepo.Get(ctx, &contractrepository.RbacPermissionReq{Realm: commonenum.LoginRealmBBSAdmin, ID: new(*current.ParentID)})
 		if err != nil || current == nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 		}
@@ -126,7 +140,7 @@ func (u *RbacPermissionUsecase) validatePermission(ctx context.Context, row *mod
 }
 
 func (u *RbacPermissionUsecase) validatePermissionAPIIDs(ctx context.Context, apiIDs []int64) error {
-	apis, err := u.apiRepo.GetAPIsByIDs(ctx, commonenum.LoginRealmBBSAdmin, apiIDs)
+	apis, err := u.apiRepo.List(ctx, &contractrepository.RbacAPIReq{Realm: commonenum.LoginRealmBBSAdmin, IDs: apiIDs})
 	if err != nil || len(apis) != len(u.uniqueInt64(apiIDs)) {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
 	}

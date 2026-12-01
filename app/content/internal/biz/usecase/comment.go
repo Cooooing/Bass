@@ -81,7 +81,7 @@ func (d *CommentUsecase) Add(ctx context.Context, req *CommentAddReq) (*model.Co
 		if err != nil {
 			return err
 		}
-		if err := d.commentAccessUsecase.CanCreate(access, article); err != nil {
+		if err := d.commentAccessUsecase.CanCreate(ctx, access, article); err != nil {
 			return err
 		}
 
@@ -178,15 +178,14 @@ func (d *CommentUsecase) Page(ctx context.Context, req *CommentPageReq) (*Commen
 	if req == nil {
 		req = &CommentPageReq{}
 	}
-	scope, err := d.commentAccessUsecase.BuildScope(req.Access)
+	scope, err := d.commentAccessUsecase.BuildScope(ctx, req.Access)
 	if err != nil {
 		return nil, err
 	}
 	pageResp, err := d.commentRepo.Page(ctx, &contractrepository.CommentGetReq{
-		Page:   req.Page,
 		Filter: req.Filter,
 		Scope:  scope,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}
@@ -214,7 +213,7 @@ type CommentChildPreview struct {
 
 func (d *CommentUsecase) ListReplyPreviews(ctx context.Context, req *CommentListReplyPreviewsReq) ([]*CommentChildPreview, error) {
 	articleID := req.ArticleID
-	scope, err := d.commentAccessUsecase.BuildScope(req.Access)
+	scope, err := d.commentAccessUsecase.BuildScope(ctx, req.Access)
 	if err != nil {
 		return nil, err
 	}
@@ -365,7 +364,7 @@ func (d *CommentUsecase) updateRestriction(ctx context.Context, req *commentUpda
 	access := req.Access
 	action := req.Action
 	reason := req.Reason
-	if err := d.commentAccessUsecase.CanManage(access); err != nil {
+	if err := d.commentAccessUsecase.CanManage(ctx, access); err != nil {
 		return err
 	}
 	var outboxEvent *contractrepository.OutboxEvent
@@ -480,7 +479,7 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 		if err != nil {
 			return err
 		}
-		if err = d.commentAccessUsecase.CanInteract(access, comment, article); err != nil {
+		if err = d.commentAccessUsecase.CanInteract(ctx, access, comment, article); err != nil {
 			return err
 		}
 		if interaction.active {

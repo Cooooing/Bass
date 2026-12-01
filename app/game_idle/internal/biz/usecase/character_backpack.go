@@ -39,7 +39,7 @@ func (u *CharacterBackpackUsecase) Map(ctx context.Context, req *BackpackMapReq)
 	if req.CharacterID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_GAME_IDLE_CHARACTER_INVALID)
 	}
-	character, err := u.characterRepo.Get(ctx, req.CharacterID)
+	character, err := u.characterRepo.Get(ctx, &contractrepository.CharacterGetReq{CharacterID: new(req.CharacterID)})
 	if err != nil {
 		return nil, err
 	}

@@ -220,6 +220,11 @@ func (r *TagRepo) Count(ctx context.Context, req *contractrepository.TagGetReq) 
 	return count, nil
 }
 
+func (r *TagRepo) Exist(ctx context.Context, req *contractrepository.TagGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
 func (r *TagRepo) AddArticleCount(ctx context.Context, req *contractrepository.TagAddArticleCountReq) error {
 	if len(req.TagIDs) == 0 || req.Delta == 0 {
 		return nil
@@ -233,8 +238,8 @@ func (r *TagRepo) AddArticleCount(ctx context.Context, req *contractrepository.T
 	return nil
 }
 
-func (r *TagRepo) Page(ctx context.Context, req *contractrepository.TagGetReq) (*contractrepository.TagPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *TagRepo) Page(ctx context.Context, req *contractrepository.TagGetReq, pageReq *commonmodel.PageReq) (*contractrepository.TagPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).Tag.Query()
 	query = r.getQuery(query, req)
 	countQuery := query.Clone()

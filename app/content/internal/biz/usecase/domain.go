@@ -78,7 +78,6 @@ func (d *ContentUsecase) Page(ctx context.Context, req *DomainPageReq) (*DomainP
 		req = &DomainPageReq{}
 	}
 	pageResp, err := d.domainRepo.Page(ctx, &contractrepository.DomainGetReq{
-		Page:        req.Page,
 		DomainIDs:   req.DomainIDs,
 		Code:        req.Code,
 		Name:        req.Name,
@@ -87,7 +86,7 @@ func (d *ContentUsecase) Page(ctx context.Context, req *DomainPageReq) (*DomainP
 		URL:         req.URL,
 		Icon:        req.Icon,
 		IsNav:       req.IsNav,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}

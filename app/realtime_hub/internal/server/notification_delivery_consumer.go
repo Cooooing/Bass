@@ -61,7 +61,7 @@ func (c *NotificationDeliveryConsumer) handle(ctx context.Context, message *nats
 		if receiverID <= 0 {
 			continue
 		}
-		if err := c.realtime.DeliverNotification(ctx, "bbs", receiverID, payload.GetNotificationId()); err != nil {
+		if err := c.realtime.DeliverNotification(ctx, string(commonenum.LoginRealmBBS), receiverID, payload.GetNotificationId()); err != nil {
 			return err
 		}
 	}

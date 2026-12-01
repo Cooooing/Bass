@@ -513,7 +513,7 @@ func (u *ContentCommentUsecase) ListCommentTimeline(ctx context.Context, req *Li
 	}, nil
 }
 
-func (u *ContentCommentUsecase) ListCommentRepliesProto(resp *ListCommentRepliesResp) *bbscontentv1.ListCommentReplies_Resp {
+func (u *ContentCommentUsecase) ListCommentRepliesProto(_ context.Context, resp *ListCommentRepliesResp) *bbscontentv1.ListCommentReplies_Resp {
 	if resp == nil {
 		return &bbscontentv1.ListCommentReplies_Resp{}
 	}
@@ -524,7 +524,7 @@ func (u *ContentCommentUsecase) ListCommentRepliesProto(resp *ListCommentReplies
 	return &bbscontentv1.ListCommentReplies_Resp{Page: resp.Page.ToProto(), Rows: rows}
 }
 
-func (u *ContentCommentUsecase) ListCommentTimelineProto(resp *ListCommentTimelineResp) *bbscontentv1.ListCommentTimeline_Resp {
+func (u *ContentCommentUsecase) ListCommentTimelineProto(_ context.Context, resp *ListCommentTimelineResp) *bbscontentv1.ListCommentTimeline_Resp {
 	if resp == nil {
 		return &bbscontentv1.ListCommentTimeline_Resp{}
 	}

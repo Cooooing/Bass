@@ -74,5 +74,5 @@ func (s *PrivacySettingUsecase) MapByUserIDs(ctx context.Context, userIDs []int6
 }
 
 func (s *PrivacySettingUsecase) UpsertByUserID(ctx context.Context, setting *model.PrivacySetting) (*model.PrivacySetting, error) {
-	return s.privacySettingRepo.UpsertByUserID(ctx, setting)
+	return s.privacySettingRepo.Upsert(ctx, setting)
 }

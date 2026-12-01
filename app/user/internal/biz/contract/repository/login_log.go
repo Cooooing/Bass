@@ -14,7 +14,8 @@ type LoginLogRepo interface {
 	List(ctx context.Context, req *LoginLogGetReq) ([]*model.LoginLog, error)
 	Map(ctx context.Context, req *LoginLogGetReq) (map[int64]*model.LoginLog, error)
 	Count(ctx context.Context, req *LoginLogGetReq) (int, error)
-	Page(ctx context.Context, req *LoginLogPageReq) (*LoginLogPageResp, error)
+	Exist(ctx context.Context, req *LoginLogGetReq) (bool, error)
+	Page(ctx context.Context, req *LoginLogGetReq, page *commonmodel.PageReq) (*LoginLogPageResp, error)
 }
 
 type LoginLogGetReq struct {
@@ -25,11 +26,6 @@ type LoginLogGetReq struct {
 	Status      *enum.LoginStatus
 	IP          *string
 	LastSuccess bool
-}
-
-type LoginLogPageReq struct {
-	Page  commonmodel.PageReq
-	Query LoginLogGetReq
 }
 
 type LoginLogPageResp struct {

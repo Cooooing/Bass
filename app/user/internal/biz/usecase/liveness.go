@@ -85,7 +85,7 @@ func (u *LivenessUsecase) score(detail *model.LivenessDetail) (int32, error) {
 }
 
 // CheckinScore 返回当前自动签到所需的最低活跃度。
-func (u *LivenessUsecase) CheckinScore() (int32, error) {
+func (u *LivenessUsecase) CheckinScore(ctx context.Context) (int32, error) {
 	rule, err := u.livenessRule()
 	if err != nil {
 		return 0, err
@@ -94,7 +94,7 @@ func (u *LivenessUsecase) CheckinScore() (int32, error) {
 }
 
 // MaximumScore 返回当前业务日允许累积的活跃度上限。
-func (u *LivenessUsecase) MaximumScore() (int32, error) {
+func (u *LivenessUsecase) MaximumScore(ctx context.Context) (int32, error) {
 	rule, err := u.livenessRule()
 	if err != nil {
 		return 0, err
@@ -108,7 +108,7 @@ func (u *LivenessUsecase) Get(ctx context.Context, userID int64, date time.Time)
 		return 0, nil, nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	start, end := u.livenessWindow(date)
-	record, err := u.records.Get(ctx, userID, start)
+	record, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: &userID, Date: &start})
 	if err != nil {
 		return 0, nil, nil, err
 	}
@@ -130,7 +130,7 @@ func (u *LivenessUsecase) Get(ctx context.Context, userID int64, date time.Time)
 // Claim 领取指定业务日的活跃奖励。
 func (u *LivenessUsecase) Claim(ctx context.Context, userID int64, date time.Time) (*model.LivenessRecord, error) {
 	start, _ := u.livenessWindow(date)
-	row, err := u.records.Get(ctx, userID, start)
+	row, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: &userID, Date: &start})
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +148,7 @@ func (u *LivenessUsecase) Claim(ctx context.Context, userID int64, date time.Tim
 	if err != nil {
 		return nil, err
 	}
-	return u.records.Get(ctx, userID, start)
+	return u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: &userID, Date: &start})
 }
 
 // Settle 按页顺序结算指定业务日的活跃度。
@@ -185,7 +185,7 @@ func (u *LivenessUsecase) Settle(ctx context.Context, date time.Time, pageSize i
 
 // settlePage 读取一页正常账号并写入该业务日尚未结算的活跃记录。
 func (u *LivenessUsecase) settlePage(ctx context.Context, page int64, pageSize int32, status enum.AccountStatus, start, end, previousCheckinDate time.Time, minimumScore int32) ([]*model.Account, int32, int32, error) {
-	rows, err := u.accounts.Page(ctx, &contractrepository.AccountPageReq{Page: commonmodel.PageReq{Page: page, Size: int64(pageSize)}, Query: contractrepository.AccountGetReq{Status: &status}})
+	rows, err := u.accounts.Page(ctx, &contractrepository.AccountGetReq{Status: &status}, &commonmodel.PageReq{Page: page, Size: int64(pageSize)})
 	if err != nil {
 		return nil, 0, 0, err
 	}
@@ -202,7 +202,7 @@ func (u *LivenessUsecase) settlePage(ctx context.Context, page int64, pageSize i
 	}
 	var settled, checked int32
 	for _, account := range rows.Rows {
-		record, err := u.records.Get(ctx, account.ID, start)
+		record, err := u.records.Get(ctx, &contractrepository.LivenessRecordReq{UserID: &account.ID, Date: &start})
 		if err != nil {
 			return nil, 0, 0, err
 		}

@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"crypto/rand"
 	"math/big"
@@ -16,6 +17,7 @@ import (
 	articlelotteryentryent "content/internal/data/gen/articlelotteryentry"
 	articlelotteryprizeent "content/internal/data/gen/articlelotteryprize"
 	articlelotterywinnerent "content/internal/data/gen/articlelotterywinner"
+	"content/internal/data/gen/predicate"
 
 	"entgo.io/ent/dialect/sql"
 )
@@ -72,9 +74,12 @@ func (r *ArticleLotteryRepo) DeleteDraft(ctx context.Context, articleID int64) e
 	return client.ArticleLottery.DeleteOneID(lottery.ID).Exec(ctx)
 }
 
-func (r *ArticleLotteryRepo) Get(ctx context.Context, articleID, viewerID int64) (*model.ArticleLottery, error) {
+func (r *ArticleLotteryRepo) Get(ctx context.Context, req *contractrepository.ArticleLotteryReq) (*model.ArticleLottery, error) {
+	if req == nil || req.ArticleID == nil {
+		return nil, nil
+	}
 	client := r.client(ctx)
-	lottery, err := client.ArticleLottery.Query().Where(articlelotteryent.ArticleIDEQ(articleID)).Only(ctx)
+	lottery, err := client.ArticleLottery.Query().Where(articlelotteryent.ArticleIDEQ(*req.ArticleID)).Only(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
@@ -97,38 +102,109 @@ func (r *ArticleLotteryRepo) Get(ctx context.Context, articleID, viewerID int64)
 		}
 		row.Prizes = append(row.Prizes, item)
 	}
-	if viewerID <= 0 {
+	if req.ViewerID <= 0 {
 		return row, nil
 	}
-	row.Entered, err = client.ArticleLotteryEntry.Query().Where(articlelotteryentryent.LotteryIDEQ(lottery.ID), articlelotteryentryent.UserIDEQ(viewerID)).Exist(ctx)
+	row.Entered, err = client.ArticleLotteryEntry.Query().Where(articlelotteryentryent.LotteryIDEQ(lottery.ID), articlelotteryentryent.UserIDEQ(req.ViewerID)).Exist(ctx)
 	return row, err
 }
 
-func (r *ArticleLotteryRepo) SetEntry(ctx context.Context, lotteryID, userID int64, entered bool, now time.Time) error {
+func (r *ArticleLotteryRepo) List(ctx context.Context, req *contractrepository.ArticleLotteryReq) ([]*model.ArticleLottery, error) {
+	if req == nil || len(req.ArticleIDs) == 0 {
+		return nil, nil
+	}
+	rows := make([]*model.ArticleLottery, 0, len(req.ArticleIDs))
+	for _, articleID := range req.ArticleIDs {
+		itemReq := *req
+		itemReq.ArticleID = new(articleID)
+		row, err := r.Get(ctx, &itemReq)
+		if err != nil {
+			return nil, err
+		}
+		if row != nil {
+			rows = append(rows, row)
+		}
+	}
+	return rows, nil
+}
+
+func (r *ArticleLotteryRepo) Map(ctx context.Context, req *contractrepository.ArticleLotteryReq) (map[int64]*model.ArticleLottery, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ArticleLottery, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ArticleLotteryRepo) Page(ctx context.Context, req *contractrepository.ArticleLotteryReq, pageReq *commonmodel.PageReq) (*contractrepository.ArticleLotteryPageResp, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	page := commonmodel.NormalizePage(pageReq)
+	start, end := page.Offset(), page.Offset()+page.Limit()
+	if start > len(rows) {
+		start = len(rows)
+	}
+	if end > len(rows) {
+		end = len(rows)
+	}
+	return &contractrepository.ArticleLotteryPageResp{Rows: rows[start:end], Page: &commonmodel.PageResp{Total: int64(len(rows)), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *ArticleLotteryRepo) Count(ctx context.Context, req *contractrepository.ArticleLotteryReq) (int, error) {
+	return r.client(ctx).ArticleLottery.Query().Where(r.lotteryPredicate(req)...).Count(ctx)
+}
+
+func (r *ArticleLotteryRepo) Exist(ctx context.Context, req *contractrepository.ArticleLotteryReq) (bool, error) {
+	return r.client(ctx).ArticleLottery.Query().Where(r.lotteryPredicate(req)...).Exist(ctx)
+}
+
+func (*ArticleLotteryRepo) lotteryPredicate(req *contractrepository.ArticleLotteryReq) []predicate.ArticleLottery {
+	if req == nil {
+		return nil
+	}
+	if req.ArticleID != nil {
+		return []predicate.ArticleLottery{articlelotteryent.ArticleIDEQ(*req.ArticleID)}
+	}
+	if len(req.ArticleIDs) > 0 {
+		return []predicate.ArticleLottery{articlelotteryent.ArticleIDIn(req.ArticleIDs...)}
+	}
+	return nil
+}
+
+func (r *ArticleLotteryRepo) SetEntry(ctx context.Context, req *contractrepository.ArticleLotterySetEntryReq) error {
+	if req == nil {
+		return nil
+	}
 	client := r.client(ctx)
-	lottery, err := client.ArticleLottery.Query().Where(articlelotteryent.IDEQ(lotteryID), func(selector *sql.Selector) { selector.ForUpdate() }).Only(ctx)
+	lottery, err := client.ArticleLottery.Query().Where(articlelotteryent.IDEQ(req.LotteryID), func(selector *sql.Selector) { selector.ForUpdate() }).Only(ctx)
 	if err != nil {
 		return err
 	}
-	if lottery.DrawnAt != nil || !now.Before(lottery.DrawAt) {
+	if lottery.DrawnAt != nil || !req.Now.Before(lottery.DrawAt) {
 		return &contractrepository.ArticleLotteryClosedError{}
 	}
-	exists, err := client.ArticleLotteryEntry.Query().Where(articlelotteryentryent.LotteryIDEQ(lotteryID), articlelotteryentryent.UserIDEQ(userID)).Exist(ctx)
+	exists, err := client.ArticleLotteryEntry.Query().Where(articlelotteryentryent.LotteryIDEQ(req.LotteryID), articlelotteryentryent.UserIDEQ(req.UserID)).Exist(ctx)
 	if err != nil {
 		return err
 	}
-	if entered && !exists {
-		if _, err = client.ArticleLotteryEntry.Create().SetLotteryID(lotteryID).SetUserID(userID).Save(ctx); err != nil {
+	if req.Entered && !exists {
+		if _, err = client.ArticleLotteryEntry.Create().SetLotteryID(req.LotteryID).SetUserID(req.UserID).Save(ctx); err != nil {
 			return err
 		}
-		_, err = client.ArticleLottery.UpdateOneID(lotteryID).AddEntryCount(1).Save(ctx)
+		_, err = client.ArticleLottery.UpdateOneID(req.LotteryID).AddEntryCount(1).Save(ctx)
 		return err
 	}
-	if !entered && exists {
-		if _, err = client.ArticleLotteryEntry.Delete().Where(articlelotteryentryent.LotteryIDEQ(lotteryID), articlelotteryentryent.UserIDEQ(userID)).Exec(ctx); err != nil {
+	if !req.Entered && exists {
+		if _, err = client.ArticleLotteryEntry.Delete().Where(articlelotteryentryent.LotteryIDEQ(req.LotteryID), articlelotteryentryent.UserIDEQ(req.UserID)).Exec(ctx); err != nil {
 			return err
 		}
-		_, err = client.ArticleLottery.UpdateOneID(lotteryID).AddEntryCount(-1).Save(ctx)
+		_, err = client.ArticleLottery.UpdateOneID(req.LotteryID).AddEntryCount(-1).Save(ctx)
 		return err
 	}
 	return nil

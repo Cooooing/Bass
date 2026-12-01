@@ -10,24 +10,25 @@ import (
 )
 
 func init() {
-	register.Plugin("bassdep", newPlugin(bassdep.Analyzer))
-	register.Plugin("bassenum", newPlugin(bassenum.Analyzer))
-	register.Plugin("bassschema", newPlugin(bassschema.Analyzer))
+	register.Plugin("bassarch", newPlugin(bassdep.ArchitectureAnalyzer))
+	register.Plugin("basscontract", newPlugin(bassdep.ContractAnalyzer))
+	register.Plugin("bassruntime", newPlugin(bassdep.RuntimeAnalyzer))
+	register.Plugin("bassmodel", newPlugin(bassenum.Analyzer, bassschema.Analyzer))
 }
 
-// lintPlugin 让每个规则族独立加载和开关，避免将不相关的架构规则混为同一 linter。
+// lintPlugin 将一组相关 analyzer 注册为可独立启停的 golangci linter。
 type lintPlugin struct {
-	analyzer *analysis.Analyzer
+	analyzers []*analysis.Analyzer
 }
 
-func newPlugin(analyzer *analysis.Analyzer) func(any) (register.LinterPlugin, error) {
+func newPlugin(analyzers ...*analysis.Analyzer) func(any) (register.LinterPlugin, error) {
 	return func(any) (register.LinterPlugin, error) {
-		return lintPlugin{analyzer: analyzer}, nil
+		return lintPlugin{analyzers: analyzers}, nil
 	}
 }
 
 func (p lintPlugin) GetLoadMode() string { return register.LoadModeSyntax }
 
 func (p lintPlugin) BuildAnalyzers() ([]*analysis.Analyzer, error) {
-	return []*analysis.Analyzer{p.analyzer}, nil
+	return p.analyzers, nil
 }

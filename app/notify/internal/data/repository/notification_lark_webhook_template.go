@@ -63,7 +63,7 @@ func (r *NotificationLarkWebhookTemplateRepo) Upsert(ctx context.Context, templa
 	if err != nil {
 		return nil, err
 	}
-	return r.Get(ctx, &contractrepository.NotificationLarkWebhookTemplateQuery{
+	return r.Get(ctx, &contractrepository.NotificationLarkWebhookTemplateReq{
 		RuleID: &template.RuleID,
 	})
 }
@@ -103,7 +103,7 @@ func (r *NotificationLarkWebhookTemplateRepo) BulkUpsert(ctx context.Context, te
 		Exec(ctx)
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateQuery) (*model.NotificationLarkWebhookTemplate, error) {
+func (r *NotificationLarkWebhookTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq) (*model.NotificationLarkWebhookTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -111,7 +111,7 @@ func (r *NotificationLarkWebhookTemplateRepo) Get(ctx context.Context, req *cont
 	return list[0], nil
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateQuery) ([]*model.NotificationLarkWebhookTemplate, error) {
+func (r *NotificationLarkWebhookTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq) ([]*model.NotificationLarkWebhookTemplate, error) {
 	query := r.getClient(ctx).NotificationLarkWebhookTemplate.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -138,7 +138,7 @@ func (r *NotificationLarkWebhookTemplateRepo) List(ctx context.Context, req *con
 	return result, nil
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateQuery) (map[int64]*model.NotificationLarkWebhookTemplate, error) {
+func (r *NotificationLarkWebhookTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq) (map[int64]*model.NotificationLarkWebhookTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -150,17 +150,17 @@ func (r *NotificationLarkWebhookTemplateRepo) Map(ctx context.Context, req *cont
 	return result, nil
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateQuery) (int, error) {
+func (r *NotificationLarkWebhookTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq) (int, error) {
 	query := r.getClient(ctx).NotificationLarkWebhookTemplate.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateQuery) (*contractrepository.NotificationLarkWebhookTemplatePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
-	}
+func (r *NotificationLarkWebhookTemplateRepo) Exist(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationLarkWebhookTemplate.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationLarkWebhookTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationLarkWebhookTemplateReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationLarkWebhookTemplatePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationLarkWebhookTemplate.Query()
 	query = r.getQuery(query, req)
@@ -202,7 +202,7 @@ func (r *NotificationLarkWebhookTemplateRepo) Page(ctx context.Context, req *con
 	}, nil
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) getQuery(query *gen.NotificationLarkWebhookTemplateQuery, req *contractrepository.NotificationLarkWebhookTemplateQuery) *gen.NotificationLarkWebhookTemplateQuery {
+func (r *NotificationLarkWebhookTemplateRepo) getQuery(query *gen.NotificationLarkWebhookTemplateQuery, req *contractrepository.NotificationLarkWebhookTemplateReq) *gen.NotificationLarkWebhookTemplateQuery {
 	if req == nil {
 		return query
 	}

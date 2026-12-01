@@ -65,20 +65,17 @@ func (r *LocationRepo) Count(ctx context.Context, req *contractrepository.Locati
 	return count, nil
 }
 
-func (r *LocationRepo) Page(ctx context.Context, req *contractrepository.LocationPageReq) (*contractrepository.LocationPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *LocationRepo) Page(ctx context.Context, req *contractrepository.LocationGetReq, page *commonmodel.PageReq) (*contractrepository.LocationPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.LocationPageResp{
@@ -87,16 +84,8 @@ func (r *LocationRepo) Page(ctx context.Context, req *contractrepository.Locatio
 	}, nil
 }
 
-func (r *LocationRepo) UpsertByUserID(ctx context.Context, location *model.Location) (*model.Location, error) {
+func (r *LocationRepo) Upsert(ctx context.Context, location *model.Location) (*model.Location, error) {
 	location, err := r.upsertByUserID(ctx, location)
-	if err != nil {
-		return nil, err
-	}
-	return location, nil
-}
-
-func (r *LocationRepo) Update(ctx context.Context, location *model.Location) (*model.Location, error) {
-	location, err := r.update(ctx, location)
 	if err != nil {
 		return nil, err
 	}
@@ -161,6 +150,18 @@ func (r *LocationRepo) count(ctx context.Context, req *contractrepository.Locati
 	query := tx.Location.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
+}
+
+func (r *LocationRepo) Exist(ctx context.Context, req *contractrepository.LocationGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).Location.Query(), req).Exist(ctx)
+}
+
+func (r *LocationRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).Location.Delete().Where(location.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 func (r *LocationRepo) page(ctx context.Context, page *commonmodel.PageReq, req *contractrepository.LocationGetReq) ([]*model.Location, *commonmodel.PageResp, error) {

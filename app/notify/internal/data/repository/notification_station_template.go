@@ -49,7 +49,7 @@ func (r *NotificationStationTemplateRepo) Upsert(ctx context.Context, template *
 	if err != nil {
 		return nil, err
 	}
-	return r.Get(ctx, &contractrepository.NotificationStationTemplateQuery{
+	return r.Get(ctx, &contractrepository.NotificationStationTemplateReq{
 		RuleID: &template.RuleID,
 	})
 }
@@ -79,7 +79,7 @@ func (r *NotificationStationTemplateRepo) BulkUpsert(ctx context.Context, templa
 		Exec(ctx)
 }
 
-func (r *NotificationStationTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationStationTemplateQuery) (*model.NotificationStationTemplate, error) {
+func (r *NotificationStationTemplateRepo) Get(ctx context.Context, req *contractrepository.NotificationStationTemplateReq) (*model.NotificationStationTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil || len(list) == 0 {
 		return nil, err
@@ -87,7 +87,7 @@ func (r *NotificationStationTemplateRepo) Get(ctx context.Context, req *contract
 	return list[0], nil
 }
 
-func (r *NotificationStationTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationStationTemplateQuery) ([]*model.NotificationStationTemplate, error) {
+func (r *NotificationStationTemplateRepo) List(ctx context.Context, req *contractrepository.NotificationStationTemplateReq) ([]*model.NotificationStationTemplate, error) {
 	query := r.getClient(ctx).NotificationStationTemplate.Query()
 	query = r.getQuery(query, req)
 	list, err := query.All(ctx)
@@ -108,7 +108,7 @@ func (r *NotificationStationTemplateRepo) List(ctx context.Context, req *contrac
 	return result, nil
 }
 
-func (r *NotificationStationTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationStationTemplateQuery) (map[int64]*model.NotificationStationTemplate, error) {
+func (r *NotificationStationTemplateRepo) Map(ctx context.Context, req *contractrepository.NotificationStationTemplateReq) (map[int64]*model.NotificationStationTemplate, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
@@ -120,17 +120,17 @@ func (r *NotificationStationTemplateRepo) Map(ctx context.Context, req *contract
 	return result, nil
 }
 
-func (r *NotificationStationTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationStationTemplateQuery) (int, error) {
+func (r *NotificationStationTemplateRepo) Count(ctx context.Context, req *contractrepository.NotificationStationTemplateReq) (int, error) {
 	query := r.getClient(ctx).NotificationStationTemplate.Query()
 	query = r.getQuery(query, req)
 	return query.Count(ctx)
 }
 
-func (r *NotificationStationTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationStationTemplateQuery) (*contractrepository.NotificationStationTemplatePageResp, error) {
-	var pageReq *commonmodel.PageReq
-	if req != nil {
-		pageReq = req.Page
-	}
+func (r *NotificationStationTemplateRepo) Exist(ctx context.Context, req *contractrepository.NotificationStationTemplateReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationStationTemplate.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationStationTemplateRepo) Page(ctx context.Context, req *contractrepository.NotificationStationTemplateReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationStationTemplatePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationStationTemplate.Query()
 	query = r.getQuery(query, req)
@@ -166,7 +166,7 @@ func (r *NotificationStationTemplateRepo) Page(ctx context.Context, req *contrac
 	}, nil
 }
 
-func (r *NotificationStationTemplateRepo) getQuery(query *gen.NotificationStationTemplateQuery, req *contractrepository.NotificationStationTemplateQuery) *gen.NotificationStationTemplateQuery {
+func (r *NotificationStationTemplateRepo) getQuery(query *gen.NotificationStationTemplateQuery, req *contractrepository.NotificationStationTemplateReq) *gen.NotificationStationTemplateQuery {
 	if req == nil {
 		return query
 	}

@@ -78,7 +78,7 @@ func (s *AccountService) ListPointRecords(ctx context.Context, req *bbsuserv1.Li
 	if user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo); ok && user != nil && user.Language != commonenums.Language_LANGUAGE_UNSPECIFIED {
 		language = user.Language
 	}
-	result, err := s.accountUsecase.ListProfilePointRecords(ctx, strings.TrimSpace(req.GetName()), s.accountIDFromContext(ctx), commonmodel.PageReqFromProto(req.GetPage()), language)
+	result, err := s.accountUsecase.ListProfilePointRecords(ctx, &usecase.ListProfilePointRecordsReq{Name: strings.TrimSpace(req.GetName()), ViewerID: s.accountIDFromContext(ctx), Page: commonmodel.PageReqFromProto(req.GetPage()), Language: language})
 	if err != nil {
 		return nil, err
 	}

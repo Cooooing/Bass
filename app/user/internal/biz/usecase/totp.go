@@ -210,7 +210,7 @@ func (u *TotpUsecase) ConfirmEnable(ctx context.Context, req *ConfirmEnableTotpR
 
 	var outboxEvent *model.OutboxEvent
 	err = u.tx(ctx, func(ctx context.Context) error {
-		if _, err = u.totpRepo.UpsertEnabledByUserID(ctx, &contractrepository.TotpUpsertEnabledByUserIDReq{
+		if _, err = u.totpRepo.Upsert(ctx, &contractrepository.TotpUpsertEnabledByUserIDReq{
 			UserID: req.UserID,
 			Secret: secret,
 		}); err != nil {

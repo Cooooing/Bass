@@ -16,8 +16,9 @@ type TagRepo interface {
 	List(ctx context.Context, req *TagGetReq) ([]*model.Tag, error)
 	Map(ctx context.Context, req *TagGetReq) (map[int64]*model.Tag, error)
 	Count(ctx context.Context, req *TagGetReq) (int, error)
+	Exist(ctx context.Context, req *TagGetReq) (bool, error)
 	AddArticleCount(ctx context.Context, req *TagAddArticleCountReq) error
-	Page(ctx context.Context, req *TagGetReq) (*TagPageResp, error)
+	Page(ctx context.Context, req *TagGetReq, page *commonmodel.PageReq) (*TagPageResp, error)
 }
 
 type TagPageResp struct {
@@ -26,7 +27,6 @@ type TagPageResp struct {
 }
 
 type TagGetReq struct {
-	Page        *commonmodel.PageReq
 	TagID       *int64
 	TagIDs      []int64
 	UserID      *int64

@@ -18,7 +18,7 @@ type ArticleActionRecordRepo interface {
 	List(ctx context.Context, req *ArticleActionRecordReq) ([]*model.ArticleActionRecord, error)
 	Map(ctx context.Context, req *ArticleActionRecordReq) (map[int64]*model.ArticleActionRecord, error)
 	Count(ctx context.Context, req *ArticleActionRecordReq) (int, error)
-	Page(ctx context.Context, req *ArticleActionRecordReq) (*ArticleActionRecordPageResp, error)
+	Page(ctx context.Context, req *ArticleActionRecordReq, page *commonmodel.PageReq) (*ArticleActionRecordPageResp, error)
 }
 
 type ArticleActionRecordDeleteReq struct {
@@ -33,7 +33,6 @@ type ArticleActionRecordPageResp struct {
 }
 
 type ArticleActionRecordReq struct {
-	Page                 *commonmodel.PageReq
 	OrderByCreatedAtDesc bool
 	ID                   *int64
 	IDs                  []int64

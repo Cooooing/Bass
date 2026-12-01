@@ -64,5 +64,5 @@ func (c *PrivateChatDeliveryConsumer) handle(ctx context.Context, message *nats.
 	} else if event.GetTimestamp() != nil {
 		createdAt = event.GetTimestamp().AsTime()
 	}
-	return c.realtime.DeliverPrivateChatMessage(ctx, "bbs", payload.GetSenderId(), payload.GetReceiverId(), payload.GetMessageId(), int32(payload.GetMessageType()), payload.GetContent(), createdAt)
+	return c.realtime.DeliverPrivateChatMessage(ctx, &usecase.PrivateChatMessageDeliveryReq{Realm: string(commonenum.LoginRealmBBS), SenderID: payload.GetSenderId(), ReceiverID: payload.GetReceiverId(), MessageID: payload.GetMessageId(), MessageType: int32(payload.GetMessageType()), Content: payload.GetContent(), CreatedAt: createdAt})
 }

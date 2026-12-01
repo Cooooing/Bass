@@ -109,13 +109,13 @@ func (s *RealtimeService) receiveNodeMessages(stream grpc.BidiStreamingServer[re
 
 func (s *RealtimeService) handleNodeMessage(ctx context.Context, nodeID string, group enum.NodeGroup, realms []string, message *realtimehubv1.NodeToHub) error {
 	if bind := message.GetBindConnection(); bind != nil {
-		return s.realtime.BindConnection(ctx, nodeID, bind.GetRealm(), bind.GetUserId(), bind.GetConnectionId())
+		return s.realtime.BindConnection(ctx, &usecase.ConnectionReq{NodeID: nodeID, Realm: bind.GetRealm(), UserID: bind.GetUserId(), ConnectionID: bind.GetConnectionId()})
 	}
 	if unbind := message.GetUnbindConnection(); unbind != nil {
-		return s.realtime.UnbindConnection(ctx, nodeID, unbind.GetRealm(), unbind.GetUserId(), unbind.GetConnectionId())
+		return s.realtime.UnbindConnection(ctx, &usecase.ConnectionReq{NodeID: nodeID, Realm: unbind.GetRealm(), UserID: unbind.GetUserId(), ConnectionID: unbind.GetConnectionId()})
 	}
 	if renew := message.GetRenewConnection(); renew != nil {
-		return s.realtime.RenewConnection(ctx, nodeID, renew.GetRealm(), renew.GetUserId(), renew.GetConnectionId())
+		return s.realtime.RenewConnection(ctx, &usecase.ConnectionReq{NodeID: nodeID, Realm: renew.GetRealm(), UserID: renew.GetUserId(), ConnectionID: renew.GetConnectionId()})
 	}
 	if message.GetHeartbeat() != nil {
 		return s.realtime.RenewSession(ctx, nodeID, group, realms)

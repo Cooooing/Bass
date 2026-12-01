@@ -151,8 +151,8 @@ func (r *CommentActionRecordRepo) Count(ctx context.Context, req *contractreposi
 	return count, nil
 }
 
-func (r *CommentActionRecordRepo) Page(ctx context.Context, req *contractrepository.CommentActionRecordReq) (*contractrepository.CommentActionRecordPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *CommentActionRecordRepo) Page(ctx context.Context, req *contractrepository.CommentActionRecordReq, pageReq *commonmodel.PageReq) (*contractrepository.CommentActionRecordPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).CommentActionRecord.Query()
 	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)

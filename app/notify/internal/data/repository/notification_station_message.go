@@ -70,7 +70,7 @@ func (r *NotificationStationMessageRepo) Save(ctx context.Context, message *mode
 	return nil, nil
 }
 
-func (r *NotificationStationMessageRepo) Get(ctx context.Context, req *contractrepository.NotificationStationMessageQuery) (*model.NotificationStationMessage, error) {
+func (r *NotificationStationMessageRepo) Get(ctx context.Context, req *contractrepository.NotificationStationMessageReq) (*model.NotificationStationMessage, error) {
 	query := r.getClient(ctx).NotificationStationMessage.Query()
 	query = r.getQuery(query, req)
 	item, err := query.First(ctx)
@@ -83,7 +83,7 @@ func (r *NotificationStationMessageRepo) Get(ctx context.Context, req *contractr
 	return r.stationMessage(item), nil
 }
 
-func (r *NotificationStationMessageRepo) List(ctx context.Context, req *contractrepository.NotificationStationMessageQuery) ([]*model.NotificationStationMessage, error) {
+func (r *NotificationStationMessageRepo) List(ctx context.Context, req *contractrepository.NotificationStationMessageReq) ([]*model.NotificationStationMessage, error) {
 	query := r.getClient(ctx).NotificationStationMessage.Query()
 	query = r.getQuery(query, req)
 	list, err := query.
@@ -99,7 +99,7 @@ func (r *NotificationStationMessageRepo) List(ctx context.Context, req *contract
 	return items, nil
 }
 
-func (r *NotificationStationMessageRepo) Map(ctx context.Context, req *contractrepository.NotificationStationMessageQuery) (map[int64]*model.
+func (r *NotificationStationMessageRepo) Map(ctx context.Context, req *contractrepository.NotificationStationMessageReq) (map[int64]*model.
 	NotificationStationMessage, error) {
 	list, err := r.List(ctx, req)
 	if err != nil {
@@ -112,7 +112,7 @@ func (r *NotificationStationMessageRepo) Map(ctx context.Context, req *contractr
 	return result, nil
 }
 
-func (r *NotificationStationMessageRepo) Count(ctx context.Context, req *contractrepository.NotificationStationMessageQuery) (int, error) {
+func (r *NotificationStationMessageRepo) Count(ctx context.Context, req *contractrepository.NotificationStationMessageReq) (int, error) {
 	query := r.getClient(ctx).NotificationStationMessage.Query()
 	query = r.getQuery(query, req)
 	count, err := query.Count(ctx)
@@ -122,15 +122,14 @@ func (r *NotificationStationMessageRepo) Count(ctx context.Context, req *contrac
 	return count, nil
 }
 
-func (r *NotificationStationMessageRepo) Page(ctx context.Context, req *contractrepository.NotificationStationMessageQuery) (*contractrepository.NotificationStationMessagePageResp, error) {
-	queryReq := req
-	var pageReq *commonmodel.PageReq
-	if queryReq != nil {
-		pageReq = queryReq.Page
-	}
+func (r *NotificationStationMessageRepo) Exist(ctx context.Context, req *contractrepository.NotificationStationMessageReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).NotificationStationMessage.Query(), req).Exist(ctx)
+}
+
+func (r *NotificationStationMessageRepo) Page(ctx context.Context, req *contractrepository.NotificationStationMessageReq, pageReq *commonmodel.PageReq) (*contractrepository.NotificationStationMessagePageResp, error) {
 	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).NotificationStationMessage.Query()
-	query = r.getQuery(query, queryReq)
+	query = r.getQuery(query, req)
 
 	count, err := query.Clone().Count(ctx)
 	if err != nil {
@@ -198,7 +197,7 @@ func (r *NotificationStationMessageRepo) CountUnread(ctx context.Context, receiv
 	return count, nil
 }
 
-func (r *NotificationStationMessageRepo) getQuery(query *gen.NotificationStationMessageQuery, req *contractrepository.NotificationStationMessageQuery) *gen.NotificationStationMessageQuery {
+func (r *NotificationStationMessageRepo) getQuery(query *gen.NotificationStationMessageQuery, req *contractrepository.NotificationStationMessageReq) *gen.NotificationStationMessageQuery {
 	if req == nil {
 		return query
 	}

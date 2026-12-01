@@ -98,7 +98,7 @@ func (s *EmojiService) AddEmojiItem(ctx context.Context, req *bffbbsv1.AddEmojiI
 	if err != nil {
 		return nil, err
 	}
-	item, err := s.emojis.AddItem(ctx, user.ID, req.GroupId, req.GetAssetId(), req.GetName())
+	item, err := s.emojis.AddItem(ctx, &usecase.AddEmojiItemReq{UserID: user.ID, GroupID: req.GroupId, AssetID: req.GetAssetId(), Name: req.GetName()})
 	if err != nil {
 		return nil, err
 	}

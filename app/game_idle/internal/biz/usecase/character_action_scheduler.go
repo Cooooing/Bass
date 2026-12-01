@@ -252,7 +252,7 @@ func (u *CharacterActionSchedulerUsecase) handleOfflineTask(ctx context.Context,
 		if err != nil || online {
 			return err
 		}
-		character, err := u.characterRepo.Get(jobCtx, task.CharacterID)
+		character, err := u.characterRepo.Get(jobCtx, &contractrepository.CharacterGetReq{CharacterID: new(task.CharacterID)})
 		if err != nil {
 			return err
 		}
@@ -400,7 +400,7 @@ func (u *CharacterActionSchedulerUsecase) scheduleOfflineTimeout(ctx context.Con
 		u.timeWheel.Remove(fmt.Sprintf("character:%d:offline-timeout", characterID))
 		return false, nil
 	}
-	character, err := u.characterRepo.Get(ctx, characterID)
+	character, err := u.characterRepo.Get(ctx, &contractrepository.CharacterGetReq{CharacterID: new(characterID)})
 	if err != nil {
 		return false, err
 	}

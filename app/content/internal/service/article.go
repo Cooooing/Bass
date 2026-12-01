@@ -869,7 +869,7 @@ func (s *ArticleService) GetArticle(ctx context.Context, req *v1.GetArticle_Req)
 		rewarded = states[row.ID] != nil && states[row.ID].Rewarded
 	}
 	rewardContent := row.RewardContent
-	if row.RewardContent != nil && s.articleAccessUsecase.CanViewRewardContent(access, row, rewarded) != nil {
+	if row.RewardContent != nil && s.articleAccessUsecase.CanViewRewardContent(ctx, access, row, rewarded) != nil {
 		rewardContent = nil
 	}
 	article := &v1.Article{

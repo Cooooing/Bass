@@ -379,7 +379,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 	now := time.Now()
 	sid := uuid.NewString()
 	jti := uuid.NewString()
-	sessionExpiresAt := now.Add(s.tokenUsecase.SessionTTL())
+	sessionExpiresAt := now.Add(s.tokenUsecase.SessionTTL(ctx))
 	prefs, err := s.prefsRepo.Get(ctx, &contractrepository.PreferencesGetReq{
 		UserID: new(account.ID),
 	})
@@ -401,7 +401,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 	if account.Nickname != nil {
 		nickname = *account.Nickname
 	}
-	accessToken, accessExpiresAt, err := s.tokenUsecase.GenerateAccess(&GenerateAccessTokenReq{
+	accessToken, accessExpiresAt, err := s.tokenUsecase.GenerateAccess(ctx, &GenerateAccessTokenReq{
 		UserID:    account.ID,
 		SessionID: sid,
 		Realm:     req.Realm,
@@ -414,7 +414,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 		audit.FailureReason = new(enum.LoginFailureReasonInternal)
 		return nil, err
 	}
-	refreshToken, refreshExpiresAt, err := s.tokenUsecase.GenerateRefresh(&GenerateRefreshTokenReq{
+	refreshToken, refreshExpiresAt, err := s.tokenUsecase.GenerateRefresh(ctx, &GenerateRefreshTokenReq{
 		UserID:    account.ID,
 		SessionID: sid,
 		Realm:     req.Realm,
@@ -438,7 +438,7 @@ func (s *AuthUsecase) Login(ctx context.Context, req *LoginReq) (*LoginResp, err
 	if sessionRedisTTL <= 0 {
 		sessionRedisTTL = time.Second
 	}
-	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(); refreshTokenTTL < sessionRedisTTL {
+	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(ctx); refreshTokenTTL < sessionRedisTTL {
 		sessionRedisTTL = refreshTokenTTL
 	}
 	maxSessions := int(s.conf.GetBusiness().GetAuth().GetSession().GetMaxSessions())
@@ -573,7 +573,7 @@ func (s *AuthUsecase) recordLoginAudit(ctx context.Context, audit *model.LoginLo
 	if audit.Status != enum.LoginStatusSuccess || audit.UserID == nil || (audit.Country == nil && audit.Province == nil && audit.City == nil) {
 		return
 	}
-	if _, err := s.locationRepo.UpsertByUserID(ctx, &model.Location{UserID: *audit.UserID, Country: audit.Country, Province: audit.Province, City: audit.City}); err != nil {
+	if _, err := s.locationRepo.Upsert(ctx, &model.Location{UserID: *audit.UserID, Country: audit.Country, Province: audit.Province, City: audit.City}); err != nil {
 		s.logger.WarnContext(ctx, "update login location failed", constant.LogFieldErr, err)
 	}
 }
@@ -693,7 +693,7 @@ func (s *AuthUsecase) RefreshToken(ctx context.Context, refreshToken string, rea
 }
 
 func (s *AuthUsecase) loadRefreshContext(ctx context.Context, refreshToken string, realm commonenum.LoginRealm) (*model.Token, *model.RefreshSession, *model.Account, time.Time, error) {
-	claims, err := s.tokenUsecase.Parse(refreshToken)
+	claims, err := s.tokenUsecase.Parse(ctx, refreshToken)
 	if err != nil || claims.Type != enum.TokenTypeRefresh || claims.Realm != realm || claims.SessionID == "" || claims.JTI == "" {
 		return nil, nil, nil, time.Time{}, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
@@ -731,7 +731,7 @@ func (s *AuthUsecase) rotateRefreshSession(ctx context.Context, claims *model.To
 	if sessionRedisTTL <= 0 {
 		sessionRedisTTL = time.Second
 	}
-	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(); refreshTokenTTL < sessionRedisTTL {
+	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(ctx); refreshTokenTTL < sessionRedisTTL {
 		sessionRedisTTL = refreshTokenTTL
 	}
 	rotated, err := s.authCacheRepo.RotateSessionJTI(ctx, realm, claims.SessionID, claims.JTI, newJTI, new(now), sessionRedisTTL)
@@ -771,7 +771,7 @@ func (s *AuthUsecase) issueRefreshedTokens(ctx context.Context, claims *model.To
 			timezone = *prefs.Timezone
 		}
 	}
-	accessToken, accessExpiresAt, err := s.tokenUsecase.GenerateAccess(&GenerateAccessTokenReq{
+	accessToken, accessExpiresAt, err := s.tokenUsecase.GenerateAccess(ctx, &GenerateAccessTokenReq{
 		UserID:    claims.UserID,
 		SessionID: claims.SessionID,
 		Realm:     realm,
@@ -783,7 +783,7 @@ func (s *AuthUsecase) issueRefreshedTokens(ctx context.Context, claims *model.To
 	if err != nil {
 		return nil, err
 	}
-	newRefreshToken, refreshExpiresAt, err := s.tokenUsecase.GenerateRefresh(&GenerateRefreshTokenReq{
+	newRefreshToken, refreshExpiresAt, err := s.tokenUsecase.GenerateRefresh(ctx, &GenerateRefreshTokenReq{
 		UserID:    claims.UserID,
 		SessionID: claims.SessionID,
 		Realm:     realm,
@@ -808,7 +808,7 @@ func (s *AuthUsecase) issueRefreshedTokens(ctx context.Context, claims *model.To
 }
 
 func (s *AuthUsecase) Logout(ctx context.Context, accessToken string, realm commonenum.LoginRealm) error {
-	claims, err := s.tokenUsecase.Parse(accessToken)
+	claims, err := s.tokenUsecase.Parse(ctx, accessToken)
 	if err != nil || claims.Type != enum.TokenTypeAccess || claims.Realm != realm || claims.SessionID == "" {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
@@ -851,7 +851,7 @@ func (s *AuthUsecase) ParseToken(ctx context.Context, accessToken string, realm 
 	if accessToken == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
-	claims, err := s.tokenUsecase.Parse(accessToken)
+	claims, err := s.tokenUsecase.Parse(ctx, accessToken)
 	if err != nil || claims.Type != enum.TokenTypeAccess || claims.Realm != realm || claims.SessionID == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
@@ -872,7 +872,7 @@ func (s *AuthUsecase) ParseToken(ctx context.Context, accessToken string, realm 
 	if sessionRedisTTL <= 0 {
 		sessionRedisTTL = time.Second
 	}
-	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(); refreshTokenTTL < sessionRedisTTL {
+	if refreshTokenTTL := s.tokenUsecase.RefreshTokenTTL(ctx); refreshTokenTTL < sessionRedisTTL {
 		sessionRedisTTL = refreshTokenTTL
 	}
 	if err := s.authCacheRepo.TouchSession(ctx, session, sessionRedisTTL); err != nil {

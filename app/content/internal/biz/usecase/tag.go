@@ -85,7 +85,6 @@ func (t *TagUsecase) Page(ctx context.Context, req *TagPageReq) (*TagPageResp, e
 		req = &TagPageReq{}
 	}
 	pageResp, err := t.tagRepo.Page(ctx, &contractrepository.TagGetReq{
-		Page:        req.Page,
 		TagIDs:      req.TagIDs,
 		Code:        req.Code,
 		Name:        req.Name,
@@ -93,7 +92,7 @@ func (t *TagUsecase) Page(ctx context.Context, req *TagPageReq) (*TagPageResp, e
 		Description: req.Description,
 		Status:      req.Status,
 		DomainID:    req.DomainID,
-	})
+	}, req.Page)
 	if err != nil {
 		return nil, err
 	}

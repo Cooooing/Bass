@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 	"context"
 	"time"
@@ -25,8 +26,8 @@ func (r *PrivateChatMessageRepo) client(ctx context.Context) *gen.Client {
 	return r.db
 }
 
-func (r *PrivateChatMessageRepo) Get(ctx context.Context, id int64) (*model.PrivateChatMessage, error) {
-	row, err := r.client(ctx).PrivateChatMessage.Get(ctx, id)
+func (r *PrivateChatMessageRepo) Get(ctx context.Context, req *contractrepository.PrivateChatMessageReq) (*model.PrivateChatMessage, error) {
+	row, err := r.query(r.client(ctx).PrivateChatMessage.Query(), req).First(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
@@ -36,30 +37,54 @@ func (r *PrivateChatMessageRepo) Get(ctx context.Context, id int64) (*model.Priv
 	return r.toModel(row), nil
 }
 
-func (r *PrivateChatMessageRepo) Map(ctx context.Context, ids []int64) (map[int64]*model.PrivateChatMessage, error) {
-	if len(ids) == 0 {
-		return map[int64]*model.PrivateChatMessage{}, nil
+func (r *PrivateChatMessageRepo) List(ctx context.Context, req *contractrepository.PrivateChatMessageReq) ([]*model.PrivateChatMessage, error) {
+	rows, err := r.query(r.client(ctx).PrivateChatMessage.Query(), req).Order(gen.Desc(privatechatmessage.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
 	}
-	rows, err := r.client(ctx).PrivateChatMessage.Query().Where(privatechatmessage.IDIn(ids...)).All(ctx)
+	result := make([]*model.PrivateChatMessage, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.toModel(row))
+	}
+	return result, nil
+}
+
+func (r *PrivateChatMessageRepo) Map(ctx context.Context, req *contractrepository.PrivateChatMessageReq) (map[int64]*model.PrivateChatMessage, error) {
+	rows, err := r.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
 	result := make(map[int64]*model.PrivateChatMessage, len(rows))
 	for _, row := range rows {
-		result[row.ID] = r.toModel(row)
+		result[row.ID] = row
 	}
 	return result, nil
 }
 
-func (r *PrivateChatMessageRepo) GetByClientMessageID(ctx context.Context, senderID int64, clientMessageID string) (*model.PrivateChatMessage, error) {
-	row, err := r.client(ctx).PrivateChatMessage.Query().Where(privatechatmessage.SenderIDEQ(senderID), privatechatmessage.ClientMessageIDEQ(clientMessageID)).Only(ctx)
-	if gen.IsNotFound(err) {
-		return nil, nil
-	}
+func (r *PrivateChatMessageRepo) Page(ctx context.Context, req *contractrepository.PrivateChatMessageReq, pageReq *commonmodel.PageReq) (*contractrepository.PrivateChatMessagePageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.query(r.client(ctx).PrivateChatMessage.Query(), req)
+	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return r.toModel(row), nil
+	rows, err := query.Order(gen.Desc(privatechatmessage.FieldID)).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.PrivateChatMessage, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, r.toModel(row))
+	}
+	return &contractrepository.PrivateChatMessagePageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *PrivateChatMessageRepo) Count(ctx context.Context, req *contractrepository.PrivateChatMessageReq) (int, error) {
+	return r.query(r.client(ctx).PrivateChatMessage.Query(), req).Count(ctx)
+}
+
+func (r *PrivateChatMessageRepo) Exist(ctx context.Context, req *contractrepository.PrivateChatMessageReq) (bool, error) {
+	return r.query(r.client(ctx).PrivateChatMessage.Query(), req).Exist(ctx)
 }
 
 func (r *PrivateChatMessageRepo) Save(ctx context.Context, item *model.PrivateChatMessage) (*model.PrivateChatMessage, error) {
@@ -70,24 +95,35 @@ func (r *PrivateChatMessageRepo) Save(ctx context.Context, item *model.PrivateCh
 	return r.toModel(row), nil
 }
 
-func (r *PrivateChatMessageRepo) List(ctx context.Context, userID, peerUserID, beforeID int64, limit, offset int) ([]*model.PrivateChatMessage, int64, error) {
-	query := r.client(ctx).PrivateChatMessage.Query().Where(privatechatmessage.Or(privatechatmessage.And(privatechatmessage.SenderIDEQ(userID), privatechatmessage.ReceiverIDEQ(peerUserID)), privatechatmessage.And(privatechatmessage.SenderIDEQ(peerUserID), privatechatmessage.ReceiverIDEQ(userID))))
-	if beforeID > 0 {
-		query = query.Where(privatechatmessage.IDLT(beforeID))
+func (r *PrivateChatMessageRepo) query(query *gen.PrivateChatMessageQuery, req *contractrepository.PrivateChatMessageReq) *gen.PrivateChatMessageQuery {
+	if req == nil {
+		return query
 	}
-	total, err := query.Clone().Count(ctx)
-	if err != nil {
-		return nil, 0, err
+	if req.ID != nil {
+		query = query.Where(privatechatmessage.IDEQ(*req.ID))
 	}
-	rows, err := query.Order(gen.Desc(privatechatmessage.FieldID)).Limit(limit).Offset(offset).All(ctx)
-	if err != nil {
-		return nil, 0, err
+	if len(req.IDs) > 0 {
+		query = query.Where(privatechatmessage.IDIn(req.IDs...))
 	}
-	result := make([]*model.PrivateChatMessage, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.toModel(row))
+	if req.SenderID != nil {
+		query = query.Where(privatechatmessage.SenderIDEQ(*req.SenderID))
 	}
-	return result, int64(total), nil
+	if req.ReceiverID != nil {
+		query = query.Where(privatechatmessage.ReceiverIDEQ(*req.ReceiverID))
+	}
+	if req.ClientMessageID != nil {
+		query = query.Where(privatechatmessage.ClientMessageIDEQ(*req.ClientMessageID))
+	}
+	if req.UserID != nil && req.CounterpartID != nil {
+		query = query.Where(privatechatmessage.Or(
+			privatechatmessage.And(privatechatmessage.SenderIDEQ(*req.UserID), privatechatmessage.ReceiverIDEQ(*req.CounterpartID)),
+			privatechatmessage.And(privatechatmessage.SenderIDEQ(*req.CounterpartID), privatechatmessage.ReceiverIDEQ(*req.UserID)),
+		))
+	}
+	if req.BeforeID != nil && *req.BeforeID > 0 {
+		query = query.Where(privatechatmessage.IDLT(*req.BeforeID))
+	}
+	return query
 }
 
 func (r *PrivateChatMessageRepo) Revoke(ctx context.Context, id, revokedBy int64) (*model.PrivateChatMessage, error) {

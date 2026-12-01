@@ -38,7 +38,7 @@ func (u *ArticleRewardUsecase) Reward(ctx context.Context, access *model.Content
 	if err != nil {
 		return false, err
 	}
-	if err = u.access.CanInteract(access, article); err != nil {
+	if err = u.access.CanInteract(ctx, access, article); err != nil {
 		return false, err
 	}
 	if article.CreatedBy == nil || article.RewardContent == nil || article.RewardPoints == nil || *article.RewardPoints <= 0 {

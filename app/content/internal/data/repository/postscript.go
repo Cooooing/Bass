@@ -127,8 +127,13 @@ func (r *PostscriptRepo) Count(ctx context.Context, req *contractrepository.Post
 	return count, nil
 }
 
-func (r *PostscriptRepo) Page(ctx context.Context, req *contractrepository.PostscriptGetReq) (*contractrepository.PostscriptPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *PostscriptRepo) Exist(ctx context.Context, req *contractrepository.PostscriptGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *PostscriptRepo) Page(ctx context.Context, req *contractrepository.PostscriptGetReq, pageReq *commonmodel.PageReq) (*contractrepository.PostscriptPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).ArticlePostscript.Query()
 	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)

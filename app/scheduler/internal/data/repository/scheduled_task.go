@@ -53,10 +53,22 @@ func (r *ScheduledTaskRepo) List(ctx context.Context, req *contractrepository.Sc
 	return result, nil
 }
 
-func (r *ScheduledTaskRepo) Page(ctx context.Context, req *contractrepository.ScheduledTaskPageReq) (*contractrepository.ScheduledTaskPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *ScheduledTaskRepo) Map(ctx context.Context, req *contractrepository.ScheduledTaskGetReq) (map[int64]*model.ScheduledTask, error) {
+	rows, err := r.List(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[int64]*model.ScheduledTask, len(rows))
+	for _, row := range rows {
+		result[row.ID] = row
+	}
+	return result, nil
+}
+
+func (r *ScheduledTaskRepo) Page(ctx context.Context, req *contractrepository.ScheduledTaskGetReq, pageReq *commonmodel.PageReq) (*contractrepository.ScheduledTaskPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.DeletedAtIsNil())
-	query = r.getQuery(query, &req.ScheduledTaskGetReq)
+	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -72,19 +84,14 @@ func (r *ScheduledTaskRepo) Page(ctx context.Context, req *contractrepository.Sc
 	return &contractrepository.ScheduledTaskPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
 }
 
-func (r *ScheduledTaskRepo) MapByHandlerName(ctx context.Context, handlerNames []schedulerenum.TaskHandlerName) (map[schedulerenum.TaskHandlerName]*model.ScheduledTask, error) {
-	if len(handlerNames) == 0 {
-		return map[schedulerenum.TaskHandlerName]*model.ScheduledTask{}, nil
-	}
-	rows, err := r.List(ctx, &contractrepository.ScheduledTaskGetReq{HandlerNames: handlerNames})
-	if err != nil {
-		return nil, err
-	}
-	result := make(map[schedulerenum.TaskHandlerName]*model.ScheduledTask, len(rows))
-	for _, row := range rows {
-		result[row.HandlerName] = row
-	}
-	return result, nil
+func (r *ScheduledTaskRepo) Count(ctx context.Context, req *contractrepository.ScheduledTaskGetReq) (int, error) {
+	query := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.DeletedAtIsNil())
+	return r.getQuery(query, req).Count(ctx)
+}
+
+func (r *ScheduledTaskRepo) Exist(ctx context.Context, req *contractrepository.ScheduledTaskGetReq) (bool, error) {
+	query := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.DeletedAtIsNil())
+	return r.getQuery(query, req).Exist(ctx)
 }
 
 func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask) (*model.ScheduledTask, error) {

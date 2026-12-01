@@ -51,7 +51,7 @@ func (s *RbacAPIService) SyncAPIs(ctx context.Context, req *v1.SyncAPIs_Req) (*v
 }
 
 func (s *RbacAPIService) PageAPIs(ctx context.Context, req *v1.PageAPIs_Req) (*v1.PageAPIs_Resp, error) {
-	rows, page, err := s.rbacAPIUsecase.PageAPIs(ctx, commonmodel.PageReqFromProto(req.GetPage()), strings.TrimSpace(req.GetKeyword()), req.AuthorizationRequired, req.Active)
+	rows, page, err := s.rbacAPIUsecase.PageAPIs(ctx, &usecase.PageAPIsReq{Page: commonmodel.PageReqFromProto(req.GetPage()), Keyword: strings.TrimSpace(req.GetKeyword()), AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
 	if err != nil {
 		return nil, err
 	}

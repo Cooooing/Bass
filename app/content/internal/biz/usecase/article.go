@@ -119,7 +119,7 @@ func (d *ArticleUsecase) Add(ctx context.Context, req *ArticleAddReq) (*model.Ar
 	if err != nil {
 		return nil, err
 	}
-	if err = d.articleAccessUsecase.CanCreateDraft(access); err != nil {
+	if err = d.articleAccessUsecase.CanCreateDraft(ctx, access); err != nil {
 		return nil, err
 	}
 	if err := article.CanCreateDraft(); err != nil {
@@ -200,7 +200,7 @@ func (d *ArticleUsecase) Update(ctx context.Context, req *ArticleUpdateDraftReq)
 		if err != nil {
 			return err
 		}
-		if err = d.articleAccessUsecase.CanUpdateDraft(access, current); err != nil {
+		if err = d.articleAccessUsecase.CanUpdateDraft(ctx, access, current); err != nil {
 			return err
 		}
 		article.PublishStatus = current.PublishStatus
@@ -300,12 +300,11 @@ func (d *ArticleUsecase) pageActionArticles(ctx context.Context, access *model.C
 	}
 	status := enum.ContentActionStatusPublished
 	actions, err := d.actionRecordRepo.Page(ctx, &contractrepository.ArticleActionRecordReq{
-		Page:                 page,
 		OrderByCreatedAtDesc: true,
 		UserID:               new(access.ActorUserID),
 		Type:                 &action,
 		Status:               &status,
-	})
+	}, page)
 	if err != nil {
 		return nil, err
 	}
@@ -378,7 +377,7 @@ func (d *ArticleUsecase) changeInteraction(ctx context.Context, interaction arti
 		if err != nil {
 			return err
 		}
-		if err = d.articleAccessUsecase.CanInteract(interaction.access, article); err != nil {
+		if err = d.articleAccessUsecase.CanInteract(ctx, interaction.access, article); err != nil {
 			return err
 		}
 		if interaction.active {
@@ -519,10 +518,7 @@ func (d *ArticleUsecase) PageViewHistory(
 	if access.Scope != enum.ContentAccessScopeUser {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 	}
-	history, err := d.viewRecordRepo.Page(ctx, &contractrepository.ArticleViewRecordPageReq{
-		UserID: access.ActorUserID,
-		Page:   page,
-	})
+	history, err := d.viewRecordRepo.Page(ctx, &contractrepository.ArticleViewRecordReq{UserID: access.ActorUserID}, page)
 	if err != nil {
 		return nil, err
 	}
@@ -729,13 +725,13 @@ func (d *ArticleUsecase) articleRewardSetupPoints(article *model.Article) *int64
 func (d *ArticleUsecase) loadArticlePublishTasks(ctx context.Context, plan *articlePublishPlan) error {
 	switch plan.article.Type {
 	case enum.ArticleTypeLottery:
-		lottery, err := d.articleLotteryRepo.Get(ctx, plan.article.ID, 0)
+		lottery, err := d.articleLotteryRepo.Get(ctx, &contractrepository.ArticleLotteryReq{ArticleID: new(plan.article.ID)})
 		if err != nil || lottery == nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
 		plan.lotteryDrawAt = new(lottery.DrawAt)
 	case enum.ArticleTypePoll:
-		poll, err := d.articlePollRepo.Get(ctx, plan.article.ID, 0)
+		poll, err := d.articlePollRepo.Get(ctx, &contractrepository.ArticlePollReq{ArticleID: new(plan.article.ID)})
 		if err != nil || poll == nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
@@ -780,7 +776,7 @@ func (d *ArticleUsecase) registerArticlePublishTasks(ctx context.Context, req *A
 
 func (d *ArticleUsecase) validatePublishActivity(ctx context.Context, article *model.Article, publishedAt time.Time) error {
 	if article.Type == enum.ArticleTypePoll {
-		poll, err := d.articlePollRepo.Get(ctx, article.ID, 0)
+		poll, err := d.articlePollRepo.Get(ctx, &contractrepository.ArticlePollReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
@@ -789,7 +785,7 @@ func (d *ArticleUsecase) validatePublishActivity(ctx context.Context, article *m
 		}
 	}
 	if article.Type == enum.ArticleTypeLottery {
-		lottery, err := d.articleLotteryRepo.Get(ctx, article.ID, 0)
+		lottery, err := d.articleLotteryRepo.Get(ctx, &contractrepository.ArticleLotteryReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
@@ -1300,7 +1296,7 @@ func (d *ArticleUsecase) FinishPoll(ctx context.Context, req *ArticleFinishPollR
 		if article.Type != enum.ArticleTypePoll || article.PublishStatus != enum.ArticlePublishStatusPublished || article.CreatedBy == nil {
 			return nil
 		}
-		poll, err := d.articlePollRepo.Get(ctx, article.ID, 0)
+		poll, err := d.articlePollRepo.Get(ctx, &contractrepository.ArticlePollReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
@@ -1340,17 +1336,17 @@ func (d *ArticleUsecase) EnterLottery(ctx context.Context, req *ArticleEnterLott
 		if article.Type != enum.ArticleTypeLottery || article.IsAuthor(access.ActorUserID) {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
-		if err = d.articleAccessUsecase.CanInteract(access, article); err != nil {
+		if err = d.articleAccessUsecase.CanInteract(ctx, access, article); err != nil {
 			return err
 		}
-		lottery, err := d.articleLotteryRepo.Get(ctx, article.ID, 0)
+		lottery, err := d.articleLotteryRepo.Get(ctx, &contractrepository.ArticleLotteryReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
 		if lottery == nil {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
-		err = d.articleLotteryRepo.SetEntry(ctx, lottery.ID, access.ActorUserID, req.Entered, time.Now())
+		err = d.articleLotteryRepo.SetEntry(ctx, &contractrepository.ArticleLotterySetEntryReq{LotteryID: lottery.ID, UserID: access.ActorUserID, Entered: req.Entered, Now: time.Now()})
 		if _, ok := errors.AsType[*contractrepository.ArticleLotteryClosedError](err); ok {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
@@ -1373,7 +1369,7 @@ func (d *ArticleUsecase) DrawLottery(ctx context.Context, req *ArticleDrawLotter
 		if article.Type != enum.ArticleTypeLottery || article.PublishStatus != enum.ArticlePublishStatusPublished {
 			return nil
 		}
-		lottery, err := d.articleLotteryRepo.Get(ctx, article.ID, 0)
+		lottery, err := d.articleLotteryRepo.Get(ctx, &contractrepository.ArticleLotteryReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
@@ -1433,10 +1429,10 @@ func (d *ArticleUsecase) VotePoll(ctx context.Context, req *ArticleVotePollReq) 
 		if article.IsAuthor(access.ActorUserID) {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
-		if err = d.articleAccessUsecase.CanInteract(access, article); err != nil {
+		if err = d.articleAccessUsecase.CanInteract(ctx, access, article); err != nil {
 			return err
 		}
-		poll, err := d.articlePollRepo.Get(ctx, article.ID, 0)
+		poll, err := d.articlePollRepo.Get(ctx, &contractrepository.ArticlePollReq{ArticleID: new(article.ID)})
 		if err != nil {
 			return err
 		}
@@ -1457,7 +1453,7 @@ func (d *ArticleUsecase) GetByAccess(ctx context.Context, req *ArticleGetByAcces
 	if err != nil {
 		return nil, err
 	}
-	if err = d.articleAccessUsecase.CanGet(req.Access, article); err != nil {
+	if err = d.articleAccessUsecase.CanGet(ctx, req.Access, article); err != nil {
 		return nil, err
 	}
 	if article.Type == enum.ArticleTypeQA {
@@ -1467,7 +1463,7 @@ func (d *ArticleUsecase) GetByAccess(ctx context.Context, req *ArticleGetByAcces
 		}
 	}
 	if article.Type == enum.ArticleTypePoll {
-		article.Poll, err = d.articlePollRepo.Get(ctx, article.ID, req.Access.ActorUserID)
+		article.Poll, err = d.articlePollRepo.Get(ctx, &contractrepository.ArticlePollReq{ArticleID: new(article.ID), ViewerID: req.Access.ActorUserID})
 		if err != nil {
 			return nil, err
 		}
@@ -1481,7 +1477,7 @@ func (d *ArticleUsecase) GetByAccess(ctx context.Context, req *ArticleGetByAcces
 		}
 	}
 	if article.Type == enum.ArticleTypeLottery {
-		article.Lottery, err = d.articleLotteryRepo.Get(ctx, article.ID, req.Access.ActorUserID)
+		article.Lottery, err = d.articleLotteryRepo.Get(ctx, &contractrepository.ArticleLotteryReq{ArticleID: new(article.ID), ViewerID: req.Access.ActorUserID})
 		if err != nil {
 			return nil, err
 		}
@@ -1501,7 +1497,7 @@ func (d *ArticleUsecase) ListByAccess(ctx context.Context, req *ArticleListByAcc
 	if req == nil {
 		req = &ArticleListByAccessReq{}
 	}
-	scope, err := d.articleAccessUsecase.BuildScope(req.Access, req.Filter)
+	scope, err := d.articleAccessUsecase.BuildScope(ctx, req.Access, req.Filter)
 	if err != nil {
 		return nil, err
 	}
@@ -1523,12 +1519,12 @@ func (d *ArticleUsecase) PageByAccess(ctx context.Context, req *ArticlePageByAcc
 	if req == nil {
 		req = &ArticlePageByAccessReq{}
 	}
-	scope, err := d.articleAccessUsecase.BuildScope(req.Access, req.Filter)
+	scope, err := d.articleAccessUsecase.BuildScope(ctx, req.Access, req.Filter)
 	if err != nil {
 		return nil, err
 	}
 	filter := d.articleReadFilter(req.Filter, req.Access)
-	pageResp, err := d.articleRepo.Page(ctx, &contractrepository.ArticleGetReq{Page: req.Page, Filter: filter, Scope: scope})
+	pageResp, err := d.articleRepo.Page(ctx, &contractrepository.ArticleGetReq{Filter: filter, Scope: scope}, req.Page)
 	if err != nil {
 		return nil, err
 	}
@@ -1620,7 +1616,7 @@ func (d *ArticleUsecase) Page(ctx context.Context, req *ArticlePageReq) (*Articl
 	if req == nil {
 		req = &ArticlePageReq{}
 	}
-	pageResp, err := d.articleRepo.Page(ctx, &contractrepository.ArticleGetReq{Page: req.Page, Filter: &model.ArticleFilter{
+	pageResp, err := d.articleRepo.Page(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{
 		TagID:           req.TagID,
 		DomainID:        req.DomainID,
 		ArticleIDs:      req.ArticleIDs,
@@ -1635,7 +1631,7 @@ func (d *ArticleUsecase) Page(ctx context.Context, req *ArticlePageReq) (*Articl
 		Type:            req.Type,
 		PublishedAtEnd:  req.PublishedAtEnd,
 		Scheduled:       req.Scheduled,
-	}})
+	}}, req.Page)
 	if err != nil {
 		return nil, err
 	}

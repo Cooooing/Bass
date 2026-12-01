@@ -42,7 +42,9 @@ func (u *AdminRbacInitializationUsecase) Start(ctx context.Context) error {
 	return nil
 }
 
-func (u *AdminRbacInitializationUsecase) Stop(context.Context) error { return nil }
+func (u *AdminRbacInitializationUsecase) Stop(_ context.Context) error {
+	return nil
+}
 
 func (u *AdminRbacInitializationUsecase) apiCatalog() []*model.RbacAPI {
 	return []*model.RbacAPI{

@@ -12,7 +12,10 @@ import (
 type ScheduledTaskExecutionRecordRepo interface {
 	Get(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) (*model.ScheduledTaskExecutionRecord, error)
 	List(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) ([]*model.ScheduledTaskExecutionRecord, error)
-	Page(ctx context.Context, req *ScheduledTaskExecutionRecordPageReq) (*ScheduledTaskExecutionRecordPageResp, error)
+	Map(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) (map[int64]*model.ScheduledTaskExecutionRecord, error)
+	Page(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq, page *commonmodel.PageReq) (*ScheduledTaskExecutionRecordPageResp, error)
+	Count(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) (int, error)
+	Exist(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) (bool, error)
 	HasRunning(ctx context.Context, req *ScheduledTaskExecutionRecordHasRunningReq) (bool, error)
 	Create(ctx context.Context, req *ScheduledTaskExecutionRecordCreateReq) (*ScheduledTaskExecutionRecordCreateResp, error)
 	Claim(ctx context.Context, req *ScheduledTaskExecutionRecordClaimReq) (*ScheduledTaskExecutionRecordClaimResp, error)
@@ -27,11 +30,6 @@ type ScheduledTaskExecutionRecordGetReq struct {
 	ScheduleKey     *string
 	Status          *schedulerenum.TaskExecutionStatus
 	TriggerType     *schedulerenum.TaskTriggerType
-}
-
-type ScheduledTaskExecutionRecordPageReq struct {
-	Page *commonmodel.PageReq
-	ScheduledTaskExecutionRecordGetReq
 }
 
 type ScheduledTaskExecutionRecordPageResp struct {

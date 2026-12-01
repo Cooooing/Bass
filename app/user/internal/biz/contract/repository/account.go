@@ -27,7 +27,8 @@ type AccountRepo interface {
 	List(ctx context.Context, req *AccountGetReq) ([]*model.Account, error)
 	Map(ctx context.Context, req *AccountGetReq) (map[int64]*model.Account, error)
 	Count(ctx context.Context, req *AccountGetReq) (int, error)
-	Page(ctx context.Context, req *AccountPageReq) (*AccountPageResp, error)
+	Page(ctx context.Context, req *AccountGetReq, page *commonmodel.PageReq) (*AccountPageResp, error)
+	Exist(ctx context.Context, req *AccountGetReq) (bool, error)
 }
 
 type AccountAddStatReq struct {
@@ -53,11 +54,6 @@ type AccountGetReq struct {
 	Keyword         *string
 	Status          *enum.AccountStatus
 	ExcludedUserIDs []int64
-}
-
-type AccountPageReq struct {
-	Page  commonmodel.PageReq
-	Query AccountGetReq
 }
 
 type AccountPageResp struct {

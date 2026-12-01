@@ -335,7 +335,7 @@ func (s *ContentCommentService) ListCommentReplies(ctx context.Context, req *bbs
 	if err != nil {
 		return nil, err
 	}
-	return s.contentCommentUsecase.ListCommentRepliesProto(resp), nil
+	return s.contentCommentUsecase.ListCommentRepliesProto(ctx, resp), nil
 }
 
 func (s *ContentCommentService) ListCommentTimeline(ctx context.Context, req *bbscontentv1.ListCommentTimeline_Req) (*bbscontentv1.ListCommentTimeline_Resp, error) {
@@ -353,7 +353,7 @@ func (s *ContentCommentService) ListCommentTimeline(ctx context.Context, req *bb
 	if err != nil {
 		return nil, err
 	}
-	return s.contentCommentUsecase.ListCommentTimelineProto(resp), nil
+	return s.contentCommentUsecase.ListCommentTimelineProto(ctx, resp), nil
 }
 
 func (s *ContentCommentService) LikeComment(ctx context.Context, req *bbscontentv1.LikeComment_Req) (*bbscontentv1.LikeComment_Resp, error) {

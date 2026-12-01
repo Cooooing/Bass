@@ -10,11 +10,12 @@ import (
 type NotificationTencentSMSTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationTencentSMSTemplate) (*model.NotificationTencentSMSTemplate, error)
 	BulkUpsert(ctx context.Context, templates []*model.NotificationTencentSMSTemplate) error
-	Get(ctx context.Context, query *NotificationTencentSMSTemplateQuery) (*model.NotificationTencentSMSTemplate, error)
-	List(ctx context.Context, query *NotificationTencentSMSTemplateQuery) ([]*model.NotificationTencentSMSTemplate, error)
-	Map(ctx context.Context, query *NotificationTencentSMSTemplateQuery) (map[int64]*model.NotificationTencentSMSTemplate, error)
-	Count(ctx context.Context, query *NotificationTencentSMSTemplateQuery) (int, error)
-	Page(ctx context.Context, query *NotificationTencentSMSTemplateQuery) (*NotificationTencentSMSTemplatePageResp, error)
+	Get(ctx context.Context, req *NotificationTencentSMSTemplateReq) (*model.NotificationTencentSMSTemplate, error)
+	List(ctx context.Context, req *NotificationTencentSMSTemplateReq) ([]*model.NotificationTencentSMSTemplate, error)
+	Map(ctx context.Context, req *NotificationTencentSMSTemplateReq) (map[int64]*model.NotificationTencentSMSTemplate, error)
+	Count(ctx context.Context, req *NotificationTencentSMSTemplateReq) (int, error)
+	Page(ctx context.Context, req *NotificationTencentSMSTemplateReq, page *commonmodel.PageReq) (*NotificationTencentSMSTemplatePageResp, error)
+	Exist(ctx context.Context, req *NotificationTencentSMSTemplateReq) (bool, error)
 }
 
 type NotificationTencentSMSTemplatePageResp struct {
@@ -22,7 +23,7 @@ type NotificationTencentSMSTemplatePageResp struct {
 	Page *commonmodel.PageResp
 }
 
-type NotificationTencentSMSTemplateQuery struct {
+type NotificationTencentSMSTemplateReq struct {
 	Page    *commonmodel.PageReq
 	ID      *int64
 	IDs     []int64

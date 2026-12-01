@@ -66,20 +66,29 @@ func (r *TotpRepo) Count(ctx context.Context, req *contractrepository.TotpGetReq
 	return count, nil
 }
 
-func (r *TotpRepo) Page(ctx context.Context, req *contractrepository.TotpPageReq) (*contractrepository.TotpPageResp, error) {
-	rows, page, err := r.page(ctx, &commonmodel.PageReq{
-		Page: req.Page.Page,
-		Size: req.Page.Size,
-	}, &req.Query)
+func (r *TotpRepo) Exist(ctx context.Context, req *contractrepository.TotpGetReq) (bool, error) {
+	return r.getQuery(r.getClient(ctx).Totp.Query(), req).Exist(ctx)
+}
+
+func (r *TotpRepo) DeleteByIDs(ctx context.Context, ids []int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.getClient(ctx).Totp.Delete().Where(totp.IDIn(ids...)).Exec(ctx)
+	return err
+}
+
+func (r *TotpRepo) Page(ctx context.Context, req *contractrepository.TotpGetReq, page *commonmodel.PageReq) (*contractrepository.TotpPageResp, error) {
+	rows, pageResp, err := r.page(ctx, page, req)
 	if err != nil {
 		return nil, err
 	}
 	resp := commonmodel.PageResp{}
-	if page != nil {
+	if pageResp != nil {
 		resp = commonmodel.PageResp{
-			Total: page.Total,
-			Page:  page.Page,
-			Size:  page.Size,
+			Total: pageResp.Total,
+			Page:  pageResp.Page,
+			Size:  pageResp.Size,
 		}
 	}
 	return &contractrepository.TotpPageResp{
@@ -88,7 +97,7 @@ func (r *TotpRepo) Page(ctx context.Context, req *contractrepository.TotpPageReq
 	}, nil
 }
 
-func (r *TotpRepo) UpsertEnabledByUserID(ctx context.Context, req *contractrepository.TotpUpsertEnabledByUserIDReq) (*model.Totp, error) {
+func (r *TotpRepo) Upsert(ctx context.Context, req *contractrepository.TotpUpsertEnabledByUserIDReq) (*model.Totp, error) {
 	row, err := r.upsertEnabledByUserID(ctx, req.UserID, req.Secret)
 	if err != nil {
 		return nil, err

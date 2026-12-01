@@ -1,6 +1,7 @@
 package repository
 
 import (
+	commonmodel "common/pkg/model"
 	"context"
 	"fmt"
 	"time"
@@ -54,14 +55,11 @@ func (r *AssetRepo) CreateOrGet(ctx context.Context, row *model.Asset) (*model.A
 	if err != nil {
 		return nil, err
 	}
-	return r.GetByHash(ctx, *row.Hash)
+	return r.Get(ctx, &contractrepository.AssetReq{Hash: row.Hash})
 }
 
-func (r *AssetRepo) Get(ctx context.Context, id int64) (*model.Asset, error) {
-	if id <= 0 {
-		return nil, nil
-	}
-	entity, err := r.client(ctx).Asset.Query().Where(asset.IDEQ(id)).Only(ctx)
+func (r *AssetRepo) Get(ctx context.Context, req *contractrepository.AssetReq) (*model.Asset, error) {
+	entity, err := r.query(r.client(ctx).Asset.Query(), req).First(ctx)
 	if gen.IsNotFound(err) {
 		return nil, nil
 	}
@@ -71,23 +69,24 @@ func (r *AssetRepo) Get(ctx context.Context, id int64) (*model.Asset, error) {
 	return r.assetModel(entity), nil
 }
 
-func (r *AssetRepo) GetByHash(ctx context.Context, hash string) (*model.Asset, error) {
-	entity, err := r.client(ctx).Asset.Query().Where(asset.HashEQ(hash)).Only(ctx)
-	if gen.IsNotFound(err) {
-		return nil, nil
-	}
+func (r *AssetRepo) List(ctx context.Context, req *contractrepository.AssetReq) ([]*model.Asset, error) {
+	entities, err := r.query(r.client(ctx).Asset.Query(), req).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return r.assetModel(entity), nil
+	result := make([]*model.Asset, 0, len(entities))
+	for _, entity := range entities {
+		result = append(result, r.assetModel(entity))
+	}
+	return result, nil
 }
 
-func (r *AssetRepo) Map(ctx context.Context, ids []int64) (map[int64]*model.Asset, error) {
+func (r *AssetRepo) Map(ctx context.Context, req *contractrepository.AssetReq) (map[int64]*model.Asset, error) {
 	result := make(map[int64]*model.Asset)
-	if len(ids) == 0 {
+	if req == nil || len(req.IDs) == 0 {
 		return result, nil
 	}
-	entities, err := r.client(ctx).Asset.Query().Where(asset.IDIn(ids...)).All(ctx)
+	entities, err := r.query(r.client(ctx).Asset.Query(), &contractrepository.AssetReq{IDs: req.IDs}).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -95,6 +94,51 @@ func (r *AssetRepo) Map(ctx context.Context, ids []int64) (map[int64]*model.Asse
 		result[entity.ID] = r.assetModel(entity)
 	}
 	return result, nil
+}
+
+func (r *AssetRepo) Page(ctx context.Context, req *contractrepository.AssetReq, pageReq *commonmodel.PageReq) (*contractrepository.AssetPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
+	query := r.query(r.client(ctx).Asset.Query(), req)
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	entities, err := query.Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rows := make([]*model.Asset, 0, len(entities))
+	for _, entity := range entities {
+		rows = append(rows, r.assetModel(entity))
+	}
+	return &contractrepository.AssetPageResp{Rows: rows, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *AssetRepo) Count(ctx context.Context, req *contractrepository.AssetReq) (int, error) {
+	return r.query(r.client(ctx).Asset.Query(), req).Count(ctx)
+}
+
+func (r *AssetRepo) Exist(ctx context.Context, req *contractrepository.AssetReq) (bool, error) {
+	return r.query(r.client(ctx).Asset.Query(), req).Exist(ctx)
+}
+
+func (r *AssetRepo) query(query *gen.AssetQuery, req *contractrepository.AssetReq) *gen.AssetQuery {
+	if req == nil {
+		return query
+	}
+	if req.ID != nil {
+		query = query.Where(asset.IDEQ(*req.ID))
+	}
+	if len(req.IDs) > 0 {
+		query = query.Where(asset.IDIn(req.IDs...))
+	}
+	if req.Hash != nil {
+		query = query.Where(asset.HashEQ(*req.Hash))
+	}
+	if len(req.Hashes) > 0 {
+		query = query.Where(asset.HashIn(req.Hashes...))
+	}
+	return query
 }
 
 func (r *AssetRepo) Block(ctx context.Context, id int64, reason string, operatorID int64) error {

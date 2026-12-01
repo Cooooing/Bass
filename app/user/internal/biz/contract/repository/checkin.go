@@ -13,8 +13,10 @@ type CheckinRecordRepo interface {
 	List(ctx context.Context, req *CheckinRecordGetReq) ([]*model.CheckinRecord, error)
 	Map(ctx context.Context, req *CheckinRecordGetReq) (map[int64]*model.CheckinRecord, error)
 	Count(ctx context.Context, req *CheckinRecordGetReq) (int, error)
-	Page(ctx context.Context, req *CheckinRecordPageReq) (*CheckinRecordPageResp, error)
-	UpsertRecord(ctx context.Context, record *model.CheckinRecord) (*model.CheckinRecord, error)
+	Page(ctx context.Context, req *CheckinRecordGetReq, page *commonmodel.PageReq) (*CheckinRecordPageResp, error)
+	Exist(ctx context.Context, req *CheckinRecordGetReq) (bool, error)
+	DeleteByIDs(ctx context.Context, ids []int64) error
+	Upsert(ctx context.Context, record *model.CheckinRecord) (*model.CheckinRecord, error)
 }
 
 type CheckinRecordGetReq struct {
@@ -23,11 +25,6 @@ type CheckinRecordGetReq struct {
 	UserID  *int64
 	UserIDs []int64
 	Date    *time.Time
-}
-
-type CheckinRecordPageReq struct {
-	Page  commonmodel.PageReq
-	Query CheckinRecordGetReq
 }
 
 type CheckinRecordPageResp struct {

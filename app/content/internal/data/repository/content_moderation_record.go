@@ -124,8 +124,13 @@ func (r *ContentModerationRecordRepo) Count(ctx context.Context, req *contractre
 	return count, nil
 }
 
-func (r *ContentModerationRecordRepo) Page(ctx context.Context, req *contractrepository.ContentModerationRecordGetReq) (*contractrepository.ContentModerationRecordPageResp, error) {
-	page := commonmodel.NormalizePage(req.Page)
+func (r *ContentModerationRecordRepo) Exist(ctx context.Context, req *contractrepository.ContentModerationRecordGetReq) (bool, error) {
+	count, err := r.Count(ctx, req)
+	return count > 0, err
+}
+
+func (r *ContentModerationRecordRepo) Page(ctx context.Context, req *contractrepository.ContentModerationRecordGetReq, pageReq *commonmodel.PageReq) (*contractrepository.ContentModerationRecordPageResp, error) {
+	page := commonmodel.NormalizePage(pageReq)
 	query := r.getClient(ctx).ContentModerationRecord.Query()
 	query = r.getQuery(query, req)
 	total, err := query.Clone().Count(ctx)

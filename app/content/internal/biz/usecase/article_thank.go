@@ -3,7 +3,6 @@ package usecase
 import (
 	"context"
 	"fmt"
-	"log/slog"
 
 	contractrepository "content/internal/biz/contract/repository"
 
@@ -27,20 +26,21 @@ type ArticleThankUsecase struct {
 	articles contractrepository.ArticleRepo
 	actions  contractrepository.ArticleActionRecordRepo
 	outbox   contractrepository.OutboxEventRepo
+	access   *ArticleAccessUsecase
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
 	business *config.Business
 }
 
-func NewArticleThankUsecase(articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, outbox contractrepository.OutboxEventRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *ArticleThankUsecase {
-	return &ArticleThankUsecase{articles: articles, actions: actions, outbox: outbox, dtm: dtm, branches: branches, business: business}
+func NewArticleThankUsecase(articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, outbox contractrepository.OutboxEventRepo, access *ArticleAccessUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller, business *config.Business) *ArticleThankUsecase {
+	return &ArticleThankUsecase{articles: articles, actions: actions, outbox: outbox, access: access, dtm: dtm, branches: branches, business: business}
 }
 func (u *ArticleThankUsecase) Thank(ctx context.Context, access *model.ContentAccess, articleID int64) (bool, error) {
 	article, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: &articleID}})
 	if err != nil {
 		return false, err
 	}
-	if err = (&ArticleAccessUsecase{}).CanInteract(access, article); err != nil {
+	if err = u.access.CanInteract(access, article); err != nil {
 		return false, err
 	}
 	if article.CreatedBy == nil {
@@ -66,83 +66,4 @@ func (u *ArticleThankUsecase) Thank(ctx context.Context, access *model.ContentAc
 		return u.branches.Call(ctx, tcc, constant.EconomyServiceName.String(), transfer, economyv1.TCCPointsTransferService_Try_FullMethodName, economyv1.TCCPointsTransferService_Confirm_FullMethodName, economyv1.TCCPointsTransferService_Cancel_FullMethodName, &economyv1.TCCPointsTransfer_Resp{})
 	})
 	return err == nil, err
-}
-
-// TCCArticleThankUsecase 执行文章感谢 TCC 分支。
-type TCCArticleThankUsecase struct {
-	articles  contractrepository.ArticleRepo
-	actions   contractrepository.ArticleActionRecordRepo
-	outbox    contractrepository.OutboxEventRepo
-	publisher *OutboxUsecase
-	log       *slog.Logger
-	branch    commonclient.TCCBranchExecutor
-}
-
-func NewTCCArticleThankUsecase(logger *slog.Logger, articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, outbox contractrepository.OutboxEventRepo, publisher *OutboxUsecase, branch commonclient.TCCBranchExecutor) *TCCArticleThankUsecase {
-	return &TCCArticleThankUsecase{articles: articles, actions: actions, outbox: outbox, publisher: publisher, log: logger, branch: branch}
-}
-func (u *TCCArticleThankUsecase) Try(ctx context.Context, r *contentv1.TCCArticleThank_Req) error {
-	return u.branch.Execute(ctx, func(ctx context.Context) error {
-		if r.GetArticleId() <= 0 || r.GetSenderUserId() <= 0 || r.GetReceiverUserId() <= 0 || r.GetSenderUserId() == r.GetReceiverUserId() || r.GetPoints() <= 0 {
-			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-		}
-		a, err := u.articles.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(r.GetArticleId())}})
-		if err != nil {
-			return err
-		}
-		if a.CreatedBy == nil || *a.CreatedBy != r.GetReceiverUserId() || a.IsAuthor(r.GetSenderUserId()) {
-			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
-		}
-		if err = a.CanInteract(); err != nil {
-			return err
-		}
-		action := enum.ArticleActionThank
-		actionExists, err := u.actions.Exist(ctx, &contractrepository.ArticleActionRecordReq{ArticleID: new(r.GetArticleId()), UserID: new(r.GetSenderUserId()), Type: &action})
-		if err != nil {
-			return err
-		}
-		if actionExists {
-			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
-		}
-		created, err := u.actions.Save(ctx, &model.ArticleActionRecord{ArticleID: r.GetArticleId(), UserID: r.GetSenderUserId(), Type: action, Points: new(r.GetPoints()), Status: enum.ContentActionStatusPending})
-		if err != nil {
-			return err
-		}
-		if !created {
-			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_CONFLICT)
-		}
-		return nil
-	})
-}
-func (u *TCCArticleThankUsecase) Confirm(ctx context.Context, r *contentv1.TCCArticleThank_Req) error {
-	var outboxEvent *contractrepository.OutboxEvent
-	err := u.branch.Execute(ctx, func(ctx context.Context) error {
-		action := enum.ArticleActionThank
-		changed, err := u.actions.TransitionStatus(ctx, &contractrepository.ArticleActionRecordReq{ArticleID: new(r.GetArticleId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusPublished)
-		if err != nil {
-			return err
-		}
-		if !changed {
-			return nil
-		}
-		if err := u.articles.AddStats(ctx, &contractrepository.ArticleAddStatsReq{ArticleID: r.GetArticleId(), Stats: contractrepository.ArticleStatUpdate{ThankCount: 1}}); err != nil {
-			return err
-		}
-		outboxEvent, err = u.outbox.Save(ctx, (&ArticleUsecase{}).articleThankedEvent(r.GetSenderUserId(), r.GetArticleId()))
-		return err
-	})
-	if err != nil || outboxEvent == nil || u.publisher == nil {
-		return err
-	}
-	if _, publishErr := u.publisher.Publish(context.WithoutCancel(ctx), &PublishOutboxEventReq{ID: outboxEvent.ID}); publishErr != nil {
-		u.log.WarnContext(ctx, "publish article thank outbox event failed", slog.Int64("outbox_id", outboxEvent.ID), slog.Any("err", publishErr))
-	}
-	return nil
-}
-func (u *TCCArticleThankUsecase) Cancel(ctx context.Context, r *contentv1.TCCArticleThank_Req) error {
-	return u.branch.Execute(ctx, func(ctx context.Context) error {
-		action := enum.ArticleActionThank
-		_, err := u.actions.TransitionStatus(ctx, &contractrepository.ArticleActionRecordReq{ArticleID: new(r.GetArticleId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusCanceled)
-		return err
-	})
 }

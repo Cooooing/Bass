@@ -440,10 +440,6 @@ func (*ArticleUsecase) articleInteractionEvent(interaction articleInteraction) *
 	}
 }
 
-func (*ArticleUsecase) articleThankedEvent(userID, articleID int64) *commonevent.Event {
-	return &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_THANKED, Payload: &commonevent.Event_ArticleThanked{ArticleThanked: &commonevent.ArticleThankedPayload{SenderId: userID, ArticleId: articleID}}}
-}
-
 type ArticleRewardReq struct {
 	Access    *model.ContentAccess
 	ArticleID int64
@@ -1509,7 +1505,7 @@ func (d *ArticleUsecase) ListByAccess(ctx context.Context, req *ArticleListByAcc
 	if err != nil {
 		return nil, err
 	}
-	filter := articleReadFilter(req.Filter, req.Access)
+	filter := d.articleReadFilter(req.Filter, req.Access)
 	rows, err := d.articleRepo.List(ctx, &contractrepository.ArticleGetReq{Filter: filter, Scope: scope})
 	if err != nil {
 		return nil, err
@@ -1531,7 +1527,7 @@ func (d *ArticleUsecase) PageByAccess(ctx context.Context, req *ArticlePageByAcc
 	if err != nil {
 		return nil, err
 	}
-	filter := articleReadFilter(req.Filter, req.Access)
+	filter := d.articleReadFilter(req.Filter, req.Access)
 	pageResp, err := d.articleRepo.Page(ctx, &contractrepository.ArticleGetReq{Page: req.Page, Filter: filter, Scope: scope})
 	if err != nil {
 		return nil, err
@@ -1543,7 +1539,7 @@ func (d *ArticleUsecase) PageByAccess(ctx context.Context, req *ArticlePageByAcc
 	return &ArticlePageResp{Rows: rows, Page: pageResp.Page}, nil
 }
 
-func articleReadFilter(source *model.ArticleFilter, access *model.ContentAccess) *model.ArticleFilter {
+func (*ArticleUsecase) articleReadFilter(source *model.ArticleFilter, access *model.ContentAccess) *model.ArticleFilter {
 	filter := &model.ArticleFilter{}
 	if source != nil {
 		*filter = *source

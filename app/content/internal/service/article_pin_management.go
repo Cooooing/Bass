@@ -16,11 +16,12 @@ import (
 
 type ArticlePinManagementService struct {
 	contentv1.UnimplementedContentArticlePinManagementServiceServer
-	pins *usecase.ArticlePinUsecase
+	pins              *usecase.ArticlePinUsecase
+	articlePinService *ArticlePinService
 }
 
-func NewArticlePinManagementService(pins *usecase.ArticlePinUsecase) *ArticlePinManagementService {
-	return &ArticlePinManagementService{pins: pins}
+func NewArticlePinManagementService(pins *usecase.ArticlePinUsecase, articlePinService *ArticlePinService) *ArticlePinManagementService {
+	return &ArticlePinManagementService{pins: pins, articlePinService: articlePinService}
 }
 
 func (s *ArticlePinManagementService) RegisterGrpc(server *grpc.Server) {
@@ -38,7 +39,7 @@ func (s *ArticlePinManagementService) CreateAdminArticlePin(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
-	return &contentv1.CreateAdminArticlePin_Resp{Pin: articlePinProto(article)}, nil
+	return &contentv1.CreateAdminArticlePin_Resp{Pin: s.articlePinService.articlePinProto(article)}, nil
 }
 
 func (s *ArticlePinManagementService) UpdateAdminArticlePinRank(ctx context.Context, req *contentv1.UpdateAdminArticlePinRank_Req) (*contentv1.UpdateAdminArticlePinRank_Resp, error) {
@@ -50,7 +51,7 @@ func (s *ArticlePinManagementService) UpdateAdminArticlePinRank(ctx context.Cont
 	if err != nil {
 		return nil, err
 	}
-	return &contentv1.UpdateAdminArticlePinRank_Resp{Pin: articlePinProto(article)}, nil
+	return &contentv1.UpdateAdminArticlePinRank_Resp{Pin: s.articlePinService.articlePinProto(article)}, nil
 }
 
 func (s *ArticlePinManagementService) CancelAdminArticlePin(ctx context.Context, req *contentv1.CancelAdminArticlePin_Req) (*contentv1.CancelAdminArticlePin_Resp, error) {
@@ -66,7 +67,7 @@ func (s *ArticlePinManagementService) PageArticlePinAudits(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
-	return &contentv1.PageArticlePinAudits_Resp{Rows: articlePinAudits(rows), Page: page.ToProto()}, nil
+	return &contentv1.PageArticlePinAudits_Resp{Rows: s.articlePinService.articlePinAudits(rows), Page: page.ToProto()}, nil
 }
 
 func (s *ArticlePinManagementService) PageAdminPinnedArticles(ctx context.Context, req *contentv1.PageAdminPinnedArticles_Req) (*contentv1.PageAdminPinnedArticles_Resp, error) {
@@ -76,7 +77,7 @@ func (s *ArticlePinManagementService) PageAdminPinnedArticles(ctx context.Contex
 	}
 	rows := make([]*contentv1.Article, 0, len(result.Rows))
 	for _, row := range result.Rows {
-		rows = append(rows, articlePinArticle(row))
+		rows = append(rows, s.articlePinService.articlePinArticle(row))
 	}
 	return &contentv1.PageAdminPinnedArticles_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
 }

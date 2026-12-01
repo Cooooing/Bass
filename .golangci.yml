@@ -271,8 +271,8 @@ linters:
       excludes: [G104]
 
   exclusions:
-    # 生成代码只保留基础编译正确性检查。
-    generated: lax
+    # 仅按 Go 官方生成头识别生成代码，避免手写注释被宽松匹配误排除。
+    generated: strict
     # 发布 SDK 为外部生成物，不纳入手写代码质量规则。
     paths: ['(^|/)gen-sdk(/|$)']
     rules:

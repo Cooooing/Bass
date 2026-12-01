@@ -40,6 +40,7 @@ func (c checker) check() {
 		c.checkServiceCount(file)
 		c.checkPackageConstants(file)
 		c.checkAdapterCategory(file)
+		c.checkFileStructure(file)
 	}
 	c.checkAdapterProviderSet()
 }
@@ -345,6 +346,64 @@ func (c checker) checkCall(file project.File, function *ast.FuncDecl, call *ast.
 	if c.isInfrastructureConstructor(file, alias, name) && !file.HasPath("/cmd/", "/module/", "/internal/data/") {
 		rules.DepConstruct.Reportf(c.pass, call.Pos(), qualified)
 	}
+	c.checkZeroValueBusinessObjectCall(call)
+}
+
+// checkZeroValueBusinessObjectCall 禁止绕过构造器直接创建业务对象并调用其方法。
+func (c checker) checkZeroValueBusinessObjectCall(call *ast.CallExpr) {
+	selector, ok := call.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return
+	}
+	object, ok := c.zeroValueBusinessObject(selector.X)
+	if !ok {
+		return
+	}
+	rules.ZeroValueCall.Reportf(c.pass, call.Pos(), object+"."+selector.Sel.Name)
+}
+
+// zeroValueBusinessObject 返回经 &X{} 或 new(X) 创建的业务对象类型名称。
+func (c checker) zeroValueBusinessObject(expression ast.Expr) (string, bool) {
+	switch value := expression.(type) {
+	case *ast.ParenExpr:
+		return c.zeroValueBusinessObject(value.X)
+	case *ast.UnaryExpr:
+		if value.Op != token.AND {
+			return "", false
+		}
+		literal, ok := value.X.(*ast.CompositeLit)
+		if !ok {
+			return "", false
+		}
+		return c.businessObjectType(literal.Type)
+	case *ast.CallExpr:
+		identifier, ok := value.Fun.(*ast.Ident)
+		if !ok || identifier.Name != "new" || len(value.Args) != 1 {
+			return "", false
+		}
+		return c.businessObjectType(value.Args[0])
+	default:
+		return "", false
+	}
+}
+
+// businessObjectType 仅识别有明确职责后缀的业务对象，避免误报 DTO 与值对象。
+func (c checker) businessObjectType(expression ast.Expr) (string, bool) {
+	var name string
+	switch value := expression.(type) {
+	case *ast.Ident:
+		name = value.Name
+	case *ast.SelectorExpr:
+		name = value.Sel.Name
+	default:
+		return "", false
+	}
+	for _, suffix := range []string{"Usecase", "Service", "Repo", "Handler", "Client"} {
+		if strings.HasSuffix(name, suffix) {
+			return name, true
+		}
+	}
+	return "", false
 }
 
 func (c checker) isRootContextAllowed(file project.File, function *ast.FuncDecl) bool {

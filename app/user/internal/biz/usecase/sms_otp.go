@@ -26,6 +26,7 @@ type SmsOtpUsecase struct {
 	authCacheRepo               contractcache.AuthCacheRepo
 	outboxRepo                  contractrepository.OutboxEventRepo
 	outboxUsecase               *OutboxUsecase
+	emailOtpUsecase             *EmailOtpUsecase
 	notificationRateLimitClient contractrpc.NotificationRateLimitClient
 }
 
@@ -35,6 +36,7 @@ func NewSmsOtpUsecase(
 	authCacheRepo contractcache.AuthCacheRepo,
 	outboxRepo contractrepository.OutboxEventRepo,
 	outboxUsecase *OutboxUsecase,
+	emailOtpUsecase *EmailOtpUsecase,
 	notificationRateLimitClient contractrpc.NotificationRateLimitClient,
 ) *SmsOtpUsecase {
 	return &SmsOtpUsecase{
@@ -43,6 +45,7 @@ func NewSmsOtpUsecase(
 		authCacheRepo:               authCacheRepo,
 		outboxRepo:                  outboxRepo,
 		outboxUsecase:               outboxUsecase,
+		emailOtpUsecase:             emailOtpUsecase,
 		notificationRateLimitClient: notificationRateLimitClient,
 	}
 }
@@ -58,7 +61,7 @@ type SendPhoneOtpResp struct {
 }
 
 func (u *SmsOtpUsecase) SendPhoneOtp(ctx context.Context, req *SendPhoneOtpReq) (*SendPhoneOtpResp, error) {
-	if req == nil || !isVerificationPurpose(req.Purpose) {
+	if req == nil || !u.emailOtpUsecase.isVerificationPurpose(req.Purpose) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	phone := strings.TrimSpace(req.Phone)
@@ -144,7 +147,7 @@ type VerifyPhoneOtpReq struct {
 }
 
 func (u *SmsOtpUsecase) VerifyPhoneOtp(ctx context.Context, req *VerifyPhoneOtpReq) error {
-	if req == nil || !isVerificationPurpose(req.Purpose) {
+	if req == nil || !u.emailOtpUsecase.isVerificationPurpose(req.Purpose) {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	phone := strings.TrimSpace(req.Phone)

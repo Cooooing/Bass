@@ -31,3 +31,8 @@ type ScheduledTaskScheduleMessage struct {
 	StreamSequence       uint64                        `json:"-"`
 	LatestForSubject     bool                          `json:"-"`
 }
+
+type MessageHandleResult struct {
+	Action     schedulerenum.MessageHandleAction
+	RetryAfter time.Duration
+}

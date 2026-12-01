@@ -58,7 +58,7 @@ type SendEmailOtpResp struct {
 }
 
 func (u *EmailOtpUsecase) SendEmailOtp(ctx context.Context, req *SendEmailOtpReq) (*SendEmailOtpResp, error) {
-	if req == nil || !isVerificationPurpose(req.Purpose) {
+	if req == nil || !u.isVerificationPurpose(req.Purpose) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	email := strings.ToLower(strings.TrimSpace(req.Email))
@@ -144,7 +144,7 @@ type VerifyEmailOtpReq struct {
 }
 
 func (u *EmailOtpUsecase) VerifyEmailOtp(ctx context.Context, req *VerifyEmailOtpReq) error {
-	if req == nil || !isVerificationPurpose(req.Purpose) {
+	if req == nil || !u.isVerificationPurpose(req.Purpose) {
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	email := strings.ToLower(strings.TrimSpace(req.Email))
@@ -164,7 +164,7 @@ func (u *EmailOtpUsecase) VerifyEmailOtp(ctx context.Context, req *VerifyEmailOt
 	return nil
 }
 
-func isVerificationPurpose(purpose enum.VerificationPurpose) bool {
+func (*EmailOtpUsecase) isVerificationPurpose(purpose enum.VerificationPurpose) bool {
 	_, ok := enum.VerificationPurposeMap.ToProto(purpose)
 	return ok
 }

@@ -21,24 +21,31 @@ func (r Rule) Reportf(pass *analysis.Pass, pos token.Pos, args ...any) {
 
 // 所有项目级 Go 规则的编号与中文提示均在本文件维护。
 var (
-	DepCrossModule    = Rule{"BASSDEP001", "禁止跨模块导入 internal 包：%s；请通过 common 或 RPC client 复用"}
-	DepLayer          = Rule{"BASSDEP002", "%s 层不得依赖 %s（目标层：%s）"}
-	DepConstruct      = Rule{"BASSDEP003", "基础设施客户端只能在 cmd、module 或 data 层构造，当前调用 %s"}
-	DepBusiness       = Rule{"BASSDEP004", "biz 层不得依赖基础设施实现包：%s"}
-	ConfigEnv         = Rule{"BASSCFG001", "环境变量只能在 cmd、module 或配置加载实现中读取，当前调用 %s"}
-	RepoLeak          = Rule{"BASSREPO001", "biz/contract 不得泄漏数据实现类型或包：%s"}
-	APIType           = Rule{"BASSAPI001", "service 边界不得使用数据实现类型：%s"}
-	Database          = Rule{"BASSDB001", "SQL 只能在 data、migration 或装配层访问：%s"}
-	ContextRoot       = Rule{"BASSCTX001", "internal 业务代码不得创建根 context，当前调用 %s"}
-	GoRoutine         = Rule{"BASSCONC001", "业务代码不得直接启动 goroutine；请交由 server 生命周期或受控并发组件管理"}
-	GoCancel          = Rule{"BASSCONC002", "goroutine 必须引用可取消 context、停止信号或等待组"}
-	TimeSleep         = Rule{"BASSTIME001", "业务代码不得调用 time.Sleep；请使用受控调度、重试或定时任务"}
-	ServiceSingle     = Rule{"BASSSERVICE001", "每个 internal/service 源文件只能实现一个 gRPC service，当前为 %d 个；请拆分到独立文件"}
-	PackageConst      = Rule{"BASSPKG001", "app 非 enum 包禁止声明包级 const；请使用 internal/enum、配置或函数局部变量"}
-	ContractDirectory = Rule{"BASSADAPTER001", "biz/contract 文件必须位于 repository、cache、rpc、event 或 storage 子目录"}
-	AdapterDirectory  = Rule{"BASSADAPTER002", "data/%s 不得实现 contract/%s；适配器目录必须与契约类别一致"}
-	AdapterProvider   = Rule{"BASSADAPTER003", "data/%s 必须在 %s 中通过 wire.NewSet 定义 ProviderSet"}
-	DataRootProvider  = Rule{"BASSADAPTER004", "data.go 只能组合子目录 ProviderSet，不得直接注册 %s"}
+	DepCrossModule     = Rule{"BASSDEP001", "禁止跨模块导入 internal 包：%s；请通过 common 或 RPC client 复用"}
+	DepLayer           = Rule{"BASSDEP002", "%s 层不得依赖 %s（目标层：%s）"}
+	DepConstruct       = Rule{"BASSDEP003", "基础设施客户端只能在 cmd、module 或 data 层构造，当前调用 %s"}
+	DepBusiness        = Rule{"BASSDEP004", "biz 层不得依赖基础设施实现包：%s"}
+	ConfigEnv          = Rule{"BASSCFG001", "环境变量只能在 cmd、module 或配置加载实现中读取，当前调用 %s"}
+	RepoLeak           = Rule{"BASSREPO001", "biz/contract 不得泄漏数据实现类型或包：%s"}
+	APIType            = Rule{"BASSAPI001", "service 边界不得使用数据实现类型：%s"}
+	Database           = Rule{"BASSDB001", "SQL 只能在 data、migration 或装配层访问：%s"}
+	ContextRoot        = Rule{"BASSCTX001", "internal 业务代码不得创建根 context，当前调用 %s"}
+	GoRoutine          = Rule{"BASSCONC001", "业务代码不得直接启动 goroutine；请交由 server 生命周期或受控并发组件管理"}
+	GoCancel           = Rule{"BASSCONC002", "goroutine 必须引用可取消 context、停止信号或等待组"}
+	TimeSleep          = Rule{"BASSTIME001", "业务代码不得调用 time.Sleep；请使用受控调度、重试或定时任务"}
+	ServiceSingle      = Rule{"BASSSERVICE001", "每个 internal/service 源文件只能实现一个 gRPC service，当前为 %d 个；请拆分到独立文件"}
+	PackageConst       = Rule{"BASSPKG001", "app 非 enum 包禁止声明包级 const；请使用 internal/enum、配置或函数局部变量"}
+	ContractDirectory  = Rule{"BASSADAPTER001", "biz/contract 文件必须位于 repository、cache、rpc、event 或 storage 子目录"}
+	AdapterDirectory   = Rule{"BASSADAPTER002", "data/%s 不得实现 contract/%s；适配器目录必须与契约类别一致"}
+	AdapterProvider    = Rule{"BASSADAPTER003", "data/%s 必须在 %s 中通过 wire.NewSet 定义 ProviderSet"}
+	DataRootProvider   = Rule{"BASSADAPTER004", "data.go 只能组合子目录 ProviderSet，不得直接注册 %s"}
+	ContractInterface  = Rule{"BASSFILE001", "每个 biz/contract 源文件有且仅有一个 interface，当前为 %d 个"}
+	UsecaseObject      = Rule{"BASSFILE002", "usecase 业务实现文件必须有且仅有一个主对象，当前为 %d 个"}
+	UsecaseConstructor = Rule{"BASSFILE003", "业务主对象 %s 必须只由 New%s 构造，当前构造函数为 %s"}
+	UsecaseMethod      = Rule{"BASSFILE004", "业务实现不得定义游离业务函数：%s；请收敛为主对象方法"}
+	ServiceObject      = Rule{"BASSFILE005", "service 业务实现文件必须有且仅有一个主对象，当前为 %d 个"}
+	DataObject         = Rule{"BASSFILE006", "data 适配器实现文件必须有且仅有一个主对象，当前为 %d 个"}
+	ZeroValueCall      = Rule{"BASSFILE007", "禁止构造零值业务对象后调用方法：%s；请通过构造器或 Wire 注入依赖"}
 
 	EnumSingle      = Rule{"BASSENUM001", "每个 internal/enum 文件有且仅有一个 type X string 枚举，当前为 %d 个"}
 	EnumFilename    = Rule{"BASSENUM002", "%s 必须位于 %s.go，当前文件为 %s.go"}

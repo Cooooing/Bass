@@ -34,7 +34,7 @@ func (h *ArticlePinStatusHandler) Handle(ctx context.Context, req *usecase.Event
 	if req == nil || req.Event == nil || req.Event.GetEventId() == "" || h.contentClient == nil {
 		return nil
 	}
-	articleID, operatorUserID, reason, pinned := articlePinStatusEvent(req)
+	articleID, operatorUserID, reason, pinned := h.articlePinStatusEvent(req)
 	if articleID <= 0 {
 		return nil
 	}
@@ -54,7 +54,7 @@ func (h *ArticlePinStatusHandler) Handle(ctx context.Context, req *usecase.Event
 	})
 }
 
-func articlePinStatusEvent(req *usecase.EventHandleReq) (articleID, operatorUserID int64, reason string, pinned bool) {
+func (*ArticlePinStatusHandler) articlePinStatusEvent(req *usecase.EventHandleReq) (articleID, operatorUserID int64, reason string, pinned bool) {
 	if payload := req.Event.GetArticleAdminPinned(); payload != nil {
 		return payload.GetArticleId(), payload.GetOperatorUserId(), payload.GetReason(), true
 	}

@@ -135,7 +135,7 @@ func (s *OtpService) SendEmailOtp(ctx context.Context, req *bbsuserv1.SendEmailO
 	if req.GetPurpose() == userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_EMAIL && userID == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
-	if !validEmailOtpPurpose(req.GetPurpose(), userID) {
+	if !s.validEmailOtpPurpose(req.GetPurpose(), userID) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resp, err := s.otpUsecase.SendEmailOtp(ctx, &usecase.SendEmailOtpReq{
@@ -168,7 +168,7 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *bbsuserv1.SendPhoneO
 	if req.GetPurpose() == userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_PHONE && userID == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
-	if !validPhoneOtpPurpose(req.GetPurpose(), userID) {
+	if !s.validPhoneOtpPurpose(req.GetPurpose(), userID) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	resp, err := s.otpUsecase.SendPhoneOtp(ctx, &usecase.SendPhoneOtpReq{
@@ -186,7 +186,7 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *bbsuserv1.SendPhoneO
 	return reply, nil
 }
 
-func validEmailOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
+func (*OtpService) validEmailOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
 	switch purpose {
 	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
 		userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:
@@ -198,7 +198,7 @@ func validEmailOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64)
 	}
 }
 
-func validPhoneOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
+func (*OtpService) validPhoneOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
 	switch purpose {
 	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
 		userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:

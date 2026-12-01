@@ -24,12 +24,13 @@ import (
 type ArticleRewardUsecase struct {
 	articles contractrepository.ArticleRepo
 	actions  contractrepository.ArticleActionRecordRepo
+	access   *ArticleAccessUsecase
 	dtm      *commonclient.DTMClient
 	branches *commonclient.TCCBranchCaller
 }
 
-func NewArticleRewardUsecase(articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller) *ArticleRewardUsecase {
-	return &ArticleRewardUsecase{articles: articles, actions: actions, dtm: dtm, branches: branches}
+func NewArticleRewardUsecase(articles contractrepository.ArticleRepo, actions contractrepository.ArticleActionRecordRepo, access *ArticleAccessUsecase, dtm *commonclient.DTMClient, branches *commonclient.TCCBranchCaller) *ArticleRewardUsecase {
+	return &ArticleRewardUsecase{articles: articles, actions: actions, access: access, dtm: dtm, branches: branches}
 }
 
 func (u *ArticleRewardUsecase) Reward(ctx context.Context, access *model.ContentAccess, articleID int64) (bool, error) {
@@ -37,7 +38,7 @@ func (u *ArticleRewardUsecase) Reward(ctx context.Context, access *model.Content
 	if err != nil {
 		return false, err
 	}
-	if err = (&ArticleAccessUsecase{}).CanInteract(access, article); err != nil {
+	if err = u.access.CanInteract(access, article); err != nil {
 		return false, err
 	}
 	if article.CreatedBy == nil || article.RewardContent == nil || article.RewardPoints == nil || *article.RewardPoints <= 0 {

@@ -32,7 +32,7 @@ func (s *ArticlePinService) RegisterGrpc(server *grpc.Server) {
 func (*ArticlePinService) RegisterHTTP(*http.Server) {}
 
 func (s *ArticlePinService) CreateAuthorArticlePin(ctx context.Context, req *contentv1.CreateAuthorArticlePin_Req) (*contentv1.CreateAuthorArticlePin_Resp, error) {
-	access, err := pinAccess(req.GetAccess())
+	access, err := s.pinAccess(req.GetAccess())
 	if err != nil {
 		return nil, err
 	}
@@ -47,10 +47,10 @@ func (s *ArticlePinService) CreateAuthorArticlePin(ctx context.Context, req *con
 	if err != nil {
 		return nil, err
 	}
-	return &contentv1.CreateAuthorArticlePin_Resp{Pin: articlePinProto(article), PointsCost: purchase.PointsCost}, nil
+	return &contentv1.CreateAuthorArticlePin_Resp{Pin: s.articlePinProto(article), PointsCost: purchase.PointsCost}, nil
 }
 func (s *ArticlePinService) CancelAuthorArticlePin(ctx context.Context, req *contentv1.CancelAuthorArticlePin_Req) (*contentv1.CancelAuthorArticlePin_Resp, error) {
-	access, err := pinAccess(req.GetAccess())
+	access, err := s.pinAccess(req.GetAccess())
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +66,7 @@ func (s *ArticlePinService) PagePinnedArticles(ctx context.Context, req *content
 	}
 	rows := make([]*contentv1.Article, 0, len(result.Rows))
 	for _, row := range result.Rows {
-		rows = append(rows, articlePinArticle(row))
+		rows = append(rows, s.articlePinArticle(row))
 	}
 	return &contentv1.PagePinnedArticles_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
 }
@@ -77,7 +77,7 @@ func (s *ArticlePinService) ExpireAuthorArticlePin(ctx context.Context, req *con
 	return &contentv1.ExpireAuthorArticlePin_Resp{}, nil
 }
 
-func pinAccess(value *contentv1.ContentAccess) (*model.ContentAccess, error) {
+func (*ArticlePinService) pinAccess(value *contentv1.ContentAccess) (*model.ContentAccess, error) {
 	if value == nil || value.ActorUserId == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_UNAUTHORIZED)
 	}
@@ -87,13 +87,13 @@ func pinAccess(value *contentv1.ContentAccess) (*model.ContentAccess, error) {
 	}
 	return (&model.ContentAccess{Scope: scope, ActorUserID: value.GetActorUserId()}).Normalize("")
 }
-func articlePinArticle(row *model.Article) *contentv1.Article {
+func (s *ArticlePinService) articlePinArticle(row *model.Article) *contentv1.Article {
 	if row == nil {
 		return nil
 	}
-	return &contentv1.Article{Id: row.ID, Title: row.Title, Pin: articlePinProto(row)}
+	return &contentv1.Article{Id: row.ID, Title: row.Title, Pin: s.articlePinProto(row)}
 }
-func articlePinProto(row *model.Article) *contentv1.ArticlePin {
+func (*ArticlePinService) articlePinProto(row *model.Article) *contentv1.ArticlePin {
 	if row == nil || !row.IsPinned {
 		return &contentv1.ArticlePin{}
 	}
@@ -108,7 +108,7 @@ func articlePinProto(row *model.Article) *contentv1.ArticlePin {
 	}
 	return value
 }
-func articlePinAudits(rows []*model.ArticlePinAudit) []*contentv1.ArticlePinAudit {
+func (*ArticlePinService) articlePinAudits(rows []*model.ArticlePinAudit) []*contentv1.ArticlePinAudit {
 	result := make([]*contentv1.ArticlePinAudit, 0, len(rows))
 	for _, row := range rows {
 		if row == nil {

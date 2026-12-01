@@ -22,14 +22,20 @@ import (
 type ArticleService struct {
 	v1.UnimplementedContentArticleServiceServer
 
-	articleUsecase *usecase.ArticleUsecase
+	articleUsecase       *usecase.ArticleUsecase
+	articleAccessUsecase *usecase.ArticleAccessUsecase
+	articlePinService    *ArticlePinService
 }
 
 func NewArticleService(
 	articleUsecase *usecase.ArticleUsecase,
+	articleAccessUsecase *usecase.ArticleAccessUsecase,
+	articlePinService *ArticlePinService,
 ) *ArticleService {
 	return &ArticleService{
-		articleUsecase: articleUsecase,
+		articleUsecase:       articleUsecase,
+		articleAccessUsecase: articleAccessUsecase,
+		articlePinService:    articlePinService,
 	}
 }
 
@@ -771,7 +777,7 @@ func (s *ArticleService) articleViewHistoryArticle(row *model.Article) *v1.Artic
 		AcceptedCommentId: row.AcceptedCommentID,
 		Poll:              s.articlePoll(row.Poll),
 		Lottery:           s.articleLottery(row.Lottery),
-		Pin:               articlePinProto(row),
+		Pin:               s.articlePinService.articlePinProto(row),
 	}
 	if row.CreatedAt != nil {
 		article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -863,7 +869,7 @@ func (s *ArticleService) GetArticle(ctx context.Context, req *v1.GetArticle_Req)
 		rewarded = states[row.ID] != nil && states[row.ID].Rewarded
 	}
 	rewardContent := row.RewardContent
-	if row.RewardContent != nil && (&usecase.ArticleAccessUsecase{}).CanViewRewardContent(access, row, rewarded) != nil {
+	if row.RewardContent != nil && s.articleAccessUsecase.CanViewRewardContent(access, row, rewarded) != nil {
 		rewardContent = nil
 	}
 	article := &v1.Article{
@@ -894,7 +900,7 @@ func (s *ArticleService) GetArticle(ctx context.Context, req *v1.GetArticle_Req)
 		AcceptedCommentId: row.AcceptedCommentID,
 		Poll:              s.articlePoll(row.Poll),
 		Lottery:           s.articleLottery(row.Lottery),
-		Pin:               articlePinProto(row),
+		Pin:               s.articlePinService.articlePinProto(row),
 	}
 	if row.CreatedAt != nil {
 		article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -962,7 +968,7 @@ func (s *ArticleService) ListArticles(ctx context.Context, req *v1.ListArticles_
 			ReplyCount:    row.ReplyCount,
 			CreatedBy:     row.CreatedBy,
 			UpdatedBy:     row.UpdatedBy,
-			Pin:           articlePinProto(row),
+			Pin:           s.articlePinService.articlePinProto(row),
 		}
 		if row.CreatedAt != nil {
 			article.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -1032,7 +1038,7 @@ func (s *ArticleService) PageArticles(ctx context.Context, req *v1.PageArticles_
 			ReplyCount:    row.ReplyCount,
 			CreatedBy:     row.CreatedBy,
 			UpdatedBy:     row.UpdatedBy,
-			Pin:           articlePinProto(row),
+			Pin:           s.articlePinService.articlePinProto(row),
 		}
 		if row.CreatedAt != nil {
 			article.CreatedAt = timestamppb.New(*row.CreatedAt)

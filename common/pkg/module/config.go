@@ -134,7 +134,7 @@ func moduleConfigFields(bootstrap proto.Message) []protoreflect.Name {
 func fillSharedConfig(runtime *RuntimeConfig, name string, bootstrap proto.Message) {
 	message := bootstrap.ProtoReflect()
 	if runtime == nil {
-		setBootstrapField(message, "server", (&RuntimeConfig{}).serverFor(name))
+		setBootstrapField(message, "server", runtime.serverFor(name))
 		return
 	}
 	setBootstrapField(message, "server", runtime.serverFor(name))

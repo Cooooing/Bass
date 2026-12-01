@@ -525,10 +525,6 @@ func (*CommentUsecase) commentInteractionEvent(interaction commentInteraction, u
 	return &commonevent.Event{Subject: interaction.eventSubject, Payload: &commonevent.Event_CommentLiked{CommentLiked: &commonevent.CommentLikedPayload{SenderId: userID, CommentId: interaction.commentID}}}
 }
 
-func (*CommentUsecase) commentThankedEvent(userID, commentID int64) *commonevent.Event {
-	return &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_COMMENT_THANKED, Payload: &commonevent.Event_CommentThanked{CommentThanked: &commonevent.CommentThankedPayload{SenderId: userID, CommentId: commentID}}}
-}
-
 type CommentMapViewerActionStatesReq struct {
 	CommentIDs []int64
 	UserID     int64

@@ -192,7 +192,7 @@ func (u *ArticlePinUsecase) ExpireAuthor(ctx context.Context, articleID, version
 			return err
 		}
 		latest, err := u.audits.GetLatest(ctx, articleID)
-		if err != nil || latest == nil || latest.Version != version || !article.IsPinned || !isAuthorPin(latest) {
+		if err != nil || latest == nil || latest.Version != version || !article.IsPinned || !u.isAuthorPin(latest) {
 			return err
 		}
 		return u.append(ctx, article, latest, &ArticlePinReq{ArticleID: articleID, OperatorUserID: latest.OperatorUserID}, nil, nil, nil, false)
@@ -249,12 +249,12 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 		if !article.IsAuthor(req.OperatorUserID) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
-		if !article.IsPinned || latest == nil || !isAuthorPin(latest) {
+		if !article.IsPinned || latest == nil || !u.isAuthorPin(latest) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
 	}
 	if adminCreate {
-		if article.IsPinned && (latest == nil || !isAuthorPin(latest)) {
+		if article.IsPinned && (latest == nil || !u.isAuthorPin(latest)) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
 		if err = article.CanInteract(); err != nil {
@@ -271,7 +271,7 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 		return u.saveAdminPinEvent(ctx, req)
 	}
 	if rankOnly {
-		if latest == nil || !article.IsPinned || isAuthorPin(latest) {
+		if latest == nil || !article.IsPinned || u.isAuthorPin(latest) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 		}
 		return nil, u.append(ctx, article, latest, req, latest.PinnedAt, latest.Duration, latest.PointsCost, true)
@@ -471,7 +471,7 @@ func (*ArticlePinUsecase) effectivePinnedFilter() *model.ArticleFilter {
 	return &model.ArticleFilter{IsPinned: &pinned, PublishStatus: &published, Visibility: &visibility, Restriction: &restriction, SkipPinOrder: true}
 }
 
-func isAuthorPin(audit *model.ArticlePinAudit) bool {
+func (*ArticlePinUsecase) isAuthorPin(audit *model.ArticlePinAudit) bool {
 	return audit != nil && audit.Duration != nil && audit.PointsCost != nil
 }
 
@@ -515,7 +515,7 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int
 	if err != nil {
 		return nil, err
 	}
-	latest, err := u.audits.MapLatest(ctx, articleIDs(rows.Rows))
+	latest, err := u.audits.MapLatest(ctx, u.articleIDs(rows.Rows))
 	if err != nil {
 		return nil, err
 	}
@@ -531,7 +531,7 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, tagID, domainID *int
 	return &ArticlePageResp{Rows: rows.Rows, Page: rows.Page}, nil
 }
 
-func articleIDs(rows []*model.Article) []int64 {
+func (*ArticlePinUsecase) articleIDs(rows []*model.Article) []int64 {
 	ids := make([]int64, 0, len(rows))
 	for _, row := range rows {
 		if row != nil {

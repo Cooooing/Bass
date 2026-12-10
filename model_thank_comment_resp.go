@@ -17,7 +17,7 @@ import (
 // checks if the ThankCommentResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ThankCommentResp{}
 
-// ThankCommentResp 响应结果。
+// ThankCommentResp 感谢评论 的响应数据。
 type ThankCommentResp struct {
 	// 是否已感谢
 	Thanked *bool `json:"thanked,omitempty"`

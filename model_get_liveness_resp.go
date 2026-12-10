@@ -17,7 +17,7 @@ import (
 // checks if the GetLivenessResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetLivenessResp{}
 
-// GetLivenessResp 响应结果。
+// GetLivenessResp 获取Liveness 的响应数据。
 type GetLivenessResp struct {
 	// 当前活跃度总分。
 	Score *int32 `json:"score,omitempty"`

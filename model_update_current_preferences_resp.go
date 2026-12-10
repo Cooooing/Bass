@@ -17,7 +17,7 @@ import (
 // checks if the UpdateCurrentPreferencesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateCurrentPreferencesResp{}
 
-// UpdateCurrentPreferencesResp 响应结果。
+// UpdateCurrentPreferencesResp 更新当前Preferences 的响应数据。
 type UpdateCurrentPreferencesResp struct {
 	// 更新后的账号偏好设置
 	Preference *RespPreference `json:"preference,omitempty"`

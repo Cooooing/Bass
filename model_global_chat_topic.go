@@ -18,7 +18,7 @@ import (
 // checks if the GlobalChatTopic type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GlobalChatTopic{}
 
-// GlobalChatTopic 协议消息。
+// GlobalChatTopic 全局聊天话题 的数据结构。
 type GlobalChatTopic struct {
 	// 话题记录 ID。
 	Id *string `json:"id,omitempty"`

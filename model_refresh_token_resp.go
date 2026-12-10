@@ -18,7 +18,7 @@ import (
 // checks if the RefreshTokenResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RefreshTokenResp{}
 
-// RefreshTokenResp 响应结果。
+// RefreshTokenResp 刷新令牌 的响应数据。
 type RefreshTokenResp struct {
 	// 新的访问令牌
 	AccessToken *string `json:"access_token,omitempty"`

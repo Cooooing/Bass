@@ -19,7 +19,7 @@ import (
 // checks if the SetPinnedArticleCommentReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SetPinnedArticleCommentReq{}
 
-// SetPinnedArticleCommentReq 请求参数。
+// SetPinnedArticleCommentReq 设置置顶文章评论 的请求参数。
 type SetPinnedArticleCommentReq struct {
 	// 文章 ID
 	ArticleId string `json:"article_id"`

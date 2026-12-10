@@ -17,7 +17,7 @@ import (
 // checks if the ReqArticleQuery type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqArticleQuery{}
 
-// ReqArticleQuery 协议消息。
+// ReqArticleQuery 查询文章 操作使用的 文章查询 数据。
 type ReqArticleQuery struct {
 	// 可选，标签 ID
 	TagId *string `json:"tag_id,omitempty"`

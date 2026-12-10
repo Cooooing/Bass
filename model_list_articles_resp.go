@@ -17,7 +17,7 @@ import (
 // checks if the ListArticlesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListArticlesResp{}
 
-// ListArticlesResp 响应结果。
+// ListArticlesResp 查询文章 的响应数据。
 type ListArticlesResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

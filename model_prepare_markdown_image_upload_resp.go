@@ -17,7 +17,7 @@ import (
 // checks if the PrepareMarkdownImageUploadResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PrepareMarkdownImageUploadResp{}
 
-// PrepareMarkdownImageUploadResp 响应结果。
+// PrepareMarkdownImageUploadResp PrepareMarkdown图片上传 的响应数据。
 type PrepareMarkdownImageUploadResp struct {
 	// 已存在资源的 ID。
 	AssetId *string `json:"asset_id,omitempty"`

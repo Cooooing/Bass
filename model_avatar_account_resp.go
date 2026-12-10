@@ -19,7 +19,7 @@ var _ MappedNullable = &AvatarAccountResp{}
 
 // AvatarAccountResp Resp 通过 raw_body 返回头像原始字节及内容类型。
 type AvatarAccountResp struct {
-	// 协议字段。
+	// raw_body。
 	RawBody *ImageResp `json:"raw_body,omitempty"`
 }
 

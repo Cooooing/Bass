@@ -17,7 +17,7 @@ import (
 // checks if the ClaimYesterdayLivenessRewardResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ClaimYesterdayLivenessRewardResp{}
 
-// ClaimYesterdayLivenessRewardResp 响应结果。
+// ClaimYesterdayLivenessRewardResp ClaimYesterdayLiveness打赏 的响应数据。
 type ClaimYesterdayLivenessRewardResp struct {
 	// 本次领取的积分。
 	RewardPoints *string `json:"reward_points,omitempty"`

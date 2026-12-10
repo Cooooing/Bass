@@ -17,9 +17,9 @@ import (
 // checks if the CreateMoonbreezeResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateMoonbreezeResp{}
 
-// CreateMoonbreezeResp 响应结果。
+// CreateMoonbreezeResp 创建清风 的响应数据。
 type CreateMoonbreezeResp struct {
-	// 协议字段。
+	// moonbreeze。
 	Moonbreeze *Moonbreeze `json:"moonbreeze,omitempty"`
 }
 

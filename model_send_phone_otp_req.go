@@ -19,10 +19,12 @@ import (
 // checks if the SendPhoneOtpReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendPhoneOtpReq{}
 
-// SendPhoneOtpReq 请求参数。
+// SendPhoneOtpReq 发送PhoneOtp 的请求参数。
 type SendPhoneOtpReq struct {
 	// 手机号
 	Phone string `json:"phone"`
+	// 验证码用途。
+	Purpose string `json:"purpose"`
 }
 
 type _SendPhoneOtpReq SendPhoneOtpReq
@@ -31,9 +33,10 @@ type _SendPhoneOtpReq SendPhoneOtpReq
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSendPhoneOtpReq(phone string) *SendPhoneOtpReq {
+func NewSendPhoneOtpReq(phone string, purpose string) *SendPhoneOtpReq {
 	this := SendPhoneOtpReq{}
 	this.Phone = phone
+	this.Purpose = purpose
 	return &this
 }
 
@@ -69,6 +72,30 @@ func (o *SendPhoneOtpReq) SetPhone(v string) {
 	o.Phone = v
 }
 
+// GetPurpose returns the Purpose field value
+func (o *SendPhoneOtpReq) GetPurpose() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Purpose
+}
+
+// GetPurposeOk returns a tuple with the Purpose field value
+// and a boolean to check if the value has been set.
+func (o *SendPhoneOtpReq) GetPurposeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Purpose, true
+}
+
+// SetPurpose sets field value
+func (o *SendPhoneOtpReq) SetPurpose(v string) {
+	o.Purpose = v
+}
+
 func (o SendPhoneOtpReq) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -80,6 +107,7 @@ func (o SendPhoneOtpReq) MarshalJSON() ([]byte, error) {
 func (o SendPhoneOtpReq) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["phone"] = o.Phone
+	toSerialize["purpose"] = o.Purpose
 	return toSerialize, nil
 }
 
@@ -89,6 +117,7 @@ func (o *SendPhoneOtpReq) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"phone",
+		"purpose",
 	}
 
 	allProperties := make(map[string]interface{})

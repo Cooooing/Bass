@@ -19,7 +19,7 @@ import (
 // checks if the VoteArticlePollReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &VoteArticlePollReq{}
 
-// VoteArticlePollReq 请求参数。
+// VoteArticlePollReq 投票文章投票 的请求参数。
 type VoteArticlePollReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

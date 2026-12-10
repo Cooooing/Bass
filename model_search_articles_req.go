@@ -19,7 +19,7 @@ import (
 // checks if the SearchArticlesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SearchArticlesReq{}
 
-// SearchArticlesReq 请求参数。
+// SearchArticlesReq 搜索文章 的请求参数。
 type SearchArticlesReq struct {
 	// 必填，搜索词
 	Query string `json:"query"`

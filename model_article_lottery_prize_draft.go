@@ -17,7 +17,7 @@ import (
 // checks if the ArticleLotteryPrizeDraft type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleLotteryPrizeDraft{}
 
-// ArticleLotteryPrizeDraft 协议消息。
+// ArticleLotteryPrizeDraft 文章LotteryPrize草稿 的数据结构。
 type ArticleLotteryPrizeDraft struct {
 	// 奖项名称
 	Name *string `json:"name,omitempty"`

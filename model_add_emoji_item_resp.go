@@ -17,7 +17,7 @@ import (
 // checks if the AddEmojiItemResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AddEmojiItemResp{}
 
-// AddEmojiItemResp 响应结果。
+// AddEmojiItemResp 新增Emoji物品 的响应数据。
 type AddEmojiItemResp struct {
 	// 已添加表情项。
 	Item *EmojiItem `json:"item,omitempty"`

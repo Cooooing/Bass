@@ -17,7 +17,7 @@ import (
 // checks if the ListNearbyArticlesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListNearbyArticlesResp{}
 
-// ListNearbyArticlesResp 响应结果。
+// ListNearbyArticlesResp 查询Nearby文章 的响应数据。
 type ListNearbyArticlesResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

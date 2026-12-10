@@ -17,7 +17,7 @@ import (
 // checks if the ListPointRecordsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListPointRecordsResp{}
 
-// ListPointRecordsResp 响应结果。
+// ListPointRecordsResp 查询积分Records 的响应数据。
 type ListPointRecordsResp struct {
 	// 积分流水列表
 	Rows []RespPointRecord `json:"rows,omitempty"`

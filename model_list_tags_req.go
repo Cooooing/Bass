@@ -17,7 +17,7 @@ import (
 // checks if the ListTagsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListTagsReq{}
 
-// ListTagsReq 请求参数。
+// ListTagsReq 查询Tags 的请求参数。
 type ListTagsReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

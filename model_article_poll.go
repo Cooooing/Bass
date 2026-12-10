@@ -18,7 +18,7 @@ import (
 // checks if the ArticlePoll type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticlePoll{}
 
-// ArticlePoll 协议消息。
+// ArticlePoll 文章投票 的数据结构。
 type ArticlePoll struct {
 	// 截止时间
 	EndsAt *time.Time `json:"ends_at,omitempty"`

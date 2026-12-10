@@ -93,6 +93,8 @@ type APIClient struct {
 
 	RelationService RelationService
 
+	SystemConfigurationService SystemConfigurationService
+
 	TagService TagService
 }
 
@@ -134,6 +136,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.PrivateChatService = (*PrivateChatServiceService)(&c.common)
 	c.RealtimeService = (*RealtimeServiceService)(&c.common)
 	c.RelationService = (*RelationServiceService)(&c.common)
+	c.SystemConfigurationService = (*SystemConfigurationServiceService)(&c.common)
 	c.TagService = (*TagServiceService)(&c.common)
 
 	return c

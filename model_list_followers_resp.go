@@ -17,11 +17,11 @@ import (
 // checks if the ListFollowersResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListFollowersResp{}
 
-// ListFollowersResp 响应结果。
+// ListFollowersResp 查询Followers 的响应数据。
 type ListFollowersResp struct {
-	// 协议字段。
+	// 分页参数。
 	Page *PageResp `json:"page,omitempty"`
-	// 协议字段。
+	// 结果列表。
 	Rows []AccountProfileListItem `json:"rows,omitempty"`
 }
 

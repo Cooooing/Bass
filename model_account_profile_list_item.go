@@ -17,11 +17,11 @@ import (
 // checks if the AccountProfileListItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AccountProfileListItem{}
 
-// AccountProfileListItem 协议消息。
+// AccountProfileListItem 账号资料查询物品 的数据结构。
 type AccountProfileListItem struct {
-	// 协议字段。
+	// 账号信息。
 	Account *AccountProfile `json:"account,omitempty"`
-	// 协议字段。
+	// viewer_relation。
 	ViewerRelation *ProfileRelation `json:"viewer_relation,omitempty"`
 }
 

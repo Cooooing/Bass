@@ -17,7 +17,7 @@ import (
 // checks if the GetArticleResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetArticleResp{}
 
-// GetArticleResp 响应结果。
+// GetArticleResp 获取文章 的响应数据。
 type GetArticleResp struct {
 	// 文章详情
 	Article *ArticleDetail `json:"article,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the CompleteBadgeImageUploadResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CompleteBadgeImageUploadResp{}
 
-// CompleteBadgeImageUploadResp 响应结果。
+// CompleteBadgeImageUploadResp 完成徽章图片上传 的响应数据。
 type CompleteBadgeImageUploadResp struct {
 	// 已确认资源的 ID。
 	AssetId *string `json:"asset_id,omitempty"`

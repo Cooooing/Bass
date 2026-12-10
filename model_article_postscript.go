@@ -18,7 +18,7 @@ import (
 // checks if the ArticlePostscript type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticlePostscript{}
 
-// ArticlePostscript 协议消息。
+// ArticlePostscript 文章后记 的数据结构。
 type ArticlePostscript struct {
 	// 附言 ID
 	Id *string `json:"id,omitempty"`

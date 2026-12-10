@@ -18,7 +18,7 @@ import (
 // checks if the LoginResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LoginResp{}
 
-// LoginResp 响应结果。
+// LoginResp 登录 的响应数据。
 type LoginResp struct {
 	// 访问令牌
 	AccessToken *string `json:"access_token,omitempty"`

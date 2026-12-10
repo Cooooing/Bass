@@ -18,7 +18,7 @@ import (
 // checks if the RespNotification type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespNotification{}
 
-// RespNotification 协议消息。
+// RespNotification 查询Notifications 操作使用的 通知 数据。
 type RespNotification struct {
 	// 通知 ID
 	Id *string `json:"id,omitempty"`

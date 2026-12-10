@@ -17,7 +17,7 @@ import (
 // checks if the ImportEmojiShareReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ImportEmojiShareReq{}
 
-// ImportEmojiShareReq 请求参数。
+// ImportEmojiShareReq ImportEmojiShare 的请求参数。
 type ImportEmojiShareReq struct {
 	// 待导入分享码。
 	Code *string `json:"code,omitempty"`

@@ -18,19 +18,19 @@ import (
 // checks if the Profile type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Profile{}
 
-// Profile 协议消息。
+// Profile 资料 的数据结构。
 type Profile struct {
-	// 协议字段。
+	// 账号信息。
 	Account *AccountProfile `json:"account,omitempty"`
-	// 协议字段。
+	// background_url。
 	BackgroundUrl *string `json:"background_url,omitempty"`
-	// 协议字段。
+	// location。
 	Location *ProfileLocation `json:"location,omitempty"`
-	// 协议字段。
+	// last_success_login_at。
 	LastSuccessLoginAt *time.Time `json:"last_success_login_at,omitempty"`
-	// 协议字段。
+	// 可见性。
 	Visibility *ProfileVisibility `json:"visibility,omitempty"`
-	// 协议字段。
+	// viewer_relation。
 	ViewerRelation *ProfileRelation `json:"viewer_relation,omitempty"`
 	// 仅本人或允许公开在线状态的账号返回。
 	Online *bool `json:"online,omitempty"`

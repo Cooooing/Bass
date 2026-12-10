@@ -17,7 +17,7 @@ import (
 // checks if the UpdateProfileAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateProfileAccountReq{}
 
-// UpdateProfileAccountReq 请求参数。
+// UpdateProfileAccountReq 更新资料账号 的请求参数。
 type UpdateProfileAccountReq struct {
 	// 昵称，选填
 	Nickname *string `json:"nickname,omitempty"`

@@ -19,7 +19,7 @@ import (
 // checks if the RegisterReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RegisterReq{}
 
-// RegisterReq 请求参数。
+// RegisterReq 注册 的请求参数。
 type RegisterReq struct {
 	// 注册方式
 	Type string `json:"type"`

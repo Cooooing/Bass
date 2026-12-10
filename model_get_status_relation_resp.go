@@ -17,7 +17,7 @@ import (
 // checks if the GetStatusRelationResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetStatusRelationResp{}
 
-// GetStatusRelationResp 响应结果。
+// GetStatusRelationResp 获取状态关系 的响应数据。
 type GetStatusRelationResp struct {
 	// 关系状态
 	Status *RespRelationStatus `json:"status,omitempty"`

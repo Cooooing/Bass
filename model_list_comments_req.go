@@ -17,7 +17,7 @@ import (
 // checks if the ListCommentsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListCommentsReq{}
 
-// ListCommentsReq 请求参数。
+// ListCommentsReq 查询Comments 的请求参数。
 type ListCommentsReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

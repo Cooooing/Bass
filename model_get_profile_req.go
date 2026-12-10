@@ -19,7 +19,7 @@ import (
 // checks if the GetProfileReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetProfileReq{}
 
-// GetProfileReq 请求参数。
+// GetProfileReq 获取资料 的请求参数。
 type GetProfileReq struct {
 	// 账号名，必填
 	Name string `json:"name"`

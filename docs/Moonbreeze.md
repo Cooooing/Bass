@@ -4,11 +4,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Id** | Pointer to **string** | 协议字段。 | [optional] 
-**Content** | Pointer to **string** | 协议字段。 | [optional] 
-**Author** | Pointer to [**AccountProfile**](AccountProfile.md) | 协议字段。 | [optional] 
-**City** | Pointer to **string** | 协议字段。 | [optional] 
-**CreatedAt** | Pointer to **time.Time** | 协议字段。 | [optional] 
+**Id** | Pointer to **string** | 唯一编号。 | [optional] 
+**Content** | Pointer to **string** | 内容。 | [optional] 
+**Author** | Pointer to [**AccountProfile**](AccountProfile.md) | author。 | [optional] 
+**City** | Pointer to **string** | 城市名称。 | [optional] 
+**CreatedAt** | Pointer to **time.Time** | 创建时间。 | [optional] 
 
 ## Methods
 

@@ -19,7 +19,7 @@ import (
 // checks if the ListPointRecordsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListPointRecordsReq{}
 
-// ListPointRecordsReq 请求参数。
+// ListPointRecordsReq 查询积分Records 的请求参数。
 type ListPointRecordsReq struct {
 	// 账号名，必填
 	Name string `json:"name"`

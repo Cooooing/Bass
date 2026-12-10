@@ -19,7 +19,7 @@ import (
 // checks if the AcceptArticleAnswerReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AcceptArticleAnswerReq{}
 
-// AcceptArticleAnswerReq 请求参数。
+// AcceptArticleAnswerReq 采纳文章Answer 的请求参数。
 type AcceptArticleAnswerReq struct {
 	// 问答文章 ID
 	ArticleId string `json:"article_id"`

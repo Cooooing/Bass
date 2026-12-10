@@ -17,7 +17,7 @@ import (
 // checks if the GetGlobalChatTopicResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetGlobalChatTopicResp{}
 
-// GetGlobalChatTopicResp 响应结果。
+// GetGlobalChatTopicResp 获取全局聊天话题 的响应数据。
 type GetGlobalChatTopicResp struct {
 	// 当前话题；未设置时为空。
 	Topic *GlobalChatTopic `json:"topic,omitempty"`

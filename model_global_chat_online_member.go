@@ -17,7 +17,7 @@ import (
 // checks if the GlobalChatOnlineMember type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GlobalChatOnlineMember{}
 
-// GlobalChatOnlineMember 协议消息。
+// GlobalChatOnlineMember 全局聊天Online成员 的数据结构。
 type GlobalChatOnlineMember struct {
 	// 在线账号 ID。
 	UserId *string `json:"user_id,omitempty"`

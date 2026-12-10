@@ -50,6 +50,20 @@ type ArticleService interface {
 	ArchiveArticleExecute(r ApiArchiveArticleRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	CancelAuthorArticlePin Method for CancelAuthorArticlePin
+
+	取消当前账号文章的个人置顶，不退款。
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCancelAuthorArticlePinRequest
+	*/
+	CancelAuthorArticlePin(ctx context.Context) ApiCancelAuthorArticlePinRequest
+
+	// CancelAuthorArticlePinExecute executes the request
+	//  @return map[string]interface{}
+	CancelAuthorArticlePinExecute(r ApiCancelAuthorArticlePinRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
 	CancelPublishArticle Method for CancelPublishArticle
 
 	取消定时发布
@@ -90,6 +104,20 @@ type ArticleService interface {
 	// CountCollectedArticlesExecute executes the request
 	//  @return CountCollectedArticlesResp
 	CountCollectedArticlesExecute(r ApiCountCollectedArticlesRequest) (*CountCollectedArticlesResp, *http.Response, error)
+
+	/*
+	CreateAuthorArticlePin Method for CreateAuthorArticlePin
+
+	创建当前账号文章的付费限时置顶。
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCreateAuthorArticlePinRequest
+	*/
+	CreateAuthorArticlePin(ctx context.Context) ApiCreateAuthorArticlePinRequest
+
+	// CreateAuthorArticlePinExecute executes the request
+	//  @return CreateAuthorArticlePinResp
+	CreateAuthorArticlePinExecute(r ApiCreateAuthorArticlePinRequest) (*CreateAuthorArticlePinResp, *http.Response, error)
 
 	/*
 	CreateDraftArticle Method for CreateDraftArticle
@@ -567,6 +595,116 @@ func (a *ArticleServiceService) ArchiveArticleExecute(r ApiArchiveArticleRequest
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiCancelAuthorArticlePinRequest struct {
+	ctx context.Context
+	ApiService ArticleService
+	cancelAuthorArticlePinReq *CancelAuthorArticlePinReq
+}
+
+func (r ApiCancelAuthorArticlePinRequest) CancelAuthorArticlePinReq(cancelAuthorArticlePinReq CancelAuthorArticlePinReq) ApiCancelAuthorArticlePinRequest {
+	r.cancelAuthorArticlePinReq = &cancelAuthorArticlePinReq
+	return r
+}
+
+func (r ApiCancelAuthorArticlePinRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.CancelAuthorArticlePinExecute(r)
+}
+
+/*
+CancelAuthorArticlePin Method for CancelAuthorArticlePin
+
+取消当前账号文章的个人置顶，不退款。
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiCancelAuthorArticlePinRequest
+*/
+func (a *ArticleServiceService) CancelAuthorArticlePin(ctx context.Context) ApiCancelAuthorArticlePinRequest {
+	return ApiCancelAuthorArticlePinRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *ArticleServiceService) CancelAuthorArticlePinExecute(r ApiCancelAuthorArticlePinRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ArticleServiceService.CancelAuthorArticlePin")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/content/article/pin/cancel"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.cancelAuthorArticlePinReq == nil {
+		return localVarReturnValue, nil, reportError("cancelAuthorArticlePinReq is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.cancelAuthorArticlePinReq
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiCancelPublishArticleRequest struct {
 	ctx context.Context
 	ApiService ArticleService
@@ -860,6 +998,116 @@ func (a *ArticleServiceService) CountCollectedArticlesExecute(r ApiCountCollecte
 	}
 	// body params
 	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCreateAuthorArticlePinRequest struct {
+	ctx context.Context
+	ApiService ArticleService
+	createAuthorArticlePinReq *CreateAuthorArticlePinReq
+}
+
+func (r ApiCreateAuthorArticlePinRequest) CreateAuthorArticlePinReq(createAuthorArticlePinReq CreateAuthorArticlePinReq) ApiCreateAuthorArticlePinRequest {
+	r.createAuthorArticlePinReq = &createAuthorArticlePinReq
+	return r
+}
+
+func (r ApiCreateAuthorArticlePinRequest) Execute() (*CreateAuthorArticlePinResp, *http.Response, error) {
+	return r.ApiService.CreateAuthorArticlePinExecute(r)
+}
+
+/*
+CreateAuthorArticlePin Method for CreateAuthorArticlePin
+
+创建当前账号文章的付费限时置顶。
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiCreateAuthorArticlePinRequest
+*/
+func (a *ArticleServiceService) CreateAuthorArticlePin(ctx context.Context) ApiCreateAuthorArticlePinRequest {
+	return ApiCreateAuthorArticlePinRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return CreateAuthorArticlePinResp
+func (a *ArticleServiceService) CreateAuthorArticlePinExecute(r ApiCreateAuthorArticlePinRequest) (*CreateAuthorArticlePinResp, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *CreateAuthorArticlePinResp
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ArticleServiceService.CreateAuthorArticlePin")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/content/article/pin/create"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.createAuthorArticlePinReq == nil {
+		return localVarReturnValue, nil, reportError("createAuthorArticlePinReq is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.createAuthorArticlePinReq
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

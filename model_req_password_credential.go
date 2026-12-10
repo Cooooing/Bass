@@ -17,7 +17,7 @@ import (
 // checks if the ReqPasswordCredential type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqPasswordCredential{}
 
-// ReqPasswordCredential 协议消息。
+// ReqPasswordCredential 登录 操作使用的 密码Credential 数据。
 type ReqPasswordCredential struct {
 	// 账号名、邮箱或手机号
 	Account *string `json:"account,omitempty"`

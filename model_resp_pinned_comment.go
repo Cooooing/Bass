@@ -17,7 +17,7 @@ import (
 // checks if the RespPinnedComment type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespPinnedComment{}
 
-// RespPinnedComment 协议消息。
+// RespPinnedComment 查询评论Threads 操作使用的 置顶评论 数据。
 type RespPinnedComment struct {
 	// 独立置顶评论线程
 	Thread *RespCommentThread `json:"thread,omitempty"`

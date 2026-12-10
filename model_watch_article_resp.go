@@ -17,7 +17,7 @@ import (
 // checks if the WatchArticleResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &WatchArticleResp{}
 
-// WatchArticleResp 响应结果。
+// WatchArticleResp 关注文章 的响应数据。
 type WatchArticleResp struct {
 	// 是否已关注
 	Watched *bool `json:"watched,omitempty"`

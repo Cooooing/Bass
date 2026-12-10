@@ -298,7 +298,7 @@ import (
 )
 
 func main() {
-	sendEmailOtpReq := *openapiclient.NewSendEmailOtpReq("Email_example") // SendEmailOtpReq | 
+	sendEmailOtpReq := *openapiclient.NewSendEmailOtpReq("Email_example", "Purpose_example") // SendEmailOtpReq | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -364,7 +364,7 @@ import (
 )
 
 func main() {
-	sendPhoneOtpReq := *openapiclient.NewSendPhoneOtpReq("Phone_example") // SendPhoneOtpReq | 
+	sendPhoneOtpReq := *openapiclient.NewSendPhoneOtpReq("Phone_example", "Purpose_example") // SendPhoneOtpReq | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)

@@ -5,12 +5,13 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Email** | **string** | 邮箱地址 | 
+**Purpose** | **string** | 验证码用途。 | 
 
 ## Methods
 
 ### NewSendEmailOtpReq
 
-`func NewSendEmailOtpReq(email string, ) *SendEmailOtpReq`
+`func NewSendEmailOtpReq(email string, purpose string, ) *SendEmailOtpReq`
 
 NewSendEmailOtpReq instantiates a new SendEmailOtpReq object
 This constructor will assign default values to properties that have it defined,
@@ -43,6 +44,26 @@ and a boolean to check if the value has been set.
 `func (o *SendEmailOtpReq) SetEmail(v string)`
 
 SetEmail sets Email field to given value.
+
+
+### GetPurpose
+
+`func (o *SendEmailOtpReq) GetPurpose() string`
+
+GetPurpose returns the Purpose field if non-nil, zero value otherwise.
+
+### GetPurposeOk
+
+`func (o *SendEmailOtpReq) GetPurposeOk() (*string, bool)`
+
+GetPurposeOk returns a tuple with the Purpose field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPurpose
+
+`func (o *SendEmailOtpReq) SetPurpose(v string)`
+
+SetPurpose sets Purpose field to given value.
 
 
 

@@ -18,7 +18,7 @@ import (
 // checks if the GlobalChatBarrage type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GlobalChatBarrage{}
 
-// GlobalChatBarrage 协议消息。
+// GlobalChatBarrage 全局聊天Barrage 的数据结构。
 type GlobalChatBarrage struct {
 	// 弹幕 ID。
 	Id *string `json:"id,omitempty"`

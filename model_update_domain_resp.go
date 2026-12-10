@@ -17,7 +17,7 @@ import (
 // checks if the UpdateDomainResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateDomainResp{}
 
-// UpdateDomainResp 响应结果。
+// UpdateDomainResp 更新领域 的响应数据。
 type UpdateDomainResp struct {
 	// 领域信息
 	Domain *RespDomain `json:"domain,omitempty"`

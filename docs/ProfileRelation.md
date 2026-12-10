@@ -4,10 +4,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Following** | Pointer to **bool** | 协议字段。 | [optional] 
-**FollowedBy** | Pointer to **bool** | 协议字段。 | [optional] 
-**Blocking** | Pointer to **bool** | 协议字段。 | [optional] 
-**BlockedBy** | Pointer to **bool** | 协议字段。 | [optional] 
+**Following** | Pointer to **bool** | following。 | [optional] 
+**FollowedBy** | Pointer to **bool** | followed_by。 | [optional] 
+**Blocking** | Pointer to **bool** | blocking。 | [optional] 
+**BlockedBy** | Pointer to **bool** | blocked_by。 | [optional] 
 
 ## Methods
 

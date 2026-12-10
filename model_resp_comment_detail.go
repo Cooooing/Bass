@@ -18,7 +18,7 @@ import (
 // checks if the RespCommentDetail type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespCommentDetail{}
 
-// RespCommentDetail 协议消息。
+// RespCommentDetail 创建评论 操作使用的 评论Detail 数据。
 type RespCommentDetail struct {
 	// 评论 ID
 	Id *string `json:"id,omitempty"`

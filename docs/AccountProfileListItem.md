@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Account** | Pointer to [**AccountProfile**](AccountProfile.md) | 协议字段。 | [optional] 
-**ViewerRelation** | Pointer to [**ProfileRelation**](ProfileRelation.md) | 协议字段。 | [optional] 
+**Account** | Pointer to [**AccountProfile**](AccountProfile.md) | 账号信息。 | [optional] 
+**ViewerRelation** | Pointer to [**ProfileRelation**](ProfileRelation.md) | viewer_relation。 | [optional] 
 
 ## Methods
 

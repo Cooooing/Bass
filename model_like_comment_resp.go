@@ -17,7 +17,7 @@ import (
 // checks if the LikeCommentResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LikeCommentResp{}
 
-// LikeCommentResp 响应结果。
+// LikeCommentResp 点赞评论 的响应数据。
 type LikeCommentResp struct {
 	// 是否已点赞
 	Liked *bool `json:"liked,omitempty"`

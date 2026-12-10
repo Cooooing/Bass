@@ -19,7 +19,7 @@ import (
 // checks if the LikeArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LikeArticleReq{}
 
-// LikeArticleReq 请求参数。
+// LikeArticleReq 点赞文章 的请求参数。
 type LikeArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

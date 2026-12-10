@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Rows** | Pointer to [**[]ArticleViewHistoryItem**](ArticleViewHistoryItem.md) | 协议字段。 | [optional] 
-**Page** | Pointer to [**PageResp**](PageResp.md) | 协议字段。 | [optional] 
+**Rows** | Pointer to [**[]ArticleViewHistoryItem**](ArticleViewHistoryItem.md) | 结果列表。 | [optional] 
+**Page** | Pointer to [**PageResp**](PageResp.md) | 分页参数。 | [optional] 
 
 ## Methods
 

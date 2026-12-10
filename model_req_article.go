@@ -19,7 +19,7 @@ import (
 // checks if the ReqArticle type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqArticle{}
 
-// ReqArticle 协议消息。
+// ReqArticle 更新草稿文章 操作使用的 文章 数据。
 type ReqArticle struct {
 	// 必填，标题
 	Title string `json:"title"`

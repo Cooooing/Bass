@@ -18,7 +18,7 @@ import (
 // checks if the ArticleViewHistoryItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleViewHistoryItem{}
 
-// ArticleViewHistoryItem 协议消息。
+// ArticleViewHistoryItem 文章浏览History物品 的数据结构。
 type ArticleViewHistoryItem struct {
 	// 当前仍可展示的文章
 	Article *ArticleListItem `json:"article,omitempty"`

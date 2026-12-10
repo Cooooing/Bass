@@ -19,7 +19,7 @@ import (
 // checks if the CreateDomainReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateDomainReq{}
 
-// CreateDomainReq 请求参数。
+// CreateDomainReq 创建领域 的请求参数。
 type CreateDomainReq struct {
 	// 领域信息
 	Domain ReqDomain `json:"domain"`

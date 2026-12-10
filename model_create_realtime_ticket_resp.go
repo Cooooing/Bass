@@ -17,7 +17,7 @@ import (
 // checks if the CreateRealtimeTicketResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateRealtimeTicketResp{}
 
-// CreateRealtimeTicketResp 响应结果。
+// CreateRealtimeTicketResp 创建实时Ticket 的响应数据。
 type CreateRealtimeTicketResp struct {
 	// 一次性 SSE 建连凭证。
 	Ticket *string `json:"ticket,omitempty"`

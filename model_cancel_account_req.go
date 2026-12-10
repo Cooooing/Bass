@@ -19,7 +19,7 @@ import (
 // checks if the CancelAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CancelAccountReq{}
 
-// CancelAccountReq 请求参数。
+// CancelAccountReq 取消账号 的请求参数。
 type CancelAccountReq struct {
 	// 当前密码
 	Password string `json:"password"`

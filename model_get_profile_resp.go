@@ -17,9 +17,9 @@ import (
 // checks if the GetProfileResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetProfileResp{}
 
-// GetProfileResp 响应结果。
+// GetProfileResp 获取资料 的响应数据。
 type GetProfileResp struct {
-	// 协议字段。
+	// 用户资料。
 	Profile *Profile `json:"profile,omitempty"`
 }
 

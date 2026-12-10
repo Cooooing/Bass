@@ -19,7 +19,7 @@ import (
 // checks if the CollectArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CollectArticleReq{}
 
-// CollectArticleReq 请求参数。
+// CollectArticleReq 收藏文章 的请求参数。
 type CollectArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

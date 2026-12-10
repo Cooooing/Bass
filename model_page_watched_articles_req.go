@@ -17,7 +17,7 @@ import (
 // checks if the PageWatchedArticlesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageWatchedArticlesReq{}
 
-// PageWatchedArticlesReq 请求参数。
+// PageWatchedArticlesReq 分页查询Watched文章 的请求参数。
 type PageWatchedArticlesReq struct {
 	// 可选，分页参数
 	Page *PageReq `json:"page,omitempty"`

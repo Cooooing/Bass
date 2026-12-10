@@ -19,7 +19,7 @@ import (
 // checks if the UpdateDomainReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateDomainReq{}
 
-// UpdateDomainReq 请求参数。
+// UpdateDomainReq 更新领域 的请求参数。
 type UpdateDomainReq struct {
 	// 领域 ID
 	DomainId string `json:"domain_id"`

@@ -17,7 +17,7 @@ import (
 // checks if the GetCurrentPrivacySettingResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetCurrentPrivacySettingResp{}
 
-// GetCurrentPrivacySettingResp 响应结果。
+// GetCurrentPrivacySettingResp 获取当前隐私设置 的响应数据。
 type GetCurrentPrivacySettingResp struct {
 	// 当前账号隐私设置
 	PrivacySetting *RespPrivacySetting `json:"privacy_setting,omitempty"`

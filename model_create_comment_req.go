@@ -19,7 +19,7 @@ import (
 // checks if the CreateCommentReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCommentReq{}
 
-// CreateCommentReq 请求参数。
+// CreateCommentReq 创建评论 的请求参数。
 type CreateCommentReq struct {
 	// 文章 ID
 	ArticleId string `json:"article_id"`

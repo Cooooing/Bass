@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Profile** | Pointer to [**Profile**](Profile.md) | 协议字段。 | [optional] 
+**Profile** | Pointer to [**Profile**](Profile.md) | 用户资料。 | [optional] 
 
 ## Methods
 

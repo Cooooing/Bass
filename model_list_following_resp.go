@@ -17,11 +17,11 @@ import (
 // checks if the ListFollowingResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListFollowingResp{}
 
-// ListFollowingResp 响应结果。
+// ListFollowingResp 查询Following 的响应数据。
 type ListFollowingResp struct {
-	// 协议字段。
+	// 分页参数。
 	Page *PageResp `json:"page,omitempty"`
-	// 协议字段。
+	// 结果列表。
 	Rows []AccountProfileListItem `json:"rows,omitempty"`
 }
 

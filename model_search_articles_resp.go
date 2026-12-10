@@ -17,7 +17,7 @@ import (
 // checks if the SearchArticlesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SearchArticlesResp{}
 
-// SearchArticlesResp 响应结果。
+// SearchArticlesResp 搜索文章 的响应数据。
 type SearchArticlesResp struct {
 	// 文章列表
 	Rows []ArticleListItem `json:"rows,omitempty"`

@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Purpose** | **string** | 协议字段。 | 
+**Purpose** | **string** | purpose。 | 
 **Hash** | **string** | 文件 SHA-256；回调尚未入库时返回可重试错误 | 
 
 ## Methods

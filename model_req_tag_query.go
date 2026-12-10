@@ -17,7 +17,7 @@ import (
 // checks if the ReqTagQuery type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqTagQuery{}
 
-// ReqTagQuery 协议消息。
+// ReqTagQuery 查询Tags 操作使用的 标签查询 数据。
 type ReqTagQuery struct {
 	// 标签 ID 列表
 	Ids []string `json:"ids,omitempty"`

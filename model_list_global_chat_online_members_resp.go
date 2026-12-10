@@ -17,7 +17,7 @@ import (
 // checks if the ListGlobalChatOnlineMembersResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListGlobalChatOnlineMembersResp{}
 
-// ListGlobalChatOnlineMembersResp 响应结果。
+// ListGlobalChatOnlineMembersResp 查询全局聊天OnlineMembers 的响应数据。
 type ListGlobalChatOnlineMembersResp struct {
 	// 在线成员列表。
 	Rows []GlobalChatOnlineMember `json:"rows,omitempty"`

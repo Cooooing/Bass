@@ -19,7 +19,7 @@ import (
 // checks if the FollowRelationReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &FollowRelationReq{}
 
-// FollowRelationReq 请求参数。
+// FollowRelationReq 关注关系 的请求参数。
 type FollowRelationReq struct {
 	// 目标账号 ID
 	TargetId string `json:"target_id"`

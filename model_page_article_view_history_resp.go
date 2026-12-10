@@ -17,11 +17,11 @@ import (
 // checks if the PageArticleViewHistoryResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageArticleViewHistoryResp{}
 
-// PageArticleViewHistoryResp 响应结果。
+// PageArticleViewHistoryResp 分页查询文章浏览History 的响应数据。
 type PageArticleViewHistoryResp struct {
-	// 协议字段。
+	// 结果列表。
 	Rows []ArticleViewHistoryItem `json:"rows,omitempty"`
-	// 协议字段。
+	// 分页参数。
 	Page *PageResp `json:"page,omitempty"`
 }
 

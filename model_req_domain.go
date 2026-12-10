@@ -19,7 +19,7 @@ import (
 // checks if the ReqDomain type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqDomain{}
 
-// ReqDomain 协议消息。
+// ReqDomain 更新领域 操作使用的 领域 数据。
 type ReqDomain struct {
 	// 稳定编码
 	Code string `json:"code"`

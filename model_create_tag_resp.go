@@ -17,7 +17,7 @@ import (
 // checks if the CreateTagResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateTagResp{}
 
-// CreateTagResp 响应结果。
+// CreateTagResp 创建标签 的响应数据。
 type CreateTagResp struct {
 	// 标签信息
 	Tag *RespTag `json:"tag,omitempty"`

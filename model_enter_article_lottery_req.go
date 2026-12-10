@@ -19,7 +19,7 @@ import (
 // checks if the EnterArticleLotteryReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &EnterArticleLotteryReq{}
 
-// EnterArticleLotteryReq 请求参数。
+// EnterArticleLotteryReq 报名文章Lottery 的请求参数。
 type EnterArticleLotteryReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

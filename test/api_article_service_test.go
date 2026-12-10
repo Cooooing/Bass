@@ -46,6 +46,18 @@ func Test_bbs_ArticleServiceService(t *testing.T) {
 
 	})
 
+	t.Run("Test ArticleServiceService CancelAuthorArticlePin", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.ArticleService.CancelAuthorArticlePin(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ArticleServiceService CancelPublishArticle", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -75,6 +87,18 @@ func Test_bbs_ArticleServiceService(t *testing.T) {
 		t.Skip("skip test")  // remove to run test
 
 		resp, httpRes, err := apiClient.ArticleService.CountCollectedArticles(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ArticleServiceService CreateAuthorArticlePin", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.ArticleService.CreateAuthorArticlePin(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

@@ -19,7 +19,7 @@ import (
 // checks if the ListCommentThreadsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListCommentThreadsReq{}
 
-// ListCommentThreadsReq 请求参数。
+// ListCommentThreadsReq 查询评论Threads 的请求参数。
 type ListCommentThreadsReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

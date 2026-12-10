@@ -17,7 +17,7 @@ import (
 // checks if the ReorderEmojiItemsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReorderEmojiItemsReq{}
 
-// ReorderEmojiItemsReq 请求参数。
+// ReorderEmojiItemsReq ReorderEmojiItems 的请求参数。
 type ReorderEmojiItemsReq struct {
 	// 可选目标分组 ID；为空时重排未分组表情。
 	GroupId *string `json:"group_id,omitempty"`

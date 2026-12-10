@@ -17,7 +17,7 @@ import (
 // checks if the CollectArticleResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CollectArticleResp{}
 
-// CollectArticleResp 响应结果。
+// CollectArticleResp 收藏文章 的响应数据。
 type CollectArticleResp struct {
 	// 是否已收藏
 	Collected *bool `json:"collected,omitempty"`

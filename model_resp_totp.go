@@ -18,7 +18,7 @@ import (
 // checks if the RespTotp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespTotp{}
 
-// RespTotp 协议消息。
+// RespTotp 获取当前Totp 操作使用的 Totp 数据。
 type RespTotp struct {
 	// 账号 ID
 	UserId *string `json:"user_id,omitempty"`

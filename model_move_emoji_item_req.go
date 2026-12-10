@@ -17,7 +17,7 @@ import (
 // checks if the MoveEmojiItemReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MoveEmojiItemReq{}
 
-// MoveEmojiItemReq 请求参数。
+// MoveEmojiItemReq MoveEmoji物品 的请求参数。
 type MoveEmojiItemReq struct {
 	// 待移动表情项 ID。
 	ItemId *string `json:"item_id,omitempty"`

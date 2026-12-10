@@ -17,7 +17,7 @@ import (
 // checks if the CountPrivateChatUnreadResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CountPrivateChatUnreadResp{}
 
-// CountPrivateChatUnreadResp 响应结果。
+// CountPrivateChatUnreadResp 统计私聊聊天Unread 的响应数据。
 type CountPrivateChatUnreadResp struct {
 	// 未读消息总数。
 	Count *int32 `json:"count,omitempty"`

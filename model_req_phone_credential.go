@@ -17,7 +17,7 @@ import (
 // checks if the ReqPhoneCredential type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqPhoneCredential{}
 
-// ReqPhoneCredential 协议消息。
+// ReqPhoneCredential 登录 操作使用的 PhoneCredential 数据。
 type ReqPhoneCredential struct {
 	// 手机号
 	Phone *string `json:"phone,omitempty"`

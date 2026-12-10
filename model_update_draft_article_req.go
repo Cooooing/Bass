@@ -19,7 +19,7 @@ import (
 // checks if the UpdateDraftArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateDraftArticleReq{}
 
-// UpdateDraftArticleReq 请求参数。
+// UpdateDraftArticleReq 更新草稿文章 的请求参数。
 type UpdateDraftArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

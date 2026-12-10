@@ -17,7 +17,7 @@ import (
 // checks if the CreateCommentResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCommentResp{}
 
-// CreateCommentResp 响应结果。
+// CreateCommentResp 创建评论 的响应数据。
 type CreateCommentResp struct {
 	// 创建后的评论
 	Comment *RespCommentDetail `json:"comment,omitempty"`

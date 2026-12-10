@@ -17,7 +17,7 @@ import (
 // checks if the RevokeGlobalChatMessageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RevokeGlobalChatMessageResp{}
 
-// RevokeGlobalChatMessageResp 响应结果。
+// RevokeGlobalChatMessageResp 撤回全局聊天消息 的响应数据。
 type RevokeGlobalChatMessageResp struct {
 	// 已撤回消息。
 	Message *GlobalChatMessage `json:"message,omitempty"`

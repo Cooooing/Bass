@@ -17,7 +17,7 @@ import (
 // checks if the CompleteMarkdownImageUploadResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CompleteMarkdownImageUploadResp{}
 
-// CompleteMarkdownImageUploadResp 响应结果。
+// CompleteMarkdownImageUploadResp 完成Markdown图片上传 的响应数据。
 type CompleteMarkdownImageUploadResp struct {
 	// 已确认资源的 ID。
 	AssetId *string `json:"asset_id,omitempty"`

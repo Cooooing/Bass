@@ -17,7 +17,7 @@ import (
 // checks if the GetCurrentAccountResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetCurrentAccountResp{}
 
-// GetCurrentAccountResp 响应结果。
+// GetCurrentAccountResp 获取当前账号 的响应数据。
 type GetCurrentAccountResp struct {
 	// 当前账号完整资料
 	Account *RespCurrentAccount `json:"account,omitempty"`

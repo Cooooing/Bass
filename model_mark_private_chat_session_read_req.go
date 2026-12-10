@@ -17,7 +17,7 @@ import (
 // checks if the MarkPrivateChatSessionReadReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MarkPrivateChatSessionReadReq{}
 
-// MarkPrivateChatSessionReadReq 请求参数。
+// MarkPrivateChatSessionReadReq Mark私聊聊天会话已读 的请求参数。
 type MarkPrivateChatSessionReadReq struct {
 	// 对端账号 ID。
 	PeerUserId *string `json:"peer_user_id,omitempty"`

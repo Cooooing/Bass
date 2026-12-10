@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Rows** | Pointer to [**[]Moonbreeze**](Moonbreeze.md) | 协议字段。 | [optional] 
-**NextCursor** | Pointer to **string** | 协议字段。 | [optional] 
+**Rows** | Pointer to [**[]Moonbreeze**](Moonbreeze.md) | 结果列表。 | [optional] 
+**NextCursor** | Pointer to **string** | 下一页游标。 | [optional] 
 
 ## Methods
 

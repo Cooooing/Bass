@@ -19,7 +19,7 @@ import (
 // checks if the WatchArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &WatchArticleReq{}
 
-// WatchArticleReq 请求参数。
+// WatchArticleReq 关注文章 的请求参数。
 type WatchArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

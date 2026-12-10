@@ -17,7 +17,7 @@ import (
 // checks if the ListPrivateChatMessagesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListPrivateChatMessagesResp{}
 
-// ListPrivateChatMessagesResp 响应结果。
+// ListPrivateChatMessagesResp 查询私聊聊天Messages 的响应数据。
 type ListPrivateChatMessagesResp struct {
 	// 分页信息。
 	Page *PageResp `json:"page,omitempty"`

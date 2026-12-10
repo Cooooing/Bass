@@ -18,7 +18,7 @@ import (
 // checks if the Relation type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Relation{}
 
-// Relation 协议消息。
+// Relation 关系 的数据结构。
 type Relation struct {
 	// 关系 ID
 	Id *string `json:"id,omitempty"`

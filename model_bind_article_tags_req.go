@@ -19,7 +19,7 @@ import (
 // checks if the BindArticleTagsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BindArticleTagsReq{}
 
-// BindArticleTagsReq 请求参数。
+// BindArticleTagsReq 绑定文章Tags 的请求参数。
 type BindArticleTagsReq struct {
 	// 文章 ID
 	ArticleId string `json:"article_id"`

@@ -17,7 +17,7 @@ import (
 // checks if the ListDomainsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListDomainsReq{}
 
-// ListDomainsReq 请求参数。
+// ListDomainsReq 查询Domains 的请求参数。
 type ListDomainsReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

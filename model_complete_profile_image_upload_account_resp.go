@@ -17,11 +17,11 @@ import (
 // checks if the CompleteProfileImageUploadAccountResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CompleteProfileImageUploadAccountResp{}
 
-// CompleteProfileImageUploadAccountResp 响应结果。
+// CompleteProfileImageUploadAccountResp 完成资料图片上传账号 的响应数据。
 type CompleteProfileImageUploadAccountResp struct {
-	// 协议字段。
+	// 用户资料。
 	Profile *AccountProfile `json:"profile,omitempty"`
-	// 协议字段。
+	// image_url。
 	ImageUrl *string `json:"image_url,omitempty"`
 }
 

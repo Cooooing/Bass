@@ -17,17 +17,17 @@ import (
 // checks if the ProfileVisibility type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ProfileVisibility{}
 
-// ProfileVisibility 协议消息。
+// ProfileVisibility 资料Visibility 的数据结构。
 type ProfileVisibility struct {
-	// 协议字段。
+	// article_list。
 	ArticleList *bool `json:"article_list,omitempty"`
-	// 协议字段。
+	// comment_list。
 	CommentList *bool `json:"comment_list,omitempty"`
-	// 协议字段。
+	// follower_list。
 	FollowerList *bool `json:"follower_list,omitempty"`
-	// 协议字段。
+	// following_list。
 	FollowingList *bool `json:"following_list,omitempty"`
-	// 协议字段。
+	// moonbreeze_list。
 	MoonbreezeList *bool `json:"moonbreeze_list,omitempty"`
 }
 

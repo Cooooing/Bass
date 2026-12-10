@@ -18,7 +18,7 @@ import (
 // checks if the CommentListItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CommentListItem{}
 
-// CommentListItem 协议消息。
+// CommentListItem 评论查询物品 的数据结构。
 type CommentListItem struct {
 	// 评论 ID
 	Id *string `json:"id,omitempty"`

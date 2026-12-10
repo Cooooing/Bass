@@ -17,7 +17,7 @@ import (
 // checks if the GetCurrentTotpResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetCurrentTotpResp{}
 
-// GetCurrentTotpResp 响应结果。
+// GetCurrentTotpResp 获取当前Totp 的响应数据。
 type GetCurrentTotpResp struct {
 	// TOTP 状态
 	Totp *RespTotp `json:"totp,omitempty"`

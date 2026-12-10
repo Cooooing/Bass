@@ -17,7 +17,7 @@ import (
 // checks if the ListArticlesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListArticlesReq{}
 
-// ListArticlesReq 请求参数。
+// ListArticlesReq 查询文章 的请求参数。
 type ListArticlesReq struct {
 	// 可选，分页参数
 	Page *PageReq `json:"page,omitempty"`

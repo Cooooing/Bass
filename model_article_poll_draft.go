@@ -18,7 +18,7 @@ import (
 // checks if the ArticlePollDraft type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticlePollDraft{}
 
-// ArticlePollDraft 协议消息。
+// ArticlePollDraft 文章投票草稿 的数据结构。
 type ArticlePollDraft struct {
 	// 投票选项
 	Options []string `json:"options,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the ListNotificationsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListNotificationsResp{}
 
-// ListNotificationsResp 响应结果。
+// ListNotificationsResp 查询Notifications 的响应数据。
 type ListNotificationsResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

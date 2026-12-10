@@ -4,9 +4,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Country** | Pointer to **string** | 协议字段。 | [optional] 
-**Province** | Pointer to **string** | 协议字段。 | [optional] 
-**City** | Pointer to **string** | 协议字段。 | [optional] 
+**Country** | Pointer to **string** | country。 | [optional] 
+**Province** | Pointer to **string** | province。 | [optional] 
+**City** | Pointer to **string** | 城市名称。 | [optional] 
 
 ## Methods
 

@@ -18,7 +18,7 @@ import (
 // checks if the PrivateChatSession type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PrivateChatSession{}
 
-// PrivateChatSession 协议消息。
+// PrivateChatSession 私聊聊天会话 的数据结构。
 type PrivateChatSession struct {
 	// 对端账号 ID。
 	PeerUserId *string `json:"peer_user_id,omitempty"`

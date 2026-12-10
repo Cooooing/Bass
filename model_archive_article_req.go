@@ -19,7 +19,7 @@ import (
 // checks if the ArchiveArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArchiveArticleReq{}
 
-// ArchiveArticleReq 请求参数。
+// ArchiveArticleReq Archive文章 的请求参数。
 type ArchiveArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

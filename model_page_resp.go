@@ -17,7 +17,7 @@ import (
 // checks if the PageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageResp{}
 
-// PageResp 协议消息。
+// PageResp 分页响应 的数据结构。
 type PageResp struct {
 	// 总数
 	Total *string `json:"total,omitempty"`

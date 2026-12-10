@@ -4,11 +4,11 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**ArticleList** | Pointer to **bool** | 协议字段。 | [optional] 
-**CommentList** | Pointer to **bool** | 协议字段。 | [optional] 
-**FollowerList** | Pointer to **bool** | 协议字段。 | [optional] 
-**FollowingList** | Pointer to **bool** | 协议字段。 | [optional] 
-**MoonbreezeList** | Pointer to **bool** | 协议字段。 | [optional] 
+**ArticleList** | Pointer to **bool** | article_list。 | [optional] 
+**CommentList** | Pointer to **bool** | comment_list。 | [optional] 
+**FollowerList** | Pointer to **bool** | follower_list。 | [optional] 
+**FollowingList** | Pointer to **bool** | following_list。 | [optional] 
+**MoonbreezeList** | Pointer to **bool** | moonbreeze_list。 | [optional] 
 
 ## Methods
 

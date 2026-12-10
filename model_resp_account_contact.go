@@ -17,7 +17,7 @@ import (
 // checks if the RespAccountContact type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespAccountContact{}
 
-// RespAccountContact 协议消息。
+// RespAccountContact 登录 操作使用的 账号Contact 数据。
 type RespAccountContact struct {
 	// 账号 ID
 	UserId *string `json:"user_id,omitempty"`

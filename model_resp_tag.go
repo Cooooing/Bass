@@ -18,7 +18,7 @@ import (
 // checks if the RespTag type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespTag{}
 
-// RespTag 协议消息。
+// RespTag 更新标签 操作使用的 标签 数据。
 type RespTag struct {
 	// 标签 ID
 	Id *string `json:"id,omitempty"`

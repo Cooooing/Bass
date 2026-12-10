@@ -18,7 +18,7 @@ import (
 // checks if the RespPointRecord type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespPointRecord{}
 
-// RespPointRecord 协议消息。
+// RespPointRecord 查询积分Records 操作使用的 积分记录 数据。
 type RespPointRecord struct {
 	// 记录创建时间
 	CreatedAt *time.Time `json:"created_at,omitempty"`

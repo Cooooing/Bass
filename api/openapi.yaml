@@ -50,6 +50,8 @@ tags:
   name: RealtimeService
 - description: 账号关系接口。
   name: RelationService
+- description: SystemConfigurationService 提供社区可公开读取的业务配置聚合。
+  name: SystemConfigurationService
 - description: 标签 HTTP 接口。
   name: TagService
 paths:
@@ -674,6 +676,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListNearbyArticles_Resp"
+          description: OK
+      tags:
+      - ArticleService
+  /v1/content/article/pin/cancel:
+    post:
+      description: 取消当前账号文章的个人置顶，不退款。
+      operationId: ArticleService_CancelAuthorArticlePin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelAuthorArticlePin_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelAuthorArticlePin_Resp"
+          description: OK
+      tags:
+      - ArticleService
+  /v1/content/article/pin/create:
+    post:
+      description: 创建当前账号文章的付费限时置顶。
+      operationId: ArticleService_CreateAuthorArticlePin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuthorArticlePin_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateAuthorArticlePin_Resp"
           description: OK
       tags:
       - ArticleService
@@ -1923,6 +1963,25 @@ paths:
           description: OK
       tags:
       - RealtimeService
+  /v1/system/configuration:
+    post:
+      description: 读取当前生效的业务配置。
+      operationId: SystemConfigurationService_GetBusinessConfiguration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetBusinessConfiguration_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBusinessConfiguration_Resp"
+          description: OK
+      tags:
+      - SystemConfigurationService
   /v1/user/account/avatar:
     get:
       description: 生成默认账号头像
@@ -2265,6 +2324,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Logout_Resp"
+          description: OK
+      tags:
+      - AuthService
+  /v1/user/auth/password-reset/complete:
+    post:
+      description: 完成密码找回。
+      operationId: AuthService_CompletePasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompletePasswordReset_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompletePasswordReset_Resp"
+          description: OK
+      tags:
+      - AuthService
+  /v1/user/auth/password-reset/start:
+    post:
+      description: 发起密码找回。
+      operationId: AuthService_StartPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartPasswordReset_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartPasswordReset_Resp"
           description: OK
       tags:
       - AuthService
@@ -2721,7 +2818,7 @@ paths:
 components:
   schemas:
     AcceptArticleAnswer_Req:
-      description: 请求参数。
+      description: 采纳文章Answer 的请求参数。
       properties:
         article_id:
           description: 问答文章 ID
@@ -2734,11 +2831,11 @@ components:
       - comment_id
       type: object
     AcceptArticleAnswer_Resp:
-      description: 响应结果。
+      description: 采纳文章Answer 的响应数据。
       properties: {}
       type: object
     AccountContact:
-      description: 协议消息。
+      description: 账号Contact 的数据结构。
       properties:
         user_id:
           description: 账号 ID
@@ -2751,7 +2848,7 @@ components:
           type: string
       type: object
     AccountProfile:
-      description: 协议消息。
+      description: 账号资料 的数据结构。
       example:
         avatar_url: avatar_url
         updated_at: 2000-01-23T04:56:07.000+00:00
@@ -2814,7 +2911,7 @@ components:
           type: string
       type: object
     AccountProfileListItem:
-      description: 协议消息。
+      description: 账号资料查询物品 的数据结构。
       example:
         viewer_relation: ""
         account: ""
@@ -2822,14 +2919,14 @@ components:
         account:
           allOf:
           - $ref: "#/components/schemas/AccountProfile"
-          description: 协议字段。
+          description: 账号信息。
         viewer_relation:
           allOf:
           - $ref: "#/components/schemas/ProfileRelation"
-          description: 协议字段。
+          description: viewer_relation。
       type: object
     AddEmojiItem_Req:
-      description: 请求参数。
+      description: 新增Emoji物品 的请求参数。
       properties:
         group_id:
           description: 可选目标分组 ID；缺省时加入默认分组。
@@ -2842,7 +2939,7 @@ components:
           type: string
       type: object
     AddEmojiItem_Resp:
-      description: 响应结果。
+      description: 新增Emoji物品 的响应数据。
       example:
         item: ""
       properties:
@@ -2852,7 +2949,7 @@ components:
           description: 已添加表情项。
       type: object
     AddPostscript_Req:
-      description: 请求参数。
+      description: 新增后记 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID。
@@ -2865,7 +2962,7 @@ components:
       - content
       type: object
     AddPostscript_Resp:
-      description: 响应结果。
+      description: 新增后记 的响应数据。
       example:
         postscript: ""
       properties:
@@ -2875,7 +2972,7 @@ components:
           description: 创建后的文章附言。
       type: object
     ArchiveArticle_Req:
-      description: 请求参数。
+      description: Archive文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -2887,11 +2984,52 @@ components:
       - article_id
       type: object
     ArchiveArticle_Resp:
-      description: 响应结果。
+      description: Archive文章 的响应数据。
       properties: {}
       type: object
+    ArticleBusinessConfiguration:
+      description: ArticleBusinessConfiguration 是文章的通用业务配置。
+      properties:
+        thank_points:
+          description: 感谢文章时转赠的积分数量。
+          type: string
+        reward_setup_points:
+          description: 发布含打赏区文章时扣除的积分数量。
+          type: string
+        pin_points:
+          description: 个人文章置顶的单个计费单位积分价格。
+          type: string
+        pin_duration:
+          description: 个人文章置顶的单个计费单位时长。
+          pattern: "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,9})?s$"
+          type: string
+        author_pin_default_rank:
+          description: 个人置顶默认排序值。
+          format: int32
+          type: integer
+        pin_total_limit:
+          description: 全站有效置顶上限，非正数表示不限制。
+          format: int32
+          type: integer
+        pin_domain_limit:
+          description: 单个领域有效置顶上限，非正数表示不限制。
+          format: int32
+          type: integer
+        pin_tag_limit:
+          description: 单个标签有效置顶上限，非正数表示不限制。
+          format: int32
+          type: integer
+        author_pin_limit:
+          description: 单个作者有效个人置顶上限，非正数表示不限制。
+          format: int32
+          type: integer
+        pin_max_duration:
+          description: 单次个人置顶允许的最大时长，非正数表示不限制。
+          pattern: "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,9})?s$"
+          type: string
+      type: object
     ArticleDetail:
-      description: 协议消息。
+      description: 文章Detail 的数据结构。
       properties:
         id:
           description: 文章 ID
@@ -3048,6 +3186,10 @@ components:
           allOf:
           - $ref: "#/components/schemas/ArticleLottery"
           description: 抽奖详情
+        pin:
+          allOf:
+          - $ref: "#/components/schemas/ArticlePin"
+          description: 当前文章置顶信息
         created_by:
           description: 创建账号 ID
           type: string
@@ -3064,7 +3206,7 @@ components:
           type: string
       type: object
     ArticleDomain:
-      description: 协议消息。
+      description: 文章领域 的数据结构。
       example:
         code: code
         name: name
@@ -3089,7 +3231,7 @@ components:
           type: string
       type: object
     ArticleListItem:
-      description: 协议消息。
+      description: 文章查询物品 的数据结构。
       example:
         cover_image_url: cover_image_url
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -3098,6 +3240,7 @@ components:
         content: content
         last_reply_user: ""
         last_reply_at: 2000-01-23T04:56:07.000+00:00
+        pin: ""
         updated_at: 2000-01-23T04:56:07.000+00:00
         statement: statement
         watch_count: 5
@@ -3270,6 +3413,10 @@ components:
           items:
             $ref: "#/components/schemas/ArticleDomain"
           type: array
+        pin:
+          allOf:
+          - $ref: "#/components/schemas/ArticlePin"
+          description: 当前文章置顶信息
         created_by:
           description: 创建账号 ID
           type: string
@@ -3286,7 +3433,7 @@ components:
           type: string
       type: object
     ArticleLottery:
-      description: 协议消息。
+      description: 文章Lottery 的数据结构。
       properties:
         draw_at:
           description: 开奖时间
@@ -3309,7 +3456,7 @@ components:
           type: array
       type: object
     ArticleLotteryDraft:
-      description: 协议消息。
+      description: 文章Lottery草稿 的数据结构。
       properties:
         prizes:
           description: 奖项配置
@@ -3322,7 +3469,7 @@ components:
           type: string
       type: object
     ArticleLotteryPrize:
-      description: 协议消息。
+      description: 文章LotteryPrize 的数据结构。
       properties:
         id:
           description: 奖项 ID
@@ -3344,7 +3491,7 @@ components:
           type: array
       type: object
     ArticleLotteryPrizeDraft:
-      description: 协议消息。
+      description: 文章LotteryPrize草稿 的数据结构。
       properties:
         name:
           description: 奖项名称
@@ -3357,8 +3504,27 @@ components:
           format: int32
           type: integer
       type: object
+    ArticlePin:
+      description: ArticlePin 表示当前文章置顶状态。
+      properties:
+        is_pinned:
+          description: 是否处于有效置顶状态。
+          type: boolean
+        rank:
+          description: 统一排序值。
+          format: int32
+          type: integer
+        pinned_at:
+          description: 置顶开始时间。
+          format: date-time
+          type: string
+        duration:
+          description: 个人置顶时长。
+          pattern: "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,9})?s$"
+          type: string
+      type: object
     ArticlePoll:
-      description: 协议消息。
+      description: 文章投票 的数据结构。
       properties:
         ends_at:
           description: 截止时间
@@ -3389,7 +3555,7 @@ components:
           type: string
       type: object
     ArticlePollDraft:
-      description: 协议消息。
+      description: 文章投票草稿 的数据结构。
       properties:
         options:
           description: 投票选项
@@ -3406,7 +3572,7 @@ components:
           type: integer
       type: object
     ArticlePollOption:
-      description: 协议消息。
+      description: 文章投票Option 的数据结构。
       properties:
         id:
           description: 选项 ID
@@ -3420,7 +3586,7 @@ components:
           type: integer
       type: object
     ArticlePostscript:
-      description: 协议消息。
+      description: 文章后记 的数据结构。
       example:
         article_id: article_id
         content_render: content_render
@@ -3469,7 +3635,7 @@ components:
           type: string
       type: object
     ArticleTag:
-      description: 协议消息。
+      description: 文章标签 的数据结构。
       example:
         domain_id: domain_id
         code: code
@@ -3494,7 +3660,7 @@ components:
           type: string
       type: object
     ArticleViewHistoryItem:
-      description: 协议消息。
+      description: 文章浏览History物品 的数据结构。
       example:
         viewed_at: 2000-01-23T04:56:07.000+00:00
         article: ""
@@ -3509,7 +3675,7 @@ components:
           type: string
       type: object
     ArticleViewerActionState:
-      description: 协议消息。
+      description: 文章Viewer操作State 的数据结构。
       properties:
         liked:
           description: 是否已点赞
@@ -3535,7 +3701,7 @@ components:
         raw_body:
           allOf:
           - $ref: "#/components/schemas/ImageResp"
-          description: 协议字段。
+          description: raw_body。
       type: object
     BadgeDraft:
       description: BadgeDraft 是 Maker 可编辑的徽章草稿。
@@ -3564,11 +3730,11 @@ components:
           type: string
       type: object
     BeginEnableTotp_Req:
-      description: 请求参数。
+      description: Begin启用Totp 的请求参数。
       properties: {}
       type: object
     BeginEnableTotp_Resp:
-      description: 响应结果。
+      description: Begin启用Totp 的响应数据。
       example:
         qr_code: qr_code
         url: url
@@ -3582,7 +3748,7 @@ components:
           type: string
       type: object
     BindArticleTags_Req:
-      description: 请求参数。
+      description: 绑定文章Tags 的请求参数。
       properties:
         article_id:
           description: 文章 ID
@@ -3597,11 +3763,11 @@ components:
       - tag_ids
       type: object
     BindArticleTags_Resp:
-      description: 响应结果。
+      description: 绑定文章Tags 的响应数据。
       properties: {}
       type: object
     BlockRelation_Req:
-      description: 请求参数。
+      description: 屏蔽关系 的请求参数。
       properties:
         target_id:
           description: 目标账号 ID
@@ -3610,11 +3776,11 @@ components:
       - target_id
       type: object
     BlockRelation_Resp:
-      description: 响应结果。
+      description: 屏蔽关系 的响应数据。
       properties: {}
       type: object
     CancelAccount_Req:
-      description: 请求参数。
+      description: 取消账号 的请求参数。
       properties:
         password:
           description: 当前密码
@@ -3626,11 +3792,24 @@ components:
       - password
       type: object
     CancelAccount_Resp:
-      description: 响应结果。
+      description: 取消账号 的响应数据。
+      properties: {}
+      type: object
+    CancelAuthorArticlePin_Req:
+      description: 取消作者文章置顶的请求参数。
+      properties:
+        article_id:
+          description: 必填，文章 ID。
+          type: string
+      required:
+      - article_id
+      type: object
+    CancelAuthorArticlePin_Resp:
+      description: 取消作者文章置顶的响应数据。
       properties: {}
       type: object
     CancelPublishArticle_Req:
-      description: 请求参数。
+      description: 取消发布文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -3639,11 +3818,11 @@ components:
       - article_id
       type: object
     CancelPublishArticle_Resp:
-      description: 响应结果。
+      description: 取消发布文章 的响应数据。
       properties: {}
       type: object
     CheckRegistrationAvailability_Resp:
-      description: 响应结果。
+      description: 检查RegistrationAvailability 的响应数据。
       example:
         email_can_register: true
         phone_can_register: true
@@ -3660,11 +3839,11 @@ components:
           type: boolean
       type: object
     ClaimYesterdayLivenessReward_Req:
-      description: 请求参数。
+      description: ClaimYesterdayLiveness打赏 的请求参数。
       properties: {}
       type: object
     ClaimYesterdayLivenessReward_Resp:
-      description: 响应结果。
+      description: ClaimYesterdayLiveness打赏 的响应数据。
       example:
         claimed: true
         reward_points: reward_points
@@ -3677,7 +3856,7 @@ components:
           type: boolean
       type: object
     CollectArticle_Req:
-      description: 请求参数。
+      description: 收藏文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -3690,7 +3869,7 @@ components:
       - article_id
       type: object
     CollectArticle_Resp:
-      description: 响应结果。
+      description: 收藏文章 的响应数据。
       example:
         collected: true
       properties:
@@ -3698,8 +3877,15 @@ components:
           description: 是否已收藏
           type: boolean
       type: object
+    CommentBusinessConfiguration:
+      description: CommentBusinessConfiguration 是评论的通用业务配置。
+      properties:
+        thank_points:
+          description: 感谢评论时转赠的积分数量。
+          type: string
+      type: object
     CommentListItem:
-      description: 协议消息。
+      description: 评论查询物品 的数据结构。
       example:
         like_count: 1
         viewer_action_state: ""
@@ -3791,7 +3977,7 @@ components:
           type: string
       type: object
     CommentViewerActionState:
-      description: 协议消息。
+      description: 评论Viewer操作State 的数据结构。
       properties:
         liked:
           description: 是否已点赞
@@ -3823,7 +4009,7 @@ components:
           type: string
       type: object
     CompleteBadgeImageUpload_Req:
-      description: 请求参数。
+      description: 完成徽章图片上传 的请求参数。
       properties:
         hash:
           description: 文件 SHA-256；回调尚未入库时返回可重试的未找到错误。
@@ -3832,7 +4018,7 @@ components:
       - hash
       type: object
     CompleteBadgeImageUpload_Resp:
-      description: 响应结果。
+      description: 完成徽章图片上传 的响应数据。
       example:
         image_url: image_url
         asset_id: asset_id
@@ -3845,7 +4031,7 @@ components:
           type: string
       type: object
     CompleteMarkdownImageUpload_Req:
-      description: 请求参数。
+      description: 完成Markdown图片上传 的请求参数。
       properties:
         hash:
           description: 文件 SHA-256；回调尚未入库时返回可重试的未找到错误。
@@ -3854,7 +4040,7 @@ components:
       - hash
       type: object
     CompleteMarkdownImageUpload_Resp:
-      description: 响应结果。
+      description: 完成Markdown图片上传 的响应数据。
       example:
         image_url: image_url
         asset_id: asset_id
@@ -3866,11 +4052,37 @@ components:
           description: 前端本地预览使用的公开图片地址。
           type: string
       type: object
+    CompletePasswordReset_Req:
+      description: 完成密码Reset 的请求参数。
+      properties:
+        email:
+          description: 已绑定邮箱
+          type: string
+        phone:
+          description: 已绑定手机号
+          type: string
+        code:
+          description: 找回验证码
+          type: string
+        new_password:
+          description: 新密码
+          type: string
+        totp_code:
+          description: 已启用 TOTP 时必须提供的验证码
+          type: string
+      required:
+      - code
+      - new_password
+      type: object
+    CompletePasswordReset_Resp:
+      description: 完成密码Reset 的响应数据。
+      properties: {}
+      type: object
     CompleteProfileImageUploadAccount_Req:
-      description: 请求参数。
+      description: 完成资料图片上传账号 的请求参数。
       properties:
         purpose:
-          description: 协议字段。
+          description: purpose。
           enum:
           - PROFILE_IMAGE_PURPOSE_UNSPECIFIED
           - PROFILE_IMAGE_PURPOSE_AVATAR
@@ -3885,7 +4097,7 @@ components:
       - purpose
       type: object
     CompleteProfileImageUploadAccount_Resp:
-      description: 响应结果。
+      description: 完成资料图片上传账号 的响应数据。
       example:
         image_url: image_url
         profile: ""
@@ -3893,13 +4105,13 @@ components:
         profile:
           allOf:
           - $ref: "#/components/schemas/AccountProfile"
-          description: 协议字段。
+          description: 用户资料。
         image_url:
-          description: 协议字段。
+          description: image_url。
           type: string
       type: object
     ConfirmEnableTotp_Req:
-      description: 请求参数。
+      description: 确认启用Totp 的请求参数。
       properties:
         code:
           description: TOTP 验证码
@@ -3908,15 +4120,27 @@ components:
       - code
       type: object
     ConfirmEnableTotp_Resp:
-      description: 响应结果。
+      description: 确认启用Totp 的响应数据。
       properties: {}
       type: object
+    ContentBusinessConfiguration:
+      description: ContentBusinessConfiguration 是内容领域公开的业务配置聚合。
+      properties:
+        article:
+          allOf:
+          - $ref: "#/components/schemas/ArticleBusinessConfiguration"
+          description: 文章业务配置。
+        comment:
+          allOf:
+          - $ref: "#/components/schemas/CommentBusinessConfiguration"
+          description: 评论业务配置。
+      type: object
     CountCollectedArticles_Req:
-      description: 请求参数。
+      description: 统计Collected文章 的请求参数。
       properties: {}
       type: object
     CountCollectedArticles_Resp:
-      description: 响应结果。
+      description: 统计Collected文章 的响应数据。
       example:
         count: 0
       properties:
@@ -3926,11 +4150,11 @@ components:
           type: integer
       type: object
     CountPrivateChatUnread_Req:
-      description: 请求参数。
+      description: 统计私聊聊天Unread 的请求参数。
       properties: {}
       type: object
     CountPrivateChatUnread_Resp:
-      description: 响应结果。
+      description: 统计私聊聊天Unread 的响应数据。
       example:
         count: 0
       properties:
@@ -3940,11 +4164,11 @@ components:
           type: integer
       type: object
     CountUnreadNotifications_Req:
-      description: 请求参数。
+      description: 统计UnreadNotifications 的请求参数。
       properties: {}
       type: object
     CountUnreadNotifications_Resp:
-      description: 响应结果。
+      description: 统计UnreadNotifications 的响应数据。
       example:
         count: count
       properties:
@@ -3952,8 +4176,36 @@ components:
           description: 未读通知数量
           type: string
       type: object
+    CreateAuthorArticlePin_Req:
+      description: 创建作者文章置顶的请求参数。
+      properties:
+        article_id:
+          description: 必填，文章 ID。
+          type: string
+        duration:
+          description: 必填，正整数分钟的置顶时长。
+          pattern: "^-?(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,9})?s$"
+          type: string
+      required:
+      - article_id
+      - duration
+      type: object
+    CreateAuthorArticlePin_Resp:
+      description: 创建作者文章置顶的响应数据。
+      example:
+        pin: ""
+        points_cost: points_cost
+      properties:
+        pin:
+          allOf:
+          - $ref: "#/components/schemas/ArticlePin"
+          description: 确认后的当前置顶状态。
+        points_cost:
+          description: 本次确认的积分成本。
+          type: string
+      type: object
     CreateComment_Req:
-      description: 请求参数。
+      description: 创建评论 的请求参数。
       properties:
         article_id:
           description: 文章 ID
@@ -3969,7 +4221,7 @@ components:
       - content
       type: object
     CreateComment_Resp:
-      description: 响应结果。
+      description: 创建评论 的响应数据。
       example:
         comment: ""
       properties:
@@ -3979,7 +4231,7 @@ components:
           description: 创建后的评论
       type: object
     CreateDomain_Req:
-      description: 请求参数。
+      description: 创建领域 的请求参数。
       properties:
         domain:
           allOf:
@@ -3989,7 +4241,7 @@ components:
       - domain
       type: object
     CreateDomain_Resp:
-      description: 响应结果。
+      description: 创建领域 的响应数据。
       example:
         domain: ""
       properties:
@@ -3999,7 +4251,7 @@ components:
           description: 领域信息
       type: object
     CreateDraftArticle_Req:
-      description: 请求参数。
+      description: 创建草稿文章 的请求参数。
       properties:
         article:
           allOf:
@@ -4009,7 +4261,7 @@ components:
       - article
       type: object
     CreateDraftArticle_Resp:
-      description: 响应结果。
+      description: 创建草稿文章 的响应数据。
       example:
         article_id: article_id
       properties:
@@ -4018,14 +4270,14 @@ components:
           type: string
       type: object
     CreateEmojiGroup_Req:
-      description: 请求参数。
+      description: 创建EmojiGroup 的请求参数。
       properties:
         name:
           description: 新分组名称。
           type: string
       type: object
     CreateEmojiGroup_Resp:
-      description: 响应结果。
+      description: 创建EmojiGroup 的响应数据。
       example:
         group: ""
       properties:
@@ -4035,14 +4287,14 @@ components:
           description: 已创建分组。
       type: object
     CreateEmojiShare_Req:
-      description: 请求参数。
+      description: 创建EmojiShare 的请求参数。
       properties:
         group_id:
           description: 待分享分组 ID。
           type: string
       type: object
     CreateEmojiShare_Resp:
-      description: 响应结果。
+      description: 创建EmojiShare 的响应数据。
       example:
         expires_in_seconds: expires_in_seconds
         code: code
@@ -4055,28 +4307,28 @@ components:
           type: string
       type: object
     CreateMoonbreeze_Req:
-      description: 请求参数。
+      description: 创建清风 的请求参数。
       properties:
         content:
-          description: 协议字段。
+          description: 内容。
           type: string
       type: object
     CreateMoonbreeze_Resp:
-      description: 响应结果。
+      description: 创建清风 的响应数据。
       example:
         moonbreeze: ""
       properties:
         moonbreeze:
           allOf:
           - $ref: "#/components/schemas/Moonbreeze"
-          description: 协议字段。
+          description: moonbreeze。
       type: object
     CreateRealtimeTicket_Req:
-      description: 请求参数。
+      description: 创建实时Ticket 的请求参数。
       properties: {}
       type: object
     CreateRealtimeTicket_Resp:
-      description: 响应结果。
+      description: 创建实时Ticket 的响应数据。
       example:
         path: path
         expires_in_seconds: expires_in_seconds
@@ -4093,7 +4345,7 @@ components:
           type: string
       type: object
     CreateTag_Req:
-      description: 请求参数。
+      description: 创建标签 的请求参数。
       properties:
         tag:
           allOf:
@@ -4103,7 +4355,7 @@ components:
       - tag
       type: object
     CreateTag_Resp:
-      description: 响应结果。
+      description: 创建标签 的响应数据。
       example:
         tag: ""
       properties:
@@ -4124,29 +4376,29 @@ components:
       properties: {}
       type: object
     DeleteEmojiGroup_Req:
-      description: 请求参数。
+      description: 删除EmojiGroup 的请求参数。
       properties:
         group_id:
           description: 待删除分组 ID。
           type: string
       type: object
     DeleteEmojiGroup_Resp:
-      description: 响应结果。
+      description: 删除EmojiGroup 的响应数据。
       properties: {}
       type: object
     DeleteEmojiItem_Req:
-      description: 请求参数。
+      description: 删除Emoji物品 的请求参数。
       properties:
         item_id:
           description: 待删除表情项 ID。
           type: string
       type: object
     DeleteEmojiItem_Resp:
-      description: 响应结果。
+      description: 删除Emoji物品 的响应数据。
       properties: {}
       type: object
     DisableTotp_Req:
-      description: 请求参数。
+      description: DisableTotp 的请求参数。
       properties:
         code:
           description: TOTP 验证码
@@ -4155,11 +4407,11 @@ components:
       - code
       type: object
     DisableTotp_Resp:
-      description: 响应结果。
+      description: DisableTotp 的响应数据。
       properties: {}
       type: object
     DiscardDraftArticle_Req:
-      description: 请求参数。
+      description: Discard草稿文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -4168,7 +4420,7 @@ components:
       - article_id
       type: object
     DiscardDraftArticle_Resp:
-      description: 响应结果。
+      description: Discard草稿文章 的响应数据。
       properties: {}
       type: object
     EmojiGroup:
@@ -4220,7 +4472,7 @@ components:
           type: string
       type: object
     EnterArticleLottery_Req:
-      description: 请求参数。
+      description: 报名文章Lottery 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -4232,11 +4484,11 @@ components:
       - article_id
       type: object
     EnterArticleLottery_Resp:
-      description: 响应结果。
+      description: 报名文章Lottery 的响应数据。
       properties: {}
       type: object
     FollowRelation_Req:
-      description: 请求参数。
+      description: 关注关系 的请求参数。
       properties:
         target_id:
           description: 目标账号 ID
@@ -4245,15 +4497,15 @@ components:
       - target_id
       type: object
     FollowRelation_Resp:
-      description: 响应结果。
+      description: 关注关系 的响应数据。
       properties: {}
       type: object
     GetAccountEconomy_Req:
-      description: 请求参数。
+      description: 获取账号积分 的请求参数。
       properties: {}
       type: object
     GetAccountEconomy_Resp:
-      description: 响应结果。
+      description: 获取账号积分 的响应数据。
       example:
         total_expense: total_expense
         total_income: total_income
@@ -4270,7 +4522,7 @@ components:
           type: string
       type: object
     GetArticle_Req:
-      description: 请求参数。
+      description: 获取文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -4288,7 +4540,7 @@ components:
       - article_id
       type: object
     GetArticle_Resp:
-      description: 响应结果。
+      description: 获取文章 的响应数据。
       example:
         article: ""
       properties:
@@ -4297,12 +4549,26 @@ components:
           - $ref: "#/components/schemas/ArticleDetail"
           description: 文章详情
       type: object
+    GetBusinessConfiguration_Req:
+      description: 获取BusinessConfiguration 的请求参数。
+      properties: {}
+      type: object
+    GetBusinessConfiguration_Resp:
+      description: 获取BusinessConfiguration 的响应数据。
+      example:
+        content: ""
+      properties:
+        content:
+          allOf:
+          - $ref: "#/components/schemas/ContentBusinessConfiguration"
+          description: 内容业务配置。
+      type: object
     GetCurrentAccount_Req:
-      description: 请求参数。
+      description: 获取当前账号 的请求参数。
       properties: {}
       type: object
     GetCurrentAccount_Resp:
-      description: 响应结果。
+      description: 获取当前账号 的响应数据。
       example:
         account: ""
       properties:
@@ -4312,11 +4578,11 @@ components:
           description: 当前账号完整资料
       type: object
     GetCurrentHoliday_Req:
-      description: 请求参数。
+      description: 获取当前Holiday 的请求参数。
       properties: {}
       type: object
     GetCurrentHoliday_Resp:
-      description: 响应结果。
+      description: 获取当前Holiday 的响应数据。
       example:
         date: 2000-01-23T04:56:07.000+00:00
         day_name: day_name
@@ -4355,11 +4621,11 @@ components:
           type: integer
       type: object
     GetCurrentLocation_Req:
-      description: 请求参数。
+      description: 获取当前位置 的请求参数。
       properties: {}
       type: object
     GetCurrentLocation_Resp:
-      description: 响应结果。
+      description: 获取当前位置 的响应数据。
       example:
         location: ""
       properties:
@@ -4369,11 +4635,11 @@ components:
           description: 当前请求来源地理数据
       type: object
     GetCurrentPreferences_Req:
-      description: 请求参数。
+      description: 获取当前Preferences 的请求参数。
       properties: {}
       type: object
     GetCurrentPreferences_Resp:
-      description: 响应结果。
+      description: 获取当前Preferences 的响应数据。
       example:
         preference: ""
       properties:
@@ -4383,11 +4649,11 @@ components:
           description: 当前账号偏好设置
       type: object
     GetCurrentPrivacySetting_Req:
-      description: 请求参数。
+      description: 获取当前隐私设置 的请求参数。
       properties: {}
       type: object
     GetCurrentPrivacySetting_Resp:
-      description: 响应结果。
+      description: 获取当前隐私设置 的响应数据。
       example:
         privacy_setting: ""
       properties:
@@ -4397,11 +4663,11 @@ components:
           description: 当前账号隐私设置
       type: object
     GetCurrentTotp_Req:
-      description: 请求参数。
+      description: 获取当前Totp 的请求参数。
       properties: {}
       type: object
     GetCurrentTotp_Resp:
-      description: 响应结果。
+      description: 获取当前Totp 的响应数据。
       example:
         totp: ""
       properties:
@@ -4411,11 +4677,11 @@ components:
           description: TOTP 状态
       type: object
     GetGlobalChatTopic_Req:
-      description: 请求参数。
+      description: 获取全局聊天话题 的请求参数。
       properties: {}
       type: object
     GetGlobalChatTopic_Resp:
-      description: 响应结果。
+      description: 获取全局聊天话题 的响应数据。
       example:
         topic: ""
       properties:
@@ -4425,7 +4691,7 @@ components:
           description: 当前话题；未设置时为空。
       type: object
     GetLiveness_Resp:
-      description: 响应结果。
+      description: 获取Liveness 的响应数据。
       example:
         score: 0
         max_score: 6
@@ -4445,7 +4711,7 @@ components:
           type: integer
       type: object
     GetProfile_Req:
-      description: 请求参数。
+      description: 获取资料 的请求参数。
       properties:
         name:
           description: 账号名，必填
@@ -4454,17 +4720,17 @@ components:
       - name
       type: object
     GetProfile_Resp:
-      description: 响应结果。
+      description: 获取资料 的响应数据。
       example:
         profile: ""
       properties:
         profile:
           allOf:
           - $ref: "#/components/schemas/Profile"
-          description: 协议字段。
+          description: 用户资料。
       type: object
     GetStatusRelation_Req:
-      description: 请求参数。
+      description: 获取状态关系 的请求参数。
       properties:
         target_id:
           description: 目标账号 ID
@@ -4473,7 +4739,7 @@ components:
       - target_id
       type: object
     GetStatusRelation_Resp:
-      description: 响应结果。
+      description: 获取状态关系 的响应数据。
       example:
         status: ""
       properties:
@@ -4483,7 +4749,7 @@ components:
           description: 关系状态
       type: object
     GlobalChatBarrage:
-      description: 协议消息。
+      description: 全局聊天Barrage 的数据结构。
       example:
         user_id: user_id
         sender: ""
@@ -4514,7 +4780,7 @@ components:
           type: string
       type: object
     GlobalChatMember:
-      description: 协议消息。
+      description: 全局聊天成员 的数据结构。
       properties:
         user_id:
           description: 账号 ID。
@@ -4530,7 +4796,7 @@ components:
           type: string
       type: object
     GlobalChatMessage:
-      description: 协议消息。
+      description: 全局聊天消息 的数据结构。
       example:
         revoked_at: 2000-01-23T04:56:07.000+00:00
         sender: ""
@@ -4575,7 +4841,7 @@ components:
           type: string
       type: object
     GlobalChatOnlineMember:
-      description: 协议消息。
+      description: 全局聊天Online成员 的数据结构。
       example:
         avatar_url: avatar_url
         user_id: user_id
@@ -4596,7 +4862,7 @@ components:
           type: string
       type: object
     GlobalChatTopic:
-      description: 协议消息。
+      description: 全局聊天话题 的数据结构。
       properties:
         id:
           description: 话题记录 ID。
@@ -4616,7 +4882,7 @@ components:
           type: string
       type: object
     ImageResp:
-      description: 协议消息。
+      description: 图片响应 的数据结构。
       properties:
         data:
           description: 图片数据
@@ -4627,14 +4893,14 @@ components:
           type: string
       type: object
     ImportEmojiShare_Req:
-      description: 请求参数。
+      description: ImportEmojiShare 的请求参数。
       properties:
         code:
           description: 待导入分享码。
           type: string
       type: object
     ImportEmojiShare_Resp:
-      description: 响应结果。
+      description: ImportEmojiShare 的响应数据。
       example:
         skipped_count: 0
         group: ""
@@ -4649,7 +4915,7 @@ components:
           type: integer
       type: object
     LikeArticle_Req:
-      description: 请求参数。
+      description: 点赞文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -4662,7 +4928,7 @@ components:
       - article_id
       type: object
     LikeArticle_Resp:
-      description: 响应结果。
+      description: 点赞文章 的响应数据。
       example:
         liked: true
       properties:
@@ -4671,7 +4937,7 @@ components:
           type: boolean
       type: object
     LikeComment_Req:
-      description: 请求参数。
+      description: 点赞评论 的请求参数。
       properties:
         id:
           description: 评论 ID
@@ -4684,7 +4950,7 @@ components:
       - id
       type: object
     LikeComment_Resp:
-      description: 响应结果。
+      description: 点赞评论 的响应数据。
       example:
         liked: true
       properties:
@@ -4693,7 +4959,7 @@ components:
           type: boolean
       type: object
     ListArticleTags_Req:
-      description: 请求参数。
+      description: 查询文章Tags 的请求参数。
       properties:
         article_id:
           description: 文章 ID
@@ -4702,7 +4968,7 @@ components:
       - article_id
       type: object
     ListArticleTags_Resp:
-      description: 响应结果。
+      description: 查询文章Tags 的响应数据。
       example:
         rows:
         - code: code
@@ -4739,7 +5005,7 @@ components:
           type: array
       type: object
     ListArticles_Req:
-      description: 请求参数。
+      description: 查询文章 的请求参数。
       properties:
         page:
           allOf:
@@ -4751,7 +5017,7 @@ components:
           description: 可选，查询条件
       type: object
     ListArticles_Resp:
-      description: 响应结果。
+      description: 查询文章 的响应数据。
       example:
         page: ""
         rows:
@@ -4762,6 +5028,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -4814,6 +5081,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -4871,7 +5139,7 @@ components:
           type: array
       type: object
     ListBadgeDrafts_Req:
-      description: 请求参数。
+      description: 查询徽章Drafts 的请求参数。
       properties: {}
       type: object
     ListBadgeDrafts_Resp:
@@ -4896,7 +5164,7 @@ components:
           type: array
       type: object
     ListBlockedRelations_Req:
-      description: 请求参数。
+      description: 查询BlockedRelations 的请求参数。
       properties:
         page:
           allOf:
@@ -4904,7 +5172,7 @@ components:
           description: 分页参数
       type: object
     ListBlockedRelations_Resp:
-      description: 响应结果。
+      description: 查询BlockedRelations 的响应数据。
       example:
         page: ""
         rows:
@@ -4932,7 +5200,7 @@ components:
           type: array
       type: object
     ListCommentReplies_Req:
-      description: 请求参数。
+      description: 查询评论Replies 的请求参数。
       properties:
         page:
           allOf:
@@ -4958,7 +5226,7 @@ components:
       - parent_id
       type: object
     ListCommentReplies_Resp:
-      description: 响应结果。
+      description: 查询评论Replies 的响应数据。
       example:
         page: ""
         rows:
@@ -5010,7 +5278,7 @@ components:
           type: array
       type: object
     ListCommentThreads_Req:
-      description: 请求参数。
+      description: 查询评论Threads 的请求参数。
       properties:
         page:
           allOf:
@@ -5036,7 +5304,7 @@ components:
       - article_id
       type: object
     ListCommentThreads_Resp:
-      description: 响应结果。
+      description: 查询评论Threads 的响应数据。
       example:
         pinned_comment: ""
         accepted_answer: ""
@@ -5150,7 +5418,7 @@ components:
           description: 作者手动置顶评论；不可见时不返回
       type: object
     ListCommentTimeline_Req:
-      description: 请求参数。
+      description: 查询评论Timeline 的请求参数。
       properties:
         page:
           allOf:
@@ -5172,7 +5440,7 @@ components:
       - article_id
       type: object
     ListCommentTimeline_Resp:
-      description: 响应结果。
+      description: 查询评论Timeline 的响应数据。
       example:
         page: ""
         rows:
@@ -5224,7 +5492,7 @@ components:
           type: array
       type: object
     ListComments_Req:
-      description: 请求参数。
+      description: 查询Comments 的请求参数。
       properties:
         page:
           allOf:
@@ -5236,7 +5504,7 @@ components:
           description: 查询条件
       type: object
     ListComments_Resp:
-      description: 响应结果。
+      description: 查询Comments 的响应数据。
       example:
         page: ""
         rows:
@@ -5292,7 +5560,7 @@ components:
           type: array
       type: object
     ListDomains_Req:
-      description: 请求参数。
+      description: 查询Domains 的请求参数。
       properties:
         page:
           allOf:
@@ -5304,7 +5572,7 @@ components:
           description: 查询条件
       type: object
     ListDomains_Resp:
-      description: 响应结果。
+      description: 查询Domains 的响应数据。
       example:
         page: ""
         rows:
@@ -5346,14 +5614,14 @@ components:
           type: array
       type: object
     ListEmojiGroups_Req:
-      description: 请求参数。
+      description: 查询EmojiGroups 的请求参数。
       properties:
         query:
           description: 按表情别名进行的模糊查询。
           type: string
       type: object
     ListEmojiGroups_Resp:
-      description: 响应结果。
+      description: 查询EmojiGroups 的响应数据。
       example:
         rows:
         - name: name
@@ -5386,7 +5654,7 @@ components:
           type: array
       type: object
     ListFollowersRelations_Req:
-      description: 请求参数。
+      description: 查询FollowersRelations 的请求参数。
       properties:
         page:
           allOf:
@@ -5394,7 +5662,7 @@ components:
           description: 分页参数
       type: object
     ListFollowersRelations_Resp:
-      description: 响应结果。
+      description: 查询FollowersRelations 的响应数据。
       example:
         page: ""
         rows:
@@ -5422,20 +5690,20 @@ components:
           type: array
       type: object
     ListFollowers_Req:
-      description: 请求参数。
+      description: 查询Followers 的请求参数。
       properties:
         name:
-          description: 协议字段。
+          description: 名称。
           type: string
         page:
           allOf:
           - $ref: "#/components/schemas/PageReq"
-          description: 协议字段。
+          description: 分页参数。
       required:
       - name
       type: object
     ListFollowers_Resp:
-      description: 响应结果。
+      description: 查询Followers 的响应数据。
       example:
         page: ""
         rows:
@@ -5447,15 +5715,15 @@ components:
         page:
           allOf:
           - $ref: "#/components/schemas/PageResp"
-          description: 协议字段。
+          description: 分页参数。
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/AccountProfileListItem"
           type: array
       type: object
     ListFollowingArticles_Req:
-      description: 请求参数。
+      description: 查询Following文章 的请求参数。
       properties:
         page:
           allOf:
@@ -5463,7 +5731,7 @@ components:
           description: 可选，分页参数
       type: object
     ListFollowingArticles_Resp:
-      description: 响应结果。
+      description: 查询Following文章 的响应数据。
       example:
         page: ""
         rows:
@@ -5474,6 +5742,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -5526,6 +5795,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -5583,7 +5853,7 @@ components:
           type: array
       type: object
     ListFollowingRelations_Req:
-      description: 请求参数。
+      description: 查询FollowingRelations 的请求参数。
       properties:
         page:
           allOf:
@@ -5591,7 +5861,7 @@ components:
           description: 分页参数
       type: object
     ListFollowingRelations_Resp:
-      description: 响应结果。
+      description: 查询FollowingRelations 的响应数据。
       example:
         page: ""
         rows:
@@ -5619,20 +5889,20 @@ components:
           type: array
       type: object
     ListFollowing_Req:
-      description: 请求参数。
+      description: 查询Following 的请求参数。
       properties:
         name:
-          description: 协议字段。
+          description: 名称。
           type: string
         page:
           allOf:
           - $ref: "#/components/schemas/PageReq"
-          description: 协议字段。
+          description: 分页参数。
       required:
       - name
       type: object
     ListFollowing_Resp:
-      description: 响应结果。
+      description: 查询Following 的响应数据。
       example:
         page: ""
         rows:
@@ -5644,15 +5914,15 @@ components:
         page:
           allOf:
           - $ref: "#/components/schemas/PageResp"
-          description: 协议字段。
+          description: 分页参数。
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/AccountProfileListItem"
           type: array
       type: object
     ListGlobalChatBarrages_Req:
-      description: 请求参数。
+      description: 查询全局聊天Barrages 的请求参数。
       properties:
         user_id:
           description: 按发送账号筛选；仅管理端可用。
@@ -5663,7 +5933,7 @@ components:
           description: 分页参数。
       type: object
     ListGlobalChatBarrages_Resp:
-      description: 响应结果。
+      description: 查询全局聊天Barrages 的响应数据。
       example:
         page: ""
         rows:
@@ -5691,7 +5961,7 @@ components:
           type: array
       type: object
     ListGlobalChatMessages_Req:
-      description: 请求参数。
+      description: 查询全局聊天Messages 的请求参数。
       properties:
         before_id:
           description: 向前分页游标。
@@ -5702,7 +5972,7 @@ components:
           description: 分页参数。
       type: object
     ListGlobalChatMessages_Resp:
-      description: 响应结果。
+      description: 查询全局聊天Messages 的响应数据。
       example:
         page: ""
         rows:
@@ -5734,11 +6004,11 @@ components:
           type: array
       type: object
     ListGlobalChatOnlineMembers_Req:
-      description: 请求参数。
+      description: 查询全局聊天OnlineMembers 的请求参数。
       properties: {}
       type: object
     ListGlobalChatOnlineMembers_Resp:
-      description: 响应结果。
+      description: 查询全局聊天OnlineMembers 的响应数据。
       example:
         rows:
         - avatar_url: avatar_url
@@ -5757,7 +6027,7 @@ components:
           type: array
       type: object
     ListNearbyArticles_Req:
-      description: 请求参数。
+      description: 查询Nearby文章 的请求参数。
       properties:
         page:
           allOf:
@@ -5765,7 +6035,7 @@ components:
           description: 可选，分页参数
       type: object
     ListNearbyArticles_Resp:
-      description: 响应结果。
+      description: 查询Nearby文章 的响应数据。
       example:
         page: ""
         rows:
@@ -5776,6 +6046,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -5828,6 +6099,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -5885,7 +6157,7 @@ components:
           type: array
       type: object
     ListNotifications_Req:
-      description: 请求参数。
+      description: 查询Notifications 的请求参数。
       properties:
         page:
           allOf:
@@ -5893,7 +6165,7 @@ components:
           description: 分页参数
       type: object
     ListNotifications_Resp:
-      description: 响应结果。
+      description: 查询Notifications 的响应数据。
       example:
         page: ""
         rows:
@@ -5927,7 +6199,7 @@ components:
           type: array
       type: object
     ListPointRecords_Req:
-      description: 请求参数。
+      description: 查询积分Records 的请求参数。
       properties:
         name:
           description: 账号名，必填
@@ -5940,7 +6212,7 @@ components:
       - name
       type: object
     ListPointRecords_Resp:
-      description: 响应结果。
+      description: 查询积分Records 的响应数据。
       example:
         page: ""
         rows:
@@ -5966,7 +6238,7 @@ components:
           description: 分页结果
       type: object
     ListPostscripts_Req:
-      description: 请求参数。
+      description: 查询Postscripts 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID。
@@ -5975,7 +6247,7 @@ components:
       - article_id
       type: object
     ListPostscripts_Resp:
-      description: 响应结果。
+      description: 查询Postscripts 的响应数据。
       example:
         rows:
         - article_id: article_id
@@ -6004,7 +6276,7 @@ components:
           type: array
       type: object
     ListPrivateChatMessages_Req:
-      description: 请求参数。
+      description: 查询私聊聊天Messages 的请求参数。
       properties:
         peer_user_id:
           description: 对端账号 ID。
@@ -6018,7 +6290,7 @@ components:
           description: 分页参数。
       type: object
     ListPrivateChatMessages_Resp:
-      description: 响应结果。
+      description: 查询私聊聊天Messages 的响应数据。
       example:
         page: ""
         rows:
@@ -6050,7 +6322,7 @@ components:
           type: array
       type: object
     ListPrivateChatSessions_Resp:
-      description: 响应结果。
+      description: 查询私聊聊天Sessions 的响应数据。
       example:
         page: ""
         rows:
@@ -6082,7 +6354,7 @@ components:
           type: array
       type: object
     ListTags_Req:
-      description: 请求参数。
+      description: 查询Tags 的请求参数。
       properties:
         page:
           allOf:
@@ -6094,7 +6366,7 @@ components:
           description: 查询条件
       type: object
     ListTags_Resp:
-      description: 响应结果。
+      description: 查询Tags 的响应数据。
       example:
         page: ""
         rows:
@@ -6136,7 +6408,7 @@ components:
           type: array
       type: object
     Login_Req:
-      description: 请求参数。
+      description: 登录 的请求参数。
       properties:
         type:
           description: 登录方式
@@ -6163,7 +6435,7 @@ components:
       - type
       type: object
     Login_Resp:
-      description: 响应结果。
+      description: 登录 的响应数据。
       example:
         access_token: access_token
         access_token_expires_at: 2000-01-23T04:56:07.000+00:00
@@ -6196,15 +6468,15 @@ components:
           description: 当前账号完整资料
       type: object
     Logout_Req:
-      description: 请求参数。
+      description: 登出 的请求参数。
       properties: {}
       type: object
     Logout_Resp:
-      description: 响应结果。
+      description: 登出 的响应数据。
       properties: {}
       type: object
     MarkPrivateChatSessionRead_Req:
-      description: 请求参数。
+      description: Mark私聊聊天会话已读 的请求参数。
       properties:
         peer_user_id:
           description: 对端账号 ID。
@@ -6214,11 +6486,11 @@ components:
           type: string
       type: object
     MarkPrivateChatSessionRead_Resp:
-      description: 响应结果。
+      description: Mark私聊聊天会话已读 的响应数据。
       properties: {}
       type: object
     MarkReadNotification_Req:
-      description: 请求参数。
+      description: Mark已读通知 的请求参数。
       properties:
         ids:
           description: 通知 ID 列表
@@ -6229,7 +6501,7 @@ components:
       - ids
       type: object
     MarkReadNotification_Resp:
-      description: 响应结果。
+      description: Mark已读通知 的响应数据。
       example:
         count: 0
       properties:
@@ -6239,7 +6511,7 @@ components:
           type: integer
       type: object
     Moonbreeze:
-      description: 协议消息。
+      description: 清风 的数据结构。
       example:
         city: city
         author: ""
@@ -6248,25 +6520,25 @@ components:
         content: content
       properties:
         id:
-          description: 协议字段。
+          description: 唯一编号。
           type: string
         content:
-          description: 协议字段。
+          description: 内容。
           type: string
         author:
           allOf:
           - $ref: "#/components/schemas/AccountProfile"
-          description: 协议字段。
+          description: author。
         city:
-          description: 协议字段。
+          description: 城市名称。
           type: string
         created_at:
-          description: 协议字段。
+          description: 创建时间。
           format: date-time
           type: string
       type: object
     MoveEmojiItem_Req:
-      description: 请求参数。
+      description: MoveEmoji物品 的请求参数。
       properties:
         item_id:
           description: 待移动表情项 ID。
@@ -6276,7 +6548,7 @@ components:
           type: string
       type: object
     MoveEmojiItem_Resp:
-      description: 响应结果。
+      description: MoveEmoji物品 的响应数据。
       example:
         item: ""
       properties:
@@ -6286,7 +6558,7 @@ components:
           description: 已移动表情项。
       type: object
     PageArticleViewHistory_Req:
-      description: 请求参数。
+      description: 分页查询文章浏览History 的请求参数。
       properties:
         page:
           allOf:
@@ -6294,7 +6566,7 @@ components:
           description: 可选，分页参数
       type: object
     PageArticleViewHistory_Resp:
-      description: 响应结果。
+      description: 分页查询文章浏览History 的响应数据。
       example:
         page: ""
         rows:
@@ -6304,17 +6576,17 @@ components:
           article: ""
       properties:
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/ArticleViewHistoryItem"
           type: array
         page:
           allOf:
           - $ref: "#/components/schemas/PageResp"
-          description: 协议字段。
+          description: 分页参数。
       type: object
     PageCollectedArticles_Req:
-      description: 请求参数。
+      description: 分页查询Collected文章 的请求参数。
       properties:
         page:
           allOf:
@@ -6322,7 +6594,7 @@ components:
           description: 可选，分页参数
       type: object
     PageCollectedArticles_Resp:
-      description: 响应结果。
+      description: 分页查询Collected文章 的响应数据。
       example:
         page: ""
         rows:
@@ -6333,6 +6605,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -6385,6 +6658,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -6442,21 +6716,21 @@ components:
           type: array
       type: object
     PageMemberMoonbreezes_Req:
-      description: 请求参数。
+      description: 分页查询成员Moonbreezes 的请求参数。
       properties:
         name:
-          description: 协议字段。
+          description: 名称。
           type: string
         cursor:
-          description: 协议字段。
+          description: 游标。
           type: string
         size:
-          description: 协议字段。
+          description: 每页数量。
           format: uint32
           type: integer
       type: object
     PageMemberMoonbreezes_Resp:
-      description: 响应结果。
+      description: 分页查询成员Moonbreezes 的响应数据。
       example:
         next_cursor: next_cursor
         rows:
@@ -6472,27 +6746,27 @@ components:
           content: content
       properties:
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/Moonbreeze"
           type: array
         next_cursor:
-          description: 协议字段。
+          description: 下一页游标。
           type: string
       type: object
     PagePublicMoonbreezes_Req:
-      description: 请求参数。
+      description: 分页查询公开Moonbreezes 的请求参数。
       properties:
         cursor:
-          description: 协议字段。
+          description: 游标。
           type: string
         size:
-          description: 协议字段。
+          description: 每页数量。
           format: uint32
           type: integer
       type: object
     PagePublicMoonbreezes_Resp:
-      description: 响应结果。
+      description: 分页查询公开Moonbreezes 的响应数据。
       example:
         next_cursor: next_cursor
         rows:
@@ -6508,16 +6782,16 @@ components:
           content: content
       properties:
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/Moonbreeze"
           type: array
         next_cursor:
-          description: 协议字段。
+          description: 下一页游标。
           type: string
       type: object
     PageReq:
-      description: 协议消息。
+      description: 分页请求 的数据结构。
       properties:
         page:
           description: 页码
@@ -6527,7 +6801,7 @@ components:
           type: string
       type: object
     PageResp:
-      description: 协议消息。
+      description: 分页响应 的数据结构。
       properties:
         total:
           description: 总数
@@ -6540,7 +6814,7 @@ components:
           type: string
       type: object
     PageWatchedArticles_Req:
-      description: 请求参数。
+      description: 分页查询Watched文章 的请求参数。
       properties:
         page:
           allOf:
@@ -6548,7 +6822,7 @@ components:
           description: 可选，分页参数
       type: object
     PageWatchedArticles_Resp:
-      description: 响应结果。
+      description: 分页查询Watched文章 的响应数据。
       example:
         page: ""
         rows:
@@ -6559,6 +6833,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -6611,6 +6886,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -6668,18 +6944,18 @@ components:
           type: array
       type: object
     PageWatchingMoonbreezes_Req:
-      description: 请求参数。
+      description: 分页查询WatchingMoonbreezes 的请求参数。
       properties:
         cursor:
-          description: 协议字段。
+          description: 游标。
           type: string
         size:
-          description: 协议字段。
+          description: 每页数量。
           format: uint32
           type: integer
       type: object
     PageWatchingMoonbreezes_Resp:
-      description: 响应结果。
+      description: 分页查询WatchingMoonbreezes 的响应数据。
       example:
         next_cursor: next_cursor
         rows:
@@ -6695,12 +6971,12 @@ components:
           content: content
       properties:
         rows:
-          description: 协议字段。
+          description: 结果列表。
           items:
             $ref: "#/components/schemas/Moonbreeze"
           type: array
         next_cursor:
-          description: 协议字段。
+          description: 下一页游标。
           type: string
       type: object
     PrepareBadgeFontUpload_Req:
@@ -6741,7 +7017,7 @@ components:
           type: object
       type: object
     PrepareBadgeImageUpload_Req:
-      description: 请求参数。
+      description: Prepare徽章图片上传 的请求参数。
       properties:
         hash:
           description: 文件 SHA-256，小写十六进制。
@@ -6758,7 +7034,7 @@ components:
       - size
       type: object
     PrepareBadgeImageUpload_Resp:
-      description: 响应结果。
+      description: Prepare徽章图片上传 的响应数据。
       example:
         form_fields:
           key: form_fields
@@ -6778,7 +7054,7 @@ components:
           type: object
       type: object
     PrepareMarkdownImageUpload_Req:
-      description: 请求参数。
+      description: PrepareMarkdown图片上传 的请求参数。
       properties:
         hash:
           description: 文件 SHA-256，小写十六进制。
@@ -6795,7 +7071,7 @@ components:
       - size
       type: object
     PrepareMarkdownImageUpload_Resp:
-      description: 响应结果。
+      description: PrepareMarkdown图片上传 的响应数据。
       example:
         form_fields:
           key: form_fields
@@ -6815,7 +7091,7 @@ components:
           type: object
       type: object
     PrepareProfileImageUploadAccount_Req:
-      description: 请求参数。
+      description: Prepare资料图片上传账号 的请求参数。
       properties:
         purpose:
           description: 图片用途，必填；仅用于 BFF 业务校验
@@ -6841,7 +7117,7 @@ components:
       - size
       type: object
     PrepareProfileImageUploadAccount_Resp:
-      description: 响应结果。
+      description: Prepare资料图片上传账号 的响应数据。
       example:
         form_fields:
           key: form_fields
@@ -6857,11 +7133,11 @@ components:
         form_fields:
           additionalProperties:
             type: string
-          description: 协议字段。
+          description: form_fields。
           type: object
       type: object
     PrivateChatMember:
-      description: 协议消息。
+      description: 私聊聊天成员 的数据结构。
       properties:
         user_id:
           description: 账号 ID。
@@ -6880,7 +7156,7 @@ components:
           type: boolean
       type: object
     PrivateChatMessage:
-      description: 协议消息。
+      description: 私聊聊天消息 的数据结构。
       example:
         revoked_at: 2000-01-23T04:56:07.000+00:00
         receiver_id: receiver_id
@@ -6924,7 +7200,7 @@ components:
           type: string
       type: object
     PrivateChatSession:
-      description: 协议消息。
+      description: 私聊聊天会话 的数据结构。
       example:
         unread_count: 0
         peer_user_id: peer_user_id
@@ -6965,31 +7241,31 @@ components:
           description: 对端展示资料。
       type: object
     Profile:
-      description: 协议消息。
+      description: 资料 的数据结构。
       properties:
         account:
           allOf:
           - $ref: "#/components/schemas/AccountProfile"
-          description: 协议字段。
+          description: 账号信息。
         background_url:
-          description: 协议字段。
+          description: background_url。
           type: string
         location:
           allOf:
           - $ref: "#/components/schemas/ProfileLocation"
-          description: 协议字段。
+          description: location。
         last_success_login_at:
-          description: 协议字段。
+          description: last_success_login_at。
           format: date-time
           type: string
         visibility:
           allOf:
           - $ref: "#/components/schemas/ProfileVisibility"
-          description: 协议字段。
+          description: 可见性。
         viewer_relation:
           allOf:
           - $ref: "#/components/schemas/ProfileRelation"
-          description: 协议字段。
+          description: viewer_relation。
         online:
           description: 仅本人或允许公开在线状态的账号返回。
           type: boolean
@@ -6998,55 +7274,55 @@ components:
           type: string
       type: object
     ProfileLocation:
-      description: 协议消息。
+      description: 资料位置 的数据结构。
       properties:
         country:
-          description: 协议字段。
+          description: country。
           type: string
         province:
-          description: 协议字段。
+          description: province。
           type: string
         city:
-          description: 协议字段。
+          description: 城市名称。
           type: string
       type: object
     ProfileRelation:
-      description: 协议消息。
+      description: 资料关系 的数据结构。
       properties:
         following:
-          description: 协议字段。
+          description: following。
           type: boolean
         followed_by:
-          description: 协议字段。
+          description: followed_by。
           type: boolean
         blocking:
-          description: 协议字段。
+          description: blocking。
           type: boolean
         blocked_by:
-          description: 协议字段。
+          description: blocked_by。
           type: boolean
       type: object
     ProfileVisibility:
-      description: 协议消息。
+      description: 资料Visibility 的数据结构。
       properties:
         article_list:
-          description: 协议字段。
+          description: article_list。
           type: boolean
         comment_list:
-          description: 协议字段。
+          description: comment_list。
           type: boolean
         follower_list:
-          description: 协议字段。
+          description: follower_list。
           type: boolean
         following_list:
-          description: 协议字段。
+          description: following_list。
           type: boolean
         moonbreeze_list:
-          description: 协议字段。
+          description: moonbreeze_list。
           type: boolean
       type: object
     PublishArticle_Req:
-      description: 请求参数。
+      description: 发布文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -7059,11 +7335,11 @@ components:
       - article_id
       type: object
     PublishArticle_Resp:
-      description: 响应结果。
+      description: 发布文章 的响应数据。
       properties: {}
       type: object
     RefreshToken_Req:
-      description: 请求参数。
+      description: 刷新令牌 的请求参数。
       properties:
         refresh_token:
           description: 刷新令牌
@@ -7072,7 +7348,7 @@ components:
       - refresh_token
       type: object
     RefreshToken_Resp:
-      description: 响应结果。
+      description: 刷新令牌 的响应数据。
       example:
         access_token: access_token
         access_token_expires_at: 2000-01-23T04:56:07.000+00:00
@@ -7100,7 +7376,7 @@ components:
           type: string
       type: object
     Register_Req:
-      description: 请求参数。
+      description: 注册 的请求参数。
       properties:
         type:
           description: 注册方式
@@ -7133,11 +7409,11 @@ components:
       - type
       type: object
     Register_Resp:
-      description: 响应结果。
+      description: 注册 的响应数据。
       properties: {}
       type: object
     Relation:
-      description: 协议消息。
+      description: 关系 的数据结构。
       example:
         updated_at: 2000-01-23T04:56:07.000+00:00
         created_at: 2000-01-23T04:56:07.000+00:00
@@ -7173,7 +7449,7 @@ components:
           type: string
       type: object
     RenameEmojiGroup_Req:
-      description: 请求参数。
+      description: RenameEmojiGroup 的请求参数。
       properties:
         group_id:
           description: 待修改分组 ID。
@@ -7183,7 +7459,7 @@ components:
           type: string
       type: object
     RenameEmojiGroup_Resp:
-      description: 响应结果。
+      description: RenameEmojiGroup 的响应数据。
       example:
         group: ""
       properties:
@@ -7193,7 +7469,7 @@ components:
           description: 已重命名分组。
       type: object
     RenameEmojiItem_Req:
-      description: 请求参数。
+      description: RenameEmoji物品 的请求参数。
       properties:
         item_id:
           description: 待重命名表情项 ID。
@@ -7203,7 +7479,7 @@ components:
           type: string
       type: object
     RenameEmojiItem_Resp:
-      description: 响应结果。
+      description: RenameEmoji物品 的响应数据。
       example:
         item: ""
       properties:
@@ -7220,7 +7496,7 @@ components:
         raw_body:
           allOf:
           - $ref: "#/components/schemas/ImageResp"
-          description: 协议字段。
+          description: raw_body。
       type: object
     RenderPublishedBadge_Resp:
       description: Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
@@ -7230,7 +7506,7 @@ components:
         raw_body:
           allOf:
           - $ref: "#/components/schemas/ImageResp"
-          description: 协议字段。
+          description: raw_body。
       type: object
     RenderSpec:
       description: RenderSpec 是客户端 Maker 传递的完整渲染参数。
@@ -7294,7 +7570,7 @@ components:
           type: string
       type: object
     ReorderEmojiGroups_Req:
-      description: 请求参数。
+      description: ReorderEmojiGroups 的请求参数。
       properties:
         group_ids:
           description: 按最终展示顺序排列的完整分组 ID 序列。
@@ -7303,11 +7579,11 @@ components:
           type: array
       type: object
     ReorderEmojiGroups_Resp:
-      description: 响应结果。
+      description: ReorderEmojiGroups 的响应数据。
       properties: {}
       type: object
     ReorderEmojiItems_Req:
-      description: 请求参数。
+      description: ReorderEmojiItems 的请求参数。
       properties:
         group_id:
           description: 可选目标分组 ID；为空时重排未分组表情。
@@ -7319,11 +7595,11 @@ components:
           type: array
       type: object
     ReorderEmojiItems_Resp:
-      description: 响应结果。
+      description: ReorderEmojiItems 的响应数据。
       properties: {}
       type: object
     Req_Article:
-      description: 协议消息。
+      description: 更新草稿文章 操作使用的 文章 数据。
       properties:
         title:
           description: 必填，标题
@@ -7369,7 +7645,7 @@ components:
       - type
       type: object
     Req_ArticleQuery:
-      description: 协议消息。
+      description: 查询文章 操作使用的 文章查询 数据。
       properties:
         tag_id:
           description: 可选，标签 ID
@@ -7462,7 +7738,7 @@ components:
           type: boolean
       type: object
     Req_CommentQuery:
-      description: 协议消息。
+      description: 查询Comments 操作使用的 评论查询 数据。
       properties:
         comment_id:
           description: 评论 ID
@@ -7514,7 +7790,7 @@ components:
           type: array
       type: object
     Req_Domain:
-      description: 协议消息。
+      description: 更新领域 操作使用的 领域 数据。
       properties:
         code:
           description: 稳定编码
@@ -7551,7 +7827,7 @@ components:
       - name
       type: object
     Req_DomainQuery:
-      description: 协议消息。
+      description: 查询Domains 操作使用的 领域查询 数据。
       properties:
         ids:
           description: 领域 ID 列表
@@ -7586,7 +7862,7 @@ components:
           type: boolean
       type: object
     Req_EmailCredential:
-      description: 协议消息。
+      description: 登录 操作使用的 邮箱Credential 数据。
       properties:
         email:
           description: 邮箱地址
@@ -7596,7 +7872,7 @@ components:
           type: string
       type: object
     Req_PasswordCredential:
-      description: 协议消息。
+      description: 登录 操作使用的 密码Credential 数据。
       properties:
         account:
           description: 账号名、邮箱或手机号
@@ -7609,7 +7885,7 @@ components:
           type: string
       type: object
     Req_PhoneCredential:
-      description: 协议消息。
+      description: 登录 操作使用的 PhoneCredential 数据。
       properties:
         phone:
           description: 手机号
@@ -7619,7 +7895,7 @@ components:
           type: string
       type: object
     Req_Tag:
-      description: 协议消息。
+      description: 更新标签 操作使用的 标签 数据。
       properties:
         code:
           description: 稳定编码
@@ -7653,7 +7929,7 @@ components:
       - name
       type: object
     Req_TagQuery:
-      description: 协议消息。
+      description: 查询Tags 操作使用的 标签查询 数据。
       properties:
         ids:
           description: 标签 ID 列表
@@ -7687,7 +7963,7 @@ components:
           type: string
       type: object
     Resp_Account:
-      description: 协议消息。
+      description: 登录 操作使用的 账号 数据。
       properties:
         basic:
           allOf:
@@ -7699,7 +7975,7 @@ components:
           description: 联系方式
       type: object
     Resp_AccountBasic:
-      description: 协议消息。
+      description: 登录 操作使用的 账号Basic 数据。
       properties:
         id:
           description: 账号 ID
@@ -7749,7 +8025,7 @@ components:
           type: string
       type: object
     Resp_AccountContact:
-      description: 协议消息。
+      description: 登录 操作使用的 账号Contact 数据。
       properties:
         user_id:
           description: 账号 ID
@@ -7762,7 +8038,7 @@ components:
           type: string
       type: object
     Resp_AccountProfile:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 账号资料 数据。
       properties:
         id:
           description: 账号 ID
@@ -7812,7 +8088,7 @@ components:
           type: string
       type: object
     Resp_ArticleBrief:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 文章Brief 数据。
       properties:
         id:
           description: 文章 ID
@@ -7880,7 +8156,7 @@ components:
           type: string
       type: object
     Resp_CommentDetail:
-      description: 协议消息。
+      description: 创建评论 操作使用的 评论Detail 数据。
       properties:
         id:
           description: 评论 ID
@@ -7961,7 +8237,7 @@ components:
           type: string
       type: object
     Resp_CommentListItem:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 评论查询物品 数据。
       example:
         like_count: 1
         viewer_action_state: ""
@@ -8063,7 +8339,7 @@ components:
           type: string
       type: object
     Resp_CommentThread:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 评论Thread 数据。
       example:
         has_more_replies: true
         root: ""
@@ -8128,7 +8404,7 @@ components:
           type: boolean
       type: object
     Resp_CommentViewerActionState:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 评论Viewer操作State 数据。
       properties:
         liked:
           description: 是否已点赞
@@ -8138,7 +8414,7 @@ components:
           type: boolean
       type: object
     Resp_CurrentAccount:
-      description: 协议消息。
+      description: 获取当前账号 操作使用的 当前账号 数据。
       properties:
         profile:
           allOf:
@@ -8154,7 +8430,7 @@ components:
           description: 当前账号地理资料
       type: object
     Resp_Domain:
-      description: 协议消息。
+      description: 更新领域 操作使用的 领域 数据。
       example:
         is_nav: true
         code: code
@@ -8219,7 +8495,7 @@ components:
           type: string
       type: object
     Resp_Location:
-      description: 协议消息。
+      description: 获取当前位置 操作使用的 位置 数据。
       properties:
         country:
           description: 国家或地区
@@ -8232,7 +8508,7 @@ components:
           type: string
       type: object
     Resp_Notification:
-      description: 协议消息。
+      description: 查询Notifications 操作使用的 通知 数据。
       example:
         notification_type: NOTIFICATION_TYPE_UNSPECIFIED
         event_id: event_id
@@ -8276,6 +8552,8 @@ components:
           - NOTIFICATION_TYPE_ARTICLE_MENTIONED
           - NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED
           - NOTIFICATION_TYPE_ARTICLE_REWARDED
+          - NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED
+          - NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED
           - NOTIFICATION_TYPE_COMMENT_PUBLISHED
           - NOTIFICATION_TYPE_COMMENT_LIKED
           - NOTIFICATION_TYPE_COMMENT_THANKED
@@ -8303,7 +8581,7 @@ components:
           type: string
       type: object
     Resp_PinnedComment:
-      description: 协议消息。
+      description: 查询评论Threads 操作使用的 置顶评论 数据。
       properties:
         thread:
           allOf:
@@ -8311,7 +8589,7 @@ components:
           description: 独立置顶评论线程
       type: object
     Resp_PointRecord:
-      description: 协议消息。
+      description: 查询积分Records 操作使用的 积分记录 数据。
       example:
         amount: amount
         balance_after: balance_after
@@ -8342,7 +8620,7 @@ components:
           type: string
       type: object
     Resp_Preference:
-      description: 协议消息。
+      description: 更新当前Preferences 操作使用的 偏好 数据。
       properties:
         user_id:
           description: 账号 ID
@@ -8367,7 +8645,7 @@ components:
           type: string
       type: object
     Resp_PrivacySetting:
-      description: 协议消息。
+      description: 更新当前隐私设置 操作使用的 隐私设置 数据。
       properties:
         user_id:
           description: 账号 ID
@@ -8398,7 +8676,7 @@ components:
           type: boolean
       type: object
     Resp_RelationStatus:
-      description: 协议消息。
+      description: 获取状态关系 操作使用的 关系状态 数据。
       properties:
         target_id:
           description: 目标账号 ID
@@ -8417,7 +8695,7 @@ components:
           type: boolean
       type: object
     Resp_Tag:
-      description: 协议消息。
+      description: 更新标签 操作使用的 标签 数据。
       example:
         code: code
         icon: icon
@@ -8483,7 +8761,7 @@ components:
           type: string
       type: object
     Resp_Totp:
-      description: 协议消息。
+      description: 获取当前Totp 操作使用的 Totp 数据。
       properties:
         user_id:
           description: 账号 ID
@@ -8497,14 +8775,14 @@ components:
           type: string
       type: object
     RevokeGlobalChatMessage_Req:
-      description: 请求参数。
+      description: 撤回全局聊天消息 的请求参数。
       properties:
         message_id:
           description: 消息 ID。
           type: string
       type: object
     RevokeGlobalChatMessage_Resp:
-      description: 响应结果。
+      description: 撤回全局聊天消息 的响应数据。
       example:
         message: ""
       properties:
@@ -8514,14 +8792,14 @@ components:
           description: 已撤回消息。
       type: object
     RevokePrivateChatMessage_Req:
-      description: 请求参数。
+      description: 撤回私聊聊天消息 的请求参数。
       properties:
         message_id:
           description: 消息 ID。
           type: string
       type: object
     RevokePrivateChatMessage_Resp:
-      description: 响应结果。
+      description: 撤回私聊聊天消息 的响应数据。
       example:
         message: ""
       properties:
@@ -8531,7 +8809,7 @@ components:
           description: 已撤回消息。
       type: object
     RewardArticle_Req:
-      description: 请求参数。
+      description: 打赏文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -8540,7 +8818,7 @@ components:
       - article_id
       type: object
     RewardArticle_Resp:
-      description: 响应结果。
+      description: 打赏文章 的响应数据。
       example:
         rewarded: true
       properties:
@@ -8549,7 +8827,7 @@ components:
           type: boolean
       type: object
     SearchArticles_Req:
-      description: 请求参数。
+      description: 搜索文章 的请求参数。
       properties:
         query:
           description: 必填，搜索词
@@ -8565,7 +8843,7 @@ components:
       - query
       type: object
     SearchArticles_Resp:
-      description: 响应结果。
+      description: 搜索文章 的响应数据。
       example:
         next_cursor: next_cursor
         rows:
@@ -8576,6 +8854,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -8628,6 +8907,7 @@ components:
           content: content
           last_reply_user: ""
           last_reply_at: 2000-01-23T04:56:07.000+00:00
+          pin: ""
           updated_at: 2000-01-23T04:56:07.000+00:00
           statement: statement
           watch_count: 5
@@ -8684,7 +8964,7 @@ components:
           type: string
       type: object
     SearchMentionAccounts_Req:
-      description: 请求参数。
+      description: 搜索MentionAccounts 的请求参数。
       properties:
         query:
           description: 用户名或昵称搜索词，可为空。
@@ -8695,7 +8975,7 @@ components:
           description: 分页参数。
       type: object
     SearchMentionAccounts_Resp:
-      description: 响应结果。
+      description: 搜索MentionAccounts 的响应数据。
       example:
         page: ""
         rows:
@@ -8735,16 +9015,28 @@ components:
           description: 分页结果。
       type: object
     SendEmailOtp_Req:
-      description: 请求参数。
+      description: 发送邮箱Otp 的请求参数。
       properties:
         email:
           description: 邮箱地址
           type: string
+        purpose:
+          description: 验证码用途。
+          enum:
+          - VERIFICATION_PURPOSE_UNSPECIFIED
+          - VERIFICATION_PURPOSE_REGISTRATION
+          - VERIFICATION_PURPOSE_LOGIN
+          - VERIFICATION_PURPOSE_UPDATE_EMAIL
+          - VERIFICATION_PURPOSE_UPDATE_PHONE
+          - VERIFICATION_PURPOSE_PASSWORD_RESET
+          format: enum
+          type: string
       required:
       - email
+      - purpose
       type: object
     SendEmailOtp_Resp:
-      description: 响应结果。
+      description: 发送邮箱Otp 的响应数据。
       example:
         code: code
       properties:
@@ -8753,14 +9045,14 @@ components:
           type: string
       type: object
     SendGlobalChatBarrage_Req:
-      description: 请求参数。
+      description: 发送全局聊天Barrage 的请求参数。
       properties:
         content:
           description: 原始弹幕内容。
           type: string
       type: object
     SendGlobalChatBarrage_Resp:
-      description: 响应结果。
+      description: 发送全局聊天Barrage 的响应数据。
       example:
         barrage: ""
       properties:
@@ -8770,7 +9062,7 @@ components:
           description: 已发布的弹幕。
       type: object
     SendGlobalChatMessage_Req:
-      description: 请求参数。
+      description: 发送全局聊天消息 的请求参数。
       properties:
         client_message_id:
           description: 客户端幂等消息 ID。
@@ -8780,7 +9072,7 @@ components:
           type: string
       type: object
     SendGlobalChatMessage_Resp:
-      description: 响应结果。
+      description: 发送全局聊天消息 的响应数据。
       example:
         message: ""
       properties:
@@ -8790,16 +9082,28 @@ components:
           description: 消息。
       type: object
     SendPhoneOtp_Req:
-      description: 请求参数。
+      description: 发送PhoneOtp 的请求参数。
       properties:
         phone:
           description: 手机号
           type: string
+        purpose:
+          description: 验证码用途。
+          enum:
+          - VERIFICATION_PURPOSE_UNSPECIFIED
+          - VERIFICATION_PURPOSE_REGISTRATION
+          - VERIFICATION_PURPOSE_LOGIN
+          - VERIFICATION_PURPOSE_UPDATE_EMAIL
+          - VERIFICATION_PURPOSE_UPDATE_PHONE
+          - VERIFICATION_PURPOSE_PASSWORD_RESET
+          format: enum
+          type: string
       required:
       - phone
+      - purpose
       type: object
     SendPhoneOtp_Resp:
-      description: 响应结果。
+      description: 发送PhoneOtp 的响应数据。
       example:
         code: code
       properties:
@@ -8808,7 +9112,7 @@ components:
           type: string
       type: object
     SendPrivateChatMessage_Req:
-      description: 请求参数。
+      description: 发送私聊聊天消息 的请求参数。
       properties:
         receiver_id:
           description: 接收账号 ID。
@@ -8821,7 +9125,7 @@ components:
           type: string
       type: object
     SendPrivateChatMessage_Resp:
-      description: 响应结果。
+      description: 发送私聊聊天消息 的响应数据。
       example:
         message: ""
       properties:
@@ -8831,14 +9135,14 @@ components:
           description: 消息。
       type: object
     SetGlobalChatTopic_Req:
-      description: 请求参数。
+      description: 设置全局聊天话题 的请求参数。
       properties:
         content:
           description: 话题内容。
           type: string
       type: object
     SetGlobalChatTopic_Resp:
-      description: 响应结果。
+      description: 设置全局聊天话题 的响应数据。
       example:
         topic: ""
       properties:
@@ -8848,7 +9152,7 @@ components:
           description: 话题记录。
       type: object
     SetPinnedArticleComment_Req:
-      description: 请求参数。
+      description: 设置置顶文章评论 的请求参数。
       properties:
         article_id:
           description: 文章 ID
@@ -8860,11 +9164,11 @@ components:
       - article_id
       type: object
     SetPinnedArticleComment_Resp:
-      description: 响应结果。
+      description: 设置置顶文章评论 的响应数据。
       properties: {}
       type: object
     SetPrivateChatSessionMuted_Req:
-      description: 请求参数。
+      description: 设置私聊聊天会话Muted 的请求参数。
       properties:
         peer_user_id:
           description: 对端账号 ID。
@@ -8874,11 +9178,11 @@ components:
           type: boolean
       type: object
     SetPrivateChatSessionMuted_Resp:
-      description: 响应结果。
+      description: 设置私聊聊天会话Muted 的响应数据。
       properties: {}
       type: object
     SetPrivateChatSessionPinned_Req:
-      description: 请求参数。
+      description: 设置私聊聊天会话置顶 的请求参数。
       properties:
         peer_user_id:
           description: 对端账号 ID。
@@ -8888,11 +9192,25 @@ components:
           type: boolean
       type: object
     SetPrivateChatSessionPinned_Resp:
-      description: 响应结果。
+      description: 设置私聊聊天会话置顶 的响应数据。
+      properties: {}
+      type: object
+    StartPasswordReset_Req:
+      description: 开始密码Reset 的请求参数。
+      properties:
+        email:
+          description: 已绑定邮箱
+          type: string
+        phone:
+          description: 已绑定手机号
+          type: string
+      type: object
+    StartPasswordReset_Resp:
+      description: 开始密码Reset 的响应数据。
       properties: {}
       type: object
     ThankArticle_Req:
-      description: 请求参数。
+      description: 感谢文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -8901,7 +9219,7 @@ components:
       - article_id
       type: object
     ThankArticle_Resp:
-      description: 响应结果。
+      description: 感谢文章 的响应数据。
       example:
         thanked: true
       properties:
@@ -8910,7 +9228,7 @@ components:
           type: boolean
       type: object
     ThankComment_Req:
-      description: 请求参数。
+      description: 感谢评论 的请求参数。
       properties:
         id:
           description: 评论 ID
@@ -8919,7 +9237,7 @@ components:
       - id
       type: object
     ThankComment_Resp:
-      description: 响应结果。
+      description: 感谢评论 的响应数据。
       example:
         thanked: true
       properties:
@@ -8928,7 +9246,7 @@ components:
           type: boolean
       type: object
     TransferAccountPoints_Req:
-      description: 请求参数。
+      description: 转移账号Points 的请求参数。
       properties:
         target_name:
           description: 收款账号名，必填
@@ -8948,7 +9266,7 @@ components:
       - target_name
       type: object
     TransferAccountPoints_Resp:
-      description: 响应结果。
+      description: 转移账号Points 的响应数据。
       example:
         balance: balance
       properties:
@@ -8957,7 +9275,7 @@ components:
           type: string
       type: object
     UnbindArticleTags_Req:
-      description: 请求参数。
+      description: 解绑文章Tags 的请求参数。
       properties:
         article_id:
           description: 文章 ID
@@ -8972,11 +9290,11 @@ components:
       - tag_ids
       type: object
     UnbindArticleTags_Resp:
-      description: 响应结果。
+      description: 解绑文章Tags 的响应数据。
       properties: {}
       type: object
     UnblockRelation_Req:
-      description: 请求参数。
+      description: 取消屏蔽关系 的请求参数。
       properties:
         target_id:
           description: 目标账号 ID
@@ -8985,11 +9303,11 @@ components:
       - target_id
       type: object
     UnblockRelation_Resp:
-      description: 响应结果。
+      description: 取消屏蔽关系 的响应数据。
       properties: {}
       type: object
     UnfollowRelation_Req:
-      description: 请求参数。
+      description: 取消关注关系 的请求参数。
       properties:
         target_id:
           description: 目标账号 ID
@@ -8998,11 +9316,11 @@ components:
       - target_id
       type: object
     UnfollowRelation_Resp:
-      description: 响应结果。
+      description: 取消关注关系 的响应数据。
       properties: {}
       type: object
     UpdateCurrentPreferences_Req:
-      description: 请求参数。
+      description: 更新当前Preferences 的请求参数。
       properties:
         timezone:
           description: 时区
@@ -9024,7 +9342,7 @@ components:
           type: string
       type: object
     UpdateCurrentPreferences_Resp:
-      description: 响应结果。
+      description: 更新当前Preferences 的响应数据。
       example:
         preference: ""
       properties:
@@ -9034,7 +9352,7 @@ components:
           description: 更新后的账号偏好设置
       type: object
     UpdateCurrentPrivacySetting_Req:
-      description: 请求参数。
+      description: 更新当前隐私设置 的请求参数。
       properties:
         public_points:
           description: 是否公开积分
@@ -9062,7 +9380,7 @@ components:
           type: boolean
       type: object
     UpdateCurrentPrivacySetting_Resp:
-      description: 响应结果。
+      description: 更新当前隐私设置 的响应数据。
       example:
         privacy_setting: ""
       properties:
@@ -9072,7 +9390,7 @@ components:
           description: 更新后的账号隐私设置
       type: object
     UpdateDomain_Req:
-      description: 请求参数。
+      description: 更新领域 的请求参数。
       properties:
         domain_id:
           description: 领域 ID
@@ -9086,7 +9404,7 @@ components:
       - domain_id
       type: object
     UpdateDomain_Resp:
-      description: 响应结果。
+      description: 更新领域 的响应数据。
       example:
         domain: ""
       properties:
@@ -9096,7 +9414,7 @@ components:
           description: 领域信息
       type: object
     UpdateDraftArticle_Req:
-      description: 请求参数。
+      description: 更新草稿文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -9110,7 +9428,7 @@ components:
       - article_id
       type: object
     UpdateDraftArticle_Resp:
-      description: 响应结果。
+      description: 更新草稿文章 的响应数据。
       example:
         article_id: article_id
       properties:
@@ -9119,7 +9437,7 @@ components:
           type: string
       type: object
     UpdateEmailAccount_Req:
-      description: 请求参数。
+      description: 更新邮箱账号 的请求参数。
       properties:
         email:
           description: 新邮箱地址，必填
@@ -9132,11 +9450,11 @@ components:
       - email
       type: object
     UpdateEmailAccount_Resp:
-      description: 响应结果。
+      description: 更新邮箱账号 的响应数据。
       properties: {}
       type: object
     UpdatePasswordAccount_Req:
-      description: 请求参数。
+      description: 更新密码账号 的请求参数。
       properties:
         old_password:
           description: 旧密码，必填
@@ -9149,11 +9467,11 @@ components:
       - old_password
       type: object
     UpdatePasswordAccount_Resp:
-      description: 响应结果。
+      description: 更新密码账号 的响应数据。
       properties: {}
       type: object
     UpdatePhoneAccount_Req:
-      description: 请求参数。
+      description: 更新Phone账号 的请求参数。
       properties:
         phone:
           description: 新手机号，必填
@@ -9166,11 +9484,11 @@ components:
       - phone
       type: object
     UpdatePhoneAccount_Resp:
-      description: 响应结果。
+      description: 更新Phone账号 的响应数据。
       properties: {}
       type: object
     UpdateProfileAccount_Req:
-      description: 请求参数。
+      description: 更新资料账号 的请求参数。
       properties:
         nickname:
           description: 昵称，选填
@@ -9186,7 +9504,7 @@ components:
           type: string
       type: object
     UpdateProfileAccount_Resp:
-      description: 响应结果。
+      description: 更新资料账号 的响应数据。
       example:
         profile: ""
       properties:
@@ -9196,7 +9514,7 @@ components:
           description: 更新后的账号资料
       type: object
     UpdateTag_Req:
-      description: 请求参数。
+      description: 更新标签 的请求参数。
       properties:
         tag_id:
           description: 标签 ID
@@ -9210,7 +9528,7 @@ components:
       - tag_id
       type: object
     UpdateTag_Resp:
-      description: 响应结果。
+      description: 更新标签 的响应数据。
       example:
         tag: ""
       properties:
@@ -9247,7 +9565,7 @@ components:
           description: 已保存草稿。
       type: object
     VoteArticlePoll_Req:
-      description: 请求参数。
+      description: 投票文章投票 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -9262,11 +9580,11 @@ components:
       - option_ids
       type: object
     VoteArticlePoll_Resp:
-      description: 响应结果。
+      description: 投票文章投票 的响应数据。
       properties: {}
       type: object
     WatchArticle_Req:
-      description: 请求参数。
+      description: 关注文章 的请求参数。
       properties:
         article_id:
           description: 必填，文章 ID
@@ -9279,7 +9597,7 @@ components:
       - article_id
       type: object
     WatchArticle_Resp:
-      description: 响应结果。
+      description: 关注文章 的响应数据。
       example:
         watched: true
       properties:

@@ -17,7 +17,7 @@ import (
 // checks if the RenameEmojiGroupReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RenameEmojiGroupReq{}
 
-// RenameEmojiGroupReq 请求参数。
+// RenameEmojiGroupReq RenameEmojiGroup 的请求参数。
 type RenameEmojiGroupReq struct {
 	// 待修改分组 ID。
 	GroupId *string `json:"group_id,omitempty"`

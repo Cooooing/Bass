@@ -17,7 +17,7 @@ import (
 // checks if the ListGlobalChatMessagesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListGlobalChatMessagesResp{}
 
-// ListGlobalChatMessagesResp 响应结果。
+// ListGlobalChatMessagesResp 查询全局聊天Messages 的响应数据。
 type ListGlobalChatMessagesResp struct {
 	// 分页信息。
 	Page *PageResp `json:"page,omitempty"`

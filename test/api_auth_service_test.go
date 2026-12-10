@@ -46,6 +46,18 @@ func Test_bbs_AuthServiceService(t *testing.T) {
 
 	})
 
+	t.Run("Test AuthServiceService CompletePasswordReset", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.AuthService.CompletePasswordReset(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AuthServiceService Login", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -87,6 +99,18 @@ func Test_bbs_AuthServiceService(t *testing.T) {
 		t.Skip("skip test")  // remove to run test
 
 		resp, httpRes, err := apiClient.AuthService.Register(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AuthServiceService StartPasswordReset", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.AuthService.StartPasswordReset(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

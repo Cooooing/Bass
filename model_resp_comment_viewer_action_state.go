@@ -17,7 +17,7 @@ import (
 // checks if the RespCommentViewerActionState type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespCommentViewerActionState{}
 
-// RespCommentViewerActionState 协议消息。
+// RespCommentViewerActionState 查询评论Threads 操作使用的 评论Viewer操作State 数据。
 type RespCommentViewerActionState struct {
 	// 是否已点赞
 	Liked *bool `json:"liked,omitempty"`

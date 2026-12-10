@@ -17,7 +17,7 @@ import (
 // checks if the RespRelationStatus type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespRelationStatus{}
 
-// RespRelationStatus 协议消息。
+// RespRelationStatus 获取状态关系 操作使用的 关系状态 数据。
 type RespRelationStatus struct {
 	// 目标账号 ID
 	TargetId *string `json:"target_id,omitempty"`

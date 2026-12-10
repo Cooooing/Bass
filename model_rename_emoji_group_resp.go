@@ -17,7 +17,7 @@ import (
 // checks if the RenameEmojiGroupResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RenameEmojiGroupResp{}
 
-// RenameEmojiGroupResp 响应结果。
+// RenameEmojiGroupResp RenameEmojiGroup 的响应数据。
 type RenameEmojiGroupResp struct {
 	// 已重命名分组。
 	Group *EmojiGroup `json:"group,omitempty"`

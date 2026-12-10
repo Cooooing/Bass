@@ -17,7 +17,7 @@ import (
 // checks if the CountUnreadNotificationsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CountUnreadNotificationsResp{}
 
-// CountUnreadNotificationsResp 响应结果。
+// CountUnreadNotificationsResp 统计UnreadNotifications 的响应数据。
 type CountUnreadNotificationsResp struct {
 	// 未读通知数量
 	Count *string `json:"count,omitempty"`

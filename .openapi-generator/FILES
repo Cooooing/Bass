@@ -25,6 +25,7 @@ api_privacy_setting_service.go
 api_private_chat_service.go
 api_realtime_service.go
 api_relation_service.go
+api_system_configuration_service.go
 api_tag_service.go
 client.go
 configuration.go
@@ -38,6 +39,7 @@ docs/AddEmojiItemResp.md
 docs/AddPostscriptReq.md
 docs/AddPostscriptResp.md
 docs/ArchiveArticleReq.md
+docs/ArticleBusinessConfiguration.md
 docs/ArticleDetail.md
 docs/ArticleDomain.md
 docs/ArticleListItem.md
@@ -45,6 +47,7 @@ docs/ArticleLottery.md
 docs/ArticleLotteryDraft.md
 docs/ArticleLotteryPrize.md
 docs/ArticleLotteryPrizeDraft.md
+docs/ArticlePin.md
 docs/ArticlePoll.md
 docs/ArticlePollDraft.md
 docs/ArticlePollOption.md
@@ -63,11 +66,13 @@ docs/BeginEnableTotpResp.md
 docs/BindArticleTagsReq.md
 docs/BlockRelationReq.md
 docs/CancelAccountReq.md
+docs/CancelAuthorArticlePinReq.md
 docs/CancelPublishArticleReq.md
 docs/CheckRegistrationAvailabilityResp.md
 docs/ClaimYesterdayLivenessRewardResp.md
 docs/CollectArticleReq.md
 docs/CollectArticleResp.md
+docs/CommentBusinessConfiguration.md
 docs/CommentListItem.md
 docs/CommentService.md
 docs/CommentViewerActionState.md
@@ -77,12 +82,16 @@ docs/CompleteBadgeImageUploadReq.md
 docs/CompleteBadgeImageUploadResp.md
 docs/CompleteMarkdownImageUploadReq.md
 docs/CompleteMarkdownImageUploadResp.md
+docs/CompletePasswordResetReq.md
 docs/CompleteProfileImageUploadAccountReq.md
 docs/CompleteProfileImageUploadAccountResp.md
 docs/ConfirmEnableTotpReq.md
+docs/ContentBusinessConfiguration.md
 docs/CountCollectedArticlesResp.md
 docs/CountPrivateChatUnreadResp.md
 docs/CountUnreadNotificationsResp.md
+docs/CreateAuthorArticlePinReq.md
+docs/CreateAuthorArticlePinResp.md
 docs/CreateCommentReq.md
 docs/CreateCommentResp.md
 docs/CreateDomainReq.md
@@ -112,6 +121,7 @@ docs/FollowRelationReq.md
 docs/GetAccountEconomyResp.md
 docs/GetArticleReq.md
 docs/GetArticleResp.md
+docs/GetBusinessConfigurationResp.md
 docs/GetCurrentAccountResp.md
 docs/GetCurrentHolidayResp.md
 docs/GetCurrentLocationResp.md
@@ -302,6 +312,8 @@ docs/SetGlobalChatTopicResp.md
 docs/SetPinnedArticleCommentReq.md
 docs/SetPrivateChatSessionMutedReq.md
 docs/SetPrivateChatSessionPinnedReq.md
+docs/StartPasswordResetReq.md
+docs/SystemConfigurationService.md
 docs/TagService.md
 docs/ThankArticleReq.md
 docs/ThankArticleResp.md
@@ -344,6 +356,7 @@ model_add_emoji_item_resp.go
 model_add_postscript_req.go
 model_add_postscript_resp.go
 model_archive_article_req.go
+model_article_business_configuration.go
 model_article_detail.go
 model_article_domain.go
 model_article_list_item.go
@@ -351,6 +364,7 @@ model_article_lottery.go
 model_article_lottery_draft.go
 model_article_lottery_prize.go
 model_article_lottery_prize_draft.go
+model_article_pin.go
 model_article_poll.go
 model_article_poll_draft.go
 model_article_poll_option.go
@@ -364,11 +378,13 @@ model_begin_enable_totp_resp.go
 model_bind_article_tags_req.go
 model_block_relation_req.go
 model_cancel_account_req.go
+model_cancel_author_article_pin_req.go
 model_cancel_publish_article_req.go
 model_check_registration_availability_resp.go
 model_claim_yesterday_liveness_reward_resp.go
 model_collect_article_req.go
 model_collect_article_resp.go
+model_comment_business_configuration.go
 model_comment_list_item.go
 model_comment_viewer_action_state.go
 model_complete_badge_font_upload_req.go
@@ -377,12 +393,16 @@ model_complete_badge_image_upload_req.go
 model_complete_badge_image_upload_resp.go
 model_complete_markdown_image_upload_req.go
 model_complete_markdown_image_upload_resp.go
+model_complete_password_reset_req.go
 model_complete_profile_image_upload_account_req.go
 model_complete_profile_image_upload_account_resp.go
 model_confirm_enable_totp_req.go
+model_content_business_configuration.go
 model_count_collected_articles_resp.go
 model_count_private_chat_unread_resp.go
 model_count_unread_notifications_resp.go
+model_create_author_article_pin_req.go
+model_create_author_article_pin_resp.go
 model_create_comment_req.go
 model_create_comment_resp.go
 model_create_domain_req.go
@@ -410,6 +430,7 @@ model_follow_relation_req.go
 model_get_account_economy_resp.go
 model_get_article_req.go
 model_get_article_resp.go
+model_get_business_configuration_resp.go
 model_get_current_account_resp.go
 model_get_current_holiday_resp.go
 model_get_current_location_resp.go
@@ -587,6 +608,7 @@ model_set_global_chat_topic_resp.go
 model_set_pinned_article_comment_req.go
 model_set_private_chat_session_muted_req.go
 model_set_private_chat_session_pinned_req.go
+model_start_password_reset_req.go
 model_thank_article_req.go
 model_thank_article_resp.go
 model_thank_comment_req.go
@@ -639,5 +661,6 @@ test/api_privacy_setting_service_test.go
 test/api_private_chat_service_test.go
 test/api_realtime_service_test.go
 test/api_relation_service_test.go
+test/api_system_configuration_service_test.go
 test/api_tag_service_test.go
 utils.go

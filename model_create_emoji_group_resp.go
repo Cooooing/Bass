@@ -17,7 +17,7 @@ import (
 // checks if the CreateEmojiGroupResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateEmojiGroupResp{}
 
-// CreateEmojiGroupResp 响应结果。
+// CreateEmojiGroupResp 创建EmojiGroup 的响应数据。
 type CreateEmojiGroupResp struct {
 	// 已创建分组。
 	Group *EmojiGroup `json:"group,omitempty"`

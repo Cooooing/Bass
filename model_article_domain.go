@@ -17,7 +17,7 @@ import (
 // checks if the ArticleDomain type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleDomain{}
 
-// ArticleDomain 协议消息。
+// ArticleDomain 文章领域 的数据结构。
 type ArticleDomain struct {
 	// 领域 ID
 	Id *string `json:"id,omitempty"`

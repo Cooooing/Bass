@@ -17,7 +17,7 @@ import (
 // checks if the CreateEmojiShareResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateEmojiShareResp{}
 
-// CreateEmojiShareResp 响应结果。
+// CreateEmojiShareResp 创建EmojiShare 的响应数据。
 type CreateEmojiShareResp struct {
 	// 高熵分享码。
 	Code *string `json:"code,omitempty"`

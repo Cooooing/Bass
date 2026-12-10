@@ -18,7 +18,7 @@ import (
 // checks if the ArticleDetail type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleDetail{}
 
-// ArticleDetail 协议消息。
+// ArticleDetail 文章Detail 的数据结构。
 type ArticleDetail struct {
 	// 文章 ID
 	Id *string `json:"id,omitempty"`
@@ -92,6 +92,8 @@ type ArticleDetail struct {
 	Poll *ArticlePoll `json:"poll,omitempty"`
 	// 抽奖详情
 	Lottery *ArticleLottery `json:"lottery,omitempty"`
+	// 当前文章置顶信息
+	Pin *ArticlePin `json:"pin,omitempty"`
 	// 创建账号 ID
 	CreatedBy *string `json:"created_by,omitempty"`
 	// 更新账号 ID
@@ -1271,6 +1273,38 @@ func (o *ArticleDetail) SetLottery(v ArticleLottery) {
 	o.Lottery = &v
 }
 
+// GetPin returns the Pin field value if set, zero value otherwise.
+func (o *ArticleDetail) GetPin() ArticlePin {
+	if o == nil || IsNil(o.Pin) {
+		var ret ArticlePin
+		return ret
+	}
+	return *o.Pin
+}
+
+// GetPinOk returns a tuple with the Pin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ArticleDetail) GetPinOk() (*ArticlePin, bool) {
+	if o == nil || IsNil(o.Pin) {
+		return nil, false
+	}
+	return o.Pin, true
+}
+
+// HasPin returns a boolean if a field has been set.
+func (o *ArticleDetail) HasPin() bool {
+	if o != nil && !IsNil(o.Pin) {
+		return true
+	}
+
+	return false
+}
+
+// SetPin gets a reference to the given ArticlePin and assigns it to the Pin field.
+func (o *ArticleDetail) SetPin(v ArticlePin) {
+	o.Pin = &v
+}
+
 // GetCreatedBy returns the CreatedBy field value if set, zero value otherwise.
 func (o *ArticleDetail) GetCreatedBy() string {
 	if o == nil || IsNil(o.CreatedBy) {
@@ -1516,6 +1550,9 @@ func (o ArticleDetail) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Lottery) {
 		toSerialize["lottery"] = o.Lottery
+	}
+	if !IsNil(o.Pin) {
+		toSerialize["pin"] = o.Pin
 	}
 	if !IsNil(o.CreatedBy) {
 		toSerialize["created_by"] = o.CreatedBy

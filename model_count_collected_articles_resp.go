@@ -17,7 +17,7 @@ import (
 // checks if the CountCollectedArticlesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CountCollectedArticlesResp{}
 
-// CountCollectedArticlesResp 响应结果。
+// CountCollectedArticlesResp 统计Collected文章 的响应数据。
 type CountCollectedArticlesResp struct {
 	// 当前收藏文章数量。
 	Count *int32 `json:"count,omitempty"`

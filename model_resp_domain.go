@@ -18,7 +18,7 @@ import (
 // checks if the RespDomain type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespDomain{}
 
-// RespDomain 协议消息。
+// RespDomain 更新领域 操作使用的 领域 数据。
 type RespDomain struct {
 	// 领域 ID
 	Id *string `json:"id,omitempty"`

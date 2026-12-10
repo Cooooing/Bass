@@ -17,7 +17,7 @@ import (
 // checks if the ListEmojiGroupsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListEmojiGroupsReq{}
 
-// ListEmojiGroupsReq 请求参数。
+// ListEmojiGroupsReq 查询EmojiGroups 的请求参数。
 type ListEmojiGroupsReq struct {
 	// 按表情别名进行的模糊查询。
 	Query *string `json:"query,omitempty"`

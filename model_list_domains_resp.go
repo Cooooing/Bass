@@ -17,7 +17,7 @@ import (
 // checks if the ListDomainsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListDomainsResp{}
 
-// ListDomainsResp 响应结果。
+// ListDomainsResp 查询Domains 的响应数据。
 type ListDomainsResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

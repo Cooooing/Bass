@@ -17,13 +17,13 @@ import (
 // checks if the PageMemberMoonbreezesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageMemberMoonbreezesReq{}
 
-// PageMemberMoonbreezesReq 请求参数。
+// PageMemberMoonbreezesReq 分页查询成员Moonbreezes 的请求参数。
 type PageMemberMoonbreezesReq struct {
-	// 协议字段。
+	// 名称。
 	Name *string `json:"name,omitempty"`
-	// 协议字段。
+	// 游标。
 	Cursor *string `json:"cursor,omitempty"`
-	// 协议字段。
+	// 每页数量。
 	Size *int32 `json:"size,omitempty"`
 }
 

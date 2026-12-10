@@ -17,7 +17,7 @@ import (
 // checks if the RespPreference type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespPreference{}
 
-// RespPreference 协议消息。
+// RespPreference 更新当前Preferences 操作使用的 偏好 数据。
 type RespPreference struct {
 	// 账号 ID
 	UserId *string `json:"user_id,omitempty"`

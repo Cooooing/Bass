@@ -19,7 +19,7 @@ import (
 // checks if the GetArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetArticleReq{}
 
-// GetArticleReq 请求参数。
+// GetArticleReq 获取文章 的请求参数。
 type GetArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

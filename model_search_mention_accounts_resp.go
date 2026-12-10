@@ -17,7 +17,7 @@ import (
 // checks if the SearchMentionAccountsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SearchMentionAccountsResp{}
 
-// SearchMentionAccountsResp 响应结果。
+// SearchMentionAccountsResp 搜索MentionAccounts 的响应数据。
 type SearchMentionAccountsResp struct {
 	// 最多五个可提及账号候选。
 	Rows []AccountProfile `json:"rows,omitempty"`

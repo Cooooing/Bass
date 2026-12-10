@@ -17,7 +17,7 @@ import (
 // checks if the GetAccountEconomyResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetAccountEconomyResp{}
 
-// GetAccountEconomyResp 响应结果。
+// GetAccountEconomyResp 获取账号积分 的响应数据。
 type GetAccountEconomyResp struct {
 	// 当前积分
 	Balance *string `json:"balance,omitempty"`

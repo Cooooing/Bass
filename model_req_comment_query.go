@@ -17,7 +17,7 @@ import (
 // checks if the ReqCommentQuery type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqCommentQuery{}
 
-// ReqCommentQuery 协议消息。
+// ReqCommentQuery 查询Comments 操作使用的 评论查询 数据。
 type ReqCommentQuery struct {
 	// 评论 ID
 	CommentId *string `json:"comment_id,omitempty"`

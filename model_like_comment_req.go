@@ -19,7 +19,7 @@ import (
 // checks if the LikeCommentReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LikeCommentReq{}
 
-// LikeCommentReq 请求参数。
+// LikeCommentReq 点赞评论 的请求参数。
 type LikeCommentReq struct {
 	// 评论 ID
 	Id string `json:"id"`

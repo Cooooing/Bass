@@ -17,7 +17,7 @@ import (
 // checks if the TransferAccountPointsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &TransferAccountPointsResp{}
 
-// TransferAccountPointsResp 响应结果。
+// TransferAccountPointsResp 转移账号Points 的响应数据。
 type TransferAccountPointsResp struct {
 	// 转账后的当前积分
 	Balance *string `json:"balance,omitempty"`

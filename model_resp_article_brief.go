@@ -18,7 +18,7 @@ import (
 // checks if the RespArticleBrief type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespArticleBrief{}
 
-// RespArticleBrief 协议消息。
+// RespArticleBrief 查询评论Threads 操作使用的 文章Brief 数据。
 type RespArticleBrief struct {
 	// 文章 ID
 	Id *string `json:"id,omitempty"`

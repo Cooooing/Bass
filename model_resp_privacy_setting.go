@@ -17,7 +17,7 @@ import (
 // checks if the RespPrivacySetting type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespPrivacySetting{}
 
-// RespPrivacySetting 协议消息。
+// RespPrivacySetting 更新当前隐私设置 操作使用的 隐私设置 数据。
 type RespPrivacySetting struct {
 	// 账号 ID
 	UserId *string `json:"user_id,omitempty"`

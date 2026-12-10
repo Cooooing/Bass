@@ -17,7 +17,7 @@ import (
 // checks if the UpdateDraftArticleResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateDraftArticleResp{}
 
-// UpdateDraftArticleResp 响应结果。
+// UpdateDraftArticleResp 更新草稿文章 的响应数据。
 type UpdateDraftArticleResp struct {
 	// 已保存草稿的文章 ID
 	ArticleId *string `json:"article_id,omitempty"`

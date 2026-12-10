@@ -17,13 +17,13 @@ import (
 // checks if the ProfileLocation type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ProfileLocation{}
 
-// ProfileLocation 协议消息。
+// ProfileLocation 资料位置 的数据结构。
 type ProfileLocation struct {
-	// 协议字段。
+	// country。
 	Country *string `json:"country,omitempty"`
-	// 协议字段。
+	// province。
 	Province *string `json:"province,omitempty"`
-	// 协议字段。
+	// 城市名称。
 	City *string `json:"city,omitempty"`
 }
 

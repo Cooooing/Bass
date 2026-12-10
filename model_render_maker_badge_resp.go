@@ -19,7 +19,7 @@ var _ MappedNullable = &RenderMakerBadgeResp{}
 
 // RenderMakerBadgeResp Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
 type RenderMakerBadgeResp struct {
-	// 协议字段。
+	// raw_body。
 	RawBody *ImageResp `json:"raw_body,omitempty"`
 }
 

@@ -4,12 +4,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Account** | Pointer to [**AccountProfile**](AccountProfile.md) | 协议字段。 | [optional] 
-**BackgroundUrl** | Pointer to **string** | 协议字段。 | [optional] 
-**Location** | Pointer to [**ProfileLocation**](ProfileLocation.md) | 协议字段。 | [optional] 
-**LastSuccessLoginAt** | Pointer to **time.Time** | 协议字段。 | [optional] 
-**Visibility** | Pointer to [**ProfileVisibility**](ProfileVisibility.md) | 协议字段。 | [optional] 
-**ViewerRelation** | Pointer to [**ProfileRelation**](ProfileRelation.md) | 协议字段。 | [optional] 
+**Account** | Pointer to [**AccountProfile**](AccountProfile.md) | 账号信息。 | [optional] 
+**BackgroundUrl** | Pointer to **string** | background_url。 | [optional] 
+**Location** | Pointer to [**ProfileLocation**](ProfileLocation.md) | location。 | [optional] 
+**LastSuccessLoginAt** | Pointer to **time.Time** | last_success_login_at。 | [optional] 
+**Visibility** | Pointer to [**ProfileVisibility**](ProfileVisibility.md) | 可见性。 | [optional] 
+**ViewerRelation** | Pointer to [**ProfileRelation**](ProfileRelation.md) | viewer_relation。 | [optional] 
 **Online** | Pointer to **bool** | 仅本人或允许公开在线状态的账号返回。 | [optional] 
 **Points** | Pointer to **string** | 仅本人或允许公开积分的账号返回。 | [optional] 
 

@@ -17,7 +17,7 @@ import (
 // checks if the ReqEmailCredential type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqEmailCredential{}
 
-// ReqEmailCredential 协议消息。
+// ReqEmailCredential 登录 操作使用的 邮箱Credential 数据。
 type ReqEmailCredential struct {
 	// 邮箱地址
 	Email *string `json:"email,omitempty"`

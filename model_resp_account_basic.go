@@ -18,7 +18,7 @@ import (
 // checks if the RespAccountBasic type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespAccountBasic{}
 
-// RespAccountBasic 协议消息。
+// RespAccountBasic 登录 操作使用的 账号Basic 数据。
 type RespAccountBasic struct {
 	// 账号 ID
 	Id *string `json:"id,omitempty"`

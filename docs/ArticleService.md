@@ -6,9 +6,11 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**AcceptArticleAnswer**](ArticleService.md#AcceptArticleAnswer) | **Post** /v1/content/article/answer/accept | 
 [**ArchiveArticle**](ArticleService.md#ArchiveArticle) | **Post** /v1/content/article/archive | 
+[**CancelAuthorArticlePin**](ArticleService.md#CancelAuthorArticlePin) | **Post** /v1/content/article/pin/cancel | 
 [**CancelPublishArticle**](ArticleService.md#CancelPublishArticle) | **Post** /v1/content/article/publish/cancel | 
 [**CollectArticle**](ArticleService.md#CollectArticle) | **Post** /v1/content/article/collect | 
 [**CountCollectedArticles**](ArticleService.md#CountCollectedArticles) | **Post** /v1/content/article/collect/count | 
+[**CreateAuthorArticlePin**](ArticleService.md#CreateAuthorArticlePin) | **Post** /v1/content/article/pin/create | 
 [**CreateDraftArticle**](ArticleService.md#CreateDraftArticle) | **Post** /v1/content/article/draft/create | 
 [**DiscardDraftArticle**](ArticleService.md#DiscardDraftArticle) | **Post** /v1/content/article/draft/discard | 
 [**EnterArticleLottery**](ArticleService.md#EnterArticleLottery) | **Post** /v1/content/article/lottery/entry | 
@@ -143,6 +145,72 @@ Other parameters are passed through a pointer to a apiArchiveArticleRequest stru
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **archiveArticleReq** | [**ArchiveArticleReq**](ArchiveArticleReq.md) |  | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CancelAuthorArticlePin
+
+> map[string]interface{} CancelAuthorArticlePin(ctx).CancelAuthorArticlePinReq(cancelAuthorArticlePinReq).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	cancelAuthorArticlePinReq := *openapiclient.NewCancelAuthorArticlePinReq("ArticleId_example") // CancelAuthorArticlePinReq | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ArticleService.CancelAuthorArticlePin(context.Background()).CancelAuthorArticlePinReq(cancelAuthorArticlePinReq).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ArticleService.CancelAuthorArticlePin``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CancelAuthorArticlePin`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `ArticleService.CancelAuthorArticlePin`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCancelAuthorArticlePinRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **cancelAuthorArticlePinReq** | [**CancelAuthorArticlePinReq**](CancelAuthorArticlePinReq.md) |  | 
 
 ### Return type
 
@@ -345,6 +413,72 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CountCollectedArticlesResp**](CountCollectedArticlesResp.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CreateAuthorArticlePin
+
+> CreateAuthorArticlePinResp CreateAuthorArticlePin(ctx).CreateAuthorArticlePinReq(createAuthorArticlePinReq).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	createAuthorArticlePinReq := *openapiclient.NewCreateAuthorArticlePinReq("ArticleId_example", "Duration_example") // CreateAuthorArticlePinReq | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ArticleService.CreateAuthorArticlePin(context.Background()).CreateAuthorArticlePinReq(createAuthorArticlePinReq).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ArticleService.CreateAuthorArticlePin``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CreateAuthorArticlePin`: CreateAuthorArticlePinResp
+	fmt.Fprintf(os.Stdout, "Response from `ArticleService.CreateAuthorArticlePin`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateAuthorArticlePinRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **createAuthorArticlePinReq** | [**CreateAuthorArticlePinReq**](CreateAuthorArticlePinReq.md) |  | 
+
+### Return type
+
+[**CreateAuthorArticlePinResp**](CreateAuthorArticlePinResp.md)
 
 ### Authorization
 

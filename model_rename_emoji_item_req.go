@@ -17,7 +17,7 @@ import (
 // checks if the RenameEmojiItemReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RenameEmojiItemReq{}
 
-// RenameEmojiItemReq 请求参数。
+// RenameEmojiItemReq RenameEmoji物品 的请求参数。
 type RenameEmojiItemReq struct {
 	// 待重命名表情项 ID。
 	ItemId *string `json:"item_id,omitempty"`

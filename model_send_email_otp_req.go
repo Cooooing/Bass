@@ -19,10 +19,12 @@ import (
 // checks if the SendEmailOtpReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendEmailOtpReq{}
 
-// SendEmailOtpReq 请求参数。
+// SendEmailOtpReq 发送邮箱Otp 的请求参数。
 type SendEmailOtpReq struct {
 	// 邮箱地址
 	Email string `json:"email"`
+	// 验证码用途。
+	Purpose string `json:"purpose"`
 }
 
 type _SendEmailOtpReq SendEmailOtpReq
@@ -31,9 +33,10 @@ type _SendEmailOtpReq SendEmailOtpReq
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSendEmailOtpReq(email string) *SendEmailOtpReq {
+func NewSendEmailOtpReq(email string, purpose string) *SendEmailOtpReq {
 	this := SendEmailOtpReq{}
 	this.Email = email
+	this.Purpose = purpose
 	return &this
 }
 
@@ -69,6 +72,30 @@ func (o *SendEmailOtpReq) SetEmail(v string) {
 	o.Email = v
 }
 
+// GetPurpose returns the Purpose field value
+func (o *SendEmailOtpReq) GetPurpose() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Purpose
+}
+
+// GetPurposeOk returns a tuple with the Purpose field value
+// and a boolean to check if the value has been set.
+func (o *SendEmailOtpReq) GetPurposeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Purpose, true
+}
+
+// SetPurpose sets field value
+func (o *SendEmailOtpReq) SetPurpose(v string) {
+	o.Purpose = v
+}
+
 func (o SendEmailOtpReq) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -80,6 +107,7 @@ func (o SendEmailOtpReq) MarshalJSON() ([]byte, error) {
 func (o SendEmailOtpReq) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["email"] = o.Email
+	toSerialize["purpose"] = o.Purpose
 	return toSerialize, nil
 }
 
@@ -89,6 +117,7 @@ func (o *SendEmailOtpReq) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"email",
+		"purpose",
 	}
 
 	allProperties := make(map[string]interface{})

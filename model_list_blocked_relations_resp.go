@@ -17,7 +17,7 @@ import (
 // checks if the ListBlockedRelationsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListBlockedRelationsResp{}
 
-// ListBlockedRelationsResp 响应结果。
+// ListBlockedRelationsResp 查询BlockedRelations 的响应数据。
 type ListBlockedRelationsResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

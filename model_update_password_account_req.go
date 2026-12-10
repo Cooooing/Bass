@@ -19,7 +19,7 @@ import (
 // checks if the UpdatePasswordAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdatePasswordAccountReq{}
 
-// UpdatePasswordAccountReq 请求参数。
+// UpdatePasswordAccountReq 更新密码账号 的请求参数。
 type UpdatePasswordAccountReq struct {
 	// 旧密码，必填
 	OldPassword string `json:"old_password"`

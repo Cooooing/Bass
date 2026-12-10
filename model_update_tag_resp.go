@@ -17,7 +17,7 @@ import (
 // checks if the UpdateTagResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateTagResp{}
 
-// UpdateTagResp 响应结果。
+// UpdateTagResp 更新标签 的响应数据。
 type UpdateTagResp struct {
 	// 标签信息
 	Tag *RespTag `json:"tag,omitempty"`

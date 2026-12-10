@@ -17,7 +17,7 @@ import (
 // checks if the MarkReadNotificationResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MarkReadNotificationResp{}
 
-// MarkReadNotificationResp 响应结果。
+// MarkReadNotificationResp Mark已读通知 的响应数据。
 type MarkReadNotificationResp struct {
 	// 成功标记的通知数量
 	Count *int32 `json:"count,omitempty"`

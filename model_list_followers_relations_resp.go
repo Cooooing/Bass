@@ -17,7 +17,7 @@ import (
 // checks if the ListFollowersRelationsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListFollowersRelationsResp{}
 
-// ListFollowersRelationsResp 响应结果。
+// ListFollowersRelationsResp 查询FollowersRelations 的响应数据。
 type ListFollowersRelationsResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

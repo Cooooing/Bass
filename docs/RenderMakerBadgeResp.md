@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**RawBody** | Pointer to [**ImageResp**](ImageResp.md) | 协议字段。 | [optional] 
+**RawBody** | Pointer to [**ImageResp**](ImageResp.md) | raw_body。 | [optional] 
 
 ## Methods
 

@@ -17,7 +17,7 @@ import (
 // checks if the ListPrivateChatMessagesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListPrivateChatMessagesReq{}
 
-// ListPrivateChatMessagesReq 请求参数。
+// ListPrivateChatMessagesReq 查询私聊聊天Messages 的请求参数。
 type ListPrivateChatMessagesReq struct {
 	// 对端账号 ID。
 	PeerUserId *string `json:"peer_user_id,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the RevokePrivateChatMessageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RevokePrivateChatMessageResp{}
 
-// RevokePrivateChatMessageResp 响应结果。
+// RevokePrivateChatMessageResp 撤回私聊聊天消息 的响应数据。
 type RevokePrivateChatMessageResp struct {
 	// 已撤回消息。
 	Message *PrivateChatMessage `json:"message,omitempty"`

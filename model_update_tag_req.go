@@ -19,7 +19,7 @@ import (
 // checks if the UpdateTagReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateTagReq{}
 
-// UpdateTagReq 请求参数。
+// UpdateTagReq 更新标签 的请求参数。
 type UpdateTagReq struct {
 	// 标签 ID
 	TagId string `json:"tag_id"`

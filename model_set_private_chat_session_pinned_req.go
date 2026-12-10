@@ -17,7 +17,7 @@ import (
 // checks if the SetPrivateChatSessionPinnedReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SetPrivateChatSessionPinnedReq{}
 
-// SetPrivateChatSessionPinnedReq 请求参数。
+// SetPrivateChatSessionPinnedReq 设置私聊聊天会话置顶 的请求参数。
 type SetPrivateChatSessionPinnedReq struct {
 	// 对端账号 ID。
 	PeerUserId *string `json:"peer_user_id,omitempty"`

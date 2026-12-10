@@ -19,7 +19,7 @@ import (
 // checks if the UpdatePhoneAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdatePhoneAccountReq{}
 
-// UpdatePhoneAccountReq 请求参数。
+// UpdatePhoneAccountReq 更新Phone账号 的请求参数。
 type UpdatePhoneAccountReq struct {
 	// 新手机号，必填
 	Phone string `json:"phone"`

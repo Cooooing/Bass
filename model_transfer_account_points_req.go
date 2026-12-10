@@ -19,7 +19,7 @@ import (
 // checks if the TransferAccountPointsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &TransferAccountPointsReq{}
 
-// TransferAccountPointsReq 请求参数。
+// TransferAccountPointsReq 转移账号Points 的请求参数。
 type TransferAccountPointsReq struct {
 	// 收款账号名，必填
 	TargetName string `json:"target_name"`

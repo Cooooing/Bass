@@ -50,6 +50,20 @@ type AuthService interface {
 	CheckRegistrationAvailabilityExecute(r ApiCheckRegistrationAvailabilityRequest) (*CheckRegistrationAvailabilityResp, *http.Response, error)
 
 	/*
+	CompletePasswordReset Method for CompletePasswordReset
+
+	完成密码找回。
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCompletePasswordResetRequest
+	*/
+	CompletePasswordReset(ctx context.Context) ApiCompletePasswordResetRequest
+
+	// CompletePasswordResetExecute executes the request
+	//  @return map[string]interface{}
+	CompletePasswordResetExecute(r ApiCompletePasswordResetRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
 	Login Method for Login
 
 	登录账号。
@@ -104,6 +118,20 @@ type AuthService interface {
 	// RegisterExecute executes the request
 	//  @return map[string]interface{}
 	RegisterExecute(r ApiRegisterRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	StartPasswordReset Method for StartPasswordReset
+
+	发起密码找回。
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiStartPasswordResetRequest
+	*/
+	StartPasswordReset(ctx context.Context) ApiStartPasswordResetRequest
+
+	// StartPasswordResetExecute executes the request
+	//  @return map[string]interface{}
+	StartPasswordResetExecute(r ApiStartPasswordResetRequest) (map[string]interface{}, *http.Response, error)
 }
 
 // AuthServiceService AuthService service
@@ -311,6 +339,116 @@ func (a *AuthServiceService) CheckRegistrationAvailabilityExecute(r ApiCheckRegi
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCompletePasswordResetRequest struct {
+	ctx context.Context
+	ApiService AuthService
+	completePasswordResetReq *CompletePasswordResetReq
+}
+
+func (r ApiCompletePasswordResetRequest) CompletePasswordResetReq(completePasswordResetReq CompletePasswordResetReq) ApiCompletePasswordResetRequest {
+	r.completePasswordResetReq = &completePasswordResetReq
+	return r
+}
+
+func (r ApiCompletePasswordResetRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.CompletePasswordResetExecute(r)
+}
+
+/*
+CompletePasswordReset Method for CompletePasswordReset
+
+完成密码找回。
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiCompletePasswordResetRequest
+*/
+func (a *AuthServiceService) CompletePasswordReset(ctx context.Context) ApiCompletePasswordResetRequest {
+	return ApiCompletePasswordResetRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AuthServiceService) CompletePasswordResetExecute(r ApiCompletePasswordResetRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AuthServiceService.CompletePasswordReset")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/user/auth/password-reset/complete"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.completePasswordResetReq == nil {
+		return localVarReturnValue, nil, reportError("completePasswordResetReq is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.completePasswordResetReq
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -751,6 +889,116 @@ func (a *AuthServiceService) RegisterExecute(r ApiRegisterRequest) (map[string]i
 	}
 	// body params
 	localVarPostBody = r.registerReq
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiStartPasswordResetRequest struct {
+	ctx context.Context
+	ApiService AuthService
+	startPasswordResetReq *StartPasswordResetReq
+}
+
+func (r ApiStartPasswordResetRequest) StartPasswordResetReq(startPasswordResetReq StartPasswordResetReq) ApiStartPasswordResetRequest {
+	r.startPasswordResetReq = &startPasswordResetReq
+	return r
+}
+
+func (r ApiStartPasswordResetRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.StartPasswordResetExecute(r)
+}
+
+/*
+StartPasswordReset Method for StartPasswordReset
+
+发起密码找回。
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiStartPasswordResetRequest
+*/
+func (a *AuthServiceService) StartPasswordReset(ctx context.Context) ApiStartPasswordResetRequest {
+	return ApiStartPasswordResetRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AuthServiceService) StartPasswordResetExecute(r ApiStartPasswordResetRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AuthServiceService.StartPasswordReset")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v1/user/auth/password-reset/start"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.startPasswordResetReq == nil {
+		return localVarReturnValue, nil, reportError("startPasswordResetReq is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.startPasswordResetReq
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

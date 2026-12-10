@@ -19,7 +19,7 @@ import (
 // checks if the PrepareMarkdownImageUploadReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PrepareMarkdownImageUploadReq{}
 
-// PrepareMarkdownImageUploadReq 请求参数。
+// PrepareMarkdownImageUploadReq PrepareMarkdown图片上传 的请求参数。
 type PrepareMarkdownImageUploadReq struct {
 	// 文件 SHA-256，小写十六进制。
 	Hash string `json:"hash"`

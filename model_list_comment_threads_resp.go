@@ -17,7 +17,7 @@ import (
 // checks if the ListCommentThreadsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListCommentThreadsResp{}
 
-// ListCommentThreadsResp 响应结果。
+// ListCommentThreadsResp 查询评论Threads 的响应数据。
 type ListCommentThreadsResp struct {
 	// 分页结果
 	Page *PageResp `json:"page,omitempty"`

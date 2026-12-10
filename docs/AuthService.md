@@ -6,10 +6,12 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**CancelAccount**](AuthService.md#CancelAccount) | **Post** /v1/user/auth/cancel-account | 
 [**CheckRegistrationAvailability**](AuthService.md#CheckRegistrationAvailability) | **Get** /v1/user/auth/register-availability | 
+[**CompletePasswordReset**](AuthService.md#CompletePasswordReset) | **Post** /v1/user/auth/password-reset/complete | 
 [**Login**](AuthService.md#Login) | **Post** /v1/user/auth/login | 
 [**Logout**](AuthService.md#Logout) | **Post** /v1/user/auth/logout | 
 [**RefreshToken**](AuthService.md#RefreshToken) | **Post** /v1/user/auth/refresh-token | 
 [**Register**](AuthService.md#Register) | **Post** /v1/user/auth/register | 
+[**StartPasswordReset**](AuthService.md#StartPasswordReset) | **Post** /v1/user/auth/password-reset/start | 
 
 
 
@@ -142,6 +144,72 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CompletePasswordReset
+
+> map[string]interface{} CompletePasswordReset(ctx).CompletePasswordResetReq(completePasswordResetReq).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	completePasswordResetReq := *openapiclient.NewCompletePasswordResetReq("Code_example", "NewPassword_example") // CompletePasswordResetReq | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthService.CompletePasswordReset(context.Background()).CompletePasswordResetReq(completePasswordResetReq).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthService.CompletePasswordReset``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CompletePasswordReset`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AuthService.CompletePasswordReset`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCompletePasswordResetRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **completePasswordResetReq** | [**CompletePasswordResetReq**](CompletePasswordResetReq.md) |  | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -394,6 +462,72 @@ Other parameters are passed through a pointer to a apiRegisterRequest struct via
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **registerReq** | [**RegisterReq**](RegisterReq.md) |  | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## StartPasswordReset
+
+> map[string]interface{} StartPasswordReset(ctx).StartPasswordResetReq(startPasswordResetReq).Execute()
+
+
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	startPasswordResetReq := *openapiclient.NewStartPasswordResetReq() // StartPasswordResetReq | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthService.StartPasswordReset(context.Background()).StartPasswordResetReq(startPasswordResetReq).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthService.StartPasswordReset``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `StartPasswordReset`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AuthService.StartPasswordReset`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiStartPasswordResetRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **startPasswordResetReq** | [**StartPasswordResetReq**](StartPasswordResetReq.md) |  | 
 
 ### Return type
 

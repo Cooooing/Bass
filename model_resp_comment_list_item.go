@@ -18,7 +18,7 @@ import (
 // checks if the RespCommentListItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespCommentListItem{}
 
-// RespCommentListItem 协议消息。
+// RespCommentListItem 查询评论Threads 操作使用的 评论查询物品 数据。
 type RespCommentListItem struct {
 	// 评论 ID
 	Id *string `json:"id,omitempty"`

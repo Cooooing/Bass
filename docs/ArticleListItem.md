@@ -32,6 +32,7 @@ Name | Type | Description | Notes
 **EditedAt** | Pointer to **time.Time** | 编辑时间 | [optional] 
 **Tags** | Pointer to [**[]ArticleTag**](ArticleTag.md) | 文章标签 | [optional] 
 **Domains** | Pointer to [**[]ArticleDomain**](ArticleDomain.md) | 文章所属领域 | [optional] 
+**Pin** | Pointer to [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 | [optional] 
 **CreatedBy** | Pointer to **string** | 创建账号 ID | [optional] 
 **UpdatedBy** | Pointer to **string** | 更新账号 ID | [optional] 
 **CreatedAt** | Pointer to **time.Time** | 创建时间 | [optional] 
@@ -755,6 +756,31 @@ SetDomains sets Domains field to given value.
 `func (o *ArticleListItem) HasDomains() bool`
 
 HasDomains returns a boolean if a field has been set.
+
+### GetPin
+
+`func (o *ArticleListItem) GetPin() ArticlePin`
+
+GetPin returns the Pin field if non-nil, zero value otherwise.
+
+### GetPinOk
+
+`func (o *ArticleListItem) GetPinOk() (*ArticlePin, bool)`
+
+GetPinOk returns a tuple with the Pin field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPin
+
+`func (o *ArticleListItem) SetPin(v ArticlePin)`
+
+SetPin sets Pin field to given value.
+
+### HasPin
+
+`func (o *ArticleListItem) HasPin() bool`
+
+HasPin returns a boolean if a field has been set.
 
 ### GetCreatedBy
 

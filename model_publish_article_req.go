@@ -20,7 +20,7 @@ import (
 // checks if the PublishArticleReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PublishArticleReq{}
 
-// PublishArticleReq 请求参数。
+// PublishArticleReq 发布文章 的请求参数。
 type PublishArticleReq struct {
 	// 必填，文章 ID
 	ArticleId string `json:"article_id"`

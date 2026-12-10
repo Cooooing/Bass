@@ -17,7 +17,7 @@ import (
 // checks if the SendGlobalChatMessageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendGlobalChatMessageResp{}
 
-// SendGlobalChatMessageResp 响应结果。
+// SendGlobalChatMessageResp 发送全局聊天消息 的响应数据。
 type SendGlobalChatMessageResp struct {
 	// 消息。
 	Message *GlobalChatMessage `json:"message,omitempty"`

@@ -18,7 +18,7 @@ import (
 // checks if the GlobalChatMessage type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GlobalChatMessage{}
 
-// GlobalChatMessage 协议消息。
+// GlobalChatMessage 全局聊天消息 的数据结构。
 type GlobalChatMessage struct {
 	// 消息 ID。
 	Id *string `json:"id,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the ListGlobalChatMessagesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListGlobalChatMessagesReq{}
 
-// ListGlobalChatMessagesReq 请求参数。
+// ListGlobalChatMessagesReq 查询全局聊天Messages 的请求参数。
 type ListGlobalChatMessagesReq struct {
 	// 向前分页游标。
 	BeforeId *string `json:"before_id,omitempty"`

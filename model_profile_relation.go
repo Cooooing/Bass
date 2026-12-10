@@ -17,15 +17,15 @@ import (
 // checks if the ProfileRelation type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ProfileRelation{}
 
-// ProfileRelation 协议消息。
+// ProfileRelation 资料关系 的数据结构。
 type ProfileRelation struct {
-	// 协议字段。
+	// following。
 	Following *bool `json:"following,omitempty"`
-	// 协议字段。
+	// followed_by。
 	FollowedBy *bool `json:"followed_by,omitempty"`
-	// 协议字段。
+	// blocking。
 	Blocking *bool `json:"blocking,omitempty"`
-	// 协议字段。
+	// blocked_by。
 	BlockedBy *bool `json:"blocked_by,omitempty"`
 }
 

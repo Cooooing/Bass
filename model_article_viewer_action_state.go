@@ -17,7 +17,7 @@ import (
 // checks if the ArticleViewerActionState type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleViewerActionState{}
 
-// ArticleViewerActionState 协议消息。
+// ArticleViewerActionState 文章Viewer操作State 的数据结构。
 type ArticleViewerActionState struct {
 	// 是否已点赞
 	Liked *bool `json:"liked,omitempty"`

@@ -18,7 +18,7 @@ import (
 // checks if the AccountProfile type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AccountProfile{}
 
-// AccountProfile 协议消息。
+// AccountProfile 账号资料 的数据结构。
 type AccountProfile struct {
 	// 账号 ID
 	Id *string `json:"id,omitempty"`

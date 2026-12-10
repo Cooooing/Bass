@@ -17,7 +17,7 @@ import (
 // checks if the UpdateCurrentPrivacySettingReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateCurrentPrivacySettingReq{}
 
-// UpdateCurrentPrivacySettingReq 请求参数。
+// UpdateCurrentPrivacySettingReq 更新当前隐私设置 的请求参数。
 type UpdateCurrentPrivacySettingReq struct {
 	// 是否公开积分
 	PublicPoints *bool `json:"public_points,omitempty"`

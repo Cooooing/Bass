@@ -19,7 +19,7 @@ import (
 // checks if the ListCommentRepliesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListCommentRepliesReq{}
 
-// ListCommentRepliesReq 请求参数。
+// ListCommentRepliesReq 查询评论Replies 的请求参数。
 type ListCommentRepliesReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

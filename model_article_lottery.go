@@ -18,7 +18,7 @@ import (
 // checks if the ArticleLottery type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleLottery{}
 
-// ArticleLottery 协议消息。
+// ArticleLottery 文章Lottery 的数据结构。
 type ArticleLottery struct {
 	// 开奖时间
 	DrawAt *time.Time `json:"draw_at,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the ReqDomainQuery type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqDomainQuery{}
 
-// ReqDomainQuery 协议消息。
+// ReqDomainQuery 查询Domains 操作使用的 领域查询 数据。
 type ReqDomainQuery struct {
 	// 领域 ID 列表
 	Ids []string `json:"ids,omitempty"`

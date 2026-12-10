@@ -17,7 +17,7 @@ import (
 // checks if the ListEmojiGroupsResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListEmojiGroupsResp{}
 
-// ListEmojiGroupsResp 响应结果。
+// ListEmojiGroupsResp 查询EmojiGroups 的响应数据。
 type ListEmojiGroupsResp struct {
 	// 表情分组列表。
 	Rows []EmojiGroup `json:"rows,omitempty"`

@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Name** | **string** | 协议字段。 | 
-**Page** | Pointer to [**PageReq**](PageReq.md) | 协议字段。 | [optional] 
+**Name** | **string** | 名称。 | 
+**Page** | Pointer to [**PageReq**](PageReq.md) | 分页参数。 | [optional] 
 
 ## Methods
 

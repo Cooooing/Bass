@@ -19,7 +19,7 @@ import (
 // checks if the ReqTag type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ReqTag{}
 
-// ReqTag 协议消息。
+// ReqTag 更新标签 操作使用的 标签 数据。
 type ReqTag struct {
 	// 稳定编码
 	Code string `json:"code"`

@@ -40,6 +40,7 @@ Name | Type | Description | Notes
 **AcceptedCommentId** | Pointer to **string** | 问答已采纳评论 ID | [optional] 
 **Poll** | Pointer to [**ArticlePoll**](ArticlePoll.md) | 投票详情 | [optional] 
 **Lottery** | Pointer to [**ArticleLottery**](ArticleLottery.md) | 抽奖详情 | [optional] 
+**Pin** | Pointer to [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 | [optional] 
 **CreatedBy** | Pointer to **string** | 创建账号 ID | [optional] 
 **UpdatedBy** | Pointer to **string** | 更新账号 ID | [optional] 
 **CreatedAt** | Pointer to **time.Time** | 创建时间 | [optional] 
@@ -963,6 +964,31 @@ SetLottery sets Lottery field to given value.
 `func (o *ArticleDetail) HasLottery() bool`
 
 HasLottery returns a boolean if a field has been set.
+
+### GetPin
+
+`func (o *ArticleDetail) GetPin() ArticlePin`
+
+GetPin returns the Pin field if non-nil, zero value otherwise.
+
+### GetPinOk
+
+`func (o *ArticleDetail) GetPinOk() (*ArticlePin, bool)`
+
+GetPinOk returns a tuple with the Pin field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPin
+
+`func (o *ArticleDetail) SetPin(v ArticlePin)`
+
+SetPin sets Pin field to given value.
+
+### HasPin
+
+`func (o *ArticleDetail) HasPin() bool`
+
+HasPin returns a boolean if a field has been set.
 
 ### GetCreatedBy
 

@@ -19,7 +19,7 @@ import (
 // checks if the UnblockRelationReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UnblockRelationReq{}
 
-// UnblockRelationReq 请求参数。
+// UnblockRelationReq 取消屏蔽关系 的请求参数。
 type UnblockRelationReq struct {
 	// 目标账号 ID
 	TargetId string `json:"target_id"`

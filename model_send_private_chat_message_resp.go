@@ -17,7 +17,7 @@ import (
 // checks if the SendPrivateChatMessageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendPrivateChatMessageResp{}
 
-// SendPrivateChatMessageResp 响应结果。
+// SendPrivateChatMessageResp 发送私聊聊天消息 的响应数据。
 type SendPrivateChatMessageResp struct {
 	// 消息。
 	Message *PrivateChatMessage `json:"message,omitempty"`

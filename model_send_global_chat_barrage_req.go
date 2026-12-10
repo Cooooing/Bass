@@ -17,7 +17,7 @@ import (
 // checks if the SendGlobalChatBarrageReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendGlobalChatBarrageReq{}
 
-// SendGlobalChatBarrageReq 请求参数。
+// SendGlobalChatBarrageReq 发送全局聊天Barrage 的请求参数。
 type SendGlobalChatBarrageReq struct {
 	// 原始弹幕内容。
 	Content *string `json:"content,omitempty"`

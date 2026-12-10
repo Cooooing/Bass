@@ -17,7 +17,7 @@ import (
 // checks if the SearchMentionAccountsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SearchMentionAccountsReq{}
 
-// SearchMentionAccountsReq 请求参数。
+// SearchMentionAccountsReq 搜索MentionAccounts 的请求参数。
 type SearchMentionAccountsReq struct {
 	// 用户名或昵称搜索词，可为空。
 	Query *string `json:"query,omitempty"`

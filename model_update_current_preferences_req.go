@@ -17,7 +17,7 @@ import (
 // checks if the UpdateCurrentPreferencesReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateCurrentPreferencesReq{}
 
-// UpdateCurrentPreferencesReq 请求参数。
+// UpdateCurrentPreferencesReq 更新当前Preferences 的请求参数。
 type UpdateCurrentPreferencesReq struct {
 	// 时区
 	Timezone *string `json:"timezone,omitempty"`

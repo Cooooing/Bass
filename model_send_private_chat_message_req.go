@@ -17,7 +17,7 @@ import (
 // checks if the SendPrivateChatMessageReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendPrivateChatMessageReq{}
 
-// SendPrivateChatMessageReq 请求参数。
+// SendPrivateChatMessageReq 发送私聊聊天消息 的请求参数。
 type SendPrivateChatMessageReq struct {
 	// 接收账号 ID。
 	ReceiverId *string `json:"receiver_id,omitempty"`

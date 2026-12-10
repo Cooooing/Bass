@@ -17,7 +17,7 @@ import (
 // checks if the PageArticleViewHistoryReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageArticleViewHistoryReq{}
 
-// PageArticleViewHistoryReq 请求参数。
+// PageArticleViewHistoryReq 分页查询文章浏览History 的请求参数。
 type PageArticleViewHistoryReq struct {
 	// 可选，分页参数
 	Page *PageReq `json:"page,omitempty"`

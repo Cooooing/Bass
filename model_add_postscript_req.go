@@ -19,7 +19,7 @@ import (
 // checks if the AddPostscriptReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &AddPostscriptReq{}
 
-// AddPostscriptReq 请求参数。
+// AddPostscriptReq 新增后记 的请求参数。
 type AddPostscriptReq struct {
 	// 必填，文章 ID。
 	ArticleId string `json:"article_id"`

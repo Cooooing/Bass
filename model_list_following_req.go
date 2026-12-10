@@ -19,11 +19,11 @@ import (
 // checks if the ListFollowingReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListFollowingReq{}
 
-// ListFollowingReq 请求参数。
+// ListFollowingReq 查询Following 的请求参数。
 type ListFollowingReq struct {
-	// 协议字段。
+	// 名称。
 	Name string `json:"name"`
-	// 协议字段。
+	// 分页参数。
 	Page *PageReq `json:"page,omitempty"`
 }
 

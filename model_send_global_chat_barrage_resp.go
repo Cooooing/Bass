@@ -17,7 +17,7 @@ import (
 // checks if the SendGlobalChatBarrageResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SendGlobalChatBarrageResp{}
 
-// SendGlobalChatBarrageResp 响应结果。
+// SendGlobalChatBarrageResp 发送全局聊天Barrage 的响应数据。
 type SendGlobalChatBarrageResp struct {
 	// 已发布的弹幕。
 	Barrage *GlobalChatBarrage `json:"barrage,omitempty"`

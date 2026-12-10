@@ -19,7 +19,7 @@ import (
 // checks if the PrepareProfileImageUploadAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PrepareProfileImageUploadAccountReq{}
 
-// PrepareProfileImageUploadAccountReq 请求参数。
+// PrepareProfileImageUploadAccountReq Prepare资料图片上传账号 的请求参数。
 type PrepareProfileImageUploadAccountReq struct {
 	// 图片用途，必填；仅用于 BFF 业务校验
 	Purpose string `json:"purpose"`

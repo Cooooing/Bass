@@ -17,7 +17,7 @@ import (
 // checks if the DeleteEmojiItemReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DeleteEmojiItemReq{}
 
-// DeleteEmojiItemReq 请求参数。
+// DeleteEmojiItemReq 删除Emoji物品 的请求参数。
 type DeleteEmojiItemReq struct {
 	// 待删除表情项 ID。
 	ItemId *string `json:"item_id,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the BeginEnableTotpResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BeginEnableTotpResp{}
 
-// BeginEnableTotpResp 响应结果。
+// BeginEnableTotpResp Begin启用Totp 的响应数据。
 type BeginEnableTotpResp struct {
 	// TOTP 绑定 URL
 	Url *string `json:"url,omitempty"`

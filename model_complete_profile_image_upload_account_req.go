@@ -19,9 +19,9 @@ import (
 // checks if the CompleteProfileImageUploadAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CompleteProfileImageUploadAccountReq{}
 
-// CompleteProfileImageUploadAccountReq 请求参数。
+// CompleteProfileImageUploadAccountReq 完成资料图片上传账号 的请求参数。
 type CompleteProfileImageUploadAccountReq struct {
-	// 协议字段。
+	// purpose。
 	Purpose string `json:"purpose"`
 	// 文件 SHA-256；回调尚未入库时返回可重试错误
 	Hash string `json:"hash"`

@@ -19,7 +19,7 @@ import (
 // checks if the MarkReadNotificationReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MarkReadNotificationReq{}
 
-// MarkReadNotificationReq 请求参数。
+// MarkReadNotificationReq Mark已读通知 的请求参数。
 type MarkReadNotificationReq struct {
 	// 通知 ID 列表
 	Ids []string `json:"ids"`

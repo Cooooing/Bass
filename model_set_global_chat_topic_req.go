@@ -17,7 +17,7 @@ import (
 // checks if the SetGlobalChatTopicReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &SetGlobalChatTopicReq{}
 
-// SetGlobalChatTopicReq 请求参数。
+// SetGlobalChatTopicReq 设置全局聊天话题 的请求参数。
 type SetGlobalChatTopicReq struct {
 	// 话题内容。
 	Content *string `json:"content,omitempty"`

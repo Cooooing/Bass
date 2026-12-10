@@ -17,7 +17,7 @@ import (
 // checks if the CheckRegistrationAvailabilityResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CheckRegistrationAvailabilityResp{}
 
-// CheckRegistrationAvailabilityResp 响应结果。
+// CheckRegistrationAvailabilityResp 检查RegistrationAvailability 的响应数据。
 type CheckRegistrationAvailabilityResp struct {
 	// 账号名是否可用
 	NameAvailable *bool `json:"name_available,omitempty"`

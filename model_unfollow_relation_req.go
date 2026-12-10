@@ -19,7 +19,7 @@ import (
 // checks if the UnfollowRelationReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UnfollowRelationReq{}
 
-// UnfollowRelationReq 请求参数。
+// UnfollowRelationReq 取消关注关系 的请求参数。
 type UnfollowRelationReq struct {
 	// 目标账号 ID
 	TargetId string `json:"target_id"`

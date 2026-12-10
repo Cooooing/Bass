@@ -17,7 +17,7 @@ import (
 // checks if the ListFollowersRelationsReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ListFollowersRelationsReq{}
 
-// ListFollowersRelationsReq 请求参数。
+// ListFollowersRelationsReq 查询FollowersRelations 的请求参数。
 type ListFollowersRelationsReq struct {
 	// 分页参数
 	Page *PageReq `json:"page,omitempty"`

@@ -17,7 +17,7 @@ import (
 // checks if the ArticleTag type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ArticleTag{}
 
-// ArticleTag 协议消息。
+// ArticleTag 文章标签 的数据结构。
 type ArticleTag struct {
 	// 标签 ID
 	Id *string `json:"id,omitempty"`

@@ -17,11 +17,11 @@ import (
 // checks if the PageWatchingMoonbreezesResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PageWatchingMoonbreezesResp{}
 
-// PageWatchingMoonbreezesResp 响应结果。
+// PageWatchingMoonbreezesResp 分页查询WatchingMoonbreezes 的响应数据。
 type PageWatchingMoonbreezesResp struct {
-	// 协议字段。
+	// 结果列表。
 	Rows []Moonbreeze `json:"rows,omitempty"`
-	// 协议字段。
+	// 下一页游标。
 	NextCursor *string `json:"next_cursor,omitempty"`
 }
 

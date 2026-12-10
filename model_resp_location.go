@@ -17,7 +17,7 @@ import (
 // checks if the RespLocation type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RespLocation{}
 
-// RespLocation 协议消息。
+// RespLocation 获取当前位置 操作使用的 位置 数据。
 type RespLocation struct {
 	// 国家或地区
 	Country *string `json:"country,omitempty"`

@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package common.api.app.user.v1;
 
+import "common/enums/v1/login_realm.proto";
 import "common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 import "user/enum/v1/rbac_permission_type.proto";
@@ -22,16 +23,16 @@ service RbacPermissionService {
 message RbacPermission {
   // 权限 ID。
   int64 id = 1;
-  // 稳定权限编码。
-  string code = 2;
-  // 展示名称。
-  string name = 3;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 15;
+  // 管理员可读说明。
+  optional string description = 11;
   // UI 节点类型。
   .common.api.app.user.enum.v1.RbacPermissionType type = 4;
   // 父节点 ID；根菜单不设置。
   optional int64 parent_id = 5;
-  // 前端路由；纯分组或按钮可不设置。
-  optional string route = 6;
+  // realm 内唯一的前端路由或按钮权限标识。
+  string route = 6;
   // 前端图标标识。
   optional string icon = 7;
   // 同级排序值。
@@ -40,10 +41,16 @@ message RbacPermission {
   bool enabled = 9;
   // 已关联 API 目录 ID。
   repeated int64 api_ids = 10;
+  // 创建操作人账号 ID。
+  optional int64 created_by = 13;
+  // 最后更新操作人账号 ID。
+  optional int64 updated_by = 14;
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间。
   google.protobuf.Timestamp updated_at = 1001;
+  // 子权限节点，按同级排序值升序排列。
+  repeated RbacPermission children = 16;
 }
 
 // UpsertPermission 表示自定义 UI 权限保存。
@@ -52,26 +59,26 @@ message UpsertPermission {
   message Req {
     // 权限 ID；零表示新增。
     int64 id = 1;
-    // 新增权限的稳定编码；更新时必须与既有值一致。
-    string code = 2;
-    // 展示名称。
-    string name = 3;
     // UI 节点类型。
     .common.api.app.user.enum.v1.RbacPermissionType type = 4;
     // 父节点 ID；根菜单不设置。
     optional int64 parent_id = 5;
-    // 前端路由。
-    optional string route = 6;
+    // realm 内唯一的前端路由或按钮权限标识。
+    string route = 6;
     // 前端图标标识。
     optional string icon = 7;
     // 同级排序值。
     int32 sort = 8;
-    // 是否启用。
-    bool enabled = 9;
+    // 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+    optional bool enabled = 9;
     // 关联的完整 API ID 集合。
     repeated int64 api_ids = 10;
     // 操作人账号 ID。
     int64 operator_id = 11;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 12;
+    // 管理员可读说明；未设置时不保存说明。
+    optional string description = 13;
   }
   // 保存结果。
   message Resp {
@@ -86,6 +93,8 @@ message DeletePermission {
   message Req {
     // 权限 ID。
     int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 3;
     // 操作人账号 ID。
     int64 operator_id = 2;
   }
@@ -99,14 +108,18 @@ message PagePermissions {
   message Req {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
-    // 按权限名称、编码或路由匹配的关键词，可为空。
-    string keyword = 2;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
     // 权限类型；未设置时不过滤。
     optional .common.api.app.user.enum.v1.RbacPermissionType type = 3;
+    // 路由模糊查询文本；按忽略大小写的包含关系匹配，命中子节点时保留其祖先。
+    optional string route = 6;
+    // 是否启用；未设置时不过滤。
+    optional bool enabled = 8;
   }
   // 查询结果。
   message Resp {
-    // UI 权限节点。
+    // 根菜单分页结果；每个根菜单包含匹配节点及其必要祖先路径。
     repeated RbacPermission rows = 1;
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 2;

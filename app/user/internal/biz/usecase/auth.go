@@ -676,14 +676,12 @@ func (s *AuthUsecase) RefreshToken(ctx context.Context, refreshToken string, rea
 	if err != nil {
 		return nil, err
 	}
-	if realm == commonenum.LoginRealmBBSAdmin {
-		allowed, err := s.rbacAuthorizationUsecase.CheckLoginEligibility(ctx, account.ID)
-		if err != nil {
-			return nil, err
-		}
-		if !allowed {
-			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
-		}
+	allowed, err := s.rbacAuthorizationUsecase.CheckRealmAccess(ctx, account.ID, realm)
+	if err != nil {
+		return nil, err
+	}
+	if !allowed {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
 	}
 	newJTI, _, err := s.rotateRefreshSession(ctx, claims, session, realm, now)
 	if err != nil {
@@ -723,7 +721,9 @@ func (s *AuthUsecase) loadRefreshContext(ctx context.Context, refreshToken strin
 
 func (s *AuthUsecase) rotateRefreshSession(ctx context.Context, claims *model.Token, session *model.RefreshSession, realm commonenum.LoginRealm, now time.Time) (string, time.Duration, error) {
 	if session.CurrentJTI != claims.JTI {
-		_ = s.authCacheRepo.DeleteSession(ctx, realm, claims.UserID, claims.SessionID)
+		if err := s.authCacheRepo.DeleteSession(ctx, realm, claims.UserID, claims.SessionID); err != nil {
+			s.logger.WarnContext(ctx, "refresh session cleanup failed", "user_id", claims.UserID, "error", err)
+		}
 		return "", 0, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
 	newJTI := uuid.NewString()
@@ -739,7 +739,9 @@ func (s *AuthUsecase) rotateRefreshSession(ctx context.Context, claims *model.To
 		return "", 0, err
 	}
 	if !rotated {
-		_ = s.authCacheRepo.DeleteSession(ctx, realm, claims.UserID, claims.SessionID)
+		if err := s.authCacheRepo.DeleteSession(ctx, realm, claims.UserID, claims.SessionID); err != nil {
+			s.logger.WarnContext(ctx, "refresh session cleanup failed", "user_id", claims.UserID, "error", err)
+		}
 		return "", 0, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_INVALID)
 	}
 	session.CurrentJTI = newJTI
@@ -924,8 +926,8 @@ func (s *AuthUsecase) CancelAccount(ctx context.Context, req *CancelAccountReq) 
 		if err := s.authCacheRepo.DeleteUserSessions(ctx, req.UserID); err != nil {
 			return err
 		}
-		if err := s.authCacheRepo.DeleteUserAdminAuthorizations(ctx, req.UserID); err != nil {
-			return err
+		if err := s.authCacheRepo.DeleteUserAuthorizations(ctx, req.UserID); err != nil {
+			s.logger.WarnContext(ctx, "authorization cache invalidation failed", "user_id", req.UserID, "error", err)
 		}
 		outboxEvent, err = s.outboxRepo.Save(ctx, &contractrepository.OutboxEventSave{
 			Event: &commonevent.Event{
@@ -988,8 +990,8 @@ func (s *AuthUsecase) BanAccount(ctx context.Context, req *BanAccountReq) (*BanA
 		if err := s.authCacheRepo.DeleteUserSessions(ctx, req.UserID); err != nil {
 			return err
 		}
-		if err := s.authCacheRepo.DeleteUserAdminAuthorizations(ctx, req.UserID); err != nil {
-			return err
+		if err := s.authCacheRepo.DeleteUserAuthorizations(ctx, req.UserID); err != nil {
+			s.logger.WarnContext(ctx, "authorization cache invalidation failed", "user_id", req.UserID, "error", err)
 		}
 		payload := &commonevent.UserAccountBannedPayload{
 			UserId:        req.UserID,

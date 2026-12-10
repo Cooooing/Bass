@@ -11,8 +11,8 @@ import (
 )
 
 type RbacPermissionRepo interface {
-	Create(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error)
-	Update(ctx context.Context, row *model.RbacPermission) (*model.RbacPermission, error)
+	Create(ctx context.Context, req *RbacPermissionCreateReq) (*model.RbacPermission, error)
+	Update(ctx context.Context, req *RbacPermissionUpdateReq) (*model.RbacPermission, error)
 	DeleteByIDs(ctx context.Context, req *RbacPermissionDeleteByIDsReq) error
 
 	Get(ctx context.Context, req *RbacPermissionReq) (*model.RbacPermission, error)
@@ -26,13 +26,44 @@ type RbacPermissionRepo interface {
 	ReplacePermissionAPIs(ctx context.Context, req *RbacPermissionReplaceAPIsReq) error
 }
 
+// RbacPermissionCreateReq 描述创建权限节点所需字段。
+type RbacPermissionCreateReq struct {
+	Realm       commonenum.LoginRealm
+	Description *string
+	Type        enum.RbacPermissionType
+	ParentID    *int64
+	Route       string
+	Icon        *string
+	Sort        int
+	Enabled     bool
+	CreatedBy   int64
+	UpdatedBy   int64
+}
+
+// RbacPermissionUpdateReq 描述更新权限节点所需字段。
+type RbacPermissionUpdateReq struct {
+	ID          int64
+	Realm       commonenum.LoginRealm
+	Description *string
+	Type        enum.RbacPermissionType
+	ParentID    *int64
+	Route       string
+	Icon        *string
+	Sort        int
+	Enabled     *bool
+	UpdatedBy   int64
+}
+
 // RbacPermissionReq 收敛权限实体的可组合筛选条件。
 type RbacPermissionReq struct {
 	Realm          commonenum.LoginRealm
 	IDs            []int64
 	ID             *int64
-	Keyword        *string
+	ParentID       *int64
+	Route          *string
 	PermissionType *enum.RbacPermissionType
+	Enabled        *bool
+	ForUpdate      bool
 }
 
 // RbacPermissionDeleteByIDsReq 描述同一登录域内待删除的权限标识。

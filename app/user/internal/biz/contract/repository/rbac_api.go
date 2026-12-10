@@ -10,8 +10,6 @@ import (
 )
 
 type RbacAPIRepo interface {
-	Create(ctx context.Context, row *model.RbacAPI) (*model.RbacAPI, error)
-	Update(ctx context.Context, row *model.RbacAPI) (*model.RbacAPI, error)
 	DeleteByIDs(ctx context.Context, req *RbacAPIDeleteByIDsReq) error
 
 	Get(ctx context.Context, req *RbacAPIReq) (*model.RbacAPI, error)
@@ -28,11 +26,13 @@ type RbacAPIRepo interface {
 type RbacAPIReq struct {
 	Realm                 commonenum.LoginRealm
 	IDs                   []int64
+	OperationCodes        []string
 	ID                    *int64
 	OperationCode         *string
-	Keyword               *string
+	Name                  *string
 	AuthorizationRequired *bool
 	Active                *bool
+	ForUpdate             bool
 }
 
 // RbacAPIDeleteByIDsReq 描述同一登录域内待删除的接口标识。
@@ -44,5 +44,12 @@ type RbacAPIDeleteByIDsReq struct {
 // RbacAPISyncReq 描述管理端接口目录的全量同步数据。
 type RbacAPISyncReq struct {
 	Realm commonenum.LoginRealm
-	Rows  []*model.RbacAPI
+	Rows  []RbacAPISyncOperation
+}
+
+// RbacAPISyncOperation 描述 API 目录同步写入的一项操作信息。
+type RbacAPISyncOperation struct {
+	OperationCode         string
+	Name                  string
+	AuthorizationRequired bool
 }

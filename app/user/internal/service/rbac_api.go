@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"common/pkg/apperror"
+	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
 	cerrors "common/proto/gen/common/errors/v1"
 	v1 "common/proto/gen/user/v1"
@@ -34,24 +35,36 @@ func (s *RbacAPIService) RegisterHTTP(hs *http.Server) {}
 
 func (s *RbacAPIService) SyncAPIs(ctx context.Context, req *v1.SyncAPIs_Req) (*v1.SyncAPIs_Resp, error) {
 	if req == nil || len(req.GetRows()) == 0 {
-		return nil, s.invalidArgument()
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	rows := make([]*model.RbacAPI, 0, len(req.GetRows()))
+	realm, ok := commonenum.LoginRealmMap.ToEnum(req.GetRealm())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	rows := make([]usecase.SyncAPIOperation, 0, len(req.GetRows()))
 	for _, row := range req.GetRows() {
-		item, err := s.fromProtoAPI(row)
-		if err != nil {
-			return nil, err
+		if row == nil {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
-		rows = append(rows, item)
+		rows = append(rows, usecase.SyncAPIOperation{OperationCode: strings.TrimSpace(row.GetOperationCode()), Name: strings.TrimSpace(row.GetName()), AuthorizationRequired: row.GetAuthorizationRequired()})
 	}
-	if err := s.rbacAPIUsecase.SyncAPIs(ctx, rows); err != nil {
+	if err := s.rbacAPIUsecase.SyncAPIs(ctx, &usecase.SyncAPIsReq{Realm: realm, Rows: rows}); err != nil {
 		return nil, err
 	}
 	return &v1.SyncAPIs_Resp{}, nil
 }
 
 func (s *RbacAPIService) PageAPIs(ctx context.Context, req *v1.PageAPIs_Req) (*v1.PageAPIs_Resp, error) {
-	rows, page, err := s.rbacAPIUsecase.PageAPIs(ctx, &usecase.PageAPIsReq{Page: commonmodel.PageReqFromProto(req.GetPage()), Keyword: strings.TrimSpace(req.GetKeyword()), AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	realm, ok := commonenum.LoginRealmMap.ToEnum(req.GetRealm())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	name := s.trimOptional(req.Name)
+	operationCode := s.trimOptional(req.OperationCode)
+	rows, page, err := s.rbacAPIUsecase.PageAPIs(ctx, &usecase.PageAPIsReq{Page: commonmodel.PageReqFromProto(req.GetPage()), Realm: realm, Name: name, OperationCode: operationCode, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
 	if err != nil {
 		return nil, err
 	}
@@ -62,22 +75,36 @@ func (s *RbacAPIService) PageAPIs(ctx context.Context, req *v1.PageAPIs_Req) (*v
 	return resp, nil
 }
 
-func (s *RbacAPIService) invalidArgument() error {
-	return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+func (s *RbacAPIService) trimOptional(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*value)
+	if trimmed == "" {
+		return nil
+	}
+	return &trimmed
 }
 
-func (s *RbacAPIService) fromProtoAPI(row *v1.RbacApi) (*model.RbacAPI, error) {
-	if row == nil {
-		return nil, s.invalidArgument()
+func (s *RbacAPIService) DeleteAPIs(ctx context.Context, req *v1.DeleteAPIs_Req) (*v1.DeleteAPIs_Resp, error) {
+	if req == nil || len(req.GetIds()) == 0 {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	return &model.RbacAPI{OperationCode: strings.TrimSpace(row.GetOperationCode()), Name: strings.TrimSpace(row.GetName()), AuthorizationRequired: row.GetAuthorizationRequired(), Active: row.GetActive()}, nil
+	realm, ok := commonenum.LoginRealmMap.ToEnum(req.GetRealm())
+	if !ok {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if err := s.rbacAPIUsecase.DeleteAPIs(ctx, &usecase.DeleteAPIsReq{Realm: realm, IDs: req.GetIds()}); err != nil {
+		return nil, err
+	}
+	return &v1.DeleteAPIs_Resp{}, nil
 }
 
 func (s *RbacAPIService) toProtoAPI(row *model.RbacAPI) *v1.RbacApi {
 	if row == nil {
 		return nil
 	}
-	resp := &v1.RbacApi{Id: row.ID, OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active}
+	resp := &v1.RbacApi{Id: row.ID, Realm: commonenum.LoginRealmMap.MustToProto(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active}
 	if row.CreatedAt != nil {
 		resp.CreatedAt = timestamppb.New(*row.CreatedAt)
 	}

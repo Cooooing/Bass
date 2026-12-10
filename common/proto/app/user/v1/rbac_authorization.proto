@@ -2,28 +2,29 @@ syntax = "proto3";
 
 package common.api.app.user.v1;
 
+import "common/enums/v1/login_realm.proto";
 import "google/protobuf/duration.proto";
 import "user/v1/rbac_permission.proto";
 import "user/v1/rbac_role.proto";
 
 option go_package = "common/proto/gen/user/v1;v1";
 
-// RbacAuthorizationService 提供管理端登录资格、授权与当前操作人视图能力。
+// RbacAuthorizationService 提供按登录域查询登录资格与授权视图的能力。
 service RbacAuthorizationService {
-  // 检查账号是否具备管理端登录资格。
+  // 检查账号是否具备指定登录域的登录资格。
   rpc CheckLoginEligibility(CheckLoginEligibility.Req) returns (CheckLoginEligibility.Resp) {}
-  // 检查账号是否可以调用管理 BFF operation。
-  rpc CheckAPIAccess(CheckAPIAccess.Req) returns (CheckAPIAccess.Resp) {}
   // 获取当前账号可见的角色与 UI 权限树。
   rpc GetPrincipal(GetPrincipal.Req) returns (GetPrincipal.Resp) {}
 }
 
-// CheckLoginEligibility 表示后台登录资格检查。
+// CheckLoginEligibility 表示登录资格检查。
 message CheckLoginEligibility {
   // 检查请求。
   message Req {
     // 账号 ID。
     int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
   }
   // 检查结果。
   message Resp {
@@ -32,27 +33,7 @@ message CheckLoginEligibility {
   }
 }
 
-// CheckAPIAccess 表示管理 API 授权检查。
-message CheckAPIAccess {
-  // 授权检查请求。
-  message Req {
-    // 账号 ID。
-    int64 user_id = 1;
-    // 管理 BFF operation 编码。
-    string operation_code = 2;
-    // 调用方期望的权限缓存时长；零表示禁用缓存。
-    google.protobuf.Duration cache_ttl = 3;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 4;
-  }
-  // 授权检查结果。
-  message Resp {
-    // 是否允许调用。
-    bool allowed = 1;
-  }
-}
-
-// GetPrincipal 表示管理端当前操作人视图。
+// GetPrincipal 表示指定登录域下当前账号的授权视图。
 message GetPrincipal {
   // 查询请求。
   message Req {
@@ -60,8 +41,10 @@ message GetPrincipal {
     int64 user_id = 1;
     // 调用方期望的权限缓存时长；零表示禁用缓存。
     google.protobuf.Duration cache_ttl = 2;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 3;
+    // 调用方已确认该账号具有全权限角色；User 直接返回全部启用权限节点。
+    bool is_root = 3;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 4;
   }
   // 查询结果。
   message Resp {
@@ -69,5 +52,7 @@ message GetPrincipal {
     repeated RbacRole roles = 2;
     // 含必要父节点的可见 UI 权限树扁平节点。
     repeated RbacPermission permissions = 3;
+    // 当前账号经角色关系获得的 API operation 编码。
+    repeated string api_codes = 4;
   }
 }

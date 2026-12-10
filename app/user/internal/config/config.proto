@@ -77,7 +77,6 @@ message Business {
     google.protobuf.Duration code_ttl = 1;
     // 单个验证码最大校验次数。
     int32 max_attempts = 3;
-    reserved 4;
   }
 
   // Totp 配置。

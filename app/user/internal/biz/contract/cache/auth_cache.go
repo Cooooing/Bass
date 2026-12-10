@@ -23,11 +23,11 @@ type AuthCacheRepo interface {
 	DeleteSession(ctx context.Context, realm commonenum.LoginRealm, userID int64, sessionID string) error
 	DeleteUserSessions(ctx context.Context, userID int64) error
 
-	SaveAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64, authorization *model.RbacAuthorization, ttl time.Duration) error
-	GetAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) (*model.RbacAuthorization, bool, error)
-	DeleteAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) error
-	DeleteAllAdminAuthorizations(ctx context.Context, realm commonenum.LoginRealm) error
-	DeleteUserAdminAuthorizations(ctx context.Context, userID int64) error
+	SaveAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64, authorization *model.RbacAuthorization, ttl time.Duration) error
+	GetAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) (*model.RbacAuthorization, bool, error)
+	DeleteAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) error
+	DeleteAllAuthorizations(ctx context.Context, realm commonenum.LoginRealm) error
+	DeleteUserAuthorizations(ctx context.Context, userID int64) error
 }
 
 type VerificationCodeKeyReq struct {

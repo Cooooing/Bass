@@ -8,6 +8,7 @@ import (
 	"common/pkg/util/str"
 	commonerrors "common/proto/gen/common/errors/v1"
 	"context"
+	"fmt"
 	"log/slog"
 	"strings"
 
@@ -32,6 +33,11 @@ type AccountUsecase struct {
 	loginLogRepo    contractrepository.LoginLogRepo
 	emailOtpUsecase *EmailOtpUsecase
 	smsOtpUsecase   *SmsOtpUsecase
+}
+
+type EnsureAccountReq struct {
+	Name     string
+	Password string
 }
 
 func NewAccountUsecase(
@@ -61,6 +67,40 @@ func (s *AccountUsecase) GetByUserID(ctx context.Context, userID int64) (*model.
 	return s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{
 		UserID: new(userID),
 	})
+}
+
+func (s *AccountUsecase) EnsureAccount(ctx context.Context, req *EnsureAccountReq) (int64, error) {
+	if req == nil || strings.TrimSpace(req.Name) == "" {
+		return 0, apperror.New(commonerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	name := strings.ToLower(strings.TrimSpace(req.Name))
+	account, err := s.accountRepo.Get(ctx, &contractrepository.AccountGetReq{ExactName: &name})
+	if err == nil && account != nil {
+		if account.Status == nil || *account.Status != enum.AccountStatusNormal {
+			return 0, fmt.Errorf("configured account %q is not in normal status", name)
+		}
+		if !str.VerifyPassword(account.Password, req.Password) {
+			return 0, apperror.New(commonerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_INVALID_CREDENTIALS)
+		}
+		return account.ID, nil
+	}
+	if err != nil {
+		if code, ok := apperror.BusinessCode(err); !ok || code != commonerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND {
+			return 0, err
+		}
+	}
+	if strings.TrimSpace(req.Password) == "" {
+		return 0, apperror.New(commonerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PASSWORD_INVALID)
+	}
+	hash, err := str.HashPassword(req.Password)
+	if err != nil {
+		return 0, err
+	}
+	created, err := s.accountRepo.Create(ctx, &model.Account{Name: name, Password: hash})
+	if err == nil {
+		return created.ID, nil
+	}
+	return 0, err
 }
 
 func (s *AccountUsecase) GetByName(ctx context.Context, name string) (*model.Account, error) {
@@ -135,7 +175,11 @@ func (s *AccountUsecase) SearchMention(ctx context.Context, query string, page *
 func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery, page *commonmodel.PageReq) (*contractrepository.AccountPageResp, error) {
 	request := contractrepository.AccountGetReq{}
 	if query != nil {
-		request.Keyword = query.Keyword
+		request.UserID = query.ID
+		request.Name = query.Name
+		request.Nickname = query.Nickname
+		request.Email = query.Email
+		request.Phone = query.Phone
 		request.Status = query.Status
 	}
 	return s.accountRepo.Page(ctx, &request, page)

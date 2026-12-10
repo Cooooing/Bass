@@ -22,14 +22,14 @@ import (
 var _ contractcache.AuthCacheRepo = (*AuthCacheRepo)(nil)
 
 type AuthCacheRepo struct {
-	redisClient               *client.RedisClient
-	authOtpGuestKey           string
-	authOtpUserKey            string
-	authRefreshSessionKey     string
-	authRefreshSessionHead    string
-	authUserSessionsKey       string
-	authUserSessionsScan      string
-	authAdminAuthorizationKey string
+	redisClient            *client.RedisClient
+	authOtpGuestKey        string
+	authOtpUserKey         string
+	authRefreshSessionKey  string
+	authRefreshSessionHead string
+	authUserSessionsKey    string
+	authUserSessionsScan   string
+	authorizationKey       string
 }
 
 func NewAuthCacheRepo(
@@ -40,11 +40,11 @@ func NewAuthCacheRepo(
 		authOtpGuestKey: "user:auth:otp:{purpose:%s}:type:{type:%s}:guest:{account:%s}",
 		authOtpUserKey:  "user:auth:otp:{purpose:%s}:type:{type:%s}:user:{user_id:%d}:account:{account:%s}",
 
-		authRefreshSessionKey:     "user:auth:refresh:{realm:%s}:{session_id:%s}",
-		authRefreshSessionHead:    "user:auth:refresh:{realm:%s}:",
-		authUserSessionsKey:       "user:auth:sessions:{realm:%s}:{user_id:%d}",
-		authUserSessionsScan:      "user:auth:sessions:{realm:*}:{user_id:%d}",
-		authAdminAuthorizationKey: "user:auth:admin_authorization:{realm:%s}:{user_id:%d}",
+		authRefreshSessionKey:  "user:auth:refresh:{realm:%s}:{session_id:%s}",
+		authRefreshSessionHead: "user:auth:refresh:{realm:%s}:",
+		authUserSessionsKey:    "user:auth:sessions:{realm:%s}:{user_id:%d}",
+		authUserSessionsScan:   "user:auth:sessions:{realm:*}:{user_id:%d}",
+		authorizationKey:       "user:auth:authorization:{realm:%s}",
 	}
 }
 
@@ -71,16 +71,12 @@ func (r *AuthCacheRepo) authUserSessionsRedisScan(userID int64) string {
 	return fmt.Sprintf(r.authUserSessionsScan, userID)
 }
 
-func (r *AuthCacheRepo) authAdminAuthorizationRedisKey(realm commonenum.LoginRealm, userID int64) string {
-	return fmt.Sprintf(r.authAdminAuthorizationKey, realm.String(), userID)
+func (r *AuthCacheRepo) authorizationRedisKey(realm commonenum.LoginRealm) string {
+	return fmt.Sprintf(r.authorizationKey, realm.String())
 }
 
-func (r *AuthCacheRepo) authAdminAuthorizationPattern(realm commonenum.LoginRealm) string {
-	return fmt.Sprintf("user:auth:admin_authorization:{realm:%s}:{user_id:*}", realm.String())
-}
-
-func (r *AuthCacheRepo) authUserAdminAuthorizationPattern(userID int64) string {
-	return fmt.Sprintf("user:auth:admin_authorization:{realm:*}:{user_id:%d}", userID)
+func (r *AuthCacheRepo) authorizationField(userID int64) string {
+	return strconv.FormatInt(userID, 10)
 }
 
 func (r *AuthCacheRepo) SaveCode(ctx context.Context, code *model.VerificationCode, ttl time.Duration) error {
@@ -411,16 +407,35 @@ func (r *AuthCacheRepo) DeleteUserSessions(ctx context.Context, userID int64) er
 		cursor = next
 	}
 }
-func (r *AuthCacheRepo) SaveAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64, authorization *model.RbacAuthorization, ttl time.Duration) error {
+
+func (r *AuthCacheRepo) SaveAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64, authorization *model.RbacAuthorization, ttl time.Duration) error {
+	if authorization == nil || ttl <= 0 {
+		return nil
+	}
 	data, err := json.Marshal(authorization)
 	if err != nil {
 		return err
 	}
-	return r.redisClient.Client.Set(ctx, r.authAdminAuthorizationRedisKey(realm, userID), data, ttl).Err()
+	var expiration *redis.IntSliceCmd
+	_, err = r.redisClient.Client.TxPipelined(ctx, func(pipe redis.Pipeliner) error {
+		key := r.authorizationRedisKey(realm)
+		field := r.authorizationField(userID)
+		pipe.HSet(ctx, key, field, data)
+		expiration = pipe.HExpire(ctx, key, ttl, field)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	results := expiration.Val()
+	if len(results) != 1 || results[0] != 1 {
+		return fmt.Errorf("set authorization cache expiration: unexpected Redis result %v", results)
+	}
+	return nil
 }
 
-func (r *AuthCacheRepo) GetAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) (*model.RbacAuthorization, bool, error) {
-	data, err := r.redisClient.Client.Get(ctx, r.authAdminAuthorizationRedisKey(realm, userID)).Bytes()
+func (r *AuthCacheRepo) GetAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) (*model.RbacAuthorization, bool, error) {
+	data, err := r.redisClient.Client.HGet(ctx, r.authorizationRedisKey(realm), r.authorizationField(userID)).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return nil, false, nil
 	}
@@ -429,38 +444,27 @@ func (r *AuthCacheRepo) GetAdminAuthorization(ctx context.Context, realm commone
 	}
 	row := &model.RbacAuthorization{}
 	if err := json.Unmarshal(data, row); err != nil {
+		if deleteErr := r.DeleteAuthorization(ctx, realm, userID); deleteErr != nil {
+			return nil, false, errors.Join(err, deleteErr)
+		}
 		return nil, false, err
 	}
 	return row, true, nil
 }
 
-func (r *AuthCacheRepo) DeleteAdminAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) error {
-	return r.redisClient.Client.Del(ctx, r.authAdminAuthorizationRedisKey(realm, userID)).Err()
+func (r *AuthCacheRepo) DeleteAuthorization(ctx context.Context, realm commonenum.LoginRealm, userID int64) error {
+	return r.redisClient.Client.HDel(ctx, r.authorizationRedisKey(realm), r.authorizationField(userID)).Err()
 }
 
-func (r *AuthCacheRepo) DeleteAllAdminAuthorizations(ctx context.Context, realm commonenum.LoginRealm) error {
-	return r.deleteByPattern(ctx, r.authAdminAuthorizationPattern(realm))
+func (r *AuthCacheRepo) DeleteAllAuthorizations(ctx context.Context, realm commonenum.LoginRealm) error {
+	return r.redisClient.Client.Del(ctx, r.authorizationRedisKey(realm)).Err()
 }
 
-func (r *AuthCacheRepo) DeleteUserAdminAuthorizations(ctx context.Context, userID int64) error {
-	return r.deleteByPattern(ctx, r.authUserAdminAuthorizationPattern(userID))
-}
-
-func (r *AuthCacheRepo) deleteByPattern(ctx context.Context, pattern string) error {
-	var cursor uint64
-	for {
-		keys, next, err := r.redisClient.Client.Scan(ctx, cursor, pattern, 100).Result()
-		if err != nil {
-			return err
-		}
-		if len(keys) > 0 {
-			if err := r.redisClient.Client.Del(ctx, keys...).Err(); err != nil {
-				return err
-			}
-		}
-		if next == 0 {
-			return nil
-		}
-		cursor = next
+func (r *AuthCacheRepo) DeleteUserAuthorizations(ctx context.Context, userID int64) error {
+	pipe := r.redisClient.Client.Pipeline()
+	for _, value := range commonenum.LoginRealmMap.EnumValues() {
+		pipe.HDel(ctx, r.authorizationRedisKey(commonenum.LoginRealm(value)), r.authorizationField(userID))
 	}
+	_, err := pipe.Exec(ctx)
+	return err
 }

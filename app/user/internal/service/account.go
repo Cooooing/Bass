@@ -49,6 +49,17 @@ func (s *AccountService) RegisterGrpc(gs *grpc.Server) {
 func (s *AccountService) RegisterHTTP(hs *http.Server) {
 }
 
+func (s *AccountService) EnsureAccount(ctx context.Context, req *v1.EnsureAccount_Req) (*v1.EnsureAccount_Resp, error) {
+	if req == nil || strings.TrimSpace(req.GetName()) == "" {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	userID, err := s.accountUsecase.EnsureAccount(ctx, &usecase.EnsureAccountReq{Name: req.GetName(), Password: req.GetPassword()})
+	if err != nil {
+		return nil, err
+	}
+	return &v1.EnsureAccount_Resp{UserId: userID}, nil
+}
+
 func (s *AccountService) GetAccount(ctx context.Context, req *v1.GetAccount_Req) (*v1.GetAccount_Resp, error) {
 	req = util.OrDefault(req, &v1.GetAccount_Req{})
 	var res *model.Account
@@ -255,8 +266,7 @@ func (s *AccountService) SearchMentionAccounts(ctx context.Context, req *v1.Sear
 
 func (s *AccountService) PageAccounts(ctx context.Context, req *v1.PageAccounts_Req) (*v1.PageAccounts_Resp, error) {
 	req = util.OrDefault(req, &v1.PageAccounts_Req{})
-	query := strings.TrimSpace(req.GetKeyword())
-	filter := &model.AccountPageQuery{Keyword: &query}
+	filter := &model.AccountPageQuery{ID: req.Id, Name: s.trimOptional(req.Name), Nickname: s.trimOptional(req.Nickname), Email: s.trimOptional(req.Email), Phone: s.trimOptional(req.Phone)}
 	if req.Status != nil {
 		status, ok := enum.AccountStatusMap.ToEnum(req.GetStatus())
 		if !ok {
@@ -268,21 +278,32 @@ func (s *AccountService) PageAccounts(ctx context.Context, req *v1.PageAccounts_
 	if err != nil {
 		return nil, err
 	}
-	rows := make([]*v1.AccountBasic, 0, len(result.Rows))
+	rows := make([]*v1.AccountInfo, 0, len(result.Rows))
 	for _, account := range result.Rows {
 		if account == nil {
 			continue
 		}
-		row := &v1.AccountBasic{Id: account.ID, Name: account.Name, Nickname: account.Nickname}
+		basic := &v1.AccountBasic{Id: account.ID, Name: account.Name, Nickname: account.Nickname, AvatarAssetId: account.AvatarAssetID}
 		if account.Status != nil {
-			row.Status = enum.AccountStatusMap.MustToProto(*account.Status)
+			basic.Status = enum.AccountStatusMap.MustToProto(*account.Status)
 		}
 		if account.CreatedAt != nil {
-			row.CreatedAt = timestamppb.New(*account.CreatedAt)
+			basic.CreatedAt = timestamppb.New(*account.CreatedAt)
 		}
-		rows = append(rows, row)
+		rows = append(rows, &v1.AccountInfo{Basic: basic, Contact: &v1.AccountContact{UserId: account.ID, Email: account.Email, Phone: account.Phone}})
 	}
 	return &v1.PageAccounts_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
+}
+
+func (s *AccountService) trimOptional(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*value)
+	if trimmed == "" {
+		return nil
+	}
+	return &trimmed
 }
 
 func (s *AccountService) UpdateProfileAccount(ctx context.Context, req *v1.UpdateProfileAccount_Req) (*v1.UpdateProfileAccount_Resp, error) {

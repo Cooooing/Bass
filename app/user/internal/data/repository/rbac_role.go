@@ -2,9 +2,10 @@ package repository
 
 import (
 	"context"
-	"slices"
-	"strings"
 	"time"
+
+	"common/pkg/apperror"
+	cerrors "common/proto/gen/common/errors/v1"
 
 	contractrepository "user/internal/biz/contract/repository"
 
@@ -14,8 +15,11 @@ import (
 
 	"user/internal/biz/model"
 	"user/internal/data/gen"
+	"user/internal/data/gen/rbacpermission"
 	"user/internal/data/gen/rbacrole"
 	"user/internal/data/gen/rbacuserrole"
+
+	"github.com/samber/lo"
 )
 
 var _ contractrepository.RbacRoleRepo = (*RbacRoleRepo)(nil)
@@ -122,6 +126,35 @@ func (r *RbacRoleRepo) activeRoleIDsByUser(ctx context.Context, userID int64) ([
 	return roleIDs, nil
 }
 
+func (r *RbacRoleRepo) NearestUserRoleExpiry(ctx context.Context, req *contractrepository.RbacRoleNearestUserRoleExpiryReq) (*time.Time, error) {
+	if req == nil || req.UserID == 0 || req.Realm == "" {
+		return nil, nil
+	}
+	roleQuery := r.getClient(ctx).RbacRole.Query().Where(rbacrole.RealmEQ(rbacrole.Realm(req.Realm)))
+	if req.RoleName != nil {
+		roleQuery = roleQuery.Where(rbacrole.NameEqualFold(*req.RoleName))
+	}
+	if req.Enabled != nil {
+		roleQuery = roleQuery.Where(rbacrole.EnabledEQ(*req.Enabled))
+	}
+	roleIDs, err := roleQuery.IDs(ctx)
+	if err != nil || len(roleIDs) == 0 {
+		return nil, err
+	}
+	link, err := r.getClient(ctx).RbacUserRole.Query().Where(
+		rbacuserrole.UserID(req.UserID),
+		rbacuserrole.RoleIDIn(roleIDs...),
+		rbacuserrole.ExpiresAtGT(time.Now()),
+	).Order(rbacuserrole.ByExpiresAt()).First(ctx)
+	if gen.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return link.ExpiresAt, nil
+}
+
 func (r *RbacRoleRepo) ListUserIDsByRole(ctx context.Context, req *contractrepository.RbacRoleListUserIDsReq) ([]int64, error) {
 	if req == nil || req.RoleID == 0 {
 		return nil, nil
@@ -140,33 +173,39 @@ func (r *RbacRoleRepo) ListUserIDsByRole(ctx context.Context, req *contractrepos
 	return ids, nil
 }
 
-func (r *RbacRoleRepo) Create(ctx context.Context, row *model.RbacRole) (*model.RbacRole, error) {
+func (r *RbacRoleRepo) Create(ctx context.Context, req *contractrepository.RbacRoleCreateReq) (*model.RbacRole, error) {
 	client := r.getClient(ctx)
-	create := client.RbacRole.Create().SetRealm(rbacrole.Realm(row.Realm)).SetName(row.Name).SetDescription(row.Description).SetEnabled(row.Enabled)
-	if row.CreatedBy != nil {
-		create.SetCreatedBy(*row.CreatedBy)
+	create := client.RbacRole.Create().SetRealm(rbacrole.Realm(req.Realm)).SetName(req.Name).SetDescription(req.Description).SetEnabled(req.Enabled)
+	if req.CreatedBy != nil {
+		create.SetCreatedBy(*req.CreatedBy)
 	}
-	if row.UpdatedBy != nil {
-		create.SetUpdatedBy(*row.UpdatedBy)
+	if req.UpdatedBy != nil {
+		create.SetUpdatedBy(*req.UpdatedBy)
 	}
 	saved, err := create.Save(ctx)
 	if err != nil {
+		if gen.IsConstraintError(err) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
+		}
 		return nil, err
 	}
 	return r.role(saved), nil
 }
 
-func (r *RbacRoleRepo) Update(ctx context.Context, row *model.RbacRole) (*model.RbacRole, error) {
-	update := r.getClient(ctx).RbacRole.UpdateOneID(row.ID).
-		SetRealm(rbacrole.Realm(row.Realm)).
-		SetName(row.Name).
-		SetDescription(row.Description).
-		SetEnabled(row.Enabled)
-	if row.UpdatedBy != nil {
-		update.SetUpdatedBy(*row.UpdatedBy)
+func (r *RbacRoleRepo) Update(ctx context.Context, req *contractrepository.RbacRoleUpdateReq) (*model.RbacRole, error) {
+	update := r.getClient(ctx).RbacRole.UpdateOneID(req.ID).
+		SetRealm(rbacrole.Realm(req.Realm)).
+		SetName(req.Name).
+		SetDescription(req.Description).
+		SetUpdatedBy(req.UpdatedBy)
+	if req.Enabled != nil {
+		update.SetEnabled(*req.Enabled)
 	}
 	saved, err := update.Save(ctx)
 	if err != nil {
+		if gen.IsConstraintError(err) {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
+		}
 		return nil, err
 	}
 	return r.role(saved), nil
@@ -191,11 +230,70 @@ func (r *RbacRoleRepo) ListPermissionIDsByRole(ctx context.Context, req *contrac
 	if req == nil || len(req.RoleIDs) == 0 {
 		return nil, nil
 	}
-	ids, err := r.getClient(ctx).RbacRole.Query().Where(rbacrole.IDIn(req.RoleIDs...)).QueryPermissions().IDs(ctx)
+	return r.getClient(ctx).RbacRole.Query().Where(rbacrole.IDIn(req.RoleIDs...), rbacrole.RealmEQ(rbacrole.Realm(req.Realm))).QueryPermissions().Where(rbacpermission.RealmEQ(rbacpermission.Realm(req.Realm))).IDs(ctx)
+}
+
+func (r *RbacRoleRepo) MapPermissionIDsByRole(ctx context.Context, req *contractrepository.RbacRoleMapPermissionIDsReq) (map[int64][]int64, error) {
+	if req == nil || len(req.RoleIDs) == 0 {
+		return map[int64][]int64{}, nil
+	}
+	rows, err := r.getClient(ctx).RbacRole.Query().Where(rbacrole.IDIn(req.RoleIDs...), rbacrole.RealmEQ(rbacrole.Realm(req.Realm))).WithPermissions(func(query *gen.RbacPermissionQuery) {
+		query.Where(rbacpermission.RealmEQ(rbacpermission.Realm(req.Realm)))
+	}).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return ids, nil
+	result := make(map[int64][]int64, len(rows))
+	for _, row := range rows {
+		permissionIDs := make([]int64, 0, len(row.Edges.Permissions))
+		for _, permission := range row.Edges.Permissions {
+			permissionIDs = append(permissionIDs, permission.ID)
+		}
+		result[row.ID] = permissionIDs
+	}
+	return result, nil
+}
+
+func (r *RbacRoleRepo) PageUserRoles(ctx context.Context, req *contractrepository.RbacRolePageUserRolesReq, page *commonmodel.PageReq) ([]*model.RbacUserRole, *commonmodel.PageResp, error) {
+	if req == nil || req.UserID == 0 {
+		return []*model.RbacUserRole{}, &commonmodel.PageResp{}, nil
+	}
+	roleIDs, err := r.getClient(ctx).RbacRole.Query().Where(rbacrole.RealmEQ(rbacrole.Realm(req.Realm))).IDs(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	page = commonmodel.NormalizePage(page)
+	if len(roleIDs) == 0 {
+		return []*model.RbacUserRole{}, &commonmodel.PageResp{Page: page.Page, Size: page.Size}, nil
+	}
+	query := r.getClient(ctx).RbacUserRole.Query().Where(
+		rbacuserrole.UserID(req.UserID),
+		rbacuserrole.RoleIDIn(roleIDs...),
+		rbacuserrole.Or(rbacuserrole.ExpiresAtIsNil(), rbacuserrole.ExpiresAtGT(time.Now())),
+	)
+	total, err := query.Count(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	links, err := query.Order(rbacuserrole.ByID()).Offset(page.Offset()).Limit(page.Limit()).All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	linkRoleIDs := make([]int64, 0, len(links))
+	for _, link := range links {
+		linkRoleIDs = append(linkRoleIDs, link.RoleID)
+	}
+	roles, err := r.Map(ctx, &contractrepository.RbacRoleReq{Realm: req.Realm, IDs: linkRoleIDs})
+	if err != nil {
+		return nil, nil, err
+	}
+	rows := make([]*model.RbacUserRole, 0, len(links))
+	for _, link := range links {
+		if role := roles[link.RoleID]; role != nil {
+			rows = append(rows, &model.RbacUserRole{Role: role, GrantedBy: link.GrantedBy, ExpiresAt: link.ExpiresAt, CreatedAt: link.CreatedAt, UpdatedAt: link.UpdatedAt})
+		}
+	}
+	return rows, &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
 }
 
 func (r *RbacRoleRepo) ReplaceRolePermissions(ctx context.Context, req *contractrepository.RbacRoleReplacePermissionsReq) error {
@@ -203,7 +301,35 @@ func (r *RbacRoleRepo) ReplaceRolePermissions(ctx context.Context, req *contract
 		return nil
 	}
 	client := r.getClient(ctx)
-	return client.RbacRole.UpdateOneID(req.RoleID).ClearPermissions().AddPermissionIDs(r.uniqueIDs(req.PermissionIDs)...).Exec(ctx)
+	return client.RbacRole.Update().Where(rbacrole.ID(req.RoleID)).ClearPermissions().AddPermissionIDs(lo.Uniq(req.PermissionIDs)...).SetUpdatedBy(req.UpdatedBy).Exec(ctx)
+}
+
+func (r *RbacRoleRepo) ReplaceUserRoles(ctx context.Context, req *contractrepository.RbacRoleReplaceUserRolesReq) error {
+	if req == nil || req.UserID == 0 {
+		return nil
+	}
+	roleIDs, err := r.getClient(ctx).RbacRole.Query().Where(rbacrole.RealmEQ(rbacrole.Realm(req.Realm))).IDs(ctx)
+	if err != nil {
+		return err
+	}
+	if len(roleIDs) > 0 {
+		if _, err = r.getClient(ctx).RbacUserRole.Delete().Where(rbacuserrole.UserID(req.UserID), rbacuserrole.RoleIDIn(roleIDs...)).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	for _, assignment := range req.Assignments {
+		create := r.getClient(ctx).RbacUserRole.Create().SetUserID(req.UserID).SetRoleID(assignment.RoleID).SetGrantedBy(assignment.GrantedBy)
+		if assignment.ExpiresAt != nil {
+			create.SetExpiresAt(*assignment.ExpiresAt)
+		}
+		if err = create.Exec(ctx); err != nil {
+			if gen.IsConstraintError(err) {
+				return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_INVALID)
+			}
+			return err
+		}
+	}
+	return nil
 }
 
 func (r *RbacRoleRepo) GrantRole(ctx context.Context, req *contractrepository.RbacRoleGrantReq) error {
@@ -229,7 +355,24 @@ func (r *RbacRoleRepo) GrantRole(ctx context.Context, req *contractrepository.Rb
 	if req.ExpiresAt != nil {
 		create.SetExpiresAt(*req.ExpiresAt)
 	}
-	return create.Exec(ctx)
+	if err := create.Exec(ctx); err != nil {
+		if !gen.IsConstraintError(err) {
+			return err
+		}
+		exists, lookupErr := client.RbacUserRole.Query().Where(rbacuserrole.UserID(req.UserID), rbacuserrole.RoleID(req.RoleID)).Exist(ctx)
+		if lookupErr != nil || !exists {
+			return err
+		}
+		update := client.RbacUserRole.Update().Where(rbacuserrole.UserID(req.UserID), rbacuserrole.RoleID(req.RoleID)).SetGrantedBy(req.GrantedBy)
+		if req.ExpiresAt == nil {
+			update.ClearExpiresAt()
+		} else {
+			update.SetExpiresAt(*req.ExpiresAt)
+		}
+		_, err = update.Save(ctx)
+		return err
+	}
+	return nil
 }
 
 func (r *RbacRoleRepo) RevokeRole(ctx context.Context, req *contractrepository.RbacRoleRevokeReq) error {
@@ -238,15 +381,6 @@ func (r *RbacRoleRepo) RevokeRole(ctx context.Context, req *contractrepository.R
 	}
 	_, err := r.getClient(ctx).RbacUserRole.Delete().Where(rbacuserrole.UserID(req.UserID), rbacuserrole.RoleID(req.RoleID)).Exec(ctx)
 	return err
-}
-
-func (r *RbacRoleRepo) uniqueIDs(ids []int64) []int64 {
-	if len(ids) == 0 {
-		return nil
-	}
-	result := slices.Clone(ids)
-	slices.Sort(result)
-	return slices.Compact(result)
 }
 
 func (r *RbacRoleRepo) role(row *gen.RbacRole) *model.RbacRole {
@@ -270,14 +404,14 @@ func (r *RbacRoleRepo) roleQuery(ctx context.Context, req *contractrepository.Rb
 	if req.ID != nil {
 		query = query.Where(rbacrole.ID(*req.ID))
 	}
-	if len(req.IDs) > 0 {
+	if req.IDs != nil {
 		query = query.Where(rbacrole.IDIn(req.IDs...))
 	}
 	if req.Name != nil {
-		query = query.Where(rbacrole.Name(*req.Name))
+		query = query.Where(rbacrole.NameEqualFold(*req.Name))
 	}
-	if req.Keyword != nil && strings.TrimSpace(*req.Keyword) != "" {
-		query = query.Where(rbacrole.Or(rbacrole.NameContainsFold(strings.TrimSpace(*req.Keyword)), rbacrole.DescriptionContainsFold(strings.TrimSpace(*req.Keyword))))
+	if req.Enabled != nil {
+		query = query.Where(rbacrole.EnabledEQ(*req.Enabled))
 	}
 	if req.UserID == nil {
 		return query, nil

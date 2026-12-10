@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package common.api.app.user.v1;
 
+import "common/enums/v1/login_realm.proto";
 import "common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -13,12 +14,16 @@ service RbacAPIService {
   rpc SyncAPIs(SyncAPIs.Req) returns (SyncAPIs.Resp) {}
   // 查询 API 目录。
   rpc PageAPIs(PageAPIs.Req) returns (PageAPIs.Resp) {}
+  // 删除停用的 API 目录项。
+  rpc DeleteAPIs(DeleteAPIs.Req) returns (DeleteAPIs.Resp) {}
 }
 
 // RbacApi 表示管理 BFF 注册的 HTTP operation。
 message RbacApi {
   // API 目录 ID。
   int64 id = 1;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 3;
   // 稳定 operation 编码。
   string operation_code = 2;
   // API 名称。
@@ -38,7 +43,19 @@ message SyncAPIs {
   // 同步请求。
   message Req {
     // 管理 BFF 代码声明的全部 HTTP operation。
-    repeated RbacApi rows = 1;
+    repeated Operation rows = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+
+    // Operation 表示本次同步的一项 API 声明。
+    message Operation {
+      // 稳定 operation 编码。
+      string operation_code = 2;
+      // 管理员可读的 API 名称。
+      string name = 5;
+      // 是否需要角色权限授权。
+      bool authorization_required = 6;
+    }
   }
   // 同步结果。
   message Resp {}
@@ -50,12 +67,16 @@ message PageAPIs {
   message Req {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
-    // 按 API 名称或 operation 编码匹配的关键词，可为空。
-    string keyword = 2;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
     // 是否需要角色权限；未设置时不过滤。
     optional bool authorization_required = 3;
     // 是否启用；未设置时不过滤。
     optional bool active = 4;
+    // API 名称；未设置时不过滤。
+    optional string name = 5;
+    // operation 编码；未设置时不过滤。
+    optional string operation_code = 6;
   }
   // 查询结果。
   message Resp {
@@ -64,4 +85,17 @@ message PageAPIs {
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 2;
   }
+}
+
+// DeleteAPIs 表示批量删除停用的 API 目录项。
+message DeleteAPIs {
+  // 删除请求。
+  message Req {
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 1;
+    // API 目录 ID。
+    repeated int64 ids = 2;
+  }
+  // 删除结果。
+  message Resp {}
 }

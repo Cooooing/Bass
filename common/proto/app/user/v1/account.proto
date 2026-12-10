@@ -10,6 +10,8 @@ option go_package = "common/proto/gen/user/v1;v1";
 
 // AccountService 提供账号资料与安全能力
 service AccountService {
+  // 确保指定账号存在；账号已存在时不修改其资料或凭据。
+  rpc EnsureAccount(EnsureAccount.Req) returns (EnsureAccount.Resp) {}
   // 查询单个账号
   rpc GetAccount(GetAccount.Req) returns (GetAccount.Resp) {}
   // 查询账号列表
@@ -30,6 +32,22 @@ service AccountService {
   rpc UpdatePhoneAccount(UpdatePhoneAccount.Req) returns (UpdatePhoneAccount.Resp) {}
   // 生成默认头像
   rpc AvatarAccount(AvatarAccount.Req) returns (AvatarAccount.Resp) {}
+}
+
+// EnsureAccount 表示内部服务按需准备账号。
+message EnsureAccount {
+  // 创建账号所需资料；账号已存在时仅返回其 ID。
+  message Req {
+    // 账号名。
+    string name = 1;
+    // 仅首次创建账号时使用的密码。
+    string password = 2;
+  }
+  // 已存在或新建的账号。
+  message Resp {
+    // 账号 ID。
+    int64 user_id = 1;
+  }
 }
 
 // 账号Basic 的数据结构。
@@ -168,17 +186,25 @@ message SearchMentionAccounts {
 message PageAccounts {
   // 查询请求。
   message Req {
-    // 按账号名或昵称匹配的关键词，可为空。
-    string keyword = 1;
+    // 账号 ID；未设置时不过滤。
+    optional int64 id = 1;
+    // 账号名；未设置时不过滤。
+    optional string name = 2;
+    // 昵称；未设置时不过滤。
+    optional string nickname = 3;
+    // 邮箱地址；未设置时不过滤。
+    optional string email = 4;
+    // 手机号；未设置时不过滤。
+    optional string phone = 5;
     // 账号状态；未设置时不过滤。
-    optional .common.api.app.user.enum.v1.AccountStatus status = 2;
+    optional .common.api.app.user.enum.v1.AccountStatus status = 6;
     // 分页参数。
-    .common.api.app.common.v1.PageReq page = 3;
+    .common.api.app.common.v1.PageReq page = 7;
   }
   // 查询响应。
   message Resp {
-    // 账号基础资料。
-    repeated AccountBasic rows = 1;
+    // 包含联系方式的账号资料。
+    repeated AccountInfo rows = 1;
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 2;
   }

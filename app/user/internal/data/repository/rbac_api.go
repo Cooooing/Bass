@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	contractrepository "user/internal/biz/contract/repository"
@@ -10,9 +11,13 @@ import (
 	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 
+	entsql "entgo.io/ent/dialect/sql"
+
 	"user/internal/biz/model"
 	"user/internal/data/gen"
 	"user/internal/data/gen/rbacapi"
+
+	"github.com/samber/lo"
 )
 
 var _ contractrepository.RbacAPIRepo = (*RbacAPIRepo)(nil)
@@ -37,7 +42,14 @@ func (r *RbacAPIRepo) Get(ctx context.Context, req *contractrepository.RbacAPIRe
 }
 
 func (r *RbacAPIRepo) List(ctx context.Context, req *contractrepository.RbacAPIReq) ([]*model.RbacAPI, error) {
-	rows, err := r.apiQuery(ctx, req).Order(rbacapi.ByOperationCode()).All(ctx)
+	query := r.apiQuery(ctx, req)
+	var rows []*gen.RbacAPI
+	var err error
+	if req != nil && req.ForUpdate {
+		rows, err = query.Modify(func(selector *entsql.Selector) { selector.ForUpdate() }).Order(rbacapi.ByOperationCode()).All(ctx)
+	} else {
+		rows, err = query.Order(rbacapi.ByOperationCode()).All(ctx)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -78,44 +90,22 @@ func (r *RbacAPIRepo) Exist(ctx context.Context, req *contractrepository.RbacAPI
 	return r.apiQuery(ctx, req).Exist(ctx)
 }
 
-func (r *RbacAPIRepo) Create(ctx context.Context, row *model.RbacAPI) (*model.RbacAPI, error) {
-	saved, err := r.getClient(ctx).RbacAPI.Create().
-		SetRealm(rbacapi.Realm(row.Realm)).
-		SetOperationCode(row.OperationCode).
-		SetName(row.Name).
-		SetAuthorizationRequired(row.AuthorizationRequired).
-		SetActive(row.Active).
-		Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return r.api(saved), nil
-}
-
-func (r *RbacAPIRepo) Update(ctx context.Context, row *model.RbacAPI) (*model.RbacAPI, error) {
-	saved, err := r.getClient(ctx).RbacAPI.UpdateOneID(row.ID).
-		SetRealm(rbacapi.Realm(row.Realm)).
-		SetOperationCode(row.OperationCode).
-		SetName(row.Name).
-		SetAuthorizationRequired(row.AuthorizationRequired).
-		SetActive(row.Active).
-		Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return r.api(saved), nil
-}
-
 func (r *RbacAPIRepo) DeleteByIDs(ctx context.Context, req *contractrepository.RbacAPIDeleteByIDsReq) error {
 	if req == nil || len(req.IDs) == 0 {
 		return nil
 	}
 	client := r.getClient(ctx)
-	if err := client.RbacAPI.Update().Where(rbacapi.IDIn(req.IDs...), rbacapi.RealmEQ(rbacapi.Realm(req.Realm))).ClearPermissions().Exec(ctx); err != nil {
+	if err := client.RbacAPI.Update().Where(rbacapi.IDIn(req.IDs...), rbacapi.RealmEQ(rbacapi.Realm(req.Realm)), rbacapi.ActiveEQ(false)).ClearPermissions().Exec(ctx); err != nil {
 		return err
 	}
-	_, err := client.RbacAPI.Delete().Where(rbacapi.IDIn(req.IDs...), rbacapi.RealmEQ(rbacapi.Realm(req.Realm))).Exec(ctx)
-	return err
+	deleted, err := client.RbacAPI.Delete().Where(rbacapi.IDIn(req.IDs...), rbacapi.RealmEQ(rbacapi.Realm(req.Realm)), rbacapi.ActiveEQ(false)).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	if deleted != len(req.IDs) {
+		return fmt.Errorf("delete inactive API rows: expected %d, deleted %d", len(req.IDs), deleted)
+	}
+	return nil
 }
 
 func (r *RbacAPIRepo) SyncAPIs(ctx context.Context, req *contractrepository.RbacAPISyncReq) error {
@@ -126,20 +116,23 @@ func (r *RbacAPIRepo) SyncAPIs(ctx context.Context, req *contractrepository.Rbac
 	operationCodes := make([]string, 0, len(req.Rows))
 	for _, item := range req.Rows {
 		operationCodes = append(operationCodes, item.OperationCode)
-		existing, err := r.Get(ctx, &contractrepository.RbacAPIReq{Realm: req.Realm, OperationCode: &item.OperationCode})
-		if err != nil {
-			return err
-		}
-		item.Realm = req.Realm
-		item.Active = true
-		if existing == nil {
-			if _, err = r.Create(ctx, item); err != nil {
-				return err
-			}
-			continue
-		}
-		item.ID = existing.ID
-		if _, err = r.Update(ctx, item); err != nil {
+	}
+	operationCodes = lo.Uniq(operationCodes)
+	for _, item := range req.Rows {
+		if err := client.RbacAPI.Create().
+			SetRealm(rbacapi.Realm(req.Realm)).
+			SetOperationCode(item.OperationCode).
+			SetName(item.Name).
+			SetAuthorizationRequired(item.AuthorizationRequired).
+			SetActive(true).
+			OnConflict(entsql.ConflictColumns(rbacapi.FieldRealm, rbacapi.FieldOperationCode)).
+			Update(func(update *gen.RbacAPIUpsert) {
+				update.UpdateName()
+				update.UpdateAuthorizationRequired()
+				update.UpdateActive()
+				update.UpdateUpdatedAt()
+			}).
+			Exec(ctx); err != nil {
 			return err
 		}
 	}
@@ -160,15 +153,17 @@ func (r *RbacAPIRepo) apiQuery(ctx context.Context, req *contractrepository.Rbac
 	if req.ID != nil {
 		query = query.Where(rbacapi.ID(*req.ID))
 	}
-	if len(req.IDs) > 0 {
+	if req.IDs != nil {
 		query = query.Where(rbacapi.IDIn(req.IDs...))
+	}
+	if req.OperationCodes != nil {
+		query = query.Where(rbacapi.OperationCodeIn(req.OperationCodes...))
 	}
 	if req.OperationCode != nil {
 		query = query.Where(rbacapi.OperationCode(*req.OperationCode))
 	}
-	if req.Keyword != nil && strings.TrimSpace(*req.Keyword) != "" {
-		keyword := strings.TrimSpace(*req.Keyword)
-		query = query.Where(rbacapi.Or(rbacapi.NameContainsFold(keyword), rbacapi.OperationCodeContainsFold(keyword)))
+	if req.Name != nil {
+		query = query.Where(rbacapi.NameContainsFold(strings.TrimSpace(*req.Name)))
 	}
 	if req.AuthorizationRequired != nil {
 		query = query.Where(rbacapi.AuthorizationRequiredEQ(*req.AuthorizationRequired))

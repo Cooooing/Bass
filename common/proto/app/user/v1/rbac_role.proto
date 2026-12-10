@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package common.api.app.user.v1;
 
+import "common/enums/v1/login_realm.proto";
 import "common/v1/common.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -9,10 +10,12 @@ option go_package = "common/proto/gen/user/v1;v1";
 
 // RbacRoleService 提供管理端角色与账号角色授权能力。
 service RbacRoleService {
-  // 确保配置根账号、根角色及其授权关系存在。
-  rpc EnsureRoot(EnsureRoot.Req) returns (EnsureRoot.Resp) {}
+  // 判断符合筛选条件的角色是否存在。
+  rpc ExistRole(ExistRole.Req) returns (ExistRole.Resp) {}
   // 查询单个角色。
   rpc GetRole(GetRole.Req) returns (GetRole.Resp) {}
+  // 按角色 ID 集合查询角色。
+  rpc MapRoles(MapRoles.Req) returns (MapRoles.Resp) {}
   // 新增或更新自定义角色。
   rpc UpsertRole(UpsertRole.Req) returns (UpsertRole.Resp) {}
   // 删除自定义角色。
@@ -27,12 +30,38 @@ service RbacRoleService {
   rpc GrantRole(GrantRole.Req) returns (GrantRole.Resp) {}
   // 撤销账号的自定义角色。
   rpc RevokeRole(RevokeRole.Req) returns (RevokeRole.Resp) {}
+  // 替换账号在指定登录域内拥有的角色授权。
+  rpc SetUserRoles(SetUserRoles.Req) returns (SetUserRoles.Resp) {}
+}
+
+// ExistRole 表示角色存在性查询。
+message ExistRole {
+  // 查询条件。
+  message Req {
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 1;
+    // 角色名称；未设置时不过滤。
+    optional string name = 2;
+    // 账号 ID；未设置时不过滤账号授权关系。
+    optional int64 user_id = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool enabled = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // 是否存在符合条件的角色。
+    bool exists = 1;
+    // 账号取得该角色的过期时间；永久授权或未按账号筛选时未设置。
+    optional google.protobuf.Timestamp expires_at = 2;
+  }
 }
 
 // RbacRole 表示管理端角色。
 message RbacRole {
   // 角色 ID。
   int64 id = 1;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 3;
   // 角色名称。
   string name = 2;
   // 角色说明。
@@ -41,30 +70,14 @@ message RbacRole {
   bool enabled = 6;
   // 已绑定的 UI 权限 ID。
   repeated int64 permission_ids = 7;
+  // 创建操作人账号 ID。
+  optional int64 created_by = 8;
+  // 最后更新操作人账号 ID。
+  optional int64 updated_by = 9;
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间。
   google.protobuf.Timestamp updated_at = 1001;
-}
-
-// EnsureRoot 表示根账号与根角色初始化请求和结果。
-message EnsureRoot {
-  // 根账号初始化请求。
-  message Req {
-    // 部署配置指定的根账号名。
-    string username = 1;
-    // 仅首次创建根账号时使用的根账号口令。
-    string password = 2;
-    // 配置根角色名称。
-    string role_name = 4;
-  }
-  // 根账号初始化结果。
-  message Resp {
-    // 根账号 ID。
-    int64 user_id = 1;
-    // 配置根角色 ID。
-    int64 role_id = 2;
-  }
 }
 
 // GetRole 表示角色详情查询。
@@ -73,11 +86,29 @@ message GetRole {
   message Req {
     // 角色 ID。
     int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
   }
   // 查询响应。
   message Resp {
     // 角色详情。
     RbacRole row = 1;
+  }
+}
+
+// MapRoles 表示按角色 ID 集合查询角色。
+message MapRoles {
+  // 查询请求。
+  message Req {
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 1;
+    // 角色 ID 集合。
+    repeated int64 ids = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 角色列表。
+    repeated RbacRole rows = 1;
   }
 }
 
@@ -91,12 +122,12 @@ message UpsertRole {
     string name = 2;
     // 角色说明。
     string description = 4;
-    // 是否启用。
-    bool enabled = 5;
+    // 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+    optional bool enabled = 5;
     // 操作人账号 ID。
     int64 operator_id = 6;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 7;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 8;
   }
   // 保存结果。
   message Resp {
@@ -113,8 +144,8 @@ message DeleteRole {
     int64 id = 1;
     // 操作人账号 ID。
     int64 operator_id = 2;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 3;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 4;
   }
   // 删除结果。
   message Resp {}
@@ -126,8 +157,12 @@ message PageRoles {
   message Req {
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
-    // 按角色名称或说明匹配的关键词，可为空。
-    string keyword = 2;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 角色名称；未设置时不过滤。
+    optional string name = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool enabled = 4;
   }
   // 查询结果。
   message Resp {
@@ -144,16 +179,32 @@ message PageUserRoles {
   message Req {
     // 账号 ID。
     int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 3;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 2;
   }
   // 查询结果。
   message Resp {
     // 当前有效角色。
-    repeated RbacRole rows = 1;
+    repeated RbacUserRole rows = 1;
     // 分页结果。
     .common.api.app.common.v1.PageResp page = 2;
   }
+}
+
+// RbacUserRole 表示账号取得的单项角色授权。
+message RbacUserRole {
+  // 已授权角色。
+  RbacRole role = 1;
+  // 授权人账号 ID。
+  int64 granted_by = 2;
+  // 过期时间；未设置表示永久。
+  optional google.protobuf.Timestamp expires_at = 3;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
 }
 
 // SetRolePermissions 表示替换角色权限集合。
@@ -162,12 +213,12 @@ message SetRolePermissions {
   message Req {
     // 角色 ID。
     int64 role_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 5;
     // 完整权限 ID 集合。
     repeated int64 permission_ids = 2;
     // 操作人账号 ID。
     int64 operator_id = 3;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 4;
   }
   // 替换结果。
   message Resp {}
@@ -179,12 +230,12 @@ message GrantRole {
   message Req {
     // 被授权账号 ID。
     int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 5;
     // 角色 ID。
     int64 role_id = 2;
     // 操作人账号 ID。
     int64 operator_id = 3;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 4;
   }
   // 授权结果。
   message Resp {}
@@ -196,13 +247,38 @@ message RevokeRole {
   message Req {
     // 被撤销账号 ID。
     int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 5;
     // 角色 ID。
     int64 role_id = 2;
     // 操作人账号 ID。
     int64 operator_id = 3;
-    // 当前管理 BFF 配置的根角色名称。
-    string root_role_name = 4;
   }
   // 撤销结果。
+  message Resp {}
+}
+
+// SetUserRoles 表示账号角色授权集合替换。
+message SetUserRoles {
+  // 替换请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 指定登录域内的完整角色授权集合。
+    repeated Assignment assignments = 3;
+    // 操作人账号 ID。
+    int64 operator_id = 4;
+
+    // Assignment 表示本次替换中的一项角色授权。
+    message Assignment {
+      // 角色 ID。
+      int64 role_id = 1;
+      // 过期时间；未设置表示永久。
+      optional google.protobuf.Timestamp expires_at = 2;
+    }
+  }
+  // 替换结果。
   message Resp {}
 }

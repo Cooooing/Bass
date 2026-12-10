@@ -30,11 +30,10 @@ func (RbacPermission) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable().Unique(),
 		field.Enum("realm").Values(commonenum.LoginRealmMap.EnumValues()...).Comment("权限登录域"),
-		field.String("code").Comment("权限编码").MaxLen(128).NotEmpty(),
-		field.String("name").Comment("权限名称").MaxLen(128).NotEmpty(),
+		field.String("description").Comment("权限说明").MaxLen(512).Optional().Nillable(),
 		field.Enum("type").Values(enum.RbacPermissionTypeMap.EnumValues()...).Comment("权限节点类型"),
 		field.Int64("parent_id").Comment("父权限 ID，根菜单为空").Optional().Nillable(),
-		field.String("route").Comment("前端路由").MaxLen(512).Optional().Nillable(),
+		field.String("route").Comment("唯一的前端路由或按钮权限标识").MaxLen(512).NotEmpty(),
 		field.String("icon").Comment("前端图标标识").MaxLen(128).Optional().Nillable(),
 		field.Int("sort").Comment("同级排序值").Default(0),
 		field.Bool("enabled").Comment("是否启用").Default(true),
@@ -51,7 +50,7 @@ func (RbacPermission) Mixin() []ent.Mixin {
 
 func (RbacPermission) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("realm", "code").Unique().StorageKey("user_rbac_permissions_realm_code_unique"),
+		index.Fields("realm", "route").Unique().StorageKey("user_rbac_permissions_realm_route_unique"),
 		index.Fields("realm", "parent_id", "sort").StorageKey("user_rbac_permissions_realm_parent_sort_idx"),
 		index.Fields("realm", "enabled", "type").StorageKey("user_rbac_permissions_realm_enabled_type_idx"),
 	}

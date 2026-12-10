@@ -1,7 +1,7 @@
 {
-  "name": "@bass/bbs-sdk-axios",
+  "name": "@bass/bff_game_idle-sdk-axios",
   "version": "0.1.0",
-  "description": "OpenAPI client for @bass/bbs-sdk-axios",
+  "description": "OpenAPI client for @bass/bff_game_idle-sdk-axios",
   "author": "OpenAPI-Generator Contributors",
   "repository": {
     "type": "git",
@@ -12,7 +12,7 @@
     "typescript",
     "openapi-client",
     "openapi-generator",
-    "@bass/bbs-sdk-axios"
+    "@bass/bff_game_idle-sdk-axios"
   ],
   "license": "Unlicense",
   "main": "./dist/index.js",

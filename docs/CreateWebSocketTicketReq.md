@@ -1,6 +1,6 @@
 # CreateWebSocketTicketReq
 
-请求参数。
+创建WebSocketTicket 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateWebSocketTicketReq } from '@bass/bbs-sdk-axios';
+import { CreateWebSocketTicketReq } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: CreateWebSocketTicketReq = {
     character_id,

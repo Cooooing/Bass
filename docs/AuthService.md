@@ -19,7 +19,7 @@ import {
     AuthService,
     Configuration,
     LoginAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_game_idle-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AuthService(configuration);
@@ -71,7 +71,7 @@ import {
     AuthService,
     Configuration,
     RegisterAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_game_idle-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AuthService(configuration);

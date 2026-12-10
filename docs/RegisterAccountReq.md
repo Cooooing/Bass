@@ -1,6 +1,6 @@
 # RegisterAccountReq
 
-请求参数。
+注册账号 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RegisterAccountReq } from '@bass/bbs-sdk-axios';
+import { RegisterAccountReq } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: RegisterAccountReq = {
     email,

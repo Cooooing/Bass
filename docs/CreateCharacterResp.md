@@ -1,6 +1,6 @@
 # CreateCharacterResp
 
-响应结果。
+创建角色 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateCharacterResp } from '@bass/bbs-sdk-axios';
+import { CreateCharacterResp } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: CreateCharacterResp = {
     row,

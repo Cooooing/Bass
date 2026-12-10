@@ -1,6 +1,6 @@
 # CreateCharacterReq
 
-请求参数。
+创建角色 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateCharacterReq } from '@bass/bbs-sdk-axios';
+import { CreateCharacterReq } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: CreateCharacterReq = {
     name,

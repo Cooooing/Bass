@@ -1,6 +1,6 @@
 # LoginAccountResp
 
-响应结果。
+登录账号 的响应数据。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { LoginAccountResp } from '@bass/bbs-sdk-axios';
+import { LoginAccountResp } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: LoginAccountResp = {
     access_token,

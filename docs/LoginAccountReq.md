@@ -1,6 +1,6 @@
 # LoginAccountReq
 
-请求参数。
+登录账号 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { LoginAccountReq } from '@bass/bbs-sdk-axios';
+import { LoginAccountReq } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: LoginAccountReq = {
     email,

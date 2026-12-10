@@ -18,7 +18,7 @@ import {
     WebSocketService,
     Configuration,
     CreateWebSocketTicketReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_game_idle-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new WebSocketService(configuration);

@@ -1,6 +1,6 @@
 # CreateWebSocketTicketResp
 
-响应结果。
+创建WebSocketTicket 的响应数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateWebSocketTicketResp } from '@bass/bbs-sdk-axios';
+import { CreateWebSocketTicketResp } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: CreateWebSocketTicketResp = {
     character_id,

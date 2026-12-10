@@ -19,7 +19,7 @@ import {
     CharacterService,
     Configuration,
     CreateCharacterReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_game_idle-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CharacterService(configuration);
@@ -70,7 +70,7 @@ No authorization required
 import {
     CharacterService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_game_idle-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CharacterService(configuration);

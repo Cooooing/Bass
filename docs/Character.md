@@ -1,6 +1,6 @@
 # Character
 
-协议消息。
+角色 的数据结构。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { Character } from '@bass/bbs-sdk-axios';
+import { Character } from '@bass/bff_game_idle-sdk-axios';
 
 const instance: Character = {
     id,

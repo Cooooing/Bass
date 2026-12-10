@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 响应结果。
+ * 创建WebSocketTicket 的响应数据。
  * @export
  * @interface CreateWebSocketTicketResp
  */

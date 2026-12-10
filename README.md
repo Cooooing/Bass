@@ -1,4 +1,4 @@
-# @bass/bbs-sdk-fetch@0.1.0
+# @bass/bff_game_idle-sdk-fetch@0.1.0
 
 A TypeScript SDK client for the localhost API.
 
@@ -7,7 +7,7 @@ A TypeScript SDK client for the localhost API.
 First, install the SDK from npm.
 
 ```bash
-npm install @bass/bbs-sdk-fetch --save
+npm install @bass/bff_game_idle-sdk-fetch --save
 ```
 
 Next, try it out.
@@ -17,11 +17,11 @@ Next, try it out.
 import {
   Configuration,
   AuthService,
-} from '@bass/bbs-sdk-fetch';
-import type { LoginAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { LoginAccountRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new AuthService();
 
   const body = {

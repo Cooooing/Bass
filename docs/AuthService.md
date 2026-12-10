@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   AuthService,
-} from '@bass/bbs-sdk-fetch';
-import type { LoginAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { LoginAccountRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new AuthService();
 
   const body = {
@@ -90,11 +90,11 @@ No authorization required
 import {
   Configuration,
   AuthService,
-} from '@bass/bbs-sdk-fetch';
-import type { RegisterAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { RegisterAccountRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new AuthService();
 
   const body = {

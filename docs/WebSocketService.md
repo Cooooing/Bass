@@ -22,11 +22,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   WebSocketService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateWebSocketTicketRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { CreateWebSocketTicketRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new WebSocketService();
 
   const body = {

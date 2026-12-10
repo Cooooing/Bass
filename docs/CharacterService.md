@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   CharacterService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateCharacterRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { CreateCharacterRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new CharacterService();
 
   const body = {
@@ -90,11 +90,11 @@ No authorization required
 import {
   Configuration,
   CharacterService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListCharacterRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_game_idle-sdk-fetch';
+import type { ListCharacterRequest } from '@bass/bff_game_idle-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_game_idle-sdk-fetch SDK...");
   const api = new CharacterService();
 
   const body = {

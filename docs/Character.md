@@ -1,7 +1,7 @@
 
 # Character
 
-协议消息。
+角色 的数据结构。
 
 ## Properties
 
@@ -20,7 +20,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { Character } from '@bass/bbs-sdk-fetch'
+import type { Character } from '@bass/bff_game_idle-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

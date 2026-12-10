@@ -1,7 +1,7 @@
 
 # CreateWebSocketTicketResp
 
-响应结果。
+创建WebSocketTicket 的响应数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateWebSocketTicketResp } from '@bass/bbs-sdk-fetch'
+import type { CreateWebSocketTicketResp } from '@bass/bff_game_idle-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

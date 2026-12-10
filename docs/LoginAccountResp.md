@@ -1,7 +1,7 @@
 
 # LoginAccountResp
 
-响应结果。
+登录账号 的响应数据。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { LoginAccountResp } from '@bass/bbs-sdk-fetch'
+import type { LoginAccountResp } from '@bass/bff_game_idle-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

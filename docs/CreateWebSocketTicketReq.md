@@ -1,7 +1,7 @@
 
 # CreateWebSocketTicketReq
 
-请求参数。
+创建WebSocketTicket 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateWebSocketTicketReq } from '@bass/bbs-sdk-fetch'
+import type { CreateWebSocketTicketReq } from '@bass/bff_game_idle-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

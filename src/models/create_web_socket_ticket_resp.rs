@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateWebSocketTicketResp : 响应结果。
+/// CreateWebSocketTicketResp : 创建WebSocketTicket 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateWebSocketTicketResp {
     /// 角色 ID
@@ -29,7 +29,7 @@ pub struct CreateWebSocketTicketResp {
 }
 
 impl CreateWebSocketTicketResp {
-    /// 响应结果。
+    /// 创建WebSocketTicket 的响应数据。
     pub fn new() -> CreateWebSocketTicketResp {
         CreateWebSocketTicketResp {
             character_id: None,

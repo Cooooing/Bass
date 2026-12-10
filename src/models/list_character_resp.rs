@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListCharacterResp : 响应结果。
+/// ListCharacterResp : 查询角色 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListCharacterResp {
     /// 角色列表
@@ -20,7 +20,7 @@ pub struct ListCharacterResp {
 }
 
 impl ListCharacterResp {
-    /// 响应结果。
+    /// 查询角色 的响应数据。
     pub fn new() -> ListCharacterResp {
         ListCharacterResp {
             rows: None,

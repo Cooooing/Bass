@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateWebSocketTicketReq : 请求参数。
+/// CreateWebSocketTicketReq : 创建WebSocketTicket 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateWebSocketTicketReq {
     /// 角色 ID
@@ -20,7 +20,7 @@ pub struct CreateWebSocketTicketReq {
 }
 
 impl CreateWebSocketTicketReq {
-    /// 请求参数。
+    /// 创建WebSocketTicket 的请求参数。
     pub fn new() -> CreateWebSocketTicketReq {
         CreateWebSocketTicketReq {
             character_id: None,

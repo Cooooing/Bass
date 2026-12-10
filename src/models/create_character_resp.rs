@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateCharacterResp : 响应结果。
+/// CreateCharacterResp : 创建角色 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateCharacterResp {
     /// 角色
@@ -20,7 +20,7 @@ pub struct CreateCharacterResp {
 }
 
 impl CreateCharacterResp {
-    /// 响应结果。
+    /// 创建角色 的响应数据。
     pub fn new() -> CreateCharacterResp {
         CreateCharacterResp {
             row: None,

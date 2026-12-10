@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RegisterAccountReq : 请求参数。
+/// RegisterAccountReq : 注册账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RegisterAccountReq {
     /// 邮箱
@@ -23,7 +23,7 @@ pub struct RegisterAccountReq {
 }
 
 impl RegisterAccountReq {
-    /// 请求参数。
+    /// 注册账号 的请求参数。
     pub fn new(email: String, password: String) -> RegisterAccountReq {
         RegisterAccountReq {
             email,

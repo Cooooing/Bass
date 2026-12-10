@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateCharacterReq : 请求参数。
+/// CreateCharacterReq : 创建角色 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateCharacterReq {
     /// 角色名称
@@ -20,7 +20,7 @@ pub struct CreateCharacterReq {
 }
 
 impl CreateCharacterReq {
-    /// 请求参数。
+    /// 创建角色 的请求参数。
     pub fn new() -> CreateCharacterReq {
         CreateCharacterReq {
             name: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// LoginAccountResp : 响应结果。
+/// LoginAccountResp : 登录账号 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LoginAccountResp {
     /// 访问令牌
@@ -41,7 +41,7 @@ pub struct LoginAccountResp {
 }
 
 impl LoginAccountResp {
-    /// 响应结果。
+    /// 登录账号 的响应数据。
     pub fn new() -> LoginAccountResp {
         LoginAccountResp {
             access_token: None,

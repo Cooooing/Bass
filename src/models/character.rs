@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// Character : 协议消息。
+/// Character : 角色 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Character {
     /// 角色 ID
@@ -44,7 +44,7 @@ pub struct Character {
 }
 
 impl Character {
-    /// 协议消息。
+    /// 角色 的数据结构。
     pub fn new() -> Character {
         Character {
             id: None,

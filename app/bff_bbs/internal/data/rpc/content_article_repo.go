@@ -505,7 +505,7 @@ func (r *ContentArticleClient) GetArticle(ctx context.Context, req *contractrpc.
 				ID:            postscript.GetId(),
 				ArticleID:     postscript.GetArticleId(),
 				Content:       postscript.GetContent(),
-				ContentRender: util.LuteEngine.MarkdownStr(fmt.Sprintf("%s_%d", "article_postscript", postscript.GetId()), postscript.GetContent()),
+				ContentRender: util.RenderMarkdownHTML(fmt.Sprintf("%s_%d", "article_postscript", postscript.GetId()), postscript.GetContent()),
 				Restriction:   int32(postscript.GetRestriction()),
 				CreatedBy:     postscript.CreatedBy,
 				UpdatedBy:     postscript.UpdatedBy,
@@ -747,7 +747,7 @@ func (r *ContentArticleClient) articleListItem(item *contentv1.Article, profiles
 		ID:                item.GetId(),
 		Title:             item.GetTitle(),
 		Content:           content,
-		ContentRender:     util.LuteEngine.MarkdownStr(fmt.Sprintf("%s_%d", "article_content", item.GetId()), content),
+		ContentRender:     util.RenderMarkdownHTML(fmt.Sprintf("%s_%d", "article_content", item.GetId()), content),
 		HasPostscript:     item.GetHasPostscript(),
 		HasReward:         item.GetHasReward(),
 		PublishStatus:     int32(item.GetPublishStatus()),
@@ -801,13 +801,13 @@ func (r *ContentArticleClient) articleDetail(item *contentv1.Article, profiles m
 	canViewRewardContent := state.Rewarded || (item.CreatedBy != nil && item.GetCreatedBy() == viewerUserID)
 	var rewardContentRender *string
 	if canViewRewardContent && item.RewardContent != nil {
-		rewardContentRender = new(util.LuteEngine.MarkdownStr(fmt.Sprintf("%s_%d", "article_reward_content", item.GetId()), item.GetRewardContent()))
+		rewardContentRender = new(util.RenderMarkdownHTML(fmt.Sprintf("%s_%d", "article_reward_content", item.GetId()), item.GetRewardContent()))
 	}
 	out := &model.ArticleDetail{
 		ID:                  item.GetId(),
 		Title:               item.GetTitle(),
 		Content:             item.GetContent(),
-		ContentRender:       util.LuteEngine.MarkdownStr(fmt.Sprintf("%s_%d", "article_content", item.GetId()), item.GetContent()),
+		ContentRender:       util.RenderMarkdownHTML(fmt.Sprintf("%s_%d", "article_content", item.GetId()), item.GetContent()),
 		HasPostscript:       item.GetHasPostscript(),
 		HasReward:           item.GetHasReward(),
 		RewardContent:       nil,

@@ -10,13 +10,16 @@ import (
 	bbscontentv1 "common/proto/gen/bff_bbs/content/v1"
 	platformv1 "common/proto/gen/bff_bbs/platform/v1"
 	bbsuserv1 "common/proto/gen/bff_bbs/user/v1"
+	bbsv1 "common/proto/gen/bff_bbs/v1"
 	cerrors "common/proto/gen/common/errors/v1"
+	commonv1 "common/proto/gen/common/v1"
 	userv1 "common/proto/gen/user/v1"
 	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	stdhttp "net/http"
+	"strings"
 
 	"bff_bbs/internal/config"
 
@@ -24,22 +27,26 @@ import (
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/middleware/selector"
+	"github.com/go-kratos/kratos/v3/transport"
 	kratoshttp "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func NewHTTPAuthMiddlewares(authClient userv1.AuthServiceClient) []middleware.Middleware {
 	publicOperations := map[string]struct{}{
-		bffbadgev1.OperationBadgeServiceRenderPublishedBadge:        {},
-		bbsuserv1.OperationAuthServiceRegister:                      {},
-		bbsuserv1.OperationAuthServiceLogin:                         {},
-		bbsuserv1.OperationAuthServiceRefreshToken:                  {},
-		bbsuserv1.OperationAuthServiceCheckRegistrationAvailability: {},
-		bbsuserv1.OperationAuthServiceStartPasswordReset:            {},
-		bbsuserv1.OperationAuthServiceCompletePasswordReset:         {},
-		bbsuserv1.OperationAccountServiceAvatarAccount:              {},
-		platformv1.OperationLocationServiceGetCurrentLocation:       {},
-		platformv1.OperationHolidayServiceGetCurrentHoliday:         {},
+		bffbadgev1.OperationBadgeServiceRenderPublishedBadge:              {},
+		bbsuserv1.OperationAuthServiceRegister:                            {},
+		bbsuserv1.OperationAuthServiceLogin:                               {},
+		bbsuserv1.OperationAuthServiceRefreshToken:                        {},
+		bbsuserv1.OperationAuthServiceCheckRegistrationAvailability:       {},
+		bbsuserv1.OperationAuthServiceStartPasswordReset:                  {},
+		bbsuserv1.OperationAuthServiceCompletePasswordReset:               {},
+		bbsuserv1.OperationAccountServiceAvatarAccount:                    {},
+		platformv1.OperationLocationServiceGetCurrentLocation:             {},
+		platformv1.OperationHolidayServiceGetCurrentHoliday:               {},
+		commonv1.OperationCommonSystemServiceHealthSystem:                 {},
+		bbscontentv1.OperationArticleSearchServiceSearchArticles:          {},
+		bbsv1.OperationSystemConfigurationServiceGetBusinessConfiguration: {},
 	}
 	optionalAuthOperations := map[string]struct{}{
 		bbscontentv1.OperationArticleServiceListArticles:             {},
@@ -60,18 +67,21 @@ func NewHTTPAuthMiddlewares(authClient userv1.AuthServiceClient) []middleware.Mi
 		bbsuserv1.OperationAccountServiceGetProfile:                  {},
 		bbsuserv1.OperationAccountServiceListFollowing:               {},
 		bbsuserv1.OperationAccountServiceListFollowers:               {},
+		bbsuserv1.OperationAccountServiceListPointRecords:            {},
 	}
-	operationAuthGroups := map[string]string{}
-	for operation := range publicOperations {
-		operationAuthGroups[operation] = "public"
+	noStoreOperations := map[string]struct{}{
+		bbsuserv1.OperationAuthServiceLogin:        {},
+		bbsuserv1.OperationAuthServiceRefreshToken: {},
 	}
 	for operation := range optionalAuthOperations {
-		if group, ok := operationAuthGroups[operation]; ok {
-			panic(fmt.Sprintf("bbs http operation auth group conflict: %s in %s and optional", operation, group))
+		if _, ok := publicOperations[operation]; ok {
+			panic(fmt.Sprintf("bbs http operation auth group conflict: %s is both public and optional", operation))
 		}
-		operationAuthGroups[operation] = "optional"
 	}
 	authRequiredMatch := func(_ context.Context, operation string) bool {
+		if !strings.HasPrefix(operation, "/common.api.app.bff_bbs.") {
+			return false
+		}
 		if _, ok := publicOperations[operation]; ok {
 			return false
 		}
@@ -84,8 +94,31 @@ func NewHTTPAuthMiddlewares(authClient userv1.AuthServiceClient) []middleware.Mi
 		_, ok := optionalAuthOperations[operation]
 		return ok
 	}
+	noStoreMatch := func(_ context.Context, operation string) bool {
+		_, ok := noStoreOperations[operation]
+		return ok
+	}
+	responseCachePolicy := func(next middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req any) (any, error) {
+			if response, ok := kratoshttp.ResponseWriterFromServerContext(ctx); ok {
+				header := response.Header()
+				header.Add("Vary", "Authorization")
+				request, hasRequest := kratoshttp.RequestFromServerContext(ctx)
+				requestTransport, hasTransport := transport.FromServerContext(ctx)
+				operation := ""
+				if hasTransport {
+					operation = requestTransport.Operation()
+				}
+				if noStoreMatch(ctx, operation) || authRequiredMatch(ctx, operation) || (hasRequest && request.Header.Get("Authorization") != "") {
+					header.Set("Cache-Control", "private, no-store")
+				}
+			}
+			return next(ctx, req)
+		}
+	}
 
 	return []middleware.Middleware{
+		responseCachePolicy,
 		selector.Server(servermiddleware.OptionalUserAuthMiddleware(authClient, commonenum.LoginRealmBBS)).Match(optionalAuthMatch).Build(),
 		selector.Server(servermiddleware.UserAuthMiddleware(authClient, commonenum.LoginRealmBBS)).Match(authRequiredMatch).Build(),
 	}

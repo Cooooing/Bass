@@ -69,9 +69,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r service; do
+          read -r -a services <<< "$(make -s ci-bff-servers)"
+          for service in "${services[@]}"; do
             make -C "app/${service}" sdk
-          done < <(make -s ci-bff-servers)
+          done
       - name: Publish SDK branches
         shell: bash
         run: |
@@ -79,8 +80,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          while IFS= read -r service; do
-            while IFS= read -r language; do
+          read -r -a services <<< "$(make -s ci-bff-servers)"
+          for service in "${services[@]}"; do
+            read -r -a languages <<< "$(make -C "app/${service}" -s ci-sdk-languages)"
+            for language in "${languages[@]}"; do
               branch="sdk/${service}/${language}"
               output_dir="common/proto/gen-sdk/${language}/${service}"
               publish_dir="$(mktemp -d)"
@@ -103,5 +106,5 @@ jobs:
                 git -C "$publish_dir" push origin "HEAD:$branch"
               fi
               git worktree remove --force "$publish_dir"
-            done < <(make -C "app/${service}" -s ci-sdk-languages)
-          done < <(make -s ci-bff-servers)
+            done
+          done

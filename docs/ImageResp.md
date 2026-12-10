@@ -1,6 +1,6 @@
 # ImageResp
 
-协议消息。
+图片响应 的数据结构。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ImageResp } from '@bass/bbs-sdk-axios';
+import { ImageResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ImageResp = {
     data,

@@ -1,6 +1,6 @@
 # ListDomainsResp
 
-响应结果。
+查询Domains 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListDomainsResp } from '@bass/bbs-sdk-axios';
+import { ListDomainsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListDomainsResp = {
     page,

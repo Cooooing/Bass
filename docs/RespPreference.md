@@ -1,6 +1,6 @@
 # RespPreference
 
-协议消息。
+更新当前Preferences 操作使用的 偏好 数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespPreference } from '@bass/bbs-sdk-axios';
+import { RespPreference } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespPreference = {
     user_id,

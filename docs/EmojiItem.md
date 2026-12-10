@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { EmojiItem } from '@bass/bbs-sdk-axios';
+import { EmojiItem } from '@bass/bff_bbs-sdk-axios';
 
 const instance: EmojiItem = {
     id,

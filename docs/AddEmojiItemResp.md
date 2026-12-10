@@ -1,6 +1,6 @@
 # AddEmojiItemResp
 
-响应结果。
+新增Emoji物品 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AddEmojiItemResp } from '@bass/bbs-sdk-axios';
+import { AddEmojiItemResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AddEmojiItemResp = {
     item,

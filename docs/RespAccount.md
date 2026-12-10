@@ -1,6 +1,6 @@
 # RespAccount
 
-协议消息。
+登录 操作使用的 账号 数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespAccount } from '@bass/bbs-sdk-axios';
+import { RespAccount } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespAccount = {
     basic,

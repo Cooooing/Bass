@@ -1,6 +1,6 @@
 # ListEmojiGroupsResp
 
-响应结果。
+查询EmojiGroups 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListEmojiGroupsResp } from '@bass/bbs-sdk-axios';
+import { ListEmojiGroupsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListEmojiGroupsResp = {
     rows,

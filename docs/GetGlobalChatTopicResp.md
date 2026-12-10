@@ -1,6 +1,6 @@
 # GetGlobalChatTopicResp
 
-响应结果。
+获取全局聊天话题 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetGlobalChatTopicResp } from '@bass/bbs-sdk-axios';
+import { GetGlobalChatTopicResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetGlobalChatTopicResp = {
     topic,

@@ -1,6 +1,6 @@
 # ListCommentRepliesReq
 
-请求参数。
+查询评论Replies 的请求参数。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListCommentRepliesReq } from '@bass/bbs-sdk-axios';
+import { ListCommentRepliesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListCommentRepliesReq = {
     page,

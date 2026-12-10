@@ -1,6 +1,6 @@
 # CountCollectedArticlesResp
 
-响应结果。
+统计Collected文章 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CountCollectedArticlesResp } from '@bass/bbs-sdk-axios';
+import { CountCollectedArticlesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CountCollectedArticlesResp = {
     count,

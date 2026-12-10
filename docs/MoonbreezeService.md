@@ -21,7 +21,7 @@ import {
     MoonbreezeService,
     Configuration,
     CreateMoonbreezeReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new MoonbreezeService(configuration);
@@ -73,7 +73,7 @@ import {
     MoonbreezeService,
     Configuration,
     PageMemberMoonbreezesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new MoonbreezeService(configuration);
@@ -125,7 +125,7 @@ import {
     MoonbreezeService,
     Configuration,
     PagePublicMoonbreezesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new MoonbreezeService(configuration);
@@ -177,7 +177,7 @@ import {
     MoonbreezeService,
     Configuration,
     PageWatchingMoonbreezesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new MoonbreezeService(configuration);

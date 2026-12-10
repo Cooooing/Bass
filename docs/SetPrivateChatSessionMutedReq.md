@@ -1,6 +1,6 @@
 # SetPrivateChatSessionMutedReq
 
-请求参数。
+设置私聊聊天会话Muted 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SetPrivateChatSessionMutedReq } from '@bass/bbs-sdk-axios';
+import { SetPrivateChatSessionMutedReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SetPrivateChatSessionMutedReq = {
     peer_user_id,

@@ -1,6 +1,6 @@
 # SendEmailOtpResp
 
-响应结果。
+发送邮箱Otp 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SendEmailOtpResp } from '@bass/bbs-sdk-axios';
+import { SendEmailOtpResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SendEmailOtpResp = {
     code,

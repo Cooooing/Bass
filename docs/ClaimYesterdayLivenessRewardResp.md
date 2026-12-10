@@ -1,6 +1,6 @@
 # ClaimYesterdayLivenessRewardResp
 
-响应结果。
+ClaimYesterdayLiveness打赏 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ClaimYesterdayLivenessRewardResp } from '@bass/bbs-sdk-axios';
+import { ClaimYesterdayLivenessRewardResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ClaimYesterdayLivenessRewardResp = {
     reward_points,

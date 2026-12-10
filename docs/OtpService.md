@@ -22,7 +22,7 @@ All URIs are relative to *http://localhost*
 import {
     OtpService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);
@@ -74,7 +74,7 @@ import {
     OtpService,
     Configuration,
     ConfirmEnableTotpReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);
@@ -126,7 +126,7 @@ import {
     OtpService,
     Configuration,
     DisableTotpReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);
@@ -177,7 +177,7 @@ No authorization required
 import {
     OtpService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);
@@ -229,7 +229,7 @@ import {
     OtpService,
     Configuration,
     SendEmailOtpReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);
@@ -281,7 +281,7 @@ import {
     OtpService,
     Configuration,
     SendPhoneOtpReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new OtpService(configuration);

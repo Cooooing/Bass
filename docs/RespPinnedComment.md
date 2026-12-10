@@ -1,6 +1,6 @@
 # RespPinnedComment
 
-协议消息。
+查询评论Threads 操作使用的 置顶评论 数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespPinnedComment } from '@bass/bbs-sdk-axios';
+import { RespPinnedComment } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespPinnedComment = {
     thread,

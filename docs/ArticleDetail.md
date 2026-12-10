@@ -1,6 +1,6 @@
 # ArticleDetail
 
-协议消息。
+文章Detail 的数据结构。
 
 ## Properties
 
@@ -42,6 +42,7 @@ Name | Type | Description | Notes
 **accepted_comment_id** | **string** | 问答已采纳评论 ID | [optional] [default to undefined]
 **poll** | [**ArticlePoll**](ArticlePoll.md) | 投票详情 | [optional] [default to undefined]
 **lottery** | [**ArticleLottery**](ArticleLottery.md) | 抽奖详情 | [optional] [default to undefined]
+**pin** | [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 | [optional] [default to undefined]
 **created_by** | **string** | 创建账号 ID | [optional] [default to undefined]
 **updated_by** | **string** | 更新账号 ID | [optional] [default to undefined]
 **created_at** | **string** | 创建时间 | [optional] [default to undefined]
@@ -50,7 +51,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleDetail } from '@bass/bbs-sdk-axios';
+import { ArticleDetail } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleDetail = {
     id,
@@ -89,6 +90,7 @@ const instance: ArticleDetail = {
     accepted_comment_id,
     poll,
     lottery,
+    pin,
     created_by,
     updated_by,
     created_at,

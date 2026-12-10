@@ -1,6 +1,6 @@
 # ArticleDomain
 
-协议消息。
+文章领域 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleDomain } from '@bass/bbs-sdk-axios';
+import { ArticleDomain } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleDomain = {
     id,

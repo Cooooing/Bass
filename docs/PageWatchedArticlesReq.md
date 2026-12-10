@@ -1,6 +1,6 @@
 # PageWatchedArticlesReq
 
-请求参数。
+分页查询Watched文章 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageWatchedArticlesReq } from '@bass/bbs-sdk-axios';
+import { PageWatchedArticlesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageWatchedArticlesReq = {
     page,

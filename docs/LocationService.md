@@ -17,7 +17,7 @@ All URIs are relative to *http://localhost*
 import {
     LocationService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new LocationService(configuration);

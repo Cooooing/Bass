@@ -1,6 +1,6 @@
 # ArticlePoll
 
-协议消息。
+文章投票 的数据结构。
 
 ## Properties
 
@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticlePoll } from '@bass/bbs-sdk-axios';
+import { ArticlePoll } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticlePoll = {
     ends_at,

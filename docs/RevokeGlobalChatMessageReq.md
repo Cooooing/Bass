@@ -1,6 +1,6 @@
 # RevokeGlobalChatMessageReq
 
-请求参数。
+撤回全局聊天消息 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RevokeGlobalChatMessageReq } from '@bass/bbs-sdk-axios';
+import { RevokeGlobalChatMessageReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RevokeGlobalChatMessageReq = {
     message_id,

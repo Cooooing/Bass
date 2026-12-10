@@ -1,6 +1,6 @@
 # CreateRealtimeTicketResp
 
-响应结果。
+创建实时Ticket 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateRealtimeTicketResp } from '@bass/bbs-sdk-axios';
+import { CreateRealtimeTicketResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateRealtimeTicketResp = {
     ticket,

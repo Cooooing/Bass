@@ -1,6 +1,6 @@
 # ThankCommentResp
 
-响应结果。
+感谢评论 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ThankCommentResp } from '@bass/bbs-sdk-axios';
+import { ThankCommentResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ThankCommentResp = {
     thanked,

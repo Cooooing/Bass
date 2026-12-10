@@ -1,6 +1,6 @@
 # UpdateCurrentPrivacySettingResp
 
-响应结果。
+更新当前隐私设置 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateCurrentPrivacySettingResp } from '@bass/bbs-sdk-axios';
+import { UpdateCurrentPrivacySettingResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateCurrentPrivacySettingResp = {
     privacy_setting,

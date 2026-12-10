@@ -1,6 +1,6 @@
 # UnbindArticleTagsReq
 
-请求参数。
+解绑文章Tags 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UnbindArticleTagsReq } from '@bass/bbs-sdk-axios';
+import { UnbindArticleTagsReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UnbindArticleTagsReq = {
     article_id,

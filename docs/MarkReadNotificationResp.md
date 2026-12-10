@@ -1,6 +1,6 @@
 # MarkReadNotificationResp
 
-响应结果。
+Mark已读通知 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { MarkReadNotificationResp } from '@bass/bbs-sdk-axios';
+import { MarkReadNotificationResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: MarkReadNotificationResp = {
     count,

@@ -1,6 +1,6 @@
 # ArticlePollDraft
 
-协议消息。
+文章投票草稿 的数据结构。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticlePollDraft } from '@bass/bbs-sdk-axios';
+import { ArticlePollDraft } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticlePollDraft = {
     _options,

@@ -1,6 +1,6 @@
 # GlobalChatBarrage
 
-协议消息。
+全局聊天Barrage 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GlobalChatBarrage } from '@bass/bbs-sdk-axios';
+import { GlobalChatBarrage } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GlobalChatBarrage = {
     id,

@@ -1,6 +1,6 @@
 # SearchArticlesReq
 
-请求参数。
+搜索文章 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SearchArticlesReq } from '@bass/bbs-sdk-axios';
+import { SearchArticlesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SearchArticlesReq = {
     query,

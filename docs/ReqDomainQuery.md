@@ -1,6 +1,6 @@
 # ReqDomainQuery
 
-协议消息。
+查询Domains 操作使用的 领域查询 数据。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReqDomainQuery } from '@bass/bbs-sdk-axios';
+import { ReqDomainQuery } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReqDomainQuery = {
     ids,

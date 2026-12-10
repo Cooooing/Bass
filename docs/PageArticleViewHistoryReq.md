@@ -1,6 +1,6 @@
 # PageArticleViewHistoryReq
 
-请求参数。
+分页查询文章浏览History 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageArticleViewHistoryReq } from '@bass/bbs-sdk-axios';
+import { PageArticleViewHistoryReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageArticleViewHistoryReq = {
     page,

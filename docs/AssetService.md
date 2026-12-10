@@ -23,7 +23,7 @@ import {
     AssetService,
     Configuration,
     CompleteBadgeFontUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);
@@ -75,7 +75,7 @@ import {
     AssetService,
     Configuration,
     CompleteBadgeImageUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);
@@ -127,7 +127,7 @@ import {
     AssetService,
     Configuration,
     CompleteMarkdownImageUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);
@@ -179,7 +179,7 @@ import {
     AssetService,
     Configuration,
     PrepareBadgeFontUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);
@@ -231,7 +231,7 @@ import {
     AssetService,
     Configuration,
     PrepareBadgeImageUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);
@@ -283,7 +283,7 @@ import {
     AssetService,
     Configuration,
     PrepareMarkdownImageUploadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AssetService(configuration);

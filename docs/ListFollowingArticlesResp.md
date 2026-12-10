@@ -1,6 +1,6 @@
 # ListFollowingArticlesResp
 
-响应结果。
+查询Following文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListFollowingArticlesResp } from '@bass/bbs-sdk-axios';
+import { ListFollowingArticlesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListFollowingArticlesResp = {
     page,

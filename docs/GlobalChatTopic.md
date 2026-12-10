@@ -1,6 +1,6 @@
 # GlobalChatTopic
 
-协议消息。
+全局聊天话题 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GlobalChatTopic } from '@bass/bbs-sdk-axios';
+import { GlobalChatTopic } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GlobalChatTopic = {
     id,

@@ -1,6 +1,6 @@
 # RefreshTokenResp
 
-响应结果。
+刷新令牌 的响应数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RefreshTokenResp } from '@bass/bbs-sdk-axios';
+import { RefreshTokenResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RefreshTokenResp = {
     access_token,

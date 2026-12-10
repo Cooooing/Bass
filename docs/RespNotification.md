@@ -1,6 +1,6 @@
 # RespNotification
 
-协议消息。
+查询Notifications 操作使用的 通知 数据。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespNotification } from '@bass/bbs-sdk-axios';
+import { RespNotification } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespNotification = {
     id,

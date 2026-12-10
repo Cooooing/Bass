@@ -1,6 +1,6 @@
 # CreateEmojiGroupResp
 
-响应结果。
+创建EmojiGroup 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateEmojiGroupResp } from '@bass/bbs-sdk-axios';
+import { CreateEmojiGroupResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateEmojiGroupResp = {
     group,

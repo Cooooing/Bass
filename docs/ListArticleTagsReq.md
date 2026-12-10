@@ -1,6 +1,6 @@
 # ListArticleTagsReq
 
-请求参数。
+查询文章Tags 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListArticleTagsReq } from '@bass/bbs-sdk-axios';
+import { ListArticleTagsReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListArticleTagsReq = {
     article_id,

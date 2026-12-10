@@ -31,7 +31,7 @@ All URIs are relative to *http://localhost*
 import {
     AccountService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -83,7 +83,7 @@ import {
     AccountService,
     Configuration,
     CompleteProfileImageUploadAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -134,7 +134,7 @@ No authorization required
 import {
     AccountService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -185,7 +185,7 @@ No authorization required
 import {
     AccountService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -237,7 +237,7 @@ import {
     AccountService,
     Configuration,
     GetProfileReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -289,7 +289,7 @@ import {
     AccountService,
     Configuration,
     ListFollowersReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -341,7 +341,7 @@ import {
     AccountService,
     Configuration,
     ListFollowingReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -393,7 +393,7 @@ import {
     AccountService,
     Configuration,
     ListPointRecordsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -445,7 +445,7 @@ import {
     AccountService,
     Configuration,
     PrepareProfileImageUploadAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -497,7 +497,7 @@ import {
     AccountService,
     Configuration,
     SearchMentionAccountsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -549,7 +549,7 @@ import {
     AccountService,
     Configuration,
     TransferAccountPointsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -601,7 +601,7 @@ import {
     AccountService,
     Configuration,
     UpdateEmailAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -653,7 +653,7 @@ import {
     AccountService,
     Configuration,
     UpdatePasswordAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -705,7 +705,7 @@ import {
     AccountService,
     Configuration,
     UpdatePhoneAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);
@@ -757,7 +757,7 @@ import {
     AccountService,
     Configuration,
     UpdateProfileAccountReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new AccountService(configuration);

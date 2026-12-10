@@ -1,6 +1,6 @@
 # GetCurrentLocationResp
 
-响应结果。
+获取当前位置 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetCurrentLocationResp } from '@bass/bbs-sdk-axios';
+import { GetCurrentLocationResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetCurrentLocationResp = {
     location,

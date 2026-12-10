@@ -29,7 +29,7 @@ import {
     EmojiService,
     Configuration,
     AddEmojiItemReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -81,7 +81,7 @@ import {
     EmojiService,
     Configuration,
     CreateEmojiGroupReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -133,7 +133,7 @@ import {
     EmojiService,
     Configuration,
     CreateEmojiShareReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -185,7 +185,7 @@ import {
     EmojiService,
     Configuration,
     DeleteEmojiGroupReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -237,7 +237,7 @@ import {
     EmojiService,
     Configuration,
     DeleteEmojiItemReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -289,7 +289,7 @@ import {
     EmojiService,
     Configuration,
     ImportEmojiShareReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -341,7 +341,7 @@ import {
     EmojiService,
     Configuration,
     ListEmojiGroupsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -393,7 +393,7 @@ import {
     EmojiService,
     Configuration,
     MoveEmojiItemReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -445,7 +445,7 @@ import {
     EmojiService,
     Configuration,
     RenameEmojiGroupReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -497,7 +497,7 @@ import {
     EmojiService,
     Configuration,
     RenameEmojiItemReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -549,7 +549,7 @@ import {
     EmojiService,
     Configuration,
     ReorderEmojiGroupsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);
@@ -601,7 +601,7 @@ import {
     EmojiService,
     Configuration,
     ReorderEmojiItemsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new EmojiService(configuration);

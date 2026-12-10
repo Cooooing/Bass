@@ -1,6 +1,6 @@
 # AddPostscriptReq
 
-请求参数。
+新增后记 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AddPostscriptReq } from '@bass/bbs-sdk-axios';
+import { AddPostscriptReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AddPostscriptReq = {
     article_id,

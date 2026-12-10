@@ -1,6 +1,6 @@
 # ListArticlesResp
 
-响应结果。
+查询文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListArticlesResp } from '@bass/bbs-sdk-axios';
+import { ListArticlesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListArticlesResp = {
     page,

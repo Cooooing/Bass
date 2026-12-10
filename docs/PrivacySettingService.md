@@ -18,7 +18,7 @@ All URIs are relative to *http://localhost*
 import {
     PrivacySettingService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivacySettingService(configuration);
@@ -70,7 +70,7 @@ import {
     PrivacySettingService,
     Configuration,
     UpdateCurrentPrivacySettingReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivacySettingService(configuration);

@@ -1,6 +1,6 @@
 # RespTotp
 
-协议消息。
+获取当前Totp 操作使用的 Totp 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespTotp } from '@bass/bbs-sdk-axios';
+import { RespTotp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespTotp = {
     user_id,

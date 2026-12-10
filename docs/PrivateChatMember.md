@@ -1,6 +1,6 @@
 # PrivateChatMember
 
-协议消息。
+私聊聊天成员 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrivateChatMember } from '@bass/bbs-sdk-axios';
+import { PrivateChatMember } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrivateChatMember = {
     user_id,

@@ -1,6 +1,6 @@
 # UpdateDomainResp
 
-响应结果。
+更新领域 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateDomainResp } from '@bass/bbs-sdk-axios';
+import { UpdateDomainResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateDomainResp = {
     domain,

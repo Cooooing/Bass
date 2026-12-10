@@ -1,6 +1,6 @@
 # RespCommentDetail
 
-协议消息。
+创建评论 操作使用的 评论Detail 数据。
 
 ## Properties
 
@@ -30,7 +30,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespCommentDetail } from '@bass/bbs-sdk-axios';
+import { RespCommentDetail } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespCommentDetail = {
     id,

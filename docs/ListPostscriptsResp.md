@@ -1,6 +1,6 @@
 # ListPostscriptsResp
 
-响应结果。
+查询Postscripts 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListPostscriptsResp } from '@bass/bbs-sdk-axios';
+import { ListPostscriptsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListPostscriptsResp = {
     rows,

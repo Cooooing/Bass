@@ -1,18 +1,18 @@
 # PageArticleViewHistoryResp
 
-响应结果。
+分页查询文章浏览History 的响应数据。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**rows** | [**Array&lt;ArticleViewHistoryItem&gt;**](ArticleViewHistoryItem.md) | 协议字段。 | [optional] [default to undefined]
-**page** | [**PageResp**](PageResp.md) | 协议字段。 | [optional] [default to undefined]
+**rows** | [**Array&lt;ArticleViewHistoryItem&gt;**](ArticleViewHistoryItem.md) | 结果列表。 | [optional] [default to undefined]
+**page** | [**PageResp**](PageResp.md) | 分页参数。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { PageArticleViewHistoryResp } from '@bass/bbs-sdk-axios';
+import { PageArticleViewHistoryResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageArticleViewHistoryResp = {
     rows,

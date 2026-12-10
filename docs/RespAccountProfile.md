@@ -1,6 +1,6 @@
 # RespAccountProfile
 
-协议消息。
+查询评论Threads 操作使用的 账号资料 数据。
 
 ## Properties
 
@@ -22,7 +22,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespAccountProfile } from '@bass/bbs-sdk-axios';
+import { RespAccountProfile } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespAccountProfile = {
     id,

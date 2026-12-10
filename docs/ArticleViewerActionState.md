@@ -1,6 +1,6 @@
 # ArticleViewerActionState
 
-协议消息。
+文章Viewer操作State 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleViewerActionState } from '@bass/bbs-sdk-axios';
+import { ArticleViewerActionState } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleViewerActionState = {
     liked,

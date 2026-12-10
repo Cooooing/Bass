@@ -1,6 +1,6 @@
 # ListPrivateChatMessagesReq
 
-请求参数。
+查询私聊聊天Messages 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListPrivateChatMessagesReq } from '@bass/bbs-sdk-axios';
+import { ListPrivateChatMessagesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListPrivateChatMessagesReq = {
     peer_user_id,

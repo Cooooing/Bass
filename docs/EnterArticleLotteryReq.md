@@ -1,6 +1,6 @@
 # EnterArticleLotteryReq
 
-请求参数。
+报名文章Lottery 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { EnterArticleLotteryReq } from '@bass/bbs-sdk-axios';
+import { EnterArticleLotteryReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: EnterArticleLotteryReq = {
     article_id,

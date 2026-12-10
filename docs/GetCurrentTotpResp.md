@@ -1,6 +1,6 @@
 # GetCurrentTotpResp
 
-响应结果。
+获取当前Totp 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetCurrentTotpResp } from '@bass/bbs-sdk-axios';
+import { GetCurrentTotpResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetCurrentTotpResp = {
     totp,

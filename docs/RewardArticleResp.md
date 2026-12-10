@@ -1,6 +1,6 @@
 # RewardArticleResp
 
-响应结果。
+打赏文章 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RewardArticleResp } from '@bass/bbs-sdk-axios';
+import { RewardArticleResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RewardArticleResp = {
     rewarded,

@@ -1,6 +1,6 @@
 # MoveEmojiItemResp
 
-响应结果。
+MoveEmoji物品 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { MoveEmojiItemResp } from '@bass/bbs-sdk-axios';
+import { MoveEmojiItemResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: MoveEmojiItemResp = {
     item,

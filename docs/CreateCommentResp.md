@@ -1,6 +1,6 @@
 # CreateCommentResp
 
-响应结果。
+创建评论 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateCommentResp } from '@bass/bbs-sdk-axios';
+import { CreateCommentResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateCommentResp = {
     comment,

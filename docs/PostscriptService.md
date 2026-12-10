@@ -19,7 +19,7 @@ import {
     PostscriptService,
     Configuration,
     AddPostscriptReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PostscriptService(configuration);
@@ -71,7 +71,7 @@ import {
     PostscriptService,
     Configuration,
     ListPostscriptsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PostscriptService(configuration);

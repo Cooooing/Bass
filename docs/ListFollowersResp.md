@@ -1,18 +1,18 @@
 # ListFollowersResp
 
-响应结果。
+查询Followers 的响应数据。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**page** | [**PageResp**](PageResp.md) | 协议字段。 | [optional] [default to undefined]
-**rows** | [**Array&lt;AccountProfileListItem&gt;**](AccountProfileListItem.md) | 协议字段。 | [optional] [default to undefined]
+**page** | [**PageResp**](PageResp.md) | 分页参数。 | [optional] [default to undefined]
+**rows** | [**Array&lt;AccountProfileListItem&gt;**](AccountProfileListItem.md) | 结果列表。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { ListFollowersResp } from '@bass/bbs-sdk-axios';
+import { ListFollowersResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListFollowersResp = {
     page,

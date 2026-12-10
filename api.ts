@@ -24,7 +24,7 @@ import type { RequestArgs } from './base';
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
 /**
- * 请求参数。
+ * 采纳文章Answer 的请求参数。
  */
 export interface AcceptArticleAnswerReq {
     /**
@@ -37,7 +37,7 @@ export interface AcceptArticleAnswerReq {
     'comment_id': string;
 }
 /**
- * 协议消息。
+ * 账号Contact 的数据结构。
  */
 export interface AccountContact {
     /**
@@ -54,7 +54,7 @@ export interface AccountContact {
     'phone'?: string;
 }
 /**
- * 协议消息。
+ * 账号资料 的数据结构。
  */
 export interface AccountProfile {
     /**
@@ -117,20 +117,20 @@ export const AccountProfileStatusEnum = {
 export type AccountProfileStatusEnum = typeof AccountProfileStatusEnum[keyof typeof AccountProfileStatusEnum];
 
 /**
- * 协议消息。
+ * 账号资料查询物品 的数据结构。
  */
 export interface AccountProfileListItem {
     /**
-     * 协议字段。
+     * 账号信息。
      */
     'account'?: AccountProfile;
     /**
-     * 协议字段。
+     * viewer_relation。
      */
     'viewer_relation'?: ProfileRelation;
 }
 /**
- * 请求参数。
+ * 新增Emoji物品 的请求参数。
  */
 export interface AddEmojiItemReq {
     /**
@@ -147,7 +147,7 @@ export interface AddEmojiItemReq {
     'name'?: string;
 }
 /**
- * 响应结果。
+ * 新增Emoji物品 的响应数据。
  */
 export interface AddEmojiItemResp {
     /**
@@ -156,7 +156,7 @@ export interface AddEmojiItemResp {
     'item'?: EmojiItem;
 }
 /**
- * 请求参数。
+ * 新增后记 的请求参数。
  */
 export interface AddPostscriptReq {
     /**
@@ -169,7 +169,7 @@ export interface AddPostscriptReq {
     'content': string;
 }
 /**
- * 响应结果。
+ * 新增后记 的响应数据。
  */
 export interface AddPostscriptResp {
     /**
@@ -178,7 +178,7 @@ export interface AddPostscriptResp {
     'postscript'?: ArticlePostscript;
 }
 /**
- * 请求参数。
+ * Archive文章 的请求参数。
  */
 export interface ArchiveArticleReq {
     /**
@@ -191,7 +191,52 @@ export interface ArchiveArticleReq {
     'reason'?: string;
 }
 /**
- * 协议消息。
+ * ArticleBusinessConfiguration 是文章的通用业务配置。
+ */
+export interface ArticleBusinessConfiguration {
+    /**
+     * 感谢文章时转赠的积分数量。
+     */
+    'thank_points'?: string;
+    /**
+     * 发布含打赏区文章时扣除的积分数量。
+     */
+    'reward_setup_points'?: string;
+    /**
+     * 个人文章置顶的单个计费单位积分价格。
+     */
+    'pin_points'?: string;
+    /**
+     * 个人文章置顶的单个计费单位时长。
+     */
+    'pin_duration'?: string;
+    /**
+     * 个人置顶默认排序值。
+     */
+    'author_pin_default_rank'?: number;
+    /**
+     * 全站有效置顶上限，非正数表示不限制。
+     */
+    'pin_total_limit'?: number;
+    /**
+     * 单个领域有效置顶上限，非正数表示不限制。
+     */
+    'pin_domain_limit'?: number;
+    /**
+     * 单个标签有效置顶上限，非正数表示不限制。
+     */
+    'pin_tag_limit'?: number;
+    /**
+     * 单个作者有效个人置顶上限，非正数表示不限制。
+     */
+    'author_pin_limit'?: number;
+    /**
+     * 单次个人置顶允许的最大时长，非正数表示不限制。
+     */
+    'pin_max_duration'?: string;
+}
+/**
+ * 文章Detail 的数据结构。
  */
 export interface ArticleDetail {
     /**
@@ -339,6 +384,10 @@ export interface ArticleDetail {
      */
     'lottery'?: ArticleLottery;
     /**
+     * 当前文章置顶信息
+     */
+    'pin'?: ArticlePin;
+    /**
      * 创建账号 ID
      */
     'created_by'?: string;
@@ -391,7 +440,7 @@ export const ArticleDetailRestrictionEnum = {
 export type ArticleDetailRestrictionEnum = typeof ArticleDetailRestrictionEnum[keyof typeof ArticleDetailRestrictionEnum];
 
 /**
- * 协议消息。
+ * 文章领域 的数据结构。
  */
 export interface ArticleDomain {
     /**
@@ -416,7 +465,7 @@ export interface ArticleDomain {
     'url'?: string;
 }
 /**
- * 协议消息。
+ * 文章查询物品 的数据结构。
  */
 export interface ArticleListItem {
     /**
@@ -532,6 +581,10 @@ export interface ArticleListItem {
      */
     'domains'?: Array<ArticleDomain>;
     /**
+     * 当前文章置顶信息
+     */
+    'pin'?: ArticlePin;
+    /**
      * 创建账号 ID
      */
     'created_by'?: string;
@@ -584,7 +637,7 @@ export const ArticleListItemRestrictionEnum = {
 export type ArticleListItemRestrictionEnum = typeof ArticleListItemRestrictionEnum[keyof typeof ArticleListItemRestrictionEnum];
 
 /**
- * 协议消息。
+ * 文章Lottery 的数据结构。
  */
 export interface ArticleLottery {
     /**
@@ -609,7 +662,7 @@ export interface ArticleLottery {
     'prizes'?: Array<ArticleLotteryPrize>;
 }
 /**
- * 协议消息。
+ * 文章Lottery草稿 的数据结构。
  */
 export interface ArticleLotteryDraft {
     /**
@@ -622,7 +675,7 @@ export interface ArticleLotteryDraft {
     'draw_at'?: string;
 }
 /**
- * 协议消息。
+ * 文章LotteryPrize 的数据结构。
  */
 export interface ArticleLotteryPrize {
     /**
@@ -647,7 +700,7 @@ export interface ArticleLotteryPrize {
     'winner_users'?: Array<AccountProfile>;
 }
 /**
- * 协议消息。
+ * 文章LotteryPrize草稿 的数据结构。
  */
 export interface ArticleLotteryPrizeDraft {
     /**
@@ -664,7 +717,28 @@ export interface ArticleLotteryPrizeDraft {
     'winner_limit'?: number;
 }
 /**
- * 协议消息。
+ * ArticlePin 表示当前文章置顶状态。
+ */
+export interface ArticlePin {
+    /**
+     * 是否处于有效置顶状态。
+     */
+    'is_pinned'?: boolean;
+    /**
+     * 统一排序值。
+     */
+    'rank'?: number;
+    /**
+     * 置顶开始时间。
+     */
+    'pinned_at'?: string;
+    /**
+     * 个人置顶时长。
+     */
+    'duration'?: string;
+}
+/**
+ * 文章投票 的数据结构。
  */
 export interface ArticlePoll {
     /**
@@ -697,7 +771,7 @@ export interface ArticlePoll {
     'total_vote_count'?: string;
 }
 /**
- * 协议消息。
+ * 文章投票草稿 的数据结构。
  */
 export interface ArticlePollDraft {
     /**
@@ -714,7 +788,7 @@ export interface ArticlePollDraft {
     'max_choices'?: number;
 }
 /**
- * 协议消息。
+ * 文章投票Option 的数据结构。
  */
 export interface ArticlePollOption {
     /**
@@ -731,7 +805,7 @@ export interface ArticlePollOption {
     'vote_count'?: number;
 }
 /**
- * 协议消息。
+ * 文章后记 的数据结构。
  */
 export interface ArticlePostscript {
     /**
@@ -782,7 +856,7 @@ export const ArticlePostscriptRestrictionEnum = {
 export type ArticlePostscriptRestrictionEnum = typeof ArticlePostscriptRestrictionEnum[keyof typeof ArticlePostscriptRestrictionEnum];
 
 /**
- * 协议消息。
+ * 文章标签 的数据结构。
  */
 export interface ArticleTag {
     /**
@@ -807,7 +881,7 @@ export interface ArticleTag {
     'domain_id'?: string;
 }
 /**
- * 协议消息。
+ * 文章浏览History物品 的数据结构。
  */
 export interface ArticleViewHistoryItem {
     /**
@@ -820,7 +894,7 @@ export interface ArticleViewHistoryItem {
     'viewed_at'?: string;
 }
 /**
- * 协议消息。
+ * 文章Viewer操作State 的数据结构。
  */
 export interface ArticleViewerActionState {
     /**
@@ -849,7 +923,7 @@ export interface ArticleViewerActionState {
  */
 export interface AvatarAccountResp {
     /**
-     * 协议字段。
+     * raw_body。
      */
     'raw_body'?: ImageResp;
 }
@@ -879,7 +953,7 @@ export interface BadgeDraft {
     'designer_user_id'?: string;
 }
 /**
- * 响应结果。
+ * Begin启用Totp 的响应数据。
  */
 export interface BeginEnableTotpResp {
     /**
@@ -892,7 +966,7 @@ export interface BeginEnableTotpResp {
     'qr_code'?: string;
 }
 /**
- * 请求参数。
+ * 绑定文章Tags 的请求参数。
  */
 export interface BindArticleTagsReq {
     /**
@@ -905,7 +979,7 @@ export interface BindArticleTagsReq {
     'tag_ids': Array<string>;
 }
 /**
- * 请求参数。
+ * 屏蔽关系 的请求参数。
  */
 export interface BlockRelationReq {
     /**
@@ -914,7 +988,7 @@ export interface BlockRelationReq {
     'target_id': string;
 }
 /**
- * 请求参数。
+ * 取消账号 的请求参数。
  */
 export interface CancelAccountReq {
     /**
@@ -927,7 +1001,16 @@ export interface CancelAccountReq {
     'code'?: string;
 }
 /**
- * 请求参数。
+ * 取消作者文章置顶的请求参数。
+ */
+export interface CancelAuthorArticlePinReq {
+    /**
+     * 必填，文章 ID。
+     */
+    'article_id': string;
+}
+/**
+ * 取消发布文章 的请求参数。
  */
 export interface CancelPublishArticleReq {
     /**
@@ -936,7 +1019,7 @@ export interface CancelPublishArticleReq {
     'article_id': string;
 }
 /**
- * 响应结果。
+ * 检查RegistrationAvailability 的响应数据。
  */
 export interface CheckRegistrationAvailabilityResp {
     /**
@@ -953,7 +1036,7 @@ export interface CheckRegistrationAvailabilityResp {
     'phone_can_register'?: boolean;
 }
 /**
- * 响应结果。
+ * ClaimYesterdayLiveness打赏 的响应数据。
  */
 export interface ClaimYesterdayLivenessRewardResp {
     /**
@@ -966,7 +1049,7 @@ export interface ClaimYesterdayLivenessRewardResp {
     'claimed'?: boolean;
 }
 /**
- * 请求参数。
+ * 收藏文章 的请求参数。
  */
 export interface CollectArticleReq {
     /**
@@ -979,7 +1062,7 @@ export interface CollectArticleReq {
     'active': boolean;
 }
 /**
- * 响应结果。
+ * 收藏文章 的响应数据。
  */
 export interface CollectArticleResp {
     /**
@@ -988,7 +1071,16 @@ export interface CollectArticleResp {
     'collected'?: boolean;
 }
 /**
- * 协议消息。
+ * CommentBusinessConfiguration 是评论的通用业务配置。
+ */
+export interface CommentBusinessConfiguration {
+    /**
+     * 感谢评论时转赠的积分数量。
+     */
+    'thank_points'?: string;
+}
+/**
+ * 评论查询物品 的数据结构。
  */
 export interface CommentListItem {
     /**
@@ -1075,7 +1167,7 @@ export const CommentListItemRestrictionEnum = {
 export type CommentListItemRestrictionEnum = typeof CommentListItemRestrictionEnum[keyof typeof CommentListItemRestrictionEnum];
 
 /**
- * 协议消息。
+ * 评论Viewer操作State 的数据结构。
  */
 export interface CommentViewerActionState {
     /**
@@ -1110,7 +1202,7 @@ export interface CompleteBadgeFontUploadResp {
     'font_url'?: string;
 }
 /**
- * 请求参数。
+ * 完成徽章图片上传 的请求参数。
  */
 export interface CompleteBadgeImageUploadReq {
     /**
@@ -1119,7 +1211,7 @@ export interface CompleteBadgeImageUploadReq {
     'hash': string;
 }
 /**
- * 响应结果。
+ * 完成徽章图片上传 的响应数据。
  */
 export interface CompleteBadgeImageUploadResp {
     /**
@@ -1132,7 +1224,7 @@ export interface CompleteBadgeImageUploadResp {
     'image_url'?: string;
 }
 /**
- * 请求参数。
+ * 完成Markdown图片上传 的请求参数。
  */
 export interface CompleteMarkdownImageUploadReq {
     /**
@@ -1141,7 +1233,7 @@ export interface CompleteMarkdownImageUploadReq {
     'hash': string;
 }
 /**
- * 响应结果。
+ * 完成Markdown图片上传 的响应数据。
  */
 export interface CompleteMarkdownImageUploadResp {
     /**
@@ -1154,11 +1246,36 @@ export interface CompleteMarkdownImageUploadResp {
     'image_url'?: string;
 }
 /**
- * 请求参数。
+ * 完成密码Reset 的请求参数。
+ */
+export interface CompletePasswordResetReq {
+    /**
+     * 已绑定邮箱
+     */
+    'email'?: string;
+    /**
+     * 已绑定手机号
+     */
+    'phone'?: string;
+    /**
+     * 找回验证码
+     */
+    'code': string;
+    /**
+     * 新密码
+     */
+    'new_password': string;
+    /**
+     * 已启用 TOTP 时必须提供的验证码
+     */
+    'totp_code'?: string;
+}
+/**
+ * 完成资料图片上传账号 的请求参数。
  */
 export interface CompleteProfileImageUploadAccountReq {
     /**
-     * 协议字段。
+     * purpose。
      */
     'purpose': CompleteProfileImageUploadAccountReqPurposeEnum;
     /**
@@ -1176,20 +1293,20 @@ export const CompleteProfileImageUploadAccountReqPurposeEnum = {
 export type CompleteProfileImageUploadAccountReqPurposeEnum = typeof CompleteProfileImageUploadAccountReqPurposeEnum[keyof typeof CompleteProfileImageUploadAccountReqPurposeEnum];
 
 /**
- * 响应结果。
+ * 完成资料图片上传账号 的响应数据。
  */
 export interface CompleteProfileImageUploadAccountResp {
     /**
-     * 协议字段。
+     * 用户资料。
      */
     'profile'?: AccountProfile;
     /**
-     * 协议字段。
+     * image_url。
      */
     'image_url'?: string;
 }
 /**
- * 请求参数。
+ * 确认启用Totp 的请求参数。
  */
 export interface ConfirmEnableTotpReq {
     /**
@@ -1198,7 +1315,20 @@ export interface ConfirmEnableTotpReq {
     'code': string;
 }
 /**
- * 响应结果。
+ * ContentBusinessConfiguration 是内容领域公开的业务配置聚合。
+ */
+export interface ContentBusinessConfiguration {
+    /**
+     * 文章业务配置。
+     */
+    'article'?: ArticleBusinessConfiguration;
+    /**
+     * 评论业务配置。
+     */
+    'comment'?: CommentBusinessConfiguration;
+}
+/**
+ * 统计Collected文章 的响应数据。
  */
 export interface CountCollectedArticlesResp {
     /**
@@ -1207,7 +1337,7 @@ export interface CountCollectedArticlesResp {
     'count'?: number;
 }
 /**
- * 响应结果。
+ * 统计私聊聊天Unread 的响应数据。
  */
 export interface CountPrivateChatUnreadResp {
     /**
@@ -1216,7 +1346,7 @@ export interface CountPrivateChatUnreadResp {
     'count'?: number;
 }
 /**
- * 响应结果。
+ * 统计UnreadNotifications 的响应数据。
  */
 export interface CountUnreadNotificationsResp {
     /**
@@ -1225,7 +1355,33 @@ export interface CountUnreadNotificationsResp {
     'count'?: string;
 }
 /**
- * 请求参数。
+ * 创建作者文章置顶的请求参数。
+ */
+export interface CreateAuthorArticlePinReq {
+    /**
+     * 必填，文章 ID。
+     */
+    'article_id': string;
+    /**
+     * 必填，正整数分钟的置顶时长。
+     */
+    'duration': string;
+}
+/**
+ * 创建作者文章置顶的响应数据。
+ */
+export interface CreateAuthorArticlePinResp {
+    /**
+     * 确认后的当前置顶状态。
+     */
+    'pin'?: ArticlePin;
+    /**
+     * 本次确认的积分成本。
+     */
+    'points_cost'?: string;
+}
+/**
+ * 创建评论 的请求参数。
  */
 export interface CreateCommentReq {
     /**
@@ -1242,7 +1398,7 @@ export interface CreateCommentReq {
     'reply_id'?: string;
 }
 /**
- * 响应结果。
+ * 创建评论 的响应数据。
  */
 export interface CreateCommentResp {
     /**
@@ -1251,7 +1407,7 @@ export interface CreateCommentResp {
     'comment'?: RespCommentDetail;
 }
 /**
- * 请求参数。
+ * 创建领域 的请求参数。
  */
 export interface CreateDomainReq {
     /**
@@ -1260,7 +1416,7 @@ export interface CreateDomainReq {
     'domain': ReqDomain;
 }
 /**
- * 响应结果。
+ * 创建领域 的响应数据。
  */
 export interface CreateDomainResp {
     /**
@@ -1269,7 +1425,7 @@ export interface CreateDomainResp {
     'domain'?: RespDomain;
 }
 /**
- * 请求参数。
+ * 创建草稿文章 的请求参数。
  */
 export interface CreateDraftArticleReq {
     /**
@@ -1278,7 +1434,7 @@ export interface CreateDraftArticleReq {
     'article': ReqArticle;
 }
 /**
- * 响应结果。
+ * 创建草稿文章 的响应数据。
  */
 export interface CreateDraftArticleResp {
     /**
@@ -1287,7 +1443,7 @@ export interface CreateDraftArticleResp {
     'article_id'?: string;
 }
 /**
- * 请求参数。
+ * 创建EmojiGroup 的请求参数。
  */
 export interface CreateEmojiGroupReq {
     /**
@@ -1296,7 +1452,7 @@ export interface CreateEmojiGroupReq {
     'name'?: string;
 }
 /**
- * 响应结果。
+ * 创建EmojiGroup 的响应数据。
  */
 export interface CreateEmojiGroupResp {
     /**
@@ -1305,7 +1461,7 @@ export interface CreateEmojiGroupResp {
     'group'?: EmojiGroup;
 }
 /**
- * 请求参数。
+ * 创建EmojiShare 的请求参数。
  */
 export interface CreateEmojiShareReq {
     /**
@@ -1314,7 +1470,7 @@ export interface CreateEmojiShareReq {
     'group_id'?: string;
 }
 /**
- * 响应结果。
+ * 创建EmojiShare 的响应数据。
  */
 export interface CreateEmojiShareResp {
     /**
@@ -1327,25 +1483,25 @@ export interface CreateEmojiShareResp {
     'expires_in_seconds'?: string;
 }
 /**
- * 请求参数。
+ * 创建清风 的请求参数。
  */
 export interface CreateMoonbreezeReq {
     /**
-     * 协议字段。
+     * 内容。
      */
     'content'?: string;
 }
 /**
- * 响应结果。
+ * 创建清风 的响应数据。
  */
 export interface CreateMoonbreezeResp {
     /**
-     * 协议字段。
+     * moonbreeze。
      */
     'moonbreeze'?: Moonbreeze;
 }
 /**
- * 响应结果。
+ * 创建实时Ticket 的响应数据。
  */
 export interface CreateRealtimeTicketResp {
     /**
@@ -1362,7 +1518,7 @@ export interface CreateRealtimeTicketResp {
     'path'?: string;
 }
 /**
- * 请求参数。
+ * 创建标签 的请求参数。
  */
 export interface CreateTagReq {
     /**
@@ -1371,7 +1527,7 @@ export interface CreateTagReq {
     'tag': ReqTag;
 }
 /**
- * 响应结果。
+ * 创建标签 的响应数据。
  */
 export interface CreateTagResp {
     /**
@@ -1389,7 +1545,7 @@ export interface DeleteBadgeDraftReq {
     'draft_id'?: string;
 }
 /**
- * 请求参数。
+ * 删除EmojiGroup 的请求参数。
  */
 export interface DeleteEmojiGroupReq {
     /**
@@ -1398,7 +1554,7 @@ export interface DeleteEmojiGroupReq {
     'group_id'?: string;
 }
 /**
- * 请求参数。
+ * 删除Emoji物品 的请求参数。
  */
 export interface DeleteEmojiItemReq {
     /**
@@ -1407,7 +1563,7 @@ export interface DeleteEmojiItemReq {
     'item_id'?: string;
 }
 /**
- * 请求参数。
+ * DisableTotp 的请求参数。
  */
 export interface DisableTotpReq {
     /**
@@ -1416,7 +1572,7 @@ export interface DisableTotpReq {
     'code': string;
 }
 /**
- * 请求参数。
+ * Discard草稿文章 的请求参数。
  */
 export interface DiscardDraftArticleReq {
     /**
@@ -1463,7 +1619,7 @@ export interface EmojiItem {
     'image_url'?: string;
 }
 /**
- * 请求参数。
+ * 报名文章Lottery 的请求参数。
  */
 export interface EnterArticleLotteryReq {
     /**
@@ -1476,7 +1632,7 @@ export interface EnterArticleLotteryReq {
     'entered'?: boolean;
 }
 /**
- * 请求参数。
+ * 关注关系 的请求参数。
  */
 export interface FollowRelationReq {
     /**
@@ -1485,7 +1641,7 @@ export interface FollowRelationReq {
     'target_id': string;
 }
 /**
- * 响应结果。
+ * 获取账号积分 的响应数据。
  */
 export interface GetAccountEconomyResp {
     /**
@@ -1502,7 +1658,7 @@ export interface GetAccountEconomyResp {
     'total_expense'?: string;
 }
 /**
- * 请求参数。
+ * 获取文章 的请求参数。
  */
 export interface GetArticleReq {
     /**
@@ -1525,7 +1681,7 @@ export const GetArticleReqPublishStatusEnum = {
 export type GetArticleReqPublishStatusEnum = typeof GetArticleReqPublishStatusEnum[keyof typeof GetArticleReqPublishStatusEnum];
 
 /**
- * 响应结果。
+ * 获取文章 的响应数据。
  */
 export interface GetArticleResp {
     /**
@@ -1534,7 +1690,16 @@ export interface GetArticleResp {
     'article'?: ArticleDetail;
 }
 /**
- * 响应结果。
+ * 获取BusinessConfiguration 的响应数据。
+ */
+export interface GetBusinessConfigurationResp {
+    /**
+     * 内容业务配置。
+     */
+    'content'?: ContentBusinessConfiguration;
+}
+/**
+ * 获取当前账号 的响应数据。
  */
 export interface GetCurrentAccountResp {
     /**
@@ -1543,7 +1708,7 @@ export interface GetCurrentAccountResp {
     'account'?: RespCurrentAccount;
 }
 /**
- * 响应结果。
+ * 获取当前Holiday 的响应数据。
  */
 export interface GetCurrentHolidayResp {
     /**
@@ -1583,7 +1748,7 @@ export const GetCurrentHolidayRespTypeEnum = {
 export type GetCurrentHolidayRespTypeEnum = typeof GetCurrentHolidayRespTypeEnum[keyof typeof GetCurrentHolidayRespTypeEnum];
 
 /**
- * 响应结果。
+ * 获取当前位置 的响应数据。
  */
 export interface GetCurrentLocationResp {
     /**
@@ -1592,7 +1757,7 @@ export interface GetCurrentLocationResp {
     'location'?: RespLocation;
 }
 /**
- * 响应结果。
+ * 获取当前Preferences 的响应数据。
  */
 export interface GetCurrentPreferencesResp {
     /**
@@ -1601,7 +1766,7 @@ export interface GetCurrentPreferencesResp {
     'preference'?: RespPreference;
 }
 /**
- * 响应结果。
+ * 获取当前隐私设置 的响应数据。
  */
 export interface GetCurrentPrivacySettingResp {
     /**
@@ -1610,7 +1775,7 @@ export interface GetCurrentPrivacySettingResp {
     'privacy_setting'?: RespPrivacySetting;
 }
 /**
- * 响应结果。
+ * 获取当前Totp 的响应数据。
  */
 export interface GetCurrentTotpResp {
     /**
@@ -1619,7 +1784,7 @@ export interface GetCurrentTotpResp {
     'totp'?: RespTotp;
 }
 /**
- * 响应结果。
+ * 获取全局聊天话题 的响应数据。
  */
 export interface GetGlobalChatTopicResp {
     /**
@@ -1628,7 +1793,7 @@ export interface GetGlobalChatTopicResp {
     'topic'?: GlobalChatTopic;
 }
 /**
- * 响应结果。
+ * 获取Liveness 的响应数据。
  */
 export interface GetLivenessResp {
     /**
@@ -1645,7 +1810,7 @@ export interface GetLivenessResp {
     'checkin_score'?: number;
 }
 /**
- * 请求参数。
+ * 获取资料 的请求参数。
  */
 export interface GetProfileReq {
     /**
@@ -1654,16 +1819,16 @@ export interface GetProfileReq {
     'name': string;
 }
 /**
- * 响应结果。
+ * 获取资料 的响应数据。
  */
 export interface GetProfileResp {
     /**
-     * 协议字段。
+     * 用户资料。
      */
     'profile'?: Profile;
 }
 /**
- * 请求参数。
+ * 获取状态关系 的请求参数。
  */
 export interface GetStatusRelationReq {
     /**
@@ -1672,7 +1837,7 @@ export interface GetStatusRelationReq {
     'target_id': string;
 }
 /**
- * 响应结果。
+ * 获取状态关系 的响应数据。
  */
 export interface GetStatusRelationResp {
     /**
@@ -1681,7 +1846,7 @@ export interface GetStatusRelationResp {
     'status'?: RespRelationStatus;
 }
 /**
- * 协议消息。
+ * 全局聊天Barrage 的数据结构。
  */
 export interface GlobalChatBarrage {
     /**
@@ -1710,7 +1875,7 @@ export interface GlobalChatBarrage {
     'created_at'?: string;
 }
 /**
- * 协议消息。
+ * 全局聊天成员 的数据结构。
  */
 export interface GlobalChatMember {
     /**
@@ -1731,7 +1896,7 @@ export interface GlobalChatMember {
     'avatar_url'?: string;
 }
 /**
- * 协议消息。
+ * 全局聊天消息 的数据结构。
  */
 export interface GlobalChatMessage {
     /**
@@ -1777,7 +1942,7 @@ export const GlobalChatMessageMessageTypeEnum = {
 export type GlobalChatMessageMessageTypeEnum = typeof GlobalChatMessageMessageTypeEnum[keyof typeof GlobalChatMessageMessageTypeEnum];
 
 /**
- * 协议消息。
+ * 全局聊天Online成员 的数据结构。
  */
 export interface GlobalChatOnlineMember {
     /**
@@ -1798,7 +1963,7 @@ export interface GlobalChatOnlineMember {
     'avatar_url'?: string;
 }
 /**
- * 协议消息。
+ * 全局聊天话题 的数据结构。
  */
 export interface GlobalChatTopic {
     /**
@@ -1823,7 +1988,7 @@ export interface GlobalChatTopic {
     'created_at'?: string;
 }
 /**
- * 协议消息。
+ * 图片响应 的数据结构。
  */
 export interface ImageResp {
     /**
@@ -1836,7 +2001,7 @@ export interface ImageResp {
     'content_type'?: string;
 }
 /**
- * 请求参数。
+ * ImportEmojiShare 的请求参数。
  */
 export interface ImportEmojiShareReq {
     /**
@@ -1845,7 +2010,7 @@ export interface ImportEmojiShareReq {
     'code'?: string;
 }
 /**
- * 响应结果。
+ * ImportEmojiShare 的响应数据。
  */
 export interface ImportEmojiShareResp {
     /**
@@ -1858,7 +2023,7 @@ export interface ImportEmojiShareResp {
     'skipped_count'?: number;
 }
 /**
- * 请求参数。
+ * 点赞文章 的请求参数。
  */
 export interface LikeArticleReq {
     /**
@@ -1871,7 +2036,7 @@ export interface LikeArticleReq {
     'active': boolean;
 }
 /**
- * 响应结果。
+ * 点赞文章 的响应数据。
  */
 export interface LikeArticleResp {
     /**
@@ -1880,7 +2045,7 @@ export interface LikeArticleResp {
     'liked'?: boolean;
 }
 /**
- * 请求参数。
+ * 点赞评论 的请求参数。
  */
 export interface LikeCommentReq {
     /**
@@ -1893,7 +2058,7 @@ export interface LikeCommentReq {
     'active': boolean;
 }
 /**
- * 响应结果。
+ * 点赞评论 的响应数据。
  */
 export interface LikeCommentResp {
     /**
@@ -1902,7 +2067,7 @@ export interface LikeCommentResp {
     'liked'?: boolean;
 }
 /**
- * 请求参数。
+ * 查询文章Tags 的请求参数。
  */
 export interface ListArticleTagsReq {
     /**
@@ -1911,7 +2076,7 @@ export interface ListArticleTagsReq {
     'article_id': string;
 }
 /**
- * 响应结果。
+ * 查询文章Tags 的响应数据。
  */
 export interface ListArticleTagsResp {
     /**
@@ -1920,7 +2085,7 @@ export interface ListArticleTagsResp {
     'rows'?: Array<RespTag>;
 }
 /**
- * 请求参数。
+ * 查询文章 的请求参数。
  */
 export interface ListArticlesReq {
     /**
@@ -1933,7 +2098,7 @@ export interface ListArticlesReq {
     'query'?: ReqArticleQuery;
 }
 /**
- * 响应结果。
+ * 查询文章 的响应数据。
  */
 export interface ListArticlesResp {
     /**
@@ -1955,7 +2120,7 @@ export interface ListBadgeDraftsResp {
     'rows'?: Array<BadgeDraft>;
 }
 /**
- * 请求参数。
+ * 查询BlockedRelations 的请求参数。
  */
 export interface ListBlockedRelationsReq {
     /**
@@ -1964,7 +2129,7 @@ export interface ListBlockedRelationsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询BlockedRelations 的响应数据。
  */
 export interface ListBlockedRelationsResp {
     /**
@@ -1977,7 +2142,7 @@ export interface ListBlockedRelationsResp {
     'rows'?: Array<Relation>;
 }
 /**
- * 请求参数。
+ * 查询评论Replies 的请求参数。
  */
 export interface ListCommentRepliesReq {
     /**
@@ -2008,7 +2173,7 @@ export const ListCommentRepliesReqOrderEnum = {
 export type ListCommentRepliesReqOrderEnum = typeof ListCommentRepliesReqOrderEnum[keyof typeof ListCommentRepliesReqOrderEnum];
 
 /**
- * 响应结果。
+ * 查询评论Replies 的响应数据。
  */
 export interface ListCommentRepliesResp {
     /**
@@ -2021,7 +2186,7 @@ export interface ListCommentRepliesResp {
     'rows'?: Array<CommentListItem>;
 }
 /**
- * 请求参数。
+ * 查询评论Threads 的请求参数。
  */
 export interface ListCommentThreadsReq {
     /**
@@ -2052,7 +2217,7 @@ export const ListCommentThreadsReqOrderEnum = {
 export type ListCommentThreadsReqOrderEnum = typeof ListCommentThreadsReqOrderEnum[keyof typeof ListCommentThreadsReqOrderEnum];
 
 /**
- * 响应结果。
+ * 查询评论Threads 的响应数据。
  */
 export interface ListCommentThreadsResp {
     /**
@@ -2073,7 +2238,7 @@ export interface ListCommentThreadsResp {
     'pinned_comment'?: RespPinnedComment;
 }
 /**
- * 请求参数。
+ * 查询评论Timeline 的请求参数。
  */
 export interface ListCommentTimelineReq {
     /**
@@ -2100,7 +2265,7 @@ export const ListCommentTimelineReqOrderEnum = {
 export type ListCommentTimelineReqOrderEnum = typeof ListCommentTimelineReqOrderEnum[keyof typeof ListCommentTimelineReqOrderEnum];
 
 /**
- * 响应结果。
+ * 查询评论Timeline 的响应数据。
  */
 export interface ListCommentTimelineResp {
     /**
@@ -2113,7 +2278,7 @@ export interface ListCommentTimelineResp {
     'rows'?: Array<CommentListItem>;
 }
 /**
- * 请求参数。
+ * 查询Comments 的请求参数。
  */
 export interface ListCommentsReq {
     /**
@@ -2126,7 +2291,7 @@ export interface ListCommentsReq {
     'query'?: ReqCommentQuery;
 }
 /**
- * 响应结果。
+ * 查询Comments 的响应数据。
  */
 export interface ListCommentsResp {
     /**
@@ -2139,7 +2304,7 @@ export interface ListCommentsResp {
     'rows'?: Array<RespCommentListItem>;
 }
 /**
- * 请求参数。
+ * 查询Domains 的请求参数。
  */
 export interface ListDomainsReq {
     /**
@@ -2152,7 +2317,7 @@ export interface ListDomainsReq {
     'query'?: ReqDomainQuery;
 }
 /**
- * 响应结果。
+ * 查询Domains 的响应数据。
  */
 export interface ListDomainsResp {
     /**
@@ -2165,7 +2330,7 @@ export interface ListDomainsResp {
     'rows'?: Array<RespDomain>;
 }
 /**
- * 请求参数。
+ * 查询EmojiGroups 的请求参数。
  */
 export interface ListEmojiGroupsReq {
     /**
@@ -2174,7 +2339,7 @@ export interface ListEmojiGroupsReq {
     'query'?: string;
 }
 /**
- * 响应结果。
+ * 查询EmojiGroups 的响应数据。
  */
 export interface ListEmojiGroupsResp {
     /**
@@ -2183,7 +2348,7 @@ export interface ListEmojiGroupsResp {
     'rows'?: Array<EmojiGroup>;
 }
 /**
- * 请求参数。
+ * 查询FollowersRelations 的请求参数。
  */
 export interface ListFollowersRelationsReq {
     /**
@@ -2192,7 +2357,7 @@ export interface ListFollowersRelationsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询FollowersRelations 的响应数据。
  */
 export interface ListFollowersRelationsResp {
     /**
@@ -2205,33 +2370,33 @@ export interface ListFollowersRelationsResp {
     'rows'?: Array<Relation>;
 }
 /**
- * 请求参数。
+ * 查询Followers 的请求参数。
  */
 export interface ListFollowersReq {
     /**
-     * 协议字段。
+     * 名称。
      */
     'name': string;
     /**
-     * 协议字段。
+     * 分页参数。
      */
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询Followers 的响应数据。
  */
 export interface ListFollowersResp {
     /**
-     * 协议字段。
+     * 分页参数。
      */
     'page'?: PageResp;
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<AccountProfileListItem>;
 }
 /**
- * 请求参数。
+ * 查询Following文章 的请求参数。
  */
 export interface ListFollowingArticlesReq {
     /**
@@ -2240,7 +2405,7 @@ export interface ListFollowingArticlesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询Following文章 的响应数据。
  */
 export interface ListFollowingArticlesResp {
     /**
@@ -2253,7 +2418,7 @@ export interface ListFollowingArticlesResp {
     'rows'?: Array<ArticleListItem>;
 }
 /**
- * 请求参数。
+ * 查询FollowingRelations 的请求参数。
  */
 export interface ListFollowingRelationsReq {
     /**
@@ -2262,7 +2427,7 @@ export interface ListFollowingRelationsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询FollowingRelations 的响应数据。
  */
 export interface ListFollowingRelationsResp {
     /**
@@ -2275,33 +2440,33 @@ export interface ListFollowingRelationsResp {
     'rows'?: Array<Relation>;
 }
 /**
- * 请求参数。
+ * 查询Following 的请求参数。
  */
 export interface ListFollowingReq {
     /**
-     * 协议字段。
+     * 名称。
      */
     'name': string;
     /**
-     * 协议字段。
+     * 分页参数。
      */
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询Following 的响应数据。
  */
 export interface ListFollowingResp {
     /**
-     * 协议字段。
+     * 分页参数。
      */
     'page'?: PageResp;
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<AccountProfileListItem>;
 }
 /**
- * 请求参数。
+ * 查询全局聊天Barrages 的请求参数。
  */
 export interface ListGlobalChatBarragesReq {
     /**
@@ -2314,7 +2479,7 @@ export interface ListGlobalChatBarragesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询全局聊天Barrages 的响应数据。
  */
 export interface ListGlobalChatBarragesResp {
     /**
@@ -2327,7 +2492,7 @@ export interface ListGlobalChatBarragesResp {
     'rows'?: Array<GlobalChatBarrage>;
 }
 /**
- * 请求参数。
+ * 查询全局聊天Messages 的请求参数。
  */
 export interface ListGlobalChatMessagesReq {
     /**
@@ -2340,7 +2505,7 @@ export interface ListGlobalChatMessagesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询全局聊天Messages 的响应数据。
  */
 export interface ListGlobalChatMessagesResp {
     /**
@@ -2353,7 +2518,7 @@ export interface ListGlobalChatMessagesResp {
     'rows'?: Array<GlobalChatMessage>;
 }
 /**
- * 响应结果。
+ * 查询全局聊天OnlineMembers 的响应数据。
  */
 export interface ListGlobalChatOnlineMembersResp {
     /**
@@ -2362,7 +2527,7 @@ export interface ListGlobalChatOnlineMembersResp {
     'rows'?: Array<GlobalChatOnlineMember>;
 }
 /**
- * 请求参数。
+ * 查询Nearby文章 的请求参数。
  */
 export interface ListNearbyArticlesReq {
     /**
@@ -2371,7 +2536,7 @@ export interface ListNearbyArticlesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询Nearby文章 的响应数据。
  */
 export interface ListNearbyArticlesResp {
     /**
@@ -2384,7 +2549,7 @@ export interface ListNearbyArticlesResp {
     'rows'?: Array<ArticleListItem>;
 }
 /**
- * 请求参数。
+ * 查询Notifications 的请求参数。
  */
 export interface ListNotificationsReq {
     /**
@@ -2393,7 +2558,7 @@ export interface ListNotificationsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询Notifications 的响应数据。
  */
 export interface ListNotificationsResp {
     /**
@@ -2406,7 +2571,7 @@ export interface ListNotificationsResp {
     'rows'?: Array<RespNotification>;
 }
 /**
- * 请求参数。
+ * 查询积分Records 的请求参数。
  */
 export interface ListPointRecordsReq {
     /**
@@ -2419,7 +2584,7 @@ export interface ListPointRecordsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询积分Records 的响应数据。
  */
 export interface ListPointRecordsResp {
     /**
@@ -2432,7 +2597,7 @@ export interface ListPointRecordsResp {
     'page'?: PageResp;
 }
 /**
- * 请求参数。
+ * 查询Postscripts 的请求参数。
  */
 export interface ListPostscriptsReq {
     /**
@@ -2441,7 +2606,7 @@ export interface ListPostscriptsReq {
     'article_id': string;
 }
 /**
- * 响应结果。
+ * 查询Postscripts 的响应数据。
  */
 export interface ListPostscriptsResp {
     /**
@@ -2450,7 +2615,7 @@ export interface ListPostscriptsResp {
     'rows'?: Array<ArticlePostscript>;
 }
 /**
- * 请求参数。
+ * 查询私聊聊天Messages 的请求参数。
  */
 export interface ListPrivateChatMessagesReq {
     /**
@@ -2467,7 +2632,7 @@ export interface ListPrivateChatMessagesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 查询私聊聊天Messages 的响应数据。
  */
 export interface ListPrivateChatMessagesResp {
     /**
@@ -2480,7 +2645,7 @@ export interface ListPrivateChatMessagesResp {
     'rows'?: Array<PrivateChatMessage>;
 }
 /**
- * 响应结果。
+ * 查询私聊聊天Sessions 的响应数据。
  */
 export interface ListPrivateChatSessionsResp {
     /**
@@ -2493,7 +2658,7 @@ export interface ListPrivateChatSessionsResp {
     'rows'?: Array<PrivateChatSession>;
 }
 /**
- * 请求参数。
+ * 查询Tags 的请求参数。
  */
 export interface ListTagsReq {
     /**
@@ -2506,7 +2671,7 @@ export interface ListTagsReq {
     'query'?: ReqTagQuery;
 }
 /**
- * 响应结果。
+ * 查询Tags 的响应数据。
  */
 export interface ListTagsResp {
     /**
@@ -2519,7 +2684,7 @@ export interface ListTagsResp {
     'rows'?: Array<RespTag>;
 }
 /**
- * 请求参数。
+ * 登录 的请求参数。
  */
 export interface LoginReq {
     /**
@@ -2550,7 +2715,7 @@ export const LoginReqTypeEnum = {
 export type LoginReqTypeEnum = typeof LoginReqTypeEnum[keyof typeof LoginReqTypeEnum];
 
 /**
- * 响应结果。
+ * 登录 的响应数据。
  */
 export interface LoginResp {
     /**
@@ -2579,7 +2744,7 @@ export interface LoginResp {
     'account'?: RespAccount;
 }
 /**
- * 请求参数。
+ * Mark私聊聊天会话已读 的请求参数。
  */
 export interface MarkPrivateChatSessionReadReq {
     /**
@@ -2592,7 +2757,7 @@ export interface MarkPrivateChatSessionReadReq {
     'message_id'?: string;
 }
 /**
- * 请求参数。
+ * Mark已读通知 的请求参数。
  */
 export interface MarkReadNotificationReq {
     /**
@@ -2601,7 +2766,7 @@ export interface MarkReadNotificationReq {
     'ids': Array<string>;
 }
 /**
- * 响应结果。
+ * Mark已读通知 的响应数据。
  */
 export interface MarkReadNotificationResp {
     /**
@@ -2610,32 +2775,32 @@ export interface MarkReadNotificationResp {
     'count'?: number;
 }
 /**
- * 协议消息。
+ * 清风 的数据结构。
  */
 export interface Moonbreeze {
     /**
-     * 协议字段。
+     * 唯一编号。
      */
     'id'?: string;
     /**
-     * 协议字段。
+     * 内容。
      */
     'content'?: string;
     /**
-     * 协议字段。
+     * author。
      */
     'author'?: AccountProfile;
     /**
-     * 协议字段。
+     * 城市名称。
      */
     'city'?: string;
     /**
-     * 协议字段。
+     * 创建时间。
      */
     'created_at'?: string;
 }
 /**
- * 请求参数。
+ * MoveEmoji物品 的请求参数。
  */
 export interface MoveEmojiItemReq {
     /**
@@ -2648,7 +2813,7 @@ export interface MoveEmojiItemReq {
     'group_id'?: string;
 }
 /**
- * 响应结果。
+ * MoveEmoji物品 的响应数据。
  */
 export interface MoveEmojiItemResp {
     /**
@@ -2657,7 +2822,7 @@ export interface MoveEmojiItemResp {
     'item'?: EmojiItem;
 }
 /**
- * 请求参数。
+ * 分页查询文章浏览History 的请求参数。
  */
 export interface PageArticleViewHistoryReq {
     /**
@@ -2666,20 +2831,20 @@ export interface PageArticleViewHistoryReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 分页查询文章浏览History 的响应数据。
  */
 export interface PageArticleViewHistoryResp {
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<ArticleViewHistoryItem>;
     /**
-     * 协议字段。
+     * 分页参数。
      */
     'page'?: PageResp;
 }
 /**
- * 请求参数。
+ * 分页查询Collected文章 的请求参数。
  */
 export interface PageCollectedArticlesReq {
     /**
@@ -2688,7 +2853,7 @@ export interface PageCollectedArticlesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 分页查询Collected文章 的响应数据。
  */
 export interface PageCollectedArticlesResp {
     /**
@@ -2701,63 +2866,63 @@ export interface PageCollectedArticlesResp {
     'rows'?: Array<ArticleListItem>;
 }
 /**
- * 请求参数。
+ * 分页查询成员Moonbreezes 的请求参数。
  */
 export interface PageMemberMoonbreezesReq {
     /**
-     * 协议字段。
+     * 名称。
      */
     'name'?: string;
     /**
-     * 协议字段。
+     * 游标。
      */
     'cursor'?: string;
     /**
-     * 协议字段。
+     * 每页数量。
      */
     'size'?: number;
 }
 /**
- * 响应结果。
+ * 分页查询成员Moonbreezes 的响应数据。
  */
 export interface PageMemberMoonbreezesResp {
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<Moonbreeze>;
     /**
-     * 协议字段。
+     * 下一页游标。
      */
     'next_cursor'?: string;
 }
 /**
- * 请求参数。
+ * 分页查询公开Moonbreezes 的请求参数。
  */
 export interface PagePublicMoonbreezesReq {
     /**
-     * 协议字段。
+     * 游标。
      */
     'cursor'?: string;
     /**
-     * 协议字段。
+     * 每页数量。
      */
     'size'?: number;
 }
 /**
- * 响应结果。
+ * 分页查询公开Moonbreezes 的响应数据。
  */
 export interface PagePublicMoonbreezesResp {
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<Moonbreeze>;
     /**
-     * 协议字段。
+     * 下一页游标。
      */
     'next_cursor'?: string;
 }
 /**
- * 协议消息。
+ * 分页请求 的数据结构。
  */
 export interface PageReq {
     /**
@@ -2770,7 +2935,7 @@ export interface PageReq {
     'size'?: string;
 }
 /**
- * 协议消息。
+ * 分页响应 的数据结构。
  */
 export interface PageResp {
     /**
@@ -2787,7 +2952,7 @@ export interface PageResp {
     'size'?: string;
 }
 /**
- * 请求参数。
+ * 分页查询Watched文章 的请求参数。
  */
 export interface PageWatchedArticlesReq {
     /**
@@ -2796,7 +2961,7 @@ export interface PageWatchedArticlesReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 分页查询Watched文章 的响应数据。
  */
 export interface PageWatchedArticlesResp {
     /**
@@ -2809,28 +2974,28 @@ export interface PageWatchedArticlesResp {
     'rows'?: Array<ArticleListItem>;
 }
 /**
- * 请求参数。
+ * 分页查询WatchingMoonbreezes 的请求参数。
  */
 export interface PageWatchingMoonbreezesReq {
     /**
-     * 协议字段。
+     * 游标。
      */
     'cursor'?: string;
     /**
-     * 协议字段。
+     * 每页数量。
      */
     'size'?: number;
 }
 /**
- * 响应结果。
+ * 分页查询WatchingMoonbreezes 的响应数据。
  */
 export interface PageWatchingMoonbreezesResp {
     /**
-     * 协议字段。
+     * 结果列表。
      */
     'rows'?: Array<Moonbreeze>;
     /**
-     * 协议字段。
+     * 下一页游标。
      */
     'next_cursor'?: string;
 }
@@ -2869,7 +3034,7 @@ export interface PrepareBadgeFontUploadResp {
     'form_fields'?: { [key: string]: string; };
 }
 /**
- * 请求参数。
+ * Prepare徽章图片上传 的请求参数。
  */
 export interface PrepareBadgeImageUploadReq {
     /**
@@ -2886,7 +3051,7 @@ export interface PrepareBadgeImageUploadReq {
     'size': string;
 }
 /**
- * 响应结果。
+ * Prepare徽章图片上传 的响应数据。
  */
 export interface PrepareBadgeImageUploadResp {
     /**
@@ -2903,7 +3068,7 @@ export interface PrepareBadgeImageUploadResp {
     'form_fields'?: { [key: string]: string; };
 }
 /**
- * 请求参数。
+ * PrepareMarkdown图片上传 的请求参数。
  */
 export interface PrepareMarkdownImageUploadReq {
     /**
@@ -2920,7 +3085,7 @@ export interface PrepareMarkdownImageUploadReq {
     'size': string;
 }
 /**
- * 响应结果。
+ * PrepareMarkdown图片上传 的响应数据。
  */
 export interface PrepareMarkdownImageUploadResp {
     /**
@@ -2937,7 +3102,7 @@ export interface PrepareMarkdownImageUploadResp {
     'form_fields'?: { [key: string]: string; };
 }
 /**
- * 请求参数。
+ * Prepare资料图片上传账号 的请求参数。
  */
 export interface PrepareProfileImageUploadAccountReq {
     /**
@@ -2967,7 +3132,7 @@ export const PrepareProfileImageUploadAccountReqPurposeEnum = {
 export type PrepareProfileImageUploadAccountReqPurposeEnum = typeof PrepareProfileImageUploadAccountReqPurposeEnum[keyof typeof PrepareProfileImageUploadAccountReqPurposeEnum];
 
 /**
- * 响应结果。
+ * Prepare资料图片上传账号 的响应数据。
  */
 export interface PrepareProfileImageUploadAccountResp {
     /**
@@ -2979,12 +3144,12 @@ export interface PrepareProfileImageUploadAccountResp {
      */
     'upload_url'?: string;
     /**
-     * 协议字段。
+     * form_fields。
      */
     'form_fields'?: { [key: string]: string; };
 }
 /**
- * 协议消息。
+ * 私聊聊天成员 的数据结构。
  */
 export interface PrivateChatMember {
     /**
@@ -3009,7 +3174,7 @@ export interface PrivateChatMember {
     'online'?: boolean;
 }
 /**
- * 协议消息。
+ * 私聊聊天消息 的数据结构。
  */
 export interface PrivateChatMessage {
     /**
@@ -3055,7 +3220,7 @@ export const PrivateChatMessageMessageTypeEnum = {
 export type PrivateChatMessageMessageTypeEnum = typeof PrivateChatMessageMessageTypeEnum[keyof typeof PrivateChatMessageMessageTypeEnum];
 
 /**
- * 协议消息。
+ * 私聊聊天会话 的数据结构。
  */
 export interface PrivateChatSession {
     /**
@@ -3092,31 +3257,31 @@ export interface PrivateChatSession {
     'peer'?: PrivateChatMember;
 }
 /**
- * 协议消息。
+ * 资料 的数据结构。
  */
 export interface Profile {
     /**
-     * 协议字段。
+     * 账号信息。
      */
     'account'?: AccountProfile;
     /**
-     * 协议字段。
+     * background_url。
      */
     'background_url'?: string;
     /**
-     * 协议字段。
+     * location。
      */
     'location'?: ProfileLocation;
     /**
-     * 协议字段。
+     * last_success_login_at。
      */
     'last_success_login_at'?: string;
     /**
-     * 协议字段。
+     * 可见性。
      */
     'visibility'?: ProfileVisibility;
     /**
-     * 协议字段。
+     * viewer_relation。
      */
     'viewer_relation'?: ProfileRelation;
     /**
@@ -3129,70 +3294,70 @@ export interface Profile {
     'points'?: string;
 }
 /**
- * 协议消息。
+ * 资料位置 的数据结构。
  */
 export interface ProfileLocation {
     /**
-     * 协议字段。
+     * country。
      */
     'country'?: string;
     /**
-     * 协议字段。
+     * province。
      */
     'province'?: string;
     /**
-     * 协议字段。
+     * 城市名称。
      */
     'city'?: string;
 }
 /**
- * 协议消息。
+ * 资料关系 的数据结构。
  */
 export interface ProfileRelation {
     /**
-     * 协议字段。
+     * following。
      */
     'following'?: boolean;
     /**
-     * 协议字段。
+     * followed_by。
      */
     'followed_by'?: boolean;
     /**
-     * 协议字段。
+     * blocking。
      */
     'blocking'?: boolean;
     /**
-     * 协议字段。
+     * blocked_by。
      */
     'blocked_by'?: boolean;
 }
 /**
- * 协议消息。
+ * 资料Visibility 的数据结构。
  */
 export interface ProfileVisibility {
     /**
-     * 协议字段。
+     * article_list。
      */
     'article_list'?: boolean;
     /**
-     * 协议字段。
+     * comment_list。
      */
     'comment_list'?: boolean;
     /**
-     * 协议字段。
+     * follower_list。
      */
     'follower_list'?: boolean;
     /**
-     * 协议字段。
+     * following_list。
      */
     'following_list'?: boolean;
     /**
-     * 协议字段。
+     * moonbreeze_list。
      */
     'moonbreeze_list'?: boolean;
 }
 /**
- * 请求参数。
+ * 发布文章 的请求参数。
  */
 export interface PublishArticleReq {
     /**
@@ -3205,7 +3370,7 @@ export interface PublishArticleReq {
     'scheduled_at'?: string;
 }
 /**
- * 请求参数。
+ * 刷新令牌 的请求参数。
  */
 export interface RefreshTokenReq {
     /**
@@ -3214,7 +3379,7 @@ export interface RefreshTokenReq {
     'refresh_token': string;
 }
 /**
- * 响应结果。
+ * 刷新令牌 的响应数据。
  */
 export interface RefreshTokenResp {
     /**
@@ -3239,7 +3404,7 @@ export interface RefreshTokenResp {
     'session_expires_at'?: string;
 }
 /**
- * 请求参数。
+ * 注册 的请求参数。
  */
 export interface RegisterReq {
     /**
@@ -3277,7 +3442,7 @@ export const RegisterReqTypeEnum = {
 export type RegisterReqTypeEnum = typeof RegisterReqTypeEnum[keyof typeof RegisterReqTypeEnum];
 
 /**
- * 协议消息。
+ * 关系 的数据结构。
  */
 export interface Relation {
     /**
@@ -3315,7 +3480,7 @@ export const RelationTypeEnum = {
 export type RelationTypeEnum = typeof RelationTypeEnum[keyof typeof RelationTypeEnum];
 
 /**
- * 请求参数。
+ * RenameEmojiGroup 的请求参数。
  */
 export interface RenameEmojiGroupReq {
     /**
@@ -3328,7 +3493,7 @@ export interface RenameEmojiGroupReq {
     'name'?: string;
 }
 /**
- * 响应结果。
+ * RenameEmojiGroup 的响应数据。
  */
 export interface RenameEmojiGroupResp {
     /**
@@ -3337,7 +3502,7 @@ export interface RenameEmojiGroupResp {
     'group'?: EmojiGroup;
 }
 /**
- * 请求参数。
+ * RenameEmoji物品 的请求参数。
  */
 export interface RenameEmojiItemReq {
     /**
@@ -3350,7 +3515,7 @@ export interface RenameEmojiItemReq {
     'name'?: string;
 }
 /**
- * 响应结果。
+ * RenameEmoji物品 的响应数据。
  */
 export interface RenameEmojiItemResp {
     /**
@@ -3363,7 +3528,7 @@ export interface RenameEmojiItemResp {
  */
 export interface RenderMakerBadgeResp {
     /**
-     * 协议字段。
+     * raw_body。
      */
     'raw_body'?: ImageResp;
 }
@@ -3372,7 +3537,7 @@ export interface RenderMakerBadgeResp {
  */
 export interface RenderPublishedBadgeResp {
     /**
-     * 协议字段。
+     * raw_body。
      */
     'raw_body'?: ImageResp;
 }
@@ -3442,7 +3607,7 @@ export interface RenderSpec {
     'font_asset_id'?: string;
 }
 /**
- * 请求参数。
+ * ReorderEmojiGroups 的请求参数。
  */
 export interface ReorderEmojiGroupsReq {
     /**
@@ -3451,7 +3616,7 @@ export interface ReorderEmojiGroupsReq {
     'group_ids'?: Array<string>;
 }
 /**
- * 请求参数。
+ * ReorderEmojiItems 的请求参数。
  */
 export interface ReorderEmojiItemsReq {
     /**
@@ -3464,7 +3629,7 @@ export interface ReorderEmojiItemsReq {
     'item_ids'?: Array<string>;
 }
 /**
- * 协议消息。
+ * 更新草稿文章 操作使用的 文章 数据。
  */
 export interface ReqArticle {
     /**
@@ -3517,7 +3682,7 @@ export const ReqArticleTypeEnum = {
 export type ReqArticleTypeEnum = typeof ReqArticleTypeEnum[keyof typeof ReqArticleTypeEnum];
 
 /**
- * 协议消息。
+ * 查询文章 操作使用的 文章查询 数据。
  */
 export interface ReqArticleQuery {
     /**
@@ -3635,7 +3800,7 @@ export const ReqArticleQueryRestrictionsEnum = {
 export type ReqArticleQueryRestrictionsEnum = typeof ReqArticleQueryRestrictionsEnum[keyof typeof ReqArticleQueryRestrictionsEnum];
 
 /**
- * 协议消息。
+ * 查询Comments 操作使用的 评论查询 数据。
  */
 export interface ReqCommentQuery {
     /**
@@ -3702,7 +3867,7 @@ export const ReqCommentQueryRestrictionsEnum = {
 export type ReqCommentQueryRestrictionsEnum = typeof ReqCommentQueryRestrictionsEnum[keyof typeof ReqCommentQueryRestrictionsEnum];
 
 /**
- * 协议消息。
+ * 更新领域 操作使用的 领域 数据。
  */
 export interface ReqDomain {
     /**
@@ -3748,7 +3913,7 @@ export const ReqDomainStatusEnum = {
 export type ReqDomainStatusEnum = typeof ReqDomainStatusEnum[keyof typeof ReqDomainStatusEnum];
 
 /**
- * 协议消息。
+ * 查询Domains 操作使用的 领域查询 数据。
  */
 export interface ReqDomainQuery {
     /**
@@ -3794,7 +3959,7 @@ export const ReqDomainQueryStatusEnum = {
 export type ReqDomainQueryStatusEnum = typeof ReqDomainQueryStatusEnum[keyof typeof ReqDomainQueryStatusEnum];
 
 /**
- * 协议消息。
+ * 登录 操作使用的 邮箱Credential 数据。
  */
 export interface ReqEmailCredential {
     /**
@@ -3807,7 +3972,7 @@ export interface ReqEmailCredential {
     'code'?: string;
 }
 /**
- * 协议消息。
+ * 登录 操作使用的 密码Credential 数据。
  */
 export interface ReqPasswordCredential {
     /**
@@ -3824,7 +3989,7 @@ export interface ReqPasswordCredential {
     'code'?: string;
 }
 /**
- * 协议消息。
+ * 登录 操作使用的 PhoneCredential 数据。
  */
 export interface ReqPhoneCredential {
     /**
@@ -3837,7 +4002,7 @@ export interface ReqPhoneCredential {
     'code'?: string;
 }
 /**
- * 协议消息。
+ * 更新标签 操作使用的 标签 数据。
  */
 export interface ReqTag {
     /**
@@ -3879,7 +4044,7 @@ export const ReqTagStatusEnum = {
 export type ReqTagStatusEnum = typeof ReqTagStatusEnum[keyof typeof ReqTagStatusEnum];
 
 /**
- * 协议消息。
+ * 查询Tags 操作使用的 标签查询 数据。
  */
 export interface ReqTagQuery {
     /**
@@ -3921,7 +4086,7 @@ export const ReqTagQueryStatusEnum = {
 export type ReqTagQueryStatusEnum = typeof ReqTagQueryStatusEnum[keyof typeof ReqTagQueryStatusEnum];
 
 /**
- * 协议消息。
+ * 登录 操作使用的 账号 数据。
  */
 export interface RespAccount {
     /**
@@ -3934,7 +4099,7 @@ export interface RespAccount {
     'contact'?: RespAccountContact;
 }
 /**
- * 协议消息。
+ * 登录 操作使用的 账号Basic 数据。
  */
 export interface RespAccountBasic {
     /**
@@ -3997,7 +4162,7 @@ export const RespAccountBasicStatusEnum = {
 export type RespAccountBasicStatusEnum = typeof RespAccountBasicStatusEnum[keyof typeof RespAccountBasicStatusEnum];
 
 /**
- * 协议消息。
+ * 登录 操作使用的 账号Contact 数据。
  */
 export interface RespAccountContact {
     /**
@@ -4014,7 +4179,7 @@ export interface RespAccountContact {
     'phone'?: string;
 }
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 账号资料 数据。
  */
 export interface RespAccountProfile {
     /**
@@ -4077,7 +4242,7 @@ export const RespAccountProfileStatusEnum = {
 export type RespAccountProfileStatusEnum = typeof RespAccountProfileStatusEnum[keyof typeof RespAccountProfileStatusEnum];
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 文章Brief 数据。
  */
 export interface RespArticleBrief {
     /**
@@ -4165,7 +4330,7 @@ export const RespArticleBriefRestrictionEnum = {
 export type RespArticleBriefRestrictionEnum = typeof RespArticleBriefRestrictionEnum[keyof typeof RespArticleBriefRestrictionEnum];
 
 /**
- * 协议消息。
+ * 创建评论 操作使用的 评论Detail 数据。
  */
 export interface RespCommentDetail {
     /**
@@ -4260,7 +4425,7 @@ export const RespCommentDetailRestrictionEnum = {
 export type RespCommentDetailRestrictionEnum = typeof RespCommentDetailRestrictionEnum[keyof typeof RespCommentDetailRestrictionEnum];
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 评论查询物品 数据。
  */
 export interface RespCommentListItem {
     /**
@@ -4355,7 +4520,7 @@ export const RespCommentListItemRestrictionEnum = {
 export type RespCommentListItemRestrictionEnum = typeof RespCommentListItemRestrictionEnum[keyof typeof RespCommentListItemRestrictionEnum];
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 评论Thread 数据。
  */
 export interface RespCommentThread {
     /**
@@ -4376,7 +4541,7 @@ export interface RespCommentThread {
     'has_more_replies'?: boolean;
 }
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 评论Viewer操作State 数据。
  */
 export interface RespCommentViewerActionState {
     /**
@@ -4389,7 +4554,7 @@ export interface RespCommentViewerActionState {
     'thanked'?: boolean;
 }
 /**
- * 协议消息。
+ * 获取当前账号 操作使用的 当前账号 数据。
  */
 export interface RespCurrentAccount {
     /**
@@ -4406,7 +4571,7 @@ export interface RespCurrentAccount {
     'location'?: ProfileLocation;
 }
 /**
- * 协议消息。
+ * 更新领域 操作使用的 领域 数据。
  */
 export interface RespDomain {
     /**
@@ -4472,7 +4637,7 @@ export const RespDomainStatusEnum = {
 export type RespDomainStatusEnum = typeof RespDomainStatusEnum[keyof typeof RespDomainStatusEnum];
 
 /**
- * 协议消息。
+ * 获取当前位置 操作使用的 位置 数据。
  */
 export interface RespLocation {
     /**
@@ -4489,7 +4654,7 @@ export interface RespLocation {
     'city'?: string;
 }
 /**
- * 协议消息。
+ * 查询Notifications 操作使用的 通知 数据。
  */
 export interface RespNotification {
     /**
@@ -4551,6 +4716,8 @@ export const RespNotificationNotificationTypeEnum = {
     NOTIFICATION_TYPE_ARTICLE_MENTIONED: 'NOTIFICATION_TYPE_ARTICLE_MENTIONED',
     NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED: 'NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED',
     NOTIFICATION_TYPE_ARTICLE_REWARDED: 'NOTIFICATION_TYPE_ARTICLE_REWARDED',
+    NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED: 'NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED',
+    NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED: 'NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED',
     NOTIFICATION_TYPE_COMMENT_PUBLISHED: 'NOTIFICATION_TYPE_COMMENT_PUBLISHED',
     NOTIFICATION_TYPE_COMMENT_LIKED: 'NOTIFICATION_TYPE_COMMENT_LIKED',
     NOTIFICATION_TYPE_COMMENT_THANKED: 'NOTIFICATION_TYPE_COMMENT_THANKED',
@@ -4561,7 +4728,7 @@ export const RespNotificationNotificationTypeEnum = {
 export type RespNotificationNotificationTypeEnum = typeof RespNotificationNotificationTypeEnum[keyof typeof RespNotificationNotificationTypeEnum];
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 置顶评论 数据。
  */
 export interface RespPinnedComment {
     /**
@@ -4570,7 +4737,7 @@ export interface RespPinnedComment {
     'thread'?: RespCommentThread;
 }
 /**
- * 协议消息。
+ * 查询积分Records 操作使用的 积分记录 数据。
  */
 export interface RespPointRecord {
     /**
@@ -4604,7 +4771,7 @@ export const RespPointRecordDirectionEnum = {
 export type RespPointRecordDirectionEnum = typeof RespPointRecordDirectionEnum[keyof typeof RespPointRecordDirectionEnum];
 
 /**
- * 协议消息。
+ * 更新当前Preferences 操作使用的 偏好 数据。
  */
 export interface RespPreference {
     /**
@@ -4639,7 +4806,7 @@ export const RespPreferenceLanguageEnum = {
 export type RespPreferenceLanguageEnum = typeof RespPreferenceLanguageEnum[keyof typeof RespPreferenceLanguageEnum];
 
 /**
- * 协议消息。
+ * 更新当前隐私设置 操作使用的 隐私设置 数据。
  */
 export interface RespPrivacySetting {
     /**
@@ -4680,7 +4847,7 @@ export interface RespPrivacySetting {
     'public_moonbreeze_list'?: boolean;
 }
 /**
- * 协议消息。
+ * 获取状态关系 操作使用的 关系状态 数据。
  */
 export interface RespRelationStatus {
     /**
@@ -4705,7 +4872,7 @@ export interface RespRelationStatus {
     'blocked_by'?: boolean;
 }
 /**
- * 协议消息。
+ * 更新标签 操作使用的 标签 数据。
  */
 export interface RespTag {
     /**
@@ -4771,7 +4938,7 @@ export const RespTagStatusEnum = {
 export type RespTagStatusEnum = typeof RespTagStatusEnum[keyof typeof RespTagStatusEnum];
 
 /**
- * 协议消息。
+ * 获取当前Totp 操作使用的 Totp 数据。
  */
 export interface RespTotp {
     /**
@@ -4788,7 +4955,7 @@ export interface RespTotp {
     'enable_time'?: string;
 }
 /**
- * 请求参数。
+ * 撤回全局聊天消息 的请求参数。
  */
 export interface RevokeGlobalChatMessageReq {
     /**
@@ -4797,7 +4964,7 @@ export interface RevokeGlobalChatMessageReq {
     'message_id'?: string;
 }
 /**
- * 响应结果。
+ * 撤回全局聊天消息 的响应数据。
  */
 export interface RevokeGlobalChatMessageResp {
     /**
@@ -4806,7 +4973,7 @@ export interface RevokeGlobalChatMessageResp {
     'message'?: GlobalChatMessage;
 }
 /**
- * 请求参数。
+ * 撤回私聊聊天消息 的请求参数。
  */
 export interface RevokePrivateChatMessageReq {
     /**
@@ -4815,7 +4982,7 @@ export interface RevokePrivateChatMessageReq {
     'message_id'?: string;
 }
 /**
- * 响应结果。
+ * 撤回私聊聊天消息 的响应数据。
  */
 export interface RevokePrivateChatMessageResp {
     /**
@@ -4824,7 +4991,7 @@ export interface RevokePrivateChatMessageResp {
     'message'?: PrivateChatMessage;
 }
 /**
- * 请求参数。
+ * 打赏文章 的请求参数。
  */
 export interface RewardArticleReq {
     /**
@@ -4833,7 +5000,7 @@ export interface RewardArticleReq {
     'article_id': string;
 }
 /**
- * 响应结果。
+ * 打赏文章 的响应数据。
  */
 export interface RewardArticleResp {
     /**
@@ -4842,7 +5009,7 @@ export interface RewardArticleResp {
     'rewarded'?: boolean;
 }
 /**
- * 请求参数。
+ * 搜索文章 的请求参数。
  */
 export interface SearchArticlesReq {
     /**
@@ -4859,7 +5026,7 @@ export interface SearchArticlesReq {
     'size'?: number;
 }
 /**
- * 响应结果。
+ * 搜索文章 的响应数据。
  */
 export interface SearchArticlesResp {
     /**
@@ -4872,7 +5039,7 @@ export interface SearchArticlesResp {
     'next_cursor'?: string;
 }
 /**
- * 请求参数。
+ * 搜索MentionAccounts 的请求参数。
  */
 export interface SearchMentionAccountsReq {
     /**
@@ -4885,7 +5052,7 @@ export interface SearchMentionAccountsReq {
     'page'?: PageReq;
 }
 /**
- * 响应结果。
+ * 搜索MentionAccounts 的响应数据。
  */
 export interface SearchMentionAccountsResp {
     /**
@@ -4898,16 +5065,32 @@ export interface SearchMentionAccountsResp {
     'page'?: PageResp;
 }
 /**
- * 请求参数。
+ * 发送邮箱Otp 的请求参数。
  */
 export interface SendEmailOtpReq {
     /**
      * 邮箱地址
      */
     'email': string;
+    /**
+     * 验证码用途。
+     */
+    'purpose': SendEmailOtpReqPurposeEnum;
 }
+
+export const SendEmailOtpReqPurposeEnum = {
+    VERIFICATION_PURPOSE_UNSPECIFIED: 'VERIFICATION_PURPOSE_UNSPECIFIED',
+    VERIFICATION_PURPOSE_REGISTRATION: 'VERIFICATION_PURPOSE_REGISTRATION',
+    VERIFICATION_PURPOSE_LOGIN: 'VERIFICATION_PURPOSE_LOGIN',
+    VERIFICATION_PURPOSE_UPDATE_EMAIL: 'VERIFICATION_PURPOSE_UPDATE_EMAIL',
+    VERIFICATION_PURPOSE_UPDATE_PHONE: 'VERIFICATION_PURPOSE_UPDATE_PHONE',
+    VERIFICATION_PURPOSE_PASSWORD_RESET: 'VERIFICATION_PURPOSE_PASSWORD_RESET',
+} as const;
+
+export type SendEmailOtpReqPurposeEnum = typeof SendEmailOtpReqPurposeEnum[keyof typeof SendEmailOtpReqPurposeEnum];
+
 /**
- * 响应结果。
+ * 发送邮箱Otp 的响应数据。
  */
 export interface SendEmailOtpResp {
     /**
@@ -4916,7 +5099,7 @@ export interface SendEmailOtpResp {
     'code'?: string;
 }
 /**
- * 请求参数。
+ * 发送全局聊天Barrage 的请求参数。
  */
 export interface SendGlobalChatBarrageReq {
     /**
@@ -4925,7 +5108,7 @@ export interface SendGlobalChatBarrageReq {
     'content'?: string;
 }
 /**
- * 响应结果。
+ * 发送全局聊天Barrage 的响应数据。
  */
 export interface SendGlobalChatBarrageResp {
     /**
@@ -4934,7 +5117,7 @@ export interface SendGlobalChatBarrageResp {
     'barrage'?: GlobalChatBarrage;
 }
 /**
- * 请求参数。
+ * 发送全局聊天消息 的请求参数。
  */
 export interface SendGlobalChatMessageReq {
     /**
@@ -4947,7 +5130,7 @@ export interface SendGlobalChatMessageReq {
     'content'?: string;
 }
 /**
- * 响应结果。
+ * 发送全局聊天消息 的响应数据。
  */
 export interface SendGlobalChatMessageResp {
     /**
@@ -4956,16 +5139,32 @@ export interface SendGlobalChatMessageResp {
     'message'?: GlobalChatMessage;
 }
 /**
- * 请求参数。
+ * 发送PhoneOtp 的请求参数。
  */
 export interface SendPhoneOtpReq {
     /**
      * 手机号
      */
     'phone': string;
+    /**
+     * 验证码用途。
+     */
+    'purpose': SendPhoneOtpReqPurposeEnum;
 }
+
+export const SendPhoneOtpReqPurposeEnum = {
+    VERIFICATION_PURPOSE_UNSPECIFIED: 'VERIFICATION_PURPOSE_UNSPECIFIED',
+    VERIFICATION_PURPOSE_REGISTRATION: 'VERIFICATION_PURPOSE_REGISTRATION',
+    VERIFICATION_PURPOSE_LOGIN: 'VERIFICATION_PURPOSE_LOGIN',
+    VERIFICATION_PURPOSE_UPDATE_EMAIL: 'VERIFICATION_PURPOSE_UPDATE_EMAIL',
+    VERIFICATION_PURPOSE_UPDATE_PHONE: 'VERIFICATION_PURPOSE_UPDATE_PHONE',
+    VERIFICATION_PURPOSE_PASSWORD_RESET: 'VERIFICATION_PURPOSE_PASSWORD_RESET',
+} as const;
+
+export type SendPhoneOtpReqPurposeEnum = typeof SendPhoneOtpReqPurposeEnum[keyof typeof SendPhoneOtpReqPurposeEnum];
+
 /**
- * 响应结果。
+ * 发送PhoneOtp 的响应数据。
  */
 export interface SendPhoneOtpResp {
     /**
@@ -4974,7 +5173,7 @@ export interface SendPhoneOtpResp {
     'code'?: string;
 }
 /**
- * 请求参数。
+ * 发送私聊聊天消息 的请求参数。
  */
 export interface SendPrivateChatMessageReq {
     /**
@@ -4991,7 +5190,7 @@ export interface SendPrivateChatMessageReq {
     'content'?: string;
 }
 /**
- * 响应结果。
+ * 发送私聊聊天消息 的响应数据。
  */
 export interface SendPrivateChatMessageResp {
     /**
@@ -5000,7 +5199,7 @@ export interface SendPrivateChatMessageResp {
     'message'?: PrivateChatMessage;
 }
 /**
- * 请求参数。
+ * 设置全局聊天话题 的请求参数。
  */
 export interface SetGlobalChatTopicReq {
     /**
@@ -5009,7 +5208,7 @@ export interface SetGlobalChatTopicReq {
     'content'?: string;
 }
 /**
- * 响应结果。
+ * 设置全局聊天话题 的响应数据。
  */
 export interface SetGlobalChatTopicResp {
     /**
@@ -5018,7 +5217,7 @@ export interface SetGlobalChatTopicResp {
     'topic'?: GlobalChatTopic;
 }
 /**
- * 请求参数。
+ * 设置置顶文章评论 的请求参数。
  */
 export interface SetPinnedArticleCommentReq {
     /**
@@ -5031,7 +5230,7 @@ export interface SetPinnedArticleCommentReq {
     'comment_id'?: string;
 }
 /**
- * 请求参数。
+ * 设置私聊聊天会话Muted 的请求参数。
  */
 export interface SetPrivateChatSessionMutedReq {
     /**
@@ -5044,7 +5243,7 @@ export interface SetPrivateChatSessionMutedReq {
     'muted'?: boolean;
 }
 /**
- * 请求参数。
+ * 设置私聊聊天会话置顶 的请求参数。
  */
 export interface SetPrivateChatSessionPinnedReq {
     /**
@@ -5057,7 +5256,20 @@ export interface SetPrivateChatSessionPinnedReq {
     'pinned'?: boolean;
 }
 /**
- * 请求参数。
+ * 开始密码Reset 的请求参数。
+ */
+export interface StartPasswordResetReq {
+    /**
+     * 已绑定邮箱
+     */
+    'email'?: string;
+    /**
+     * 已绑定手机号
+     */
+    'phone'?: string;
+}
+/**
+ * 感谢文章 的请求参数。
  */
 export interface ThankArticleReq {
     /**
@@ -5066,7 +5278,7 @@ export interface ThankArticleReq {
     'article_id': string;
 }
 /**
- * 响应结果。
+ * 感谢文章 的响应数据。
  */
 export interface ThankArticleResp {
     /**
@@ -5075,7 +5287,7 @@ export interface ThankArticleResp {
     'thanked'?: boolean;
 }
 /**
- * 请求参数。
+ * 感谢评论 的请求参数。
  */
 export interface ThankCommentReq {
     /**
@@ -5084,7 +5296,7 @@ export interface ThankCommentReq {
     'id': string;
 }
 /**
- * 响应结果。
+ * 感谢评论 的响应数据。
  */
 export interface ThankCommentResp {
     /**
@@ -5093,7 +5305,7 @@ export interface ThankCommentResp {
     'thanked'?: boolean;
 }
 /**
- * 请求参数。
+ * 转移账号Points 的请求参数。
  */
 export interface TransferAccountPointsReq {
     /**
@@ -5114,7 +5326,7 @@ export interface TransferAccountPointsReq {
     'idempotency_key': string;
 }
 /**
- * 响应结果。
+ * 转移账号Points 的响应数据。
  */
 export interface TransferAccountPointsResp {
     /**
@@ -5123,7 +5335,7 @@ export interface TransferAccountPointsResp {
     'balance'?: string;
 }
 /**
- * 请求参数。
+ * 解绑文章Tags 的请求参数。
  */
 export interface UnbindArticleTagsReq {
     /**
@@ -5136,7 +5348,7 @@ export interface UnbindArticleTagsReq {
     'tag_ids': Array<string>;
 }
 /**
- * 请求参数。
+ * 取消屏蔽关系 的请求参数。
  */
 export interface UnblockRelationReq {
     /**
@@ -5145,7 +5357,7 @@ export interface UnblockRelationReq {
     'target_id': string;
 }
 /**
- * 请求参数。
+ * 取消关注关系 的请求参数。
  */
 export interface UnfollowRelationReq {
     /**
@@ -5154,7 +5366,7 @@ export interface UnfollowRelationReq {
     'target_id': string;
 }
 /**
- * 请求参数。
+ * 更新当前Preferences 的请求参数。
  */
 export interface UpdateCurrentPreferencesReq {
     /**
@@ -5185,7 +5397,7 @@ export const UpdateCurrentPreferencesReqLanguageEnum = {
 export type UpdateCurrentPreferencesReqLanguageEnum = typeof UpdateCurrentPreferencesReqLanguageEnum[keyof typeof UpdateCurrentPreferencesReqLanguageEnum];
 
 /**
- * 响应结果。
+ * 更新当前Preferences 的响应数据。
  */
 export interface UpdateCurrentPreferencesResp {
     /**
@@ -5194,7 +5406,7 @@ export interface UpdateCurrentPreferencesResp {
     'preference'?: RespPreference;
 }
 /**
- * 请求参数。
+ * 更新当前隐私设置 的请求参数。
  */
 export interface UpdateCurrentPrivacySettingReq {
     /**
@@ -5231,7 +5443,7 @@ export interface UpdateCurrentPrivacySettingReq {
     'public_moonbreeze_list'?: boolean;
 }
 /**
- * 响应结果。
+ * 更新当前隐私设置 的响应数据。
  */
 export interface UpdateCurrentPrivacySettingResp {
     /**
@@ -5240,7 +5452,7 @@ export interface UpdateCurrentPrivacySettingResp {
     'privacy_setting'?: RespPrivacySetting;
 }
 /**
- * 请求参数。
+ * 更新领域 的请求参数。
  */
 export interface UpdateDomainReq {
     /**
@@ -5253,7 +5465,7 @@ export interface UpdateDomainReq {
     'domain': ReqDomain;
 }
 /**
- * 响应结果。
+ * 更新领域 的响应数据。
  */
 export interface UpdateDomainResp {
     /**
@@ -5262,7 +5474,7 @@ export interface UpdateDomainResp {
     'domain'?: RespDomain;
 }
 /**
- * 请求参数。
+ * 更新草稿文章 的请求参数。
  */
 export interface UpdateDraftArticleReq {
     /**
@@ -5275,7 +5487,7 @@ export interface UpdateDraftArticleReq {
     'article': ReqArticle;
 }
 /**
- * 响应结果。
+ * 更新草稿文章 的响应数据。
  */
 export interface UpdateDraftArticleResp {
     /**
@@ -5284,7 +5496,7 @@ export interface UpdateDraftArticleResp {
     'article_id'?: string;
 }
 /**
- * 请求参数。
+ * 更新邮箱账号 的请求参数。
  */
 export interface UpdateEmailAccountReq {
     /**
@@ -5297,7 +5509,7 @@ export interface UpdateEmailAccountReq {
     'code': string;
 }
 /**
- * 请求参数。
+ * 更新密码账号 的请求参数。
  */
 export interface UpdatePasswordAccountReq {
     /**
@@ -5310,7 +5522,7 @@ export interface UpdatePasswordAccountReq {
     'new_password': string;
 }
 /**
- * 请求参数。
+ * 更新Phone账号 的请求参数。
  */
 export interface UpdatePhoneAccountReq {
     /**
@@ -5323,7 +5535,7 @@ export interface UpdatePhoneAccountReq {
     'code': string;
 }
 /**
- * 请求参数。
+ * 更新资料账号 的请求参数。
  */
 export interface UpdateProfileAccountReq {
     /**
@@ -5344,7 +5556,7 @@ export interface UpdateProfileAccountReq {
     'mbti'?: string;
 }
 /**
- * 响应结果。
+ * 更新资料账号 的响应数据。
  */
 export interface UpdateProfileAccountResp {
     /**
@@ -5353,7 +5565,7 @@ export interface UpdateProfileAccountResp {
     'profile'?: AccountProfile;
 }
 /**
- * 请求参数。
+ * 更新标签 的请求参数。
  */
 export interface UpdateTagReq {
     /**
@@ -5366,7 +5578,7 @@ export interface UpdateTagReq {
     'tag': ReqTag;
 }
 /**
- * 响应结果。
+ * 更新标签 的响应数据。
  */
 export interface UpdateTagResp {
     /**
@@ -5405,7 +5617,7 @@ export interface UpsertBadgeDraftResp {
     'draft'?: BadgeDraft;
 }
 /**
- * 请求参数。
+ * 投票文章投票 的请求参数。
  */
 export interface VoteArticlePollReq {
     /**
@@ -5418,7 +5630,7 @@ export interface VoteArticlePollReq {
     'option_ids': Array<string>;
 }
 /**
- * 请求参数。
+ * 关注文章 的请求参数。
  */
 export interface WatchArticleReq {
     /**
@@ -5431,7 +5643,7 @@ export interface WatchArticleReq {
     'active': boolean;
 }
 /**
- * 响应结果。
+ * 关注文章 的响应数据。
  */
 export interface WatchArticleResp {
     /**
@@ -6875,6 +7087,40 @@ export const ArticleServiceAxiosParamCreator = function (configuration?: Configu
             };
         },
         /**
+         * 取消当前账号文章的个人置顶，不退款。
+         * @param {CancelAuthorArticlePinReq} cancelAuthorArticlePinReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelAuthorArticlePin: async (cancelAuthorArticlePinReq: CancelAuthorArticlePinReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'cancelAuthorArticlePinReq' is not null or undefined
+            assertParamExists('cancelAuthorArticlePin', 'cancelAuthorArticlePinReq', cancelAuthorArticlePinReq)
+            const localVarPath = `/v1/content/article/pin/cancel`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(cancelAuthorArticlePinReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 取消定时发布
          * @param {CancelPublishArticleReq} cancelPublishArticleReq 
          * @param {*} [options] Override http request option.
@@ -6970,6 +7216,40 @@ export const ArticleServiceAxiosParamCreator = function (configuration?: Configu
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 创建当前账号文章的付费限时置顶。
+         * @param {CreateAuthorArticlePinReq} createAuthorArticlePinReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAuthorArticlePin: async (createAuthorArticlePinReq: CreateAuthorArticlePinReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createAuthorArticlePinReq' is not null or undefined
+            assertParamExists('createAuthorArticlePin', 'createAuthorArticlePinReq', createAuthorArticlePinReq)
+            const localVarPath = `/v1/content/article/pin/create`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createAuthorArticlePinReq, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -7622,6 +7902,18 @@ export const ArticleServiceFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 取消当前账号文章的个人置顶，不退款。
+         * @param {CancelAuthorArticlePinReq} cancelAuthorArticlePinReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cancelAuthorArticlePin(cancelAuthorArticlePinReq: CancelAuthorArticlePinReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cancelAuthorArticlePin(cancelAuthorArticlePinReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ArticleService.cancelAuthorArticlePin']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 取消定时发布
          * @param {CancelPublishArticleReq} cancelPublishArticleReq 
          * @param {*} [options] Override http request option.
@@ -7655,6 +7947,18 @@ export const ArticleServiceFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.countCollectedArticles(body, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ArticleService.countCollectedArticles']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 创建当前账号文章的付费限时置顶。
+         * @param {CreateAuthorArticlePinReq} createAuthorArticlePinReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createAuthorArticlePin(createAuthorArticlePinReq: CreateAuthorArticlePinReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateAuthorArticlePinResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createAuthorArticlePin(createAuthorArticlePinReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ArticleService.createAuthorArticlePin']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -7901,6 +8205,15 @@ export const ArticleServiceFactory = function (configuration?: Configuration, ba
             return localVarFp.archiveArticle(requestParameters.archiveArticleReq, options).then((request) => request(axios, basePath));
         },
         /**
+         * 取消当前账号文章的个人置顶，不退款。
+         * @param {ArticleServiceCancelAuthorArticlePinRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelAuthorArticlePin(requestParameters: ArticleServiceCancelAuthorArticlePinRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.cancelAuthorArticlePin(requestParameters.cancelAuthorArticlePinReq, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 取消定时发布
          * @param {ArticleServiceCancelPublishArticleRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -7926,6 +8239,15 @@ export const ArticleServiceFactory = function (configuration?: Configuration, ba
          */
         countCollectedArticles(requestParameters: ArticleServiceCountCollectedArticlesRequest, options?: RawAxiosRequestConfig): AxiosPromise<CountCollectedArticlesResp> {
             return localVarFp.countCollectedArticles(requestParameters.body, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 创建当前账号文章的付费限时置顶。
+         * @param {ArticleServiceCreateAuthorArticlePinRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createAuthorArticlePin(requestParameters: ArticleServiceCreateAuthorArticlePinRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateAuthorArticlePinResp> {
+            return localVarFp.createAuthorArticlePin(requestParameters.createAuthorArticlePinReq, options).then((request) => request(axios, basePath));
         },
         /**
          * 创建文章草稿
@@ -8113,6 +8435,14 @@ export interface ArticleServiceInterface {
     archiveArticle(requestParameters: ArticleServiceArchiveArticleRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
 
     /**
+     * 取消当前账号文章的个人置顶，不退款。
+     * @param {ArticleServiceCancelAuthorArticlePinRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    cancelAuthorArticlePin(requestParameters: ArticleServiceCancelAuthorArticlePinRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
+
+    /**
      * 取消定时发布
      * @param {ArticleServiceCancelPublishArticleRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -8135,6 +8465,14 @@ export interface ArticleServiceInterface {
      * @throws {RequiredError}
      */
     countCollectedArticles(requestParameters: ArticleServiceCountCollectedArticlesRequest, options?: RawAxiosRequestConfig): AxiosPromise<CountCollectedArticlesResp>;
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     * @param {ArticleServiceCreateAuthorArticlePinRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    createAuthorArticlePin(requestParameters: ArticleServiceCreateAuthorArticlePinRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateAuthorArticlePinResp>;
 
     /**
      * 创建文章草稿
@@ -8297,6 +8635,13 @@ export interface ArticleServiceArchiveArticleRequest {
 }
 
 /**
+ * Request parameters for cancelAuthorArticlePin operation in ArticleService.
+ */
+export interface ArticleServiceCancelAuthorArticlePinRequest {
+    readonly cancelAuthorArticlePinReq: CancelAuthorArticlePinReq
+}
+
+/**
  * Request parameters for cancelPublishArticle operation in ArticleService.
  */
 export interface ArticleServiceCancelPublishArticleRequest {
@@ -8315,6 +8660,13 @@ export interface ArticleServiceCollectArticleRequest {
  */
 export interface ArticleServiceCountCollectedArticlesRequest {
     readonly body: object
+}
+
+/**
+ * Request parameters for createAuthorArticlePin operation in ArticleService.
+ */
+export interface ArticleServiceCreateAuthorArticlePinRequest {
+    readonly createAuthorArticlePinReq: CreateAuthorArticlePinReq
 }
 
 /**
@@ -8468,6 +8820,16 @@ export class ArticleService extends BaseAPI implements ArticleServiceInterface {
     }
 
     /**
+     * 取消当前账号文章的个人置顶，不退款。
+     * @param {ArticleServiceCancelAuthorArticlePinRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public cancelAuthorArticlePin(requestParameters: ArticleServiceCancelAuthorArticlePinRequest, options?: RawAxiosRequestConfig) {
+        return ArticleServiceFp(this.configuration).cancelAuthorArticlePin(requestParameters.cancelAuthorArticlePinReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * 取消定时发布
      * @param {ArticleServiceCancelPublishArticleRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -8495,6 +8857,16 @@ export class ArticleService extends BaseAPI implements ArticleServiceInterface {
      */
     public countCollectedArticles(requestParameters: ArticleServiceCountCollectedArticlesRequest, options?: RawAxiosRequestConfig) {
         return ArticleServiceFp(this.configuration).countCollectedArticles(requestParameters.body, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     * @param {ArticleServiceCreateAuthorArticlePinRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public createAuthorArticlePin(requestParameters: ArticleServiceCreateAuthorArticlePinRequest, options?: RawAxiosRequestConfig) {
+        return ArticleServiceFp(this.configuration).createAuthorArticlePin(requestParameters.createAuthorArticlePinReq, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -9283,6 +9655,40 @@ export const AuthServiceAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
+         * 完成密码找回。
+         * @param {CompletePasswordResetReq} completePasswordResetReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        completePasswordReset: async (completePasswordResetReq: CompletePasswordResetReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'completePasswordResetReq' is not null or undefined
+            assertParamExists('completePasswordReset', 'completePasswordResetReq', completePasswordResetReq)
+            const localVarPath = `/v1/user/auth/password-reset/complete`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(completePasswordResetReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 登录账号。
          * @param {LoginReq} loginReq 
          * @param {*} [options] Override http request option.
@@ -9418,6 +9824,40 @@ export const AuthServiceAxiosParamCreator = function (configuration?: Configurat
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 发起密码找回。
+         * @param {StartPasswordResetReq} startPasswordResetReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPasswordReset: async (startPasswordResetReq: StartPasswordResetReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'startPasswordResetReq' is not null or undefined
+            assertParamExists('startPasswordReset', 'startPasswordResetReq', startPasswordResetReq)
+            const localVarPath = `/v1/user/auth/password-reset/start`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(startPasswordResetReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -9451,6 +9891,18 @@ export const AuthServiceFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.checkRegistrationAvailability(name, email, phone, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AuthService.checkRegistrationAvailability']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 完成密码找回。
+         * @param {CompletePasswordResetReq} completePasswordResetReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async completePasswordReset(completePasswordResetReq: CompletePasswordResetReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.completePasswordReset(completePasswordResetReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthService.completePasswordReset']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -9501,6 +9953,18 @@ export const AuthServiceFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['AuthService.register']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 发起密码找回。
+         * @param {StartPasswordResetReq} startPasswordResetReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async startPasswordReset(startPasswordResetReq: StartPasswordResetReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.startPasswordReset(startPasswordResetReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthService.startPasswordReset']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -9527,6 +9991,15 @@ export const AuthServiceFactory = function (configuration?: Configuration, baseP
          */
         checkRegistrationAvailability(requestParameters: AuthServiceCheckRegistrationAvailabilityRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<CheckRegistrationAvailabilityResp> {
             return localVarFp.checkRegistrationAvailability(requestParameters.name, requestParameters.email, requestParameters.phone, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 完成密码找回。
+         * @param {AuthServiceCompletePasswordResetRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        completePasswordReset(requestParameters: AuthServiceCompletePasswordResetRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.completePasswordReset(requestParameters.completePasswordResetReq, options).then((request) => request(axios, basePath));
         },
         /**
          * 登录账号。
@@ -9564,6 +10037,15 @@ export const AuthServiceFactory = function (configuration?: Configuration, baseP
         register(requestParameters: AuthServiceRegisterRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
             return localVarFp.register(requestParameters.registerReq, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 发起密码找回。
+         * @param {AuthServiceStartPasswordResetRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPasswordReset(requestParameters: AuthServiceStartPasswordResetRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.startPasswordReset(requestParameters.startPasswordResetReq, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -9586,6 +10068,14 @@ export interface AuthServiceInterface {
      * @throws {RequiredError}
      */
     checkRegistrationAvailability(requestParameters?: AuthServiceCheckRegistrationAvailabilityRequest, options?: RawAxiosRequestConfig): AxiosPromise<CheckRegistrationAvailabilityResp>;
+
+    /**
+     * 完成密码找回。
+     * @param {AuthServiceCompletePasswordResetRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    completePasswordReset(requestParameters: AuthServiceCompletePasswordResetRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
 
     /**
      * 登录账号。
@@ -9619,6 +10109,14 @@ export interface AuthServiceInterface {
      */
     register(requestParameters: AuthServiceRegisterRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
 
+    /**
+     * 发起密码找回。
+     * @param {AuthServiceStartPasswordResetRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    startPasswordReset(requestParameters: AuthServiceStartPasswordResetRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
+
 }
 
 /**
@@ -9646,6 +10144,13 @@ export interface AuthServiceCheckRegistrationAvailabilityRequest {
      * 待检查的手机号
      */
     readonly phone?: string
+}
+
+/**
+ * Request parameters for completePasswordReset operation in AuthService.
+ */
+export interface AuthServiceCompletePasswordResetRequest {
+    readonly completePasswordResetReq: CompletePasswordResetReq
 }
 
 /**
@@ -9677,6 +10182,13 @@ export interface AuthServiceRegisterRequest {
 }
 
 /**
+ * Request parameters for startPasswordReset operation in AuthService.
+ */
+export interface AuthServiceStartPasswordResetRequest {
+    readonly startPasswordResetReq: StartPasswordResetReq
+}
+
+/**
  * AuthService - object-oriented interface
  */
 export class AuthService extends BaseAPI implements AuthServiceInterface {
@@ -9698,6 +10210,16 @@ export class AuthService extends BaseAPI implements AuthServiceInterface {
      */
     public checkRegistrationAvailability(requestParameters: AuthServiceCheckRegistrationAvailabilityRequest = {}, options?: RawAxiosRequestConfig) {
         return AuthServiceFp(this.configuration).checkRegistrationAvailability(requestParameters.name, requestParameters.email, requestParameters.phone, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 完成密码找回。
+     * @param {AuthServiceCompletePasswordResetRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public completePasswordReset(requestParameters: AuthServiceCompletePasswordResetRequest, options?: RawAxiosRequestConfig) {
+        return AuthServiceFp(this.configuration).completePasswordReset(requestParameters.completePasswordResetReq, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -9738,6 +10260,16 @@ export class AuthService extends BaseAPI implements AuthServiceInterface {
      */
     public register(requestParameters: AuthServiceRegisterRequest, options?: RawAxiosRequestConfig) {
         return AuthServiceFp(this.configuration).register(requestParameters.registerReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 发起密码找回。
+     * @param {AuthServiceStartPasswordResetRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public startPasswordReset(requestParameters: AuthServiceStartPasswordResetRequest, options?: RawAxiosRequestConfig) {
+        return AuthServiceFp(this.configuration).startPasswordReset(requestParameters.startPasswordResetReq, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -16559,6 +17091,125 @@ export class RelationService extends BaseAPI implements RelationServiceInterface
      */
     public unfollowRelation(requestParameters: RelationServiceUnfollowRelationRequest, options?: RawAxiosRequestConfig) {
         return RelationServiceFp(this.configuration).unfollowRelation(requestParameters.unfollowRelationReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SystemConfigurationService - axios parameter creator
+ */
+export const SystemConfigurationServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 读取当前生效的业务配置。
+         * @param {object} body 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getBusinessConfiguration: async (body: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'body' is not null or undefined
+            assertParamExists('getBusinessConfiguration', 'body', body)
+            const localVarPath = `/v1/system/configuration`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SystemConfigurationService - functional programming interface
+ */
+export const SystemConfigurationServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SystemConfigurationServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 读取当前生效的业务配置。
+         * @param {object} body 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getBusinessConfiguration(body: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetBusinessConfigurationResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getBusinessConfiguration(body, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SystemConfigurationService.getBusinessConfiguration']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SystemConfigurationService - factory interface
+ */
+export const SystemConfigurationServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SystemConfigurationServiceFp(configuration)
+    return {
+        /**
+         * 读取当前生效的业务配置。
+         * @param {SystemConfigurationServiceGetBusinessConfigurationRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getBusinessConfiguration(requestParameters: SystemConfigurationServiceGetBusinessConfigurationRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetBusinessConfigurationResp> {
+            return localVarFp.getBusinessConfiguration(requestParameters.body, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * SystemConfigurationService - interface
+ */
+export interface SystemConfigurationServiceInterface {
+    /**
+     * 读取当前生效的业务配置。
+     * @param {SystemConfigurationServiceGetBusinessConfigurationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getBusinessConfiguration(requestParameters: SystemConfigurationServiceGetBusinessConfigurationRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetBusinessConfigurationResp>;
+
+}
+
+/**
+ * Request parameters for getBusinessConfiguration operation in SystemConfigurationService.
+ */
+export interface SystemConfigurationServiceGetBusinessConfigurationRequest {
+    readonly body: object
+}
+
+/**
+ * SystemConfigurationService - object-oriented interface
+ */
+export class SystemConfigurationService extends BaseAPI implements SystemConfigurationServiceInterface {
+    /**
+     * 读取当前生效的业务配置。
+     * @param {SystemConfigurationServiceGetBusinessConfigurationRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getBusinessConfiguration(requestParameters: SystemConfigurationServiceGetBusinessConfigurationRequest, options?: RawAxiosRequestConfig) {
+        return SystemConfigurationServiceFp(this.configuration).getBusinessConfiguration(requestParameters.body, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

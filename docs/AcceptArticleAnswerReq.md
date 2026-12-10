@@ -1,6 +1,6 @@
 # AcceptArticleAnswerReq
 
-请求参数。
+采纳文章Answer 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AcceptArticleAnswerReq } from '@bass/bbs-sdk-axios';
+import { AcceptArticleAnswerReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AcceptArticleAnswerReq = {
     article_id,

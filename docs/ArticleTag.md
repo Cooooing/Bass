@@ -1,6 +1,6 @@
 # ArticleTag
 
-协议消息。
+文章标签 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleTag } from '@bass/bbs-sdk-axios';
+import { ArticleTag } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleTag = {
     id,

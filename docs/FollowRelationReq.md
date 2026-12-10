@@ -1,6 +1,6 @@
 # FollowRelationReq
 
-请求参数。
+关注关系 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { FollowRelationReq } from '@bass/bbs-sdk-axios';
+import { FollowRelationReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: FollowRelationReq = {
     target_id,

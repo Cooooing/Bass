@@ -1,6 +1,6 @@
 # CreateCommentReq
 
-请求参数。
+创建评论 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateCommentReq } from '@bass/bbs-sdk-axios';
+import { CreateCommentReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateCommentReq = {
     article_id,

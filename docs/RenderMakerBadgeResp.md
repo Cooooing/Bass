@@ -6,12 +6,12 @@ Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**raw_body** | [**ImageResp**](ImageResp.md) | 协议字段。 | [optional] [default to undefined]
+**raw_body** | [**ImageResp**](ImageResp.md) | raw_body。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { RenderMakerBadgeResp } from '@bass/bbs-sdk-axios';
+import { RenderMakerBadgeResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RenderMakerBadgeResp = {
     raw_body,

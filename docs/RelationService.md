@@ -25,7 +25,7 @@ import {
     RelationService,
     Configuration,
     BlockRelationReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -77,7 +77,7 @@ import {
     RelationService,
     Configuration,
     FollowRelationReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -129,7 +129,7 @@ import {
     RelationService,
     Configuration,
     GetStatusRelationReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -181,7 +181,7 @@ import {
     RelationService,
     Configuration,
     ListBlockedRelationsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -233,7 +233,7 @@ import {
     RelationService,
     Configuration,
     ListFollowersRelationsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -285,7 +285,7 @@ import {
     RelationService,
     Configuration,
     ListFollowingRelationsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -337,7 +337,7 @@ import {
     RelationService,
     Configuration,
     UnblockRelationReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);
@@ -389,7 +389,7 @@ import {
     RelationService,
     Configuration,
     UnfollowRelationReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new RelationService(configuration);

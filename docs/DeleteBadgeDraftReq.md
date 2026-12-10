@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { DeleteBadgeDraftReq } from '@bass/bbs-sdk-axios';
+import { DeleteBadgeDraftReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: DeleteBadgeDraftReq = {
     draft_id,

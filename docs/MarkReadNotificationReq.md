@@ -1,6 +1,6 @@
 # MarkReadNotificationReq
 
-请求参数。
+Mark已读通知 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { MarkReadNotificationReq } from '@bass/bbs-sdk-axios';
+import { MarkReadNotificationReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: MarkReadNotificationReq = {
     ids,

@@ -1,6 +1,6 @@
 # RespTag
 
-协议消息。
+更新标签 操作使用的 标签 数据。
 
 ## Properties
 
@@ -23,7 +23,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespTag } from '@bass/bbs-sdk-axios';
+import { RespTag } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespTag = {
     id,

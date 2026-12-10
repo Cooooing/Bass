@@ -24,7 +24,7 @@ All URIs are relative to *http://localhost*
 import {
     PrivateChatService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -76,7 +76,7 @@ import {
     PrivateChatService,
     Configuration,
     ListPrivateChatMessagesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -127,7 +127,7 @@ No authorization required
 import {
     PrivateChatService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -182,7 +182,7 @@ import {
     PrivateChatService,
     Configuration,
     MarkPrivateChatSessionReadReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -234,7 +234,7 @@ import {
     PrivateChatService,
     Configuration,
     RevokePrivateChatMessageReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -286,7 +286,7 @@ import {
     PrivateChatService,
     Configuration,
     SendPrivateChatMessageReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -338,7 +338,7 @@ import {
     PrivateChatService,
     Configuration,
     SetPrivateChatSessionMutedReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);
@@ -390,7 +390,7 @@ import {
     PrivateChatService,
     Configuration,
     SetPrivateChatSessionPinnedReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PrivateChatService(configuration);

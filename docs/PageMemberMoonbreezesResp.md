@@ -1,18 +1,18 @@
 # PageMemberMoonbreezesResp
 
-响应结果。
+分页查询成员Moonbreezes 的响应数据。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**rows** | [**Array&lt;Moonbreeze&gt;**](Moonbreeze.md) | 协议字段。 | [optional] [default to undefined]
-**next_cursor** | **string** | 协议字段。 | [optional] [default to undefined]
+**rows** | [**Array&lt;Moonbreeze&gt;**](Moonbreeze.md) | 结果列表。 | [optional] [default to undefined]
+**next_cursor** | **string** | 下一页游标。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { PageMemberMoonbreezesResp } from '@bass/bbs-sdk-axios';
+import { PageMemberMoonbreezesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageMemberMoonbreezesResp = {
     rows,

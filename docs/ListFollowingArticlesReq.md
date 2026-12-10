@@ -1,6 +1,6 @@
 # ListFollowingArticlesReq
 
-请求参数。
+查询Following文章 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListFollowingArticlesReq } from '@bass/bbs-sdk-axios';
+import { ListFollowingArticlesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListFollowingArticlesReq = {
     page,

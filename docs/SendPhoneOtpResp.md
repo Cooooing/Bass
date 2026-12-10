@@ -1,6 +1,6 @@
 # SendPhoneOtpResp
 
-响应结果。
+发送PhoneOtp 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SendPhoneOtpResp } from '@bass/bbs-sdk-axios';
+import { SendPhoneOtpResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SendPhoneOtpResp = {
     code,

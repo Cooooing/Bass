@@ -1,6 +1,6 @@
 # PrivateChatMessage
 
-协议消息。
+私聊聊天消息 的数据结构。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrivateChatMessage } from '@bass/bbs-sdk-axios';
+import { PrivateChatMessage } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrivateChatMessage = {
     id,

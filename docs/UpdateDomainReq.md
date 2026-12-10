@@ -1,6 +1,6 @@
 # UpdateDomainReq
 
-请求参数。
+更新领域 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateDomainReq } from '@bass/bbs-sdk-axios';
+import { UpdateDomainReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateDomainReq = {
     domain_id,

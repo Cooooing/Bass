@@ -18,7 +18,7 @@ import {
     ArticleSearchService,
     Configuration,
     SearchArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleSearchService(configuration);

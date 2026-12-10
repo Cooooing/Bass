@@ -1,6 +1,6 @@
 # GetArticleResp
 
-响应结果。
+获取文章 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetArticleResp } from '@bass/bbs-sdk-axios';
+import { GetArticleResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetArticleResp = {
     article,

@@ -1,6 +1,6 @@
 # PageReq
 
-协议消息。
+分页请求 的数据结构。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageReq } from '@bass/bbs-sdk-axios';
+import { PageReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageReq = {
     page,

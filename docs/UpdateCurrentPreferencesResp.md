@@ -1,6 +1,6 @@
 # UpdateCurrentPreferencesResp
 
-响应结果。
+更新当前Preferences 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateCurrentPreferencesResp } from '@bass/bbs-sdk-axios';
+import { UpdateCurrentPreferencesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateCurrentPreferencesResp = {
     preference,

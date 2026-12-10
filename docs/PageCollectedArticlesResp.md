@@ -1,6 +1,6 @@
 # PageCollectedArticlesResp
 
-响应结果。
+分页查询Collected文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageCollectedArticlesResp } from '@bass/bbs-sdk-axios';
+import { PageCollectedArticlesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageCollectedArticlesResp = {
     page,

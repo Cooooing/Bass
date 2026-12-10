@@ -1,6 +1,6 @@
 # GetArticleReq
 
-请求参数。
+获取文章 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetArticleReq } from '@bass/bbs-sdk-axios';
+import { GetArticleReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetArticleReq = {
     article_id,

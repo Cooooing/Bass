@@ -1,6 +1,6 @@
 # ListDomainsReq
 
-请求参数。
+查询Domains 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListDomainsReq } from '@bass/bbs-sdk-axios';
+import { ListDomainsReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListDomainsReq = {
     page,

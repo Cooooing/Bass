@@ -1,6 +1,6 @@
 # SetGlobalChatTopicResp
 
-响应结果。
+设置全局聊天话题 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SetGlobalChatTopicResp } from '@bass/bbs-sdk-axios';
+import { SetGlobalChatTopicResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SetGlobalChatTopicResp = {
     topic,

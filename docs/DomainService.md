@@ -20,7 +20,7 @@ import {
     DomainService,
     Configuration,
     CreateDomainReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new DomainService(configuration);
@@ -72,7 +72,7 @@ import {
     DomainService,
     Configuration,
     ListDomainsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new DomainService(configuration);
@@ -124,7 +124,7 @@ import {
     DomainService,
     Configuration,
     UpdateDomainReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new DomainService(configuration);

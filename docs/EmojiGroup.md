@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { EmojiGroup } from '@bass/bbs-sdk-axios';
+import { EmojiGroup } from '@bass/bff_bbs-sdk-axios';
 
 const instance: EmojiGroup = {
     id,

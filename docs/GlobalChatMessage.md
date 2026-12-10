@@ -1,6 +1,6 @@
 # GlobalChatMessage
 
-协议消息。
+全局聊天消息 的数据结构。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GlobalChatMessage } from '@bass/bbs-sdk-axios';
+import { GlobalChatMessage } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GlobalChatMessage = {
     id,

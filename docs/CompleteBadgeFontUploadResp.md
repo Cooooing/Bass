@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CompleteBadgeFontUploadResp } from '@bass/bbs-sdk-axios';
+import { CompleteBadgeFontUploadResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CompleteBadgeFontUploadResp = {
     asset_id,

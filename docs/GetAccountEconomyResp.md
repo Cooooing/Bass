@@ -1,6 +1,6 @@
 # GetAccountEconomyResp
 
-响应结果。
+获取账号积分 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetAccountEconomyResp } from '@bass/bbs-sdk-axios';
+import { GetAccountEconomyResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetAccountEconomyResp = {
     balance,

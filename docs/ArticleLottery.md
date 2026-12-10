@@ -1,6 +1,6 @@
 # ArticleLottery
 
-协议消息。
+文章Lottery 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleLottery } from '@bass/bbs-sdk-axios';
+import { ArticleLottery } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleLottery = {
     draw_at,

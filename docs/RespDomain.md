@@ -1,6 +1,6 @@
 # RespDomain
 
-协议消息。
+更新领域 操作使用的 领域 数据。
 
 ## Properties
 
@@ -23,7 +23,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespDomain } from '@bass/bbs-sdk-axios';
+import { RespDomain } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespDomain = {
     id,

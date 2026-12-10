@@ -1,6 +1,6 @@
 # RenameEmojiItemReq
 
-请求参数。
+RenameEmoji物品 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RenameEmojiItemReq } from '@bass/bbs-sdk-axios';
+import { RenameEmojiItemReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RenameEmojiItemReq = {
     item_id,

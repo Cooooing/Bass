@@ -1,6 +1,6 @@
 # UpdateProfileAccountResp
 
-响应结果。
+更新资料账号 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateProfileAccountResp } from '@bass/bbs-sdk-axios';
+import { UpdateProfileAccountResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateProfileAccountResp = {
     profile,

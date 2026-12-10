@@ -1,6 +1,6 @@
 # ListCommentTimelineResp
 
-响应结果。
+查询评论Timeline 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListCommentTimelineResp } from '@bass/bbs-sdk-axios';
+import { ListCommentTimelineResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListCommentTimelineResp = {
     page,

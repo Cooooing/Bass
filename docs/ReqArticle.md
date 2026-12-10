@@ -1,6 +1,6 @@
 # ReqArticle
 
-协议消息。
+更新草稿文章 操作使用的 文章 数据。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReqArticle } from '@bass/bbs-sdk-axios';
+import { ReqArticle } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReqArticle = {
     title,

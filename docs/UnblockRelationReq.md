@@ -1,6 +1,6 @@
 # UnblockRelationReq
 
-请求参数。
+取消屏蔽关系 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UnblockRelationReq } from '@bass/bbs-sdk-axios';
+import { UnblockRelationReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UnblockRelationReq = {
     target_id,

@@ -1,6 +1,6 @@
 # RespPointRecord
 
-协议消息。
+查询积分Records 操作使用的 积分记录 数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespPointRecord } from '@bass/bbs-sdk-axios';
+import { RespPointRecord } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespPointRecord = {
     created_at,

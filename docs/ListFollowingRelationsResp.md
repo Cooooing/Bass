@@ -1,6 +1,6 @@
 # ListFollowingRelationsResp
 
-响应结果。
+查询FollowingRelations 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListFollowingRelationsResp } from '@bass/bbs-sdk-axios';
+import { ListFollowingRelationsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListFollowingRelationsResp = {
     page,

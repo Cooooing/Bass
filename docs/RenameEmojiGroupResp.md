@@ -1,6 +1,6 @@
 # RenameEmojiGroupResp
 
-响应结果。
+RenameEmojiGroup 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RenameEmojiGroupResp } from '@bass/bbs-sdk-axios';
+import { RenameEmojiGroupResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RenameEmojiGroupResp = {
     group,

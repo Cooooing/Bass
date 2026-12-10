@@ -1,6 +1,6 @@
 # ImportEmojiShareReq
 
-请求参数。
+ImportEmojiShare 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ImportEmojiShareReq } from '@bass/bbs-sdk-axios';
+import { ImportEmojiShareReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ImportEmojiShareReq = {
     code,

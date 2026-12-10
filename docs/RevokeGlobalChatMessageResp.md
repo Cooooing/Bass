@@ -1,6 +1,6 @@
 # RevokeGlobalChatMessageResp
 
-响应结果。
+撤回全局聊天消息 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RevokeGlobalChatMessageResp } from '@bass/bbs-sdk-axios';
+import { RevokeGlobalChatMessageResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RevokeGlobalChatMessageResp = {
     message,

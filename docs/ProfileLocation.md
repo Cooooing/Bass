@@ -1,19 +1,19 @@
 # ProfileLocation
 
-协议消息。
+资料位置 的数据结构。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**country** | **string** | 协议字段。 | [optional] [default to undefined]
-**province** | **string** | 协议字段。 | [optional] [default to undefined]
-**city** | **string** | 协议字段。 | [optional] [default to undefined]
+**country** | **string** | country。 | [optional] [default to undefined]
+**province** | **string** | province。 | [optional] [default to undefined]
+**city** | **string** | 城市名称。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { ProfileLocation } from '@bass/bbs-sdk-axios';
+import { ProfileLocation } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ProfileLocation = {
     country,

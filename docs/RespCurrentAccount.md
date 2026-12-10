@@ -1,6 +1,6 @@
 # RespCurrentAccount
 
-协议消息。
+获取当前账号 操作使用的 当前账号 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespCurrentAccount } from '@bass/bbs-sdk-axios';
+import { RespCurrentAccount } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespCurrentAccount = {
     profile,

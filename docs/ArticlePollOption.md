@@ -1,6 +1,6 @@
 # ArticlePollOption
 
-协议消息。
+文章投票Option 的数据结构。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticlePollOption } from '@bass/bbs-sdk-axios';
+import { ArticlePollOption } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticlePollOption = {
     id,

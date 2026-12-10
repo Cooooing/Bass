@@ -1,6 +1,6 @@
 # GetStatusRelationReq
 
-请求参数。
+获取状态关系 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetStatusRelationReq } from '@bass/bbs-sdk-axios';
+import { GetStatusRelationReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetStatusRelationReq = {
     target_id,

@@ -24,7 +24,7 @@ import {
     CommentService,
     Configuration,
     CreateCommentReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -76,7 +76,7 @@ import {
     CommentService,
     Configuration,
     LikeCommentReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -128,7 +128,7 @@ import {
     CommentService,
     Configuration,
     ListCommentRepliesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -180,7 +180,7 @@ import {
     CommentService,
     Configuration,
     ListCommentThreadsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -232,7 +232,7 @@ import {
     CommentService,
     Configuration,
     ListCommentTimelineReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -284,7 +284,7 @@ import {
     CommentService,
     Configuration,
     ListCommentsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);
@@ -336,7 +336,7 @@ import {
     CommentService,
     Configuration,
     ThankCommentReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new CommentService(configuration);

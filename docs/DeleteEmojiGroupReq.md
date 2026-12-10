@@ -1,6 +1,6 @@
 # DeleteEmojiGroupReq
 
-请求参数。
+删除EmojiGroup 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { DeleteEmojiGroupReq } from '@bass/bbs-sdk-axios';
+import { DeleteEmojiGroupReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: DeleteEmojiGroupReq = {
     group_id,

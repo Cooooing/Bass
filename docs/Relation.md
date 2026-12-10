@@ -1,6 +1,6 @@
 # Relation
 
-协议消息。
+关系 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { Relation } from '@bass/bbs-sdk-axios';
+import { Relation } from '@bass/bff_bbs-sdk-axios';
 
 const instance: Relation = {
     id,

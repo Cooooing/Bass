@@ -1,6 +1,6 @@
 # CompleteMarkdownImageUploadResp
 
-响应结果。
+完成Markdown图片上传 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CompleteMarkdownImageUploadResp } from '@bass/bbs-sdk-axios';
+import { CompleteMarkdownImageUploadResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CompleteMarkdownImageUploadResp = {
     asset_id,

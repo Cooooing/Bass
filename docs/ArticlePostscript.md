@@ -1,6 +1,6 @@
 # ArticlePostscript
 
-协议消息。
+文章后记 的数据结构。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticlePostscript } from '@bass/bbs-sdk-axios';
+import { ArticlePostscript } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticlePostscript = {
     id,

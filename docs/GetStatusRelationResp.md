@@ -1,6 +1,6 @@
 # GetStatusRelationResp
 
-响应结果。
+获取状态关系 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetStatusRelationResp } from '@bass/bbs-sdk-axios';
+import { GetStatusRelationResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetStatusRelationResp = {
     status,

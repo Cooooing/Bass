@@ -1,6 +1,6 @@
 # ListBlockedRelationsResp
 
-响应结果。
+查询BlockedRelations 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListBlockedRelationsResp } from '@bass/bbs-sdk-axios';
+import { ListBlockedRelationsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListBlockedRelationsResp = {
     page,

@@ -1,6 +1,6 @@
 # AddPostscriptResp
 
-响应结果。
+新增后记 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AddPostscriptResp } from '@bass/bbs-sdk-axios';
+import { AddPostscriptResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AddPostscriptResp = {
     postscript,

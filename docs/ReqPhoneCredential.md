@@ -1,6 +1,6 @@
 # ReqPhoneCredential
 
-协议消息。
+登录 操作使用的 PhoneCredential 数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReqPhoneCredential } from '@bass/bbs-sdk-axios';
+import { ReqPhoneCredential } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReqPhoneCredential = {
     phone,

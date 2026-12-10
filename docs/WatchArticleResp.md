@@ -1,6 +1,6 @@
 # WatchArticleResp
 
-响应结果。
+关注文章 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { WatchArticleResp } from '@bass/bbs-sdk-axios';
+import { WatchArticleResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: WatchArticleResp = {
     watched,

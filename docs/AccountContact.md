@@ -1,6 +1,6 @@
 # AccountContact
 
-协议消息。
+账号Contact 的数据结构。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AccountContact } from '@bass/bbs-sdk-axios';
+import { AccountContact } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AccountContact = {
     user_id,

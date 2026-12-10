@@ -1,18 +1,18 @@
 # PagePublicMoonbreezesReq
 
-请求参数。
+分页查询公开Moonbreezes 的请求参数。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**cursor** | **string** | 协议字段。 | [optional] [default to undefined]
-**size** | **number** | 协议字段。 | [optional] [default to undefined]
+**cursor** | **string** | 游标。 | [optional] [default to undefined]
+**size** | **number** | 每页数量。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { PagePublicMoonbreezesReq } from '@bass/bbs-sdk-axios';
+import { PagePublicMoonbreezesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PagePublicMoonbreezesReq = {
     cursor,

@@ -1,6 +1,6 @@
 # ImportEmojiShareResp
 
-响应结果。
+ImportEmojiShare 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ImportEmojiShareResp } from '@bass/bbs-sdk-axios';
+import { ImportEmojiShareResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ImportEmojiShareResp = {
     group,

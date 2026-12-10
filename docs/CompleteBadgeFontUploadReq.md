@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CompleteBadgeFontUploadReq } from '@bass/bbs-sdk-axios';
+import { CompleteBadgeFontUploadReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CompleteBadgeFontUploadReq = {
     hash,

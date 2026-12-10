@@ -1,6 +1,6 @@
 # ReqArticleQuery
 
-协议消息。
+查询文章 操作使用的 文章查询 数据。
 
 ## Properties
 
@@ -22,7 +22,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReqArticleQuery } from '@bass/bbs-sdk-axios';
+import { ReqArticleQuery } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReqArticleQuery = {
     tag_id,

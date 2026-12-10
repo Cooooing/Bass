@@ -1,6 +1,6 @@
 # RespCommentListItem
 
-协议消息。
+查询评论Threads 操作使用的 评论查询物品 数据。
 
 ## Properties
 
@@ -30,7 +30,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespCommentListItem } from '@bass/bbs-sdk-axios';
+import { RespCommentListItem } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespCommentListItem = {
     id,

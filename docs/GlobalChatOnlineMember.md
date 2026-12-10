@@ -1,6 +1,6 @@
 # GlobalChatOnlineMember
 
-协议消息。
+全局聊天Online成员 的数据结构。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GlobalChatOnlineMember } from '@bass/bbs-sdk-axios';
+import { GlobalChatOnlineMember } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GlobalChatOnlineMember = {
     user_id,

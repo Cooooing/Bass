@@ -1,18 +1,18 @@
 # CompleteProfileImageUploadAccountResp
 
-响应结果。
+完成资料图片上传账号 的响应数据。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**profile** | [**AccountProfile**](AccountProfile.md) | 协议字段。 | [optional] [default to undefined]
-**image_url** | **string** | 协议字段。 | [optional] [default to undefined]
+**profile** | [**AccountProfile**](AccountProfile.md) | 用户资料。 | [optional] [default to undefined]
+**image_url** | **string** | image_url。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { CompleteProfileImageUploadAccountResp } from '@bass/bbs-sdk-axios';
+import { CompleteProfileImageUploadAccountResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CompleteProfileImageUploadAccountResp = {
     profile,

@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrepareBadgeFontUploadReq } from '@bass/bbs-sdk-axios';
+import { PrepareBadgeFontUploadReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrepareBadgeFontUploadReq = {
     hash,

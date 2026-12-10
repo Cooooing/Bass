@@ -1,6 +1,6 @@
 # ReqTagQuery
 
-协议消息。
+查询Tags 操作使用的 标签查询 数据。
 
 ## Properties
 
@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReqTagQuery } from '@bass/bbs-sdk-axios';
+import { ReqTagQuery } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReqTagQuery = {
     ids,

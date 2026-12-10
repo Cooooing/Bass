@@ -1,6 +1,6 @@
 # PrepareProfileImageUploadAccountReq
 
-请求参数。
+Prepare资料图片上传账号 的请求参数。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrepareProfileImageUploadAccountReq } from '@bass/bbs-sdk-axios';
+import { PrepareProfileImageUploadAccountReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrepareProfileImageUploadAccountReq = {
     purpose,

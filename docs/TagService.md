@@ -23,7 +23,7 @@ import {
     TagService,
     Configuration,
     BindArticleTagsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);
@@ -75,7 +75,7 @@ import {
     TagService,
     Configuration,
     CreateTagReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);
@@ -127,7 +127,7 @@ import {
     TagService,
     Configuration,
     ListArticleTagsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);
@@ -179,7 +179,7 @@ import {
     TagService,
     Configuration,
     ListTagsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);
@@ -231,7 +231,7 @@ import {
     TagService,
     Configuration,
     UnbindArticleTagsReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);
@@ -283,7 +283,7 @@ import {
     TagService,
     Configuration,
     UpdateTagReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new TagService(configuration);

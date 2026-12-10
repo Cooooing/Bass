@@ -1,6 +1,6 @@
 # PrepareMarkdownImageUploadResp
 
-响应结果。
+PrepareMarkdown图片上传 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrepareMarkdownImageUploadResp } from '@bass/bbs-sdk-axios';
+import { PrepareMarkdownImageUploadResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrepareMarkdownImageUploadResp = {
     asset_id,

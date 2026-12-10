@@ -1,6 +1,6 @@
 # SendPrivateChatMessageReq
 
-请求参数。
+发送私聊聊天消息 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SendPrivateChatMessageReq } from '@bass/bbs-sdk-axios';
+import { SendPrivateChatMessageReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SendPrivateChatMessageReq = {
     receiver_id,

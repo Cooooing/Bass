@@ -1,18 +1,18 @@
 # PageWatchingMoonbreezesReq
 
-请求参数。
+分页查询WatchingMoonbreezes 的请求参数。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**cursor** | **string** | 协议字段。 | [optional] [default to undefined]
-**size** | **number** | 协议字段。 | [optional] [default to undefined]
+**cursor** | **string** | 游标。 | [optional] [default to undefined]
+**size** | **number** | 每页数量。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { PageWatchingMoonbreezesReq } from '@bass/bbs-sdk-axios';
+import { PageWatchingMoonbreezesReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageWatchingMoonbreezesReq = {
     cursor,

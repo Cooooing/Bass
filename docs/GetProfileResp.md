@@ -1,17 +1,17 @@
 # GetProfileResp
 
-响应结果。
+获取资料 的响应数据。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**profile** | [**Profile**](Profile.md) | 协议字段。 | [optional] [default to undefined]
+**profile** | [**Profile**](Profile.md) | 用户资料。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { GetProfileResp } from '@bass/bbs-sdk-axios';
+import { GetProfileResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetProfileResp = {
     profile,

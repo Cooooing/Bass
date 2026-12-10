@@ -1,6 +1,6 @@
 # GetProfileReq
 
-请求参数。
+获取资料 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetProfileReq } from '@bass/bbs-sdk-axios';
+import { GetProfileReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetProfileReq = {
     name,

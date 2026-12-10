@@ -1,6 +1,6 @@
 # GetCurrentPrivacySettingResp
 
-响应结果。
+获取当前隐私设置 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { GetCurrentPrivacySettingResp } from '@bass/bbs-sdk-axios';
+import { GetCurrentPrivacySettingResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: GetCurrentPrivacySettingResp = {
     privacy_setting,

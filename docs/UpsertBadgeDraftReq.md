@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpsertBadgeDraftReq } from '@bass/bbs-sdk-axios';
+import { UpsertBadgeDraftReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpsertBadgeDraftReq = {
     draft_id,

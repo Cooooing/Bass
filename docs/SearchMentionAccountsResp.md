@@ -1,6 +1,6 @@
 # SearchMentionAccountsResp
 
-响应结果。
+搜索MentionAccounts 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SearchMentionAccountsResp } from '@bass/bbs-sdk-axios';
+import { SearchMentionAccountsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SearchMentionAccountsResp = {
     rows,

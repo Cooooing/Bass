@@ -25,7 +25,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RenderSpec } from '@bass/bbs-sdk-axios';
+import { RenderSpec } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RenderSpec = {
     image_asset_id,

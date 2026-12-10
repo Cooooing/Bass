@@ -1,6 +1,6 @@
 # SendGlobalChatMessageReq
 
-请求参数。
+发送全局聊天消息 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { SendGlobalChatMessageReq } from '@bass/bbs-sdk-axios';
+import { SendGlobalChatMessageReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: SendGlobalChatMessageReq = {
     client_message_id,

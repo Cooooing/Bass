@@ -1,6 +1,6 @@
 # CompleteMarkdownImageUploadReq
 
-请求参数。
+完成Markdown图片上传 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CompleteMarkdownImageUploadReq } from '@bass/bbs-sdk-axios';
+import { CompleteMarkdownImageUploadReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CompleteMarkdownImageUploadReq = {
     hash,

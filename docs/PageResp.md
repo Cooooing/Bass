@@ -1,6 +1,6 @@
 # PageResp
 
-协议消息。
+分页响应 的数据结构。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageResp } from '@bass/bbs-sdk-axios';
+import { PageResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageResp = {
     total,

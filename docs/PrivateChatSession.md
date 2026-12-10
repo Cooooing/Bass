@@ -1,6 +1,6 @@
 # PrivateChatSession
 
-协议消息。
+私聊聊天会话 的数据结构。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrivateChatSession } from '@bass/bbs-sdk-axios';
+import { PrivateChatSession } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrivateChatSession = {
     peer_user_id,

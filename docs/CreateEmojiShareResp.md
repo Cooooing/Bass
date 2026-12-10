@@ -1,6 +1,6 @@
 # CreateEmojiShareResp
 
-响应结果。
+创建EmojiShare 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateEmojiShareResp } from '@bass/bbs-sdk-axios';
+import { CreateEmojiShareResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateEmojiShareResp = {
     code,

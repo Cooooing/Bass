@@ -1,6 +1,6 @@
 # ArticleLotteryDraft
 
-协议消息。
+文章Lottery草稿 的数据结构。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleLotteryDraft } from '@bass/bbs-sdk-axios';
+import { ArticleLotteryDraft } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleLotteryDraft = {
     prizes,

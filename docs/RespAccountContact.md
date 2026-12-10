@@ -1,6 +1,6 @@
 # RespAccountContact
 
-协议消息。
+登录 操作使用的 账号Contact 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespAccountContact } from '@bass/bbs-sdk-axios';
+import { RespAccountContact } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespAccountContact = {
     user_id,

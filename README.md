@@ -1,4 +1,4 @@
-## @bass/bbs-sdk-axios@0.1.0
+## @bass/bff_bbs-sdk-axios@0.1.0
 
 This generator creates TypeScript/JavaScript client that utilizes [axios](https://github.com/axios/axios). The generated Node module can be used in the following environments:
 
@@ -36,7 +36,7 @@ navigate to the folder of your consuming project and run one of the following co
 _published:_
 
 ```
-npm install @bass/bbs-sdk-axios@0.1.0 --save
+npm install @bass/bff_bbs-sdk-axios@0.1.0 --save
 ```
 
 _unPublished (not recommended):_
@@ -69,9 +69,11 @@ Class | Method | HTTP request | Description
 *ArticleSearchService* | [**searchArticles**](docs/ArticleSearchService.md#searcharticles) | **POST** /v1/content/article/search | 
 *ArticleService* | [**acceptArticleAnswer**](docs/ArticleService.md#acceptarticleanswer) | **POST** /v1/content/article/answer/accept | 
 *ArticleService* | [**archiveArticle**](docs/ArticleService.md#archivearticle) | **POST** /v1/content/article/archive | 
+*ArticleService* | [**cancelAuthorArticlePin**](docs/ArticleService.md#cancelauthorarticlepin) | **POST** /v1/content/article/pin/cancel | 
 *ArticleService* | [**cancelPublishArticle**](docs/ArticleService.md#cancelpublisharticle) | **POST** /v1/content/article/publish/cancel | 
 *ArticleService* | [**collectArticle**](docs/ArticleService.md#collectarticle) | **POST** /v1/content/article/collect | 
 *ArticleService* | [**countCollectedArticles**](docs/ArticleService.md#countcollectedarticles) | **POST** /v1/content/article/collect/count | 
+*ArticleService* | [**createAuthorArticlePin**](docs/ArticleService.md#createauthorarticlepin) | **POST** /v1/content/article/pin/create | 
 *ArticleService* | [**createDraftArticle**](docs/ArticleService.md#createdraftarticle) | **POST** /v1/content/article/draft/create | 
 *ArticleService* | [**discardDraftArticle**](docs/ArticleService.md#discarddraftarticle) | **POST** /v1/content/article/draft/discard | 
 *ArticleService* | [**enterArticleLottery**](docs/ArticleService.md#enterarticlelottery) | **POST** /v1/content/article/lottery/entry | 
@@ -98,10 +100,12 @@ Class | Method | HTTP request | Description
 *AssetService* | [**prepareMarkdownImageUpload**](docs/AssetService.md#preparemarkdownimageupload) | **POST** /v1/asset/markdown-image/prepare | 
 *AuthService* | [**cancelAccount**](docs/AuthService.md#cancelaccount) | **POST** /v1/user/auth/cancel-account | 
 *AuthService* | [**checkRegistrationAvailability**](docs/AuthService.md#checkregistrationavailability) | **GET** /v1/user/auth/register-availability | 
+*AuthService* | [**completePasswordReset**](docs/AuthService.md#completepasswordreset) | **POST** /v1/user/auth/password-reset/complete | 
 *AuthService* | [**login**](docs/AuthService.md#login) | **POST** /v1/user/auth/login | 
 *AuthService* | [**logout**](docs/AuthService.md#logout) | **POST** /v1/user/auth/logout | 
 *AuthService* | [**refreshToken**](docs/AuthService.md#refreshtoken) | **POST** /v1/user/auth/refresh-token | 
 *AuthService* | [**register**](docs/AuthService.md#register) | **POST** /v1/user/auth/register | 
+*AuthService* | [**startPasswordReset**](docs/AuthService.md#startpasswordreset) | **POST** /v1/user/auth/password-reset/start | 
 *BadgeService* | [**deleteBadgeDraft**](docs/BadgeService.md#deletebadgedraft) | **POST** /v1/badge/draft/delete | 
 *BadgeService* | [**listBadgeDrafts**](docs/BadgeService.md#listbadgedrafts) | **POST** /v1/badge/draft/list | 
 *BadgeService* | [**renderMakerBadge**](docs/BadgeService.md#rendermakerbadge) | **GET** /v1/badge/maker/render | 
@@ -177,6 +181,7 @@ Class | Method | HTTP request | Description
 *RelationService* | [**listFollowingRelations**](docs/RelationService.md#listfollowingrelations) | **POST** /v1/user/relation/list-following | 
 *RelationService* | [**unblockRelation**](docs/RelationService.md#unblockrelation) | **POST** /v1/user/relation/unblock | 
 *RelationService* | [**unfollowRelation**](docs/RelationService.md#unfollowrelation) | **POST** /v1/user/relation/unfollow | 
+*SystemConfigurationService* | [**getBusinessConfiguration**](docs/SystemConfigurationService.md#getbusinessconfiguration) | **POST** /v1/system/configuration | 
 *TagService* | [**bindArticleTags**](docs/TagService.md#bindarticletags) | **POST** /v1/content/tag/bind-article | 
 *TagService* | [**createTag**](docs/TagService.md#createtag) | **POST** /v1/content/tag/create | 
 *TagService* | [**listArticleTags**](docs/TagService.md#listarticletags) | **POST** /v1/content/tag/list-article-tags | 
@@ -196,6 +201,7 @@ Class | Method | HTTP request | Description
  - [AddPostscriptReq](docs/AddPostscriptReq.md)
  - [AddPostscriptResp](docs/AddPostscriptResp.md)
  - [ArchiveArticleReq](docs/ArchiveArticleReq.md)
+ - [ArticleBusinessConfiguration](docs/ArticleBusinessConfiguration.md)
  - [ArticleDetail](docs/ArticleDetail.md)
  - [ArticleDomain](docs/ArticleDomain.md)
  - [ArticleListItem](docs/ArticleListItem.md)
@@ -203,6 +209,7 @@ Class | Method | HTTP request | Description
  - [ArticleLotteryDraft](docs/ArticleLotteryDraft.md)
  - [ArticleLotteryPrize](docs/ArticleLotteryPrize.md)
  - [ArticleLotteryPrizeDraft](docs/ArticleLotteryPrizeDraft.md)
+ - [ArticlePin](docs/ArticlePin.md)
  - [ArticlePoll](docs/ArticlePoll.md)
  - [ArticlePollDraft](docs/ArticlePollDraft.md)
  - [ArticlePollOption](docs/ArticlePollOption.md)
@@ -216,11 +223,13 @@ Class | Method | HTTP request | Description
  - [BindArticleTagsReq](docs/BindArticleTagsReq.md)
  - [BlockRelationReq](docs/BlockRelationReq.md)
  - [CancelAccountReq](docs/CancelAccountReq.md)
+ - [CancelAuthorArticlePinReq](docs/CancelAuthorArticlePinReq.md)
  - [CancelPublishArticleReq](docs/CancelPublishArticleReq.md)
  - [CheckRegistrationAvailabilityResp](docs/CheckRegistrationAvailabilityResp.md)
  - [ClaimYesterdayLivenessRewardResp](docs/ClaimYesterdayLivenessRewardResp.md)
  - [CollectArticleReq](docs/CollectArticleReq.md)
  - [CollectArticleResp](docs/CollectArticleResp.md)
+ - [CommentBusinessConfiguration](docs/CommentBusinessConfiguration.md)
  - [CommentListItem](docs/CommentListItem.md)
  - [CommentViewerActionState](docs/CommentViewerActionState.md)
  - [CompleteBadgeFontUploadReq](docs/CompleteBadgeFontUploadReq.md)
@@ -229,12 +238,16 @@ Class | Method | HTTP request | Description
  - [CompleteBadgeImageUploadResp](docs/CompleteBadgeImageUploadResp.md)
  - [CompleteMarkdownImageUploadReq](docs/CompleteMarkdownImageUploadReq.md)
  - [CompleteMarkdownImageUploadResp](docs/CompleteMarkdownImageUploadResp.md)
+ - [CompletePasswordResetReq](docs/CompletePasswordResetReq.md)
  - [CompleteProfileImageUploadAccountReq](docs/CompleteProfileImageUploadAccountReq.md)
  - [CompleteProfileImageUploadAccountResp](docs/CompleteProfileImageUploadAccountResp.md)
  - [ConfirmEnableTotpReq](docs/ConfirmEnableTotpReq.md)
+ - [ContentBusinessConfiguration](docs/ContentBusinessConfiguration.md)
  - [CountCollectedArticlesResp](docs/CountCollectedArticlesResp.md)
  - [CountPrivateChatUnreadResp](docs/CountPrivateChatUnreadResp.md)
  - [CountUnreadNotificationsResp](docs/CountUnreadNotificationsResp.md)
+ - [CreateAuthorArticlePinReq](docs/CreateAuthorArticlePinReq.md)
+ - [CreateAuthorArticlePinResp](docs/CreateAuthorArticlePinResp.md)
  - [CreateCommentReq](docs/CreateCommentReq.md)
  - [CreateCommentResp](docs/CreateCommentResp.md)
  - [CreateDomainReq](docs/CreateDomainReq.md)
@@ -262,6 +275,7 @@ Class | Method | HTTP request | Description
  - [GetAccountEconomyResp](docs/GetAccountEconomyResp.md)
  - [GetArticleReq](docs/GetArticleReq.md)
  - [GetArticleResp](docs/GetArticleResp.md)
+ - [GetBusinessConfigurationResp](docs/GetBusinessConfigurationResp.md)
  - [GetCurrentAccountResp](docs/GetCurrentAccountResp.md)
  - [GetCurrentHolidayResp](docs/GetCurrentHolidayResp.md)
  - [GetCurrentLocationResp](docs/GetCurrentLocationResp.md)
@@ -439,6 +453,7 @@ Class | Method | HTTP request | Description
  - [SetPinnedArticleCommentReq](docs/SetPinnedArticleCommentReq.md)
  - [SetPrivateChatSessionMutedReq](docs/SetPrivateChatSessionMutedReq.md)
  - [SetPrivateChatSessionPinnedReq](docs/SetPrivateChatSessionPinnedReq.md)
+ - [StartPasswordResetReq](docs/StartPasswordResetReq.md)
  - [ThankArticleReq](docs/ThankArticleReq.md)
  - [ThankArticleResp](docs/ThankArticleResp.md)
  - [ThankCommentReq](docs/ThankCommentReq.md)

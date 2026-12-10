@@ -1,6 +1,6 @@
 # DisableTotpReq
 
-请求参数。
+DisableTotp 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { DisableTotpReq } from '@bass/bbs-sdk-axios';
+import { DisableTotpReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: DisableTotpReq = {
     code,

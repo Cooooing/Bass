@@ -1,6 +1,6 @@
 # LikeArticleResp
 
-响应结果。
+点赞文章 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { LikeArticleResp } from '@bass/bbs-sdk-axios';
+import { LikeArticleResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: LikeArticleResp = {
     liked,

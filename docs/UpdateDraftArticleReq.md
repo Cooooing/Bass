@@ -1,6 +1,6 @@
 # UpdateDraftArticleReq
 
-请求参数。
+更新草稿文章 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdateDraftArticleReq } from '@bass/bbs-sdk-axios';
+import { UpdateDraftArticleReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdateDraftArticleReq = {
     article_id,

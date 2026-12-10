@@ -1,6 +1,6 @@
 # RespRelationStatus
 
-协议消息。
+获取状态关系 操作使用的 关系状态 数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespRelationStatus } from '@bass/bbs-sdk-axios';
+import { RespRelationStatus } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespRelationStatus = {
     target_id,

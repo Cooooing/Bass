@@ -1,17 +1,17 @@
 # CreateMoonbreezeReq
 
-请求参数。
+创建清风 的请求参数。
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | **string** | 协议字段。 | [optional] [default to undefined]
+**content** | **string** | 内容。 | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { CreateMoonbreezeReq } from '@bass/bbs-sdk-axios';
+import { CreateMoonbreezeReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateMoonbreezeReq = {
     content,

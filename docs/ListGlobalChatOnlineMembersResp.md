@@ -1,6 +1,6 @@
 # ListGlobalChatOnlineMembersResp
 
-响应结果。
+查询全局聊天OnlineMembers 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListGlobalChatOnlineMembersResp } from '@bass/bbs-sdk-axios';
+import { ListGlobalChatOnlineMembersResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListGlobalChatOnlineMembersResp = {
     rows,

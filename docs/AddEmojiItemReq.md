@@ -1,6 +1,6 @@
 # AddEmojiItemReq
 
-请求参数。
+新增Emoji物品 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AddEmojiItemReq } from '@bass/bbs-sdk-axios';
+import { AddEmojiItemReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AddEmojiItemReq = {
     group_id,

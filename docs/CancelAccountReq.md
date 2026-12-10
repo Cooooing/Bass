@@ -1,6 +1,6 @@
 # CancelAccountReq
 
-请求参数。
+取消账号 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CancelAccountReq } from '@bass/bbs-sdk-axios';
+import { CancelAccountReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CancelAccountReq = {
     password,

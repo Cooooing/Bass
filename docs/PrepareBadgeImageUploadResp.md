@@ -1,6 +1,6 @@
 # PrepareBadgeImageUploadResp
 
-响应结果。
+Prepare徽章图片上传 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PrepareBadgeImageUploadResp } from '@bass/bbs-sdk-axios';
+import { PrepareBadgeImageUploadResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PrepareBadgeImageUploadResp = {
     asset_id,

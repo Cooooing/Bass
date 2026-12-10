@@ -1,6 +1,6 @@
 # RevokePrivateChatMessageResp
 
-响应结果。
+撤回私聊聊天消息 的响应数据。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RevokePrivateChatMessageResp } from '@bass/bbs-sdk-axios';
+import { RevokePrivateChatMessageResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RevokePrivateChatMessageResp = {
     message,

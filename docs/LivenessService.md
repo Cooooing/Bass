@@ -18,7 +18,7 @@ All URIs are relative to *http://localhost*
 import {
     LivenessService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new LivenessService(configuration);
@@ -69,7 +69,7 @@ No authorization required
 import {
     LivenessService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new LivenessService(configuration);

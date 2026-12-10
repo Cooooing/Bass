@@ -1,6 +1,6 @@
 # PageWatchedArticlesResp
 
-响应结果。
+分页查询Watched文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { PageWatchedArticlesResp } from '@bass/bbs-sdk-axios';
+import { PageWatchedArticlesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: PageWatchedArticlesResp = {
     page,

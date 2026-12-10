@@ -6,9 +6,11 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 |[**acceptArticleAnswer**](#acceptarticleanswer) | **POST** /v1/content/article/answer/accept | |
 |[**archiveArticle**](#archivearticle) | **POST** /v1/content/article/archive | |
+|[**cancelAuthorArticlePin**](#cancelauthorarticlepin) | **POST** /v1/content/article/pin/cancel | |
 |[**cancelPublishArticle**](#cancelpublisharticle) | **POST** /v1/content/article/publish/cancel | |
 |[**collectArticle**](#collectarticle) | **POST** /v1/content/article/collect | |
 |[**countCollectedArticles**](#countcollectedarticles) | **POST** /v1/content/article/collect/count | |
+|[**createAuthorArticlePin**](#createauthorarticlepin) | **POST** /v1/content/article/pin/create | |
 |[**createDraftArticle**](#createdraftarticle) | **POST** /v1/content/article/draft/create | |
 |[**discardDraftArticle**](#discarddraftarticle) | **POST** /v1/content/article/draft/discard | |
 |[**enterArticleLottery**](#enterarticlelottery) | **POST** /v1/content/article/lottery/entry | |
@@ -40,7 +42,7 @@ import {
     ArticleService,
     Configuration,
     AcceptArticleAnswerReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -92,7 +94,7 @@ import {
     ArticleService,
     Configuration,
     ArchiveArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -132,6 +134,58 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **cancelAuthorArticlePin**
+> object cancelAuthorArticlePin(cancelAuthorArticlePinReq)
+
+取消当前账号文章的个人置顶，不退款。
+
+### Example
+
+```typescript
+import {
+    ArticleService,
+    Configuration,
+    CancelAuthorArticlePinReq
+} from '@bass/bff_bbs-sdk-axios';
+
+const configuration = new Configuration();
+const apiInstance = new ArticleService(configuration);
+
+let cancelAuthorArticlePinReq: CancelAuthorArticlePinReq; //
+
+const { status, data } = await apiInstance.cancelAuthorArticlePin(
+    cancelAuthorArticlePinReq
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **cancelAuthorArticlePinReq** | **CancelAuthorArticlePinReq**|  | |
+
+
+### Return type
+
+**object**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **cancelPublishArticle**
 > object cancelPublishArticle(cancelPublishArticleReq)
 
@@ -144,7 +198,7 @@ import {
     ArticleService,
     Configuration,
     CancelPublishArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -196,7 +250,7 @@ import {
     ArticleService,
     Configuration,
     CollectArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -247,7 +301,7 @@ No authorization required
 import {
     ArticleService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -287,6 +341,58 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **createAuthorArticlePin**
+> CreateAuthorArticlePinResp createAuthorArticlePin(createAuthorArticlePinReq)
+
+创建当前账号文章的付费限时置顶。
+
+### Example
+
+```typescript
+import {
+    ArticleService,
+    Configuration,
+    CreateAuthorArticlePinReq
+} from '@bass/bff_bbs-sdk-axios';
+
+const configuration = new Configuration();
+const apiInstance = new ArticleService(configuration);
+
+let createAuthorArticlePinReq: CreateAuthorArticlePinReq; //
+
+const { status, data } = await apiInstance.createAuthorArticlePin(
+    createAuthorArticlePinReq
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **createAuthorArticlePinReq** | **CreateAuthorArticlePinReq**|  | |
+
+
+### Return type
+
+**CreateAuthorArticlePinResp**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **createDraftArticle**
 > CreateDraftArticleResp createDraftArticle(createDraftArticleReq)
 
@@ -299,7 +405,7 @@ import {
     ArticleService,
     Configuration,
     CreateDraftArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -351,7 +457,7 @@ import {
     ArticleService,
     Configuration,
     DiscardDraftArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -403,7 +509,7 @@ import {
     ArticleService,
     Configuration,
     EnterArticleLotteryReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -455,7 +561,7 @@ import {
     ArticleService,
     Configuration,
     GetArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -507,7 +613,7 @@ import {
     ArticleService,
     Configuration,
     LikeArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -559,7 +665,7 @@ import {
     ArticleService,
     Configuration,
     ListArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -611,7 +717,7 @@ import {
     ArticleService,
     Configuration,
     ListFollowingArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -663,7 +769,7 @@ import {
     ArticleService,
     Configuration,
     ListNearbyArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -715,7 +821,7 @@ import {
     ArticleService,
     Configuration,
     PageArticleViewHistoryReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -767,7 +873,7 @@ import {
     ArticleService,
     Configuration,
     PageCollectedArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -819,7 +925,7 @@ import {
     ArticleService,
     Configuration,
     PageWatchedArticlesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -871,7 +977,7 @@ import {
     ArticleService,
     Configuration,
     PublishArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -923,7 +1029,7 @@ import {
     ArticleService,
     Configuration,
     RewardArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -975,7 +1081,7 @@ import {
     ArticleService,
     Configuration,
     SetPinnedArticleCommentReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -1027,7 +1133,7 @@ import {
     ArticleService,
     Configuration,
     ThankArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -1079,7 +1185,7 @@ import {
     ArticleService,
     Configuration,
     UpdateDraftArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -1131,7 +1237,7 @@ import {
     ArticleService,
     Configuration,
     VoteArticlePollReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);
@@ -1183,7 +1289,7 @@ import {
     ArticleService,
     Configuration,
     WatchArticleReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new ArticleService(configuration);

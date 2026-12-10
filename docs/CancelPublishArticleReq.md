@@ -1,6 +1,6 @@
 # CancelPublishArticleReq
 
-请求参数。
+取消发布文章 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CancelPublishArticleReq } from '@bass/bbs-sdk-axios';
+import { CancelPublishArticleReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CancelPublishArticleReq = {
     article_id,

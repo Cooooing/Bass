@@ -1,6 +1,6 @@
 # CommentListItem
 
-协议消息。
+评论查询物品 的数据结构。
 
 ## Properties
 
@@ -28,7 +28,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CommentListItem } from '@bass/bbs-sdk-axios';
+import { CommentListItem } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CommentListItem = {
     id,

@@ -22,7 +22,7 @@ import {
     BadgeService,
     Configuration,
     DeleteBadgeDraftReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new BadgeService(configuration);
@@ -73,7 +73,7 @@ ListDrafts 返回当前登录用户的徽章草稿。
 import {
     BadgeService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new BadgeService(configuration);
@@ -124,7 +124,7 @@ RenderMaker 仅允许已登录用户预览其提交的完整 Maker 参数。
 import {
     BadgeService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new BadgeService(configuration);
@@ -217,7 +217,7 @@ RenderPublished 匿名返回一个已发布徽章的主站 SVG。
 import {
     BadgeService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new BadgeService(configuration);
@@ -269,7 +269,7 @@ import {
     BadgeService,
     Configuration,
     UpsertBadgeDraftReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new BadgeService(configuration);

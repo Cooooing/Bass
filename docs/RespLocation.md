@@ -1,6 +1,6 @@
 # RespLocation
 
-协议消息。
+获取当前位置 操作使用的 位置 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespLocation } from '@bass/bbs-sdk-axios';
+import { RespLocation } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespLocation = {
     country,

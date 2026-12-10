@@ -24,7 +24,7 @@ All URIs are relative to *http://localhost*
 import {
     GlobalChatService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -76,7 +76,7 @@ import {
     GlobalChatService,
     Configuration,
     ListGlobalChatBarragesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -128,7 +128,7 @@ import {
     GlobalChatService,
     Configuration,
     ListGlobalChatMessagesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -179,7 +179,7 @@ No authorization required
 import {
     GlobalChatService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -231,7 +231,7 @@ import {
     GlobalChatService,
     Configuration,
     RevokeGlobalChatMessageReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -283,7 +283,7 @@ import {
     GlobalChatService,
     Configuration,
     SendGlobalChatBarrageReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -335,7 +335,7 @@ import {
     GlobalChatService,
     Configuration,
     SendGlobalChatMessageReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);
@@ -387,7 +387,7 @@ import {
     GlobalChatService,
     Configuration,
     SetGlobalChatTopicReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new GlobalChatService(configuration);

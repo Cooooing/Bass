@@ -18,7 +18,7 @@ All URIs are relative to *http://localhost*
 import {
     PreferencesService,
     Configuration
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PreferencesService(configuration);
@@ -70,7 +70,7 @@ import {
     PreferencesService,
     Configuration,
     UpdateCurrentPreferencesReq
-} from '@bass/bbs-sdk-axios';
+} from '@bass/bff_bbs-sdk-axios';
 
 const configuration = new Configuration();
 const apiInstance = new PreferencesService(configuration);

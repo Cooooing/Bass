@@ -1,6 +1,6 @@
 # ReorderEmojiItemsReq
 
-请求参数。
+ReorderEmojiItems 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ReorderEmojiItemsReq } from '@bass/bbs-sdk-axios';
+import { ReorderEmojiItemsReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ReorderEmojiItemsReq = {
     group_id,

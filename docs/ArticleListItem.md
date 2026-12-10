@@ -1,6 +1,6 @@
 # ArticleListItem
 
-协议消息。
+文章查询物品 的数据结构。
 
 ## Properties
 
@@ -34,6 +34,7 @@ Name | Type | Description | Notes
 **edited_at** | **string** | 编辑时间 | [optional] [default to undefined]
 **tags** | [**Array&lt;ArticleTag&gt;**](ArticleTag.md) | 文章标签 | [optional] [default to undefined]
 **domains** | [**Array&lt;ArticleDomain&gt;**](ArticleDomain.md) | 文章所属领域 | [optional] [default to undefined]
+**pin** | [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 | [optional] [default to undefined]
 **created_by** | **string** | 创建账号 ID | [optional] [default to undefined]
 **updated_by** | **string** | 更新账号 ID | [optional] [default to undefined]
 **created_at** | **string** | 创建时间 | [optional] [default to undefined]
@@ -42,7 +43,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ArticleListItem } from '@bass/bbs-sdk-axios';
+import { ArticleListItem } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ArticleListItem = {
     id,
@@ -73,6 +74,7 @@ const instance: ArticleListItem = {
     edited_at,
     tags,
     domains,
+    pin,
     created_by,
     updated_by,
     created_at,

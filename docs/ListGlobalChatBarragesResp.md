@@ -1,6 +1,6 @@
 # ListGlobalChatBarragesResp
 
-响应结果。
+查询全局聊天Barrages 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListGlobalChatBarragesResp } from '@bass/bbs-sdk-axios';
+import { ListGlobalChatBarragesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListGlobalChatBarragesResp = {
     page,

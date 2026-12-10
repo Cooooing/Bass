@@ -1,6 +1,6 @@
 # ListNotificationsResp
 
-响应结果。
+查询Notifications 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListNotificationsResp } from '@bass/bbs-sdk-axios';
+import { ListNotificationsResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListNotificationsResp = {
     page,

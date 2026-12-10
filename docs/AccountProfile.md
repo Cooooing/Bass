@@ -1,6 +1,6 @@
 # AccountProfile
 
-协议消息。
+账号资料 的数据结构。
 
 ## Properties
 
@@ -22,7 +22,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { AccountProfile } from '@bass/bbs-sdk-axios';
+import { AccountProfile } from '@bass/bff_bbs-sdk-axios';
 
 const instance: AccountProfile = {
     id,

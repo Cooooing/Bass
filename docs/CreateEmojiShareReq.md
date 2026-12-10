@@ -1,6 +1,6 @@
 # CreateEmojiShareReq
 
-请求参数。
+创建EmojiShare 的请求参数。
 
 ## Properties
 
@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { CreateEmojiShareReq } from '@bass/bbs-sdk-axios';
+import { CreateEmojiShareReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: CreateEmojiShareReq = {
     group_id,

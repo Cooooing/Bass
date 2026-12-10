@@ -1,6 +1,6 @@
 # RespCommentThread
 
-协议消息。
+查询评论Threads 操作使用的 评论Thread 数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { RespCommentThread } from '@bass/bbs-sdk-axios';
+import { RespCommentThread } from '@bass/bff_bbs-sdk-axios';
 
 const instance: RespCommentThread = {
     root,

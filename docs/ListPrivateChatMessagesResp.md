@@ -1,6 +1,6 @@
 # ListPrivateChatMessagesResp
 
-响应结果。
+查询私聊聊天Messages 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { ListPrivateChatMessagesResp } from '@bass/bbs-sdk-axios';
+import { ListPrivateChatMessagesResp } from '@bass/bff_bbs-sdk-axios';
 
 const instance: ListPrivateChatMessagesResp = {
     page,

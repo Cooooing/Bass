@@ -1,6 +1,6 @@
 # UpdatePhoneAccountReq
 
-请求参数。
+更新Phone账号 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 ## Example
 
 ```typescript
-import { UpdatePhoneAccountReq } from '@bass/bbs-sdk-axios';
+import { UpdatePhoneAccountReq } from '@bass/bff_bbs-sdk-axios';
 
 const instance: UpdatePhoneAccountReq = {
     phone,

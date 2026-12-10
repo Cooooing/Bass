@@ -1,7 +1,7 @@
 
 # ArticleDetail
 
-协议消息。
+文章Detail 的数据结构。
 
 ## Properties
 
@@ -43,6 +43,7 @@ Name | Type
 `acceptedCommentId` | string
 `poll` | [ArticlePoll](ArticlePoll.md)
 `lottery` | [ArticleLottery](ArticleLottery.md)
+`pin` | [ArticlePin](ArticlePin.md)
 `createdBy` | string
 `updatedBy` | string
 `createdAt` | Date
@@ -51,7 +52,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleDetail } from '@bass/bbs-sdk-fetch'
+import type { ArticleDetail } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {
@@ -91,6 +92,7 @@ const example = {
   "acceptedCommentId": null,
   "poll": null,
   "lottery": null,
+  "pin": null,
   "createdBy": null,
   "updatedBy": null,
   "createdAt": null,

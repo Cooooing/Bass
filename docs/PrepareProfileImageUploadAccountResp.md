@@ -1,7 +1,7 @@
 
 # PrepareProfileImageUploadAccountResp
 
-响应结果。
+Prepare资料图片上传账号 的响应数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PrepareProfileImageUploadAccountResp } from '@bass/bbs-sdk-fetch'
+import type { PrepareProfileImageUploadAccountResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -1,7 +1,7 @@
 
 # ArticleListItem
 
-协议消息。
+文章查询物品 的数据结构。
 
 ## Properties
 
@@ -35,6 +35,7 @@ Name | Type
 `editedAt` | Date
 `tags` | [Array&lt;ArticleTag&gt;](ArticleTag.md)
 `domains` | [Array&lt;ArticleDomain&gt;](ArticleDomain.md)
+`pin` | [ArticlePin](ArticlePin.md)
 `createdBy` | string
 `updatedBy` | string
 `createdAt` | Date
@@ -43,7 +44,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleListItem } from '@bass/bbs-sdk-fetch'
+import type { ArticleListItem } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {
@@ -75,6 +76,7 @@ const example = {
   "editedAt": null,
   "tags": null,
   "domains": null,
+  "pin": null,
   "createdBy": null,
   "updatedBy": null,
   "createdAt": null,

@@ -1,7 +1,7 @@
 
 # CountPrivateChatUnreadResp
 
-响应结果。
+统计私聊聊天Unread 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CountPrivateChatUnreadResp } from '@bass/bbs-sdk-fetch'
+import type { CountPrivateChatUnreadResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

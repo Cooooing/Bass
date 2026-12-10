@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   PreferencesService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetCurrentPreferencesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetCurrentPreferencesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PreferencesService();
 
   const body = {
@@ -90,11 +90,11 @@ No authorization required
 import {
   Configuration,
   PreferencesService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdateCurrentPreferencesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdateCurrentPreferencesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PreferencesService();
 
   const body = {

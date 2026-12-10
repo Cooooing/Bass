@@ -1,7 +1,7 @@
 
 # CountCollectedArticlesResp
 
-响应结果。
+统计Collected文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CountCollectedArticlesResp } from '@bass/bbs-sdk-fetch'
+import type { CountCollectedArticlesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

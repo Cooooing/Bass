@@ -1,7 +1,7 @@
 
 # ReqDomainQuery
 
-协议消息。
+查询Domains 操作使用的 领域查询 数据。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqDomainQuery } from '@bass/bbs-sdk-fetch'
+import type { ReqDomainQuery } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

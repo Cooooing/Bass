@@ -1,7 +1,7 @@
 
 # UpdateProfileAccountReq
 
-请求参数。
+更新资料账号 的请求参数。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { UpdateProfileAccountReq } from '@bass/bbs-sdk-fetch'
+import type { UpdateProfileAccountReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

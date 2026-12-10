@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 撤回全局聊天消息 的请求参数。
  * @export
  * @interface RevokeGlobalChatMessageReq
  */

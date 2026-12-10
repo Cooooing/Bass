@@ -1,7 +1,7 @@
 
 # PageCollectedArticlesResp
 
-响应结果。
+分页查询Collected文章 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PageCollectedArticlesResp } from '@bass/bbs-sdk-fetch'
+import type { PageCollectedArticlesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

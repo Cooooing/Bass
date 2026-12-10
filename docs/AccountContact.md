@@ -1,7 +1,7 @@
 
 # AccountContact
 
-协议消息。
+账号Contact 的数据结构。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { AccountContact } from '@bass/bbs-sdk-fetch'
+import type { AccountContact } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

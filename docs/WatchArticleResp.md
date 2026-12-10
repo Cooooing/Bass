@@ -1,7 +1,7 @@
 
 # WatchArticleResp
 
-响应结果。
+关注文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { WatchArticleResp } from '@bass/bbs-sdk-fetch'
+import type { WatchArticleResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

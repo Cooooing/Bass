@@ -1,7 +1,7 @@
 
 # RespCommentViewerActionState
 
-协议消息。
+查询评论Threads 操作使用的 评论Viewer操作State 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespCommentViewerActionState } from '@bass/bbs-sdk-fetch'
+import type { RespCommentViewerActionState } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

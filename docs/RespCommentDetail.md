@@ -1,7 +1,7 @@
 
 # RespCommentDetail
 
-协议消息。
+创建评论 操作使用的 评论Detail 数据。
 
 ## Properties
 
@@ -31,7 +31,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespCommentDetail } from '@bass/bbs-sdk-fetch'
+import type { RespCommentDetail } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

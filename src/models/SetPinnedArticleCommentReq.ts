@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 设置置顶文章评论 的请求参数。
  * @export
  * @interface SetPinnedArticleCommentReq
  */

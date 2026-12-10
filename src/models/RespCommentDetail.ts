@@ -36,7 +36,7 @@ import {
 } from './RespAccountProfile';
 
 /**
- * 协议消息。
+ * 创建评论 操作使用的 评论Detail 数据。
  * @export
  * @interface RespCommentDetail
  */

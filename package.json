@@ -1,7 +1,7 @@
 {
-  "name": "@bass/bbs-sdk-fetch",
+  "name": "@bass/bff_bbs-sdk-fetch",
   "version": "0.1.0",
-  "description": "OpenAPI client for @bass/bbs-sdk-fetch",
+  "description": "OpenAPI client for @bass/bff_bbs-sdk-fetch",
   "author": "OpenAPI-Generator",
   "repository": {
     "type": "git",

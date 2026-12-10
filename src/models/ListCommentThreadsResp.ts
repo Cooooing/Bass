@@ -36,7 +36,7 @@ import {
 } from './PageResp';
 
 /**
- * 响应结果。
+ * 查询评论Threads 的响应数据。
  * @export
  * @interface ListCommentThreadsResp
  */

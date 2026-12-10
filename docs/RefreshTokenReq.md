@@ -1,7 +1,7 @@
 
 # RefreshTokenReq
 
-请求参数。
+刷新令牌 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RefreshTokenReq } from '@bass/bbs-sdk-fetch'
+import type { RefreshTokenReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

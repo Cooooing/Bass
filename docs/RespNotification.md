@@ -1,7 +1,7 @@
 
 # RespNotification
 
-协议消息。
+查询Notifications 操作使用的 通知 数据。
 
 ## Properties
 
@@ -20,7 +20,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespNotification } from '@bass/bbs-sdk-fetch'
+import type { RespNotification } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

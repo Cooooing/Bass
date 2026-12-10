@@ -22,7 +22,7 @@ import {
 } from './RespTag';
 
 /**
- * 响应结果。
+ * 更新标签 的响应数据。
  * @export
  * @interface UpdateTagResp
  */

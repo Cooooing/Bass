@@ -1,7 +1,7 @@
 
 # ClaimYesterdayLivenessRewardResp
 
-响应结果。
+ClaimYesterdayLiveness打赏 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ClaimYesterdayLivenessRewardResp } from '@bass/bbs-sdk-fetch'
+import type { ClaimYesterdayLivenessRewardResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

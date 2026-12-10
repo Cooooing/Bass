@@ -28,7 +28,7 @@ import {
  */
 export interface RenderPublishedBadgeResp {
     /**
-     * 协议字段。
+     * raw_body。
      * @type {ImageResp}
      * @memberof RenderPublishedBadgeResp
      */

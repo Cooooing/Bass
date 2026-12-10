@@ -24,6 +24,11 @@ import {
     CheckRegistrationAvailabilityRespToJSON,
 } from '../models/CheckRegistrationAvailabilityResp';
 import {
+    type CompletePasswordResetReq,
+    CompletePasswordResetReqFromJSON,
+    CompletePasswordResetReqToJSON,
+} from '../models/CompletePasswordResetReq';
+import {
     type LoginReq,
     LoginReqFromJSON,
     LoginReqToJSON,
@@ -48,6 +53,11 @@ import {
     RegisterReqFromJSON,
     RegisterReqToJSON,
 } from '../models/RegisterReq';
+import {
+    type StartPasswordResetReq,
+    StartPasswordResetReqFromJSON,
+    StartPasswordResetReqToJSON,
+} from '../models/StartPasswordResetReq';
 
 export interface CancelAccountRequest {
     cancelAccountReq: CancelAccountReq;
@@ -57,6 +67,10 @@ export interface CheckRegistrationAvailabilityRequest {
     name?: string;
     email?: string;
     phone?: string;
+}
+
+export interface CompletePasswordResetRequest {
+    completePasswordResetReq: CompletePasswordResetReq;
 }
 
 export interface LoginRequest {
@@ -73,6 +87,10 @@ export interface RefreshTokenRequest {
 
 export interface RegisterRequest {
     registerReq: RegisterReq;
+}
+
+export interface StartPasswordResetRequest {
+    startPasswordResetReq: StartPasswordResetReq;
 }
 
 /**
@@ -129,6 +147,28 @@ export interface AuthServiceInterface {
      * 检查注册字段是否可用。
      */
     checkRegistrationAvailability(requestParameters: CheckRegistrationAvailabilityRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CheckRegistrationAvailabilityResp>;
+
+    /**
+     * Creates request options for completePasswordReset without sending the request
+     * @param {CompletePasswordResetReq} completePasswordResetReq 
+     * @throws {RequiredError}
+     * @memberof AuthServiceInterface
+     */
+    completePasswordResetRequestOpts(requestParameters: CompletePasswordResetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 完成密码找回。
+     * @param {CompletePasswordResetReq} completePasswordResetReq 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthServiceInterface
+     */
+    completePasswordResetRaw(requestParameters: CompletePasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>>;
+
+    /**
+     * 完成密码找回。
+     */
+    completePasswordReset(requestParameters: CompletePasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object>;
 
     /**
      * Creates request options for login without sending the request
@@ -217,6 +257,28 @@ export interface AuthServiceInterface {
      * 注册账号。
      */
     register(requestParameters: RegisterRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object>;
+
+    /**
+     * Creates request options for startPasswordReset without sending the request
+     * @param {StartPasswordResetReq} startPasswordResetReq 
+     * @throws {RequiredError}
+     * @memberof AuthServiceInterface
+     */
+    startPasswordResetRequestOpts(requestParameters: StartPasswordResetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 发起密码找回。
+     * @param {StartPasswordResetReq} startPasswordResetReq 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthServiceInterface
+     */
+    startPasswordResetRaw(requestParameters: StartPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>>;
+
+    /**
+     * 发起密码找回。
+     */
+    startPasswordReset(requestParameters: StartPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object>;
 
 }
 
@@ -318,6 +380,53 @@ export class AuthService extends runtime.BaseAPI implements AuthServiceInterface
      */
     async checkRegistrationAvailability(requestParameters: CheckRegistrationAvailabilityRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CheckRegistrationAvailabilityResp> {
         const response = await this.checkRegistrationAvailabilityRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for completePasswordReset without sending the request
+     */
+    async completePasswordResetRequestOpts(requestParameters: CompletePasswordResetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['completePasswordResetReq'] == null) {
+            throw new runtime.RequiredError(
+                'completePasswordResetReq',
+                'Required parameter "completePasswordResetReq" was null or undefined when calling completePasswordReset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/user/auth/password-reset/complete`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CompletePasswordResetReqToJSON(requestParameters['completePasswordResetReq']),
+        };
+    }
+
+    /**
+     * 完成密码找回。
+     */
+    async completePasswordResetRaw(requestParameters: CompletePasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>> {
+        const requestOptions = await this.completePasswordResetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * 完成密码找回。
+     */
+    async completePasswordReset(requestParameters: CompletePasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
+        const response = await this.completePasswordResetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -506,6 +615,53 @@ export class AuthService extends runtime.BaseAPI implements AuthServiceInterface
      */
     async register(requestParameters: RegisterRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
         const response = await this.registerRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for startPasswordReset without sending the request
+     */
+    async startPasswordResetRequestOpts(requestParameters: StartPasswordResetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['startPasswordResetReq'] == null) {
+            throw new runtime.RequiredError(
+                'startPasswordResetReq',
+                'Required parameter "startPasswordResetReq" was null or undefined when calling startPasswordReset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/user/auth/password-reset/start`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StartPasswordResetReqToJSON(requestParameters['startPasswordResetReq']),
+        };
+    }
+
+    /**
+     * 发起密码找回。
+     */
+    async startPasswordResetRaw(requestParameters: StartPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>> {
+        const requestOptions = await this.startPasswordResetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * 发起密码找回。
+     */
+    async startPasswordReset(requestParameters: StartPasswordResetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
+        const response = await this.startPasswordResetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

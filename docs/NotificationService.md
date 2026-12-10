@@ -24,11 +24,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   NotificationService,
-} from '@bass/bbs-sdk-fetch';
-import type { CountUnreadNotificationsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CountUnreadNotificationsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new NotificationService();
 
   const body = {
@@ -91,11 +91,11 @@ No authorization required
 import {
   Configuration,
   NotificationService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListNotificationsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListNotificationsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new NotificationService();
 
   const body = {
@@ -158,11 +158,11 @@ No authorization required
 import {
   Configuration,
   NotificationService,
-} from '@bass/bbs-sdk-fetch';
-import type { MarkReadNotificationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { MarkReadNotificationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new NotificationService();
 
   const body = {

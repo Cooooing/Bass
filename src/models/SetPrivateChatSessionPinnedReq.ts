@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 设置私聊聊天会话置顶 的请求参数。
  * @export
  * @interface SetPrivateChatSessionPinnedReq
  */

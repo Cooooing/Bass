@@ -22,7 +22,7 @@ import {
 } from './RespCommentListItem';
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 评论Thread 数据。
  * @export
  * @interface RespCommentThread
  */

@@ -1,7 +1,7 @@
 
 # ListTagsReq
 
-请求参数。
+查询Tags 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListTagsReq } from '@bass/bbs-sdk-fetch'
+import type { ListTagsReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

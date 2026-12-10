@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 采纳文章Answer 的请求参数。
  * @export
  * @interface AcceptArticleAnswerReq
  */

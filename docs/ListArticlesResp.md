@@ -1,7 +1,7 @@
 
 # ListArticlesResp
 
-响应结果。
+查询文章 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListArticlesResp } from '@bass/bbs-sdk-fetch'
+import type { ListArticlesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

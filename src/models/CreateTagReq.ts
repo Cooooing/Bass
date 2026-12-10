@@ -22,7 +22,7 @@ import {
 } from './ReqTag';
 
 /**
- * 请求参数。
+ * 创建标签 的请求参数。
  * @export
  * @interface CreateTagReq
  */

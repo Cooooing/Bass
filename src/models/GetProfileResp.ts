@@ -22,13 +22,13 @@ import {
 } from './Profile';
 
 /**
- * 响应结果。
+ * 获取资料 的响应数据。
  * @export
  * @interface GetProfileResp
  */
 export interface GetProfileResp {
     /**
-     * 协议字段。
+     * 用户资料。
      * @type {Profile}
      * @memberof GetProfileResp
      */

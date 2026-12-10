@@ -1,7 +1,7 @@
 
 # RefreshTokenResp
 
-响应结果。
+刷新令牌 的响应数据。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RefreshTokenResp } from '@bass/bbs-sdk-fetch'
+import type { RefreshTokenResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

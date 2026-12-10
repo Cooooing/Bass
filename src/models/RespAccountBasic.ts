@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 登录 操作使用的 账号Basic 数据。
  * @export
  * @interface RespAccountBasic
  */

@@ -1,7 +1,7 @@
 
 # SearchMentionAccountsReq
 
-请求参数。
+搜索MentionAccounts 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { SearchMentionAccountsReq } from '@bass/bbs-sdk-fetch'
+import type { SearchMentionAccountsReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

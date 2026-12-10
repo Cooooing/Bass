@@ -14,37 +14,37 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 资料Visibility 的数据结构。
  * @export
  * @interface ProfileVisibility
  */
 export interface ProfileVisibility {
     /**
-     * 协议字段。
+     * article_list。
      * @type {boolean}
      * @memberof ProfileVisibility
      */
     articleList?: boolean;
     /**
-     * 协议字段。
+     * comment_list。
      * @type {boolean}
      * @memberof ProfileVisibility
      */
     commentList?: boolean;
     /**
-     * 协议字段。
+     * follower_list。
      * @type {boolean}
      * @memberof ProfileVisibility
      */
     followerList?: boolean;
     /**
-     * 协议字段。
+     * following_list。
      * @type {boolean}
      * @memberof ProfileVisibility
      */
     followingList?: boolean;
     /**
-     * 协议字段。
+     * moonbreeze_list。
      * @type {boolean}
      * @memberof ProfileVisibility
      */

@@ -29,7 +29,7 @@ import {
 } from './PageResp';
 
 /**
- * 响应结果。
+ * 查询Domains 的响应数据。
  * @export
  * @interface ListDomainsResp
  */

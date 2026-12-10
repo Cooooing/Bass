@@ -22,7 +22,7 @@ import {
 } from './RespPreference';
 
 /**
- * 响应结果。
+ * 获取当前Preferences 的响应数据。
  * @export
  * @interface GetCurrentPreferencesResp
  */

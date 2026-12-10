@@ -1,7 +1,7 @@
 
 # GlobalChatBarrage
 
-协议消息。
+全局聊天Barrage 的数据结构。
 
 ## Properties
 
@@ -17,7 +17,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GlobalChatBarrage } from '@bass/bbs-sdk-fetch'
+import type { GlobalChatBarrage } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

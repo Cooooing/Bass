@@ -22,7 +22,7 @@ import {
 } from './RespAccountProfile';
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 文章Brief 数据。
  * @export
  * @interface RespArticleBrief
  */

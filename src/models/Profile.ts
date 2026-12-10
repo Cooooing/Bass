@@ -43,43 +43,43 @@ import {
 } from './AccountProfile';
 
 /**
- * 协议消息。
+ * 资料 的数据结构。
  * @export
  * @interface Profile
  */
 export interface Profile {
     /**
-     * 协议字段。
+     * 账号信息。
      * @type {AccountProfile}
      * @memberof Profile
      */
     account?: AccountProfile;
     /**
-     * 协议字段。
+     * background_url。
      * @type {string}
      * @memberof Profile
      */
     backgroundUrl?: string;
     /**
-     * 协议字段。
+     * location。
      * @type {ProfileLocation}
      * @memberof Profile
      */
     location?: ProfileLocation;
     /**
-     * 协议字段。
+     * last_success_login_at。
      * @type {Date}
      * @memberof Profile
      */
     lastSuccessLoginAt?: Date;
     /**
-     * 协议字段。
+     * 可见性。
      * @type {ProfileVisibility}
      * @memberof Profile
      */
     visibility?: ProfileVisibility;
     /**
-     * 协议字段。
+     * viewer_relation。
      * @type {ProfileRelation}
      * @memberof Profile
      */

@@ -22,7 +22,7 @@ import {
 } from './EmojiItem';
 
 /**
- * 响应结果。
+ * 新增Emoji物品 的响应数据。
  * @export
  * @interface AddEmojiItemResp
  */

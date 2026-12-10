@@ -22,19 +22,19 @@ import {
 } from './Moonbreeze';
 
 /**
- * 响应结果。
+ * 分页查询公开Moonbreezes 的响应数据。
  * @export
  * @interface PagePublicMoonbreezesResp
  */
 export interface PagePublicMoonbreezesResp {
     /**
-     * 协议字段。
+     * 结果列表。
      * @type {Array<Moonbreeze>}
      * @memberof PagePublicMoonbreezesResp
      */
     rows?: Array<Moonbreeze>;
     /**
-     * 协议字段。
+     * 下一页游标。
      * @type {string}
      * @memberof PagePublicMoonbreezesResp
      */

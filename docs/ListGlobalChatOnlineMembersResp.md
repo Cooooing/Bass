@@ -1,7 +1,7 @@
 
 # ListGlobalChatOnlineMembersResp
 
-响应结果。
+查询全局聊天OnlineMembers 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListGlobalChatOnlineMembersResp } from '@bass/bbs-sdk-fetch'
+import type { ListGlobalChatOnlineMembersResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

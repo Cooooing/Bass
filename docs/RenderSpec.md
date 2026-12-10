@@ -26,7 +26,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RenderSpec } from '@bass/bbs-sdk-fetch'
+import type { RenderSpec } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

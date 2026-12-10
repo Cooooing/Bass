@@ -1,7 +1,7 @@
 
 # RespCommentListItem
 
-协议消息。
+查询评论Threads 操作使用的 评论查询物品 数据。
 
 ## Properties
 
@@ -31,7 +31,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespCommentListItem } from '@bass/bbs-sdk-fetch'
+import type { RespCommentListItem } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

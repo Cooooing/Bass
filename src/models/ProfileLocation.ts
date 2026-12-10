@@ -14,25 +14,25 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 资料位置 的数据结构。
  * @export
  * @interface ProfileLocation
  */
 export interface ProfileLocation {
     /**
-     * 协议字段。
+     * country。
      * @type {string}
      * @memberof ProfileLocation
      */
     country?: string;
     /**
-     * 协议字段。
+     * province。
      * @type {string}
      * @memberof ProfileLocation
      */
     province?: string;
     /**
-     * 协议字段。
+     * 城市名称。
      * @type {string}
      * @memberof ProfileLocation
      */

@@ -1,7 +1,7 @@
 
 # PageResp
 
-协议消息。
+分页响应 的数据结构。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PageResp } from '@bass/bbs-sdk-fetch'
+import type { PageResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

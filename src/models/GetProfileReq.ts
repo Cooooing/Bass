@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 获取资料 的请求参数。
  * @export
  * @interface GetProfileReq
  */

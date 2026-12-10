@@ -1,7 +1,7 @@
 
 # GlobalChatOnlineMember
 
-协议消息。
+全局聊天Online成员 的数据结构。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GlobalChatOnlineMember } from '@bass/bbs-sdk-fetch'
+import type { GlobalChatOnlineMember } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

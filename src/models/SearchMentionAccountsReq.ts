@@ -22,7 +22,7 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 搜索MentionAccounts 的请求参数。
  * @export
  * @interface SearchMentionAccountsReq
  */

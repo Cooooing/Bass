@@ -34,6 +34,13 @@ import {
     ArticlePollToJSON,
     ArticlePollToJSONTyped,
 } from './ArticlePoll';
+import type { ArticlePin } from './ArticlePin';
+import {
+    ArticlePinFromJSON,
+    ArticlePinFromJSONTyped,
+    ArticlePinToJSON,
+    ArticlePinToJSONTyped,
+} from './ArticlePin';
 import type { ArticleViewerActionState } from './ArticleViewerActionState';
 import {
     ArticleViewerActionStateFromJSON,
@@ -64,7 +71,7 @@ import {
 } from './ArticleDomain';
 
 /**
- * 协议消息。
+ * 文章Detail 的数据结构。
  * @export
  * @interface ArticleDetail
  */
@@ -286,6 +293,12 @@ export interface ArticleDetail {
      */
     lottery?: ArticleLottery;
     /**
+     * 当前文章置顶信息
+     * @type {ArticlePin}
+     * @memberof ArticleDetail
+     */
+    pin?: ArticlePin;
+    /**
      * 创建账号 ID
      * @type {string}
      * @memberof ArticleDetail
@@ -411,6 +424,7 @@ export function ArticleDetailFromJSONTyped(json: any, ignoreDiscriminator: boole
         'acceptedCommentId': json['accepted_comment_id'] == null ? undefined : json['accepted_comment_id'],
         'poll': json['poll'] == null ? undefined : ArticlePollFromJSON(json['poll']),
         'lottery': json['lottery'] == null ? undefined : ArticleLotteryFromJSON(json['lottery']),
+        'pin': json['pin'] == null ? undefined : ArticlePinFromJSON(json['pin']),
         'createdBy': json['created_by'] == null ? undefined : json['created_by'],
         'updatedBy': json['updated_by'] == null ? undefined : json['updated_by'],
         'createdAt': json['created_at'] == null ? undefined : (new Date(json['created_at'])),
@@ -465,6 +479,7 @@ export function ArticleDetailToJSONTyped(value?: ArticleDetail | null, ignoreDis
         'accepted_comment_id': value['acceptedCommentId'],
         'poll': ArticlePollToJSON(value['poll']),
         'lottery': ArticleLotteryToJSON(value['lottery']),
+        'pin': ArticlePinToJSON(value['pin']),
         'created_by': value['createdBy'],
         'updated_by': value['updatedBy'],
         'created_at': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),

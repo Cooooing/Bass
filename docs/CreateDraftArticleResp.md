@@ -1,7 +1,7 @@
 
 # CreateDraftArticleResp
 
-响应结果。
+创建草稿文章 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateDraftArticleResp } from '@bass/bbs-sdk-fetch'
+import type { CreateDraftArticleResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

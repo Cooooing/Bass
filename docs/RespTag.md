@@ -1,7 +1,7 @@
 
 # RespTag
 
-协议消息。
+更新标签 操作使用的 标签 数据。
 
 ## Properties
 
@@ -24,7 +24,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespTag } from '@bass/bbs-sdk-fetch'
+import type { RespTag } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

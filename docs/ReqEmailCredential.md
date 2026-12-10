@@ -1,7 +1,7 @@
 
 # ReqEmailCredential
 
-协议消息。
+登录 操作使用的 邮箱Credential 数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqEmailCredential } from '@bass/bbs-sdk-fetch'
+import type { ReqEmailCredential } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

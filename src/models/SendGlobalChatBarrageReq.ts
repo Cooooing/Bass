@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 发送全局聊天Barrage 的请求参数。
  * @export
  * @interface SendGlobalChatBarrageReq
  */

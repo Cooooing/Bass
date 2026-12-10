@@ -1,7 +1,7 @@
 
 # GlobalChatTopic
 
-协议消息。
+全局聊天话题 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GlobalChatTopic } from '@bass/bbs-sdk-fetch'
+import type { GlobalChatTopic } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

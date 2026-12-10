@@ -1,7 +1,7 @@
 
 # CollectArticleReq
 
-请求参数。
+收藏文章 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CollectArticleReq } from '@bass/bbs-sdk-fetch'
+import type { CollectArticleReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

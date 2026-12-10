@@ -22,7 +22,7 @@ import {
 } from './ArticleLotteryPrize';
 
 /**
- * 协议消息。
+ * 文章Lottery 的数据结构。
  * @export
  * @interface ArticleLottery
  */

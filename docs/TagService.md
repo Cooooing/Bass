@@ -27,11 +27,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { BindArticleTagsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { BindArticleTagsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {
@@ -94,11 +94,11 @@ No authorization required
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateTagRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateTagRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {
@@ -161,11 +161,11 @@ No authorization required
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListArticleTagsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListArticleTagsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {
@@ -228,11 +228,11 @@ No authorization required
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListTagsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListTagsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {
@@ -295,11 +295,11 @@ No authorization required
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { UnbindArticleTagsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UnbindArticleTagsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {
@@ -362,11 +362,11 @@ No authorization required
 import {
   Configuration,
   TagService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdateTagRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdateTagRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new TagService();
 
   const body = {

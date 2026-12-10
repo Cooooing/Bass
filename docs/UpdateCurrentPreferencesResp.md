@@ -1,7 +1,7 @@
 
 # UpdateCurrentPreferencesResp
 
-响应结果。
+更新当前Preferences 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { UpdateCurrentPreferencesResp } from '@bass/bbs-sdk-fetch'
+import type { UpdateCurrentPreferencesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

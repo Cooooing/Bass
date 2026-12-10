@@ -22,7 +22,7 @@ import {
 } from './ReqDomain';
 
 /**
- * 请求参数。
+ * 更新领域 的请求参数。
  * @export
  * @interface UpdateDomainReq
  */

@@ -22,7 +22,7 @@ import {
 } from './RespDomain';
 
 /**
- * 响应结果。
+ * 创建领域 的响应数据。
  * @export
  * @interface CreateDomainResp
  */

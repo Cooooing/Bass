@@ -1,7 +1,7 @@
 
 # ReqArticle
 
-协议消息。
+更新草稿文章 操作使用的 文章 数据。
 
 ## Properties
 
@@ -20,7 +20,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqArticle } from '@bass/bbs-sdk-fetch'
+import type { ReqArticle } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -1,7 +1,7 @@
 
 # LikeCommentResp
 
-响应结果。
+点赞评论 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { LikeCommentResp } from '@bass/bbs-sdk-fetch'
+import type { LikeCommentResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

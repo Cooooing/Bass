@@ -1,7 +1,7 @@
 
 # ReqCommentQuery
 
-协议消息。
+查询Comments 操作使用的 评论查询 数据。
 
 ## Properties
 
@@ -20,7 +20,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqCommentQuery } from '@bass/bbs-sdk-fetch'
+import type { ReqCommentQuery } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

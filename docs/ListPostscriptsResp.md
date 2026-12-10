@@ -1,7 +1,7 @@
 
 # ListPostscriptsResp
 
-响应结果。
+查询Postscripts 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListPostscriptsResp } from '@bass/bbs-sdk-fetch'
+import type { ListPostscriptsResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

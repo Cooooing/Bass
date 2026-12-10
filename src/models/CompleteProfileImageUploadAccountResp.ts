@@ -22,19 +22,19 @@ import {
 } from './AccountProfile';
 
 /**
- * 响应结果。
+ * 完成资料图片上传账号 的响应数据。
  * @export
  * @interface CompleteProfileImageUploadAccountResp
  */
 export interface CompleteProfileImageUploadAccountResp {
     /**
-     * 协议字段。
+     * 用户资料。
      * @type {AccountProfile}
      * @memberof CompleteProfileImageUploadAccountResp
      */
     profile?: AccountProfile;
     /**
-     * 协议字段。
+     * image_url。
      * @type {string}
      * @memberof CompleteProfileImageUploadAccountResp
      */

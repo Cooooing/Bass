@@ -1,7 +1,7 @@
 
 # ArticleLotteryPrize
 
-协议消息。
+文章LotteryPrize 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleLotteryPrize } from '@bass/bbs-sdk-fetch'
+import type { ArticleLotteryPrize } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -22,7 +22,7 @@ import {
 } from './RespLocation';
 
 /**
- * 响应结果。
+ * 获取当前位置 的响应数据。
  * @export
  * @interface GetCurrentLocationResp
  */

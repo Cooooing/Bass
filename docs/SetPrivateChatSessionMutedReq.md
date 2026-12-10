@@ -1,7 +1,7 @@
 
 # SetPrivateChatSessionMutedReq
 
-请求参数。
+设置私聊聊天会话Muted 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { SetPrivateChatSessionMutedReq } from '@bass/bbs-sdk-fetch'
+import type { SetPrivateChatSessionMutedReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

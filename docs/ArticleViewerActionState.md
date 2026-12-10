@@ -1,7 +1,7 @@
 
 # ArticleViewerActionState
 
-协议消息。
+文章Viewer操作State 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleViewerActionState } from '@bass/bbs-sdk-fetch'
+import type { ArticleViewerActionState } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

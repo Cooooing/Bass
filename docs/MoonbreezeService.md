@@ -25,11 +25,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   MoonbreezeService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateMoonbreezeRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateMoonbreezeRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new MoonbreezeService();
 
   const body = {
@@ -92,11 +92,11 @@ No authorization required
 import {
   Configuration,
   MoonbreezeService,
-} from '@bass/bbs-sdk-fetch';
-import type { PageMemberMoonbreezesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PageMemberMoonbreezesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new MoonbreezeService();
 
   const body = {
@@ -159,11 +159,11 @@ No authorization required
 import {
   Configuration,
   MoonbreezeService,
-} from '@bass/bbs-sdk-fetch';
-import type { PagePublicMoonbreezesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PagePublicMoonbreezesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new MoonbreezeService();
 
   const body = {
@@ -226,11 +226,11 @@ No authorization required
 import {
   Configuration,
   MoonbreezeService,
-} from '@bass/bbs-sdk-fetch';
-import type { PageWatchingMoonbreezesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PageWatchingMoonbreezesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new MoonbreezeService();
 
   const body = {

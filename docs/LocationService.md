@@ -22,11 +22,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   LocationService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetCurrentLocationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetCurrentLocationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new LocationService();
 
   const body = {

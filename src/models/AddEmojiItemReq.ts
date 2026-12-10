@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 新增Emoji物品 的请求参数。
  * @export
  * @interface AddEmojiItemReq
  */

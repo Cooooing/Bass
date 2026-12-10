@@ -29,19 +29,19 @@ import {
 } from './PageResp';
 
 /**
- * 响应结果。
+ * 分页查询文章浏览History 的响应数据。
  * @export
  * @interface PageArticleViewHistoryResp
  */
 export interface PageArticleViewHistoryResp {
     /**
-     * 协议字段。
+     * 结果列表。
      * @type {Array<ArticleViewHistoryItem>}
      * @memberof PageArticleViewHistoryResp
      */
     rows?: Array<ArticleViewHistoryItem>;
     /**
-     * 协议字段。
+     * 分页参数。
      * @type {PageResp}
      * @memberof PageArticleViewHistoryResp
      */

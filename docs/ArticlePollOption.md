@@ -1,7 +1,7 @@
 
 # ArticlePollOption
 
-协议消息。
+文章投票Option 的数据结构。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticlePollOption } from '@bass/bbs-sdk-fetch'
+import type { ArticlePollOption } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

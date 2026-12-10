@@ -22,19 +22,19 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 查询Following 的请求参数。
  * @export
  * @interface ListFollowingReq
  */
 export interface ListFollowingReq {
     /**
-     * 协议字段。
+     * 名称。
      * @type {string}
      * @memberof ListFollowingReq
      */
     name: string;
     /**
-     * 协议字段。
+     * 分页参数。
      * @type {PageReq}
      * @memberof ListFollowingReq
      */

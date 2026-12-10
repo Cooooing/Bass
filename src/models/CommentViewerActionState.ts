@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 评论Viewer操作State 的数据结构。
  * @export
  * @interface CommentViewerActionState
  */

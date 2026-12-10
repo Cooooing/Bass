@@ -1,7 +1,7 @@
 
 # AddEmojiItemResp
 
-响应结果。
+新增Emoji物品 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { AddEmojiItemResp } from '@bass/bbs-sdk-fetch'
+import type { AddEmojiItemResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

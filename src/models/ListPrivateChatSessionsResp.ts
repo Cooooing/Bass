@@ -29,7 +29,7 @@ import {
 } from './PageResp';
 
 /**
- * 响应结果。
+ * 查询私聊聊天Sessions 的响应数据。
  * @export
  * @interface ListPrivateChatSessionsResp
  */

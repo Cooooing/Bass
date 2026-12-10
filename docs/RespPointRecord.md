@@ -1,7 +1,7 @@
 
 # RespPointRecord
 
-协议消息。
+查询积分Records 操作使用的 积分记录 数据。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespPointRecord } from '@bass/bbs-sdk-fetch'
+import type { RespPointRecord } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

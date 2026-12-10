@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 新增后记 的请求参数。
  * @export
  * @interface AddPostscriptReq
  */

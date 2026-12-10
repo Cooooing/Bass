@@ -1,7 +1,7 @@
 
 # ProfileVisibility
 
-协议消息。
+资料Visibility 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ProfileVisibility } from '@bass/bbs-sdk-fetch'
+import type { ProfileVisibility } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

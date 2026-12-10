@@ -1,7 +1,7 @@
 
 # CommentListItem
 
-协议消息。
+评论查询物品 的数据结构。
 
 ## Properties
 
@@ -29,7 +29,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CommentListItem } from '@bass/bbs-sdk-fetch'
+import type { CommentListItem } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

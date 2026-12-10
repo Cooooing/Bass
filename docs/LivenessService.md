@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   LivenessService,
-} from '@bass/bbs-sdk-fetch';
-import type { ClaimYesterdayLivenessRewardRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ClaimYesterdayLivenessRewardRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new LivenessService();
 
   const body = {
@@ -90,11 +90,11 @@ No authorization required
 import {
   Configuration,
   LivenessService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetLivenessRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetLivenessRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new LivenessService();
 
   try {

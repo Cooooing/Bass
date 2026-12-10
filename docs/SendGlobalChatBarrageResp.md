@@ -1,7 +1,7 @@
 
 # SendGlobalChatBarrageResp
 
-响应结果。
+发送全局聊天Barrage 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { SendGlobalChatBarrageResp } from '@bass/bbs-sdk-fetch'
+import type { SendGlobalChatBarrageResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

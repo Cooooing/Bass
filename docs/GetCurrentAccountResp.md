@@ -1,7 +1,7 @@
 
 # GetCurrentAccountResp
 
-响应结果。
+获取当前账号 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GetCurrentAccountResp } from '@bass/bbs-sdk-fetch'
+import type { GetCurrentAccountResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

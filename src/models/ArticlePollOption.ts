@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 文章投票Option 的数据结构。
  * @export
  * @interface ArticlePollOption
  */

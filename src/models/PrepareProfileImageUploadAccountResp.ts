@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 响应结果。
+ * Prepare资料图片上传账号 的响应数据。
  * @export
  * @interface PrepareProfileImageUploadAccountResp
  */
@@ -32,7 +32,7 @@ export interface PrepareProfileImageUploadAccountResp {
      */
     uploadUrl?: string;
     /**
-     * 协议字段。
+     * form_fields。
      * @type {{ [key: string]: string; }}
      * @memberof PrepareProfileImageUploadAccountResp
      */

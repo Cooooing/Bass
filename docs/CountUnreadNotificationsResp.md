@@ -1,7 +1,7 @@
 
 # CountUnreadNotificationsResp
 
-响应结果。
+统计UnreadNotifications 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CountUnreadNotificationsResp } from '@bass/bbs-sdk-fetch'
+import type { CountUnreadNotificationsResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

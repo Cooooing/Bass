@@ -20,6 +20,13 @@ import {
     ArticleTagToJSON,
     ArticleTagToJSONTyped,
 } from './ArticleTag';
+import type { ArticlePin } from './ArticlePin';
+import {
+    ArticlePinFromJSON,
+    ArticlePinFromJSONTyped,
+    ArticlePinToJSON,
+    ArticlePinToJSONTyped,
+} from './ArticlePin';
 import type { ArticleViewerActionState } from './ArticleViewerActionState';
 import {
     ArticleViewerActionStateFromJSON,
@@ -43,7 +50,7 @@ import {
 } from './ArticleDomain';
 
 /**
- * 协议消息。
+ * 文章查询物品 的数据结构。
  * @export
  * @interface ArticleListItem
  */
@@ -217,6 +224,12 @@ export interface ArticleListItem {
      */
     domains?: Array<ArticleDomain>;
     /**
+     * 当前文章置顶信息
+     * @type {ArticlePin}
+     * @memberof ArticleListItem
+     */
+    pin?: ArticlePin;
+    /**
      * 创建账号 ID
      * @type {string}
      * @memberof ArticleListItem
@@ -334,6 +347,7 @@ export function ArticleListItemFromJSONTyped(json: any, ignoreDiscriminator: boo
         'editedAt': json['edited_at'] == null ? undefined : (new Date(json['edited_at'])),
         'tags': json['tags'] == null ? undefined : ((json['tags'] as Array<any>).map(ArticleTagFromJSON)),
         'domains': json['domains'] == null ? undefined : ((json['domains'] as Array<any>).map(ArticleDomainFromJSON)),
+        'pin': json['pin'] == null ? undefined : ArticlePinFromJSON(json['pin']),
         'createdBy': json['created_by'] == null ? undefined : json['created_by'],
         'updatedBy': json['updated_by'] == null ? undefined : json['updated_by'],
         'createdAt': json['created_at'] == null ? undefined : (new Date(json['created_at'])),
@@ -380,6 +394,7 @@ export function ArticleListItemToJSONTyped(value?: ArticleListItem | null, ignor
         'edited_at': value['editedAt'] == null ? value['editedAt'] : value['editedAt'].toISOString(),
         'tags': value['tags'] == null ? undefined : ((value['tags'] as Array<any>).map(ArticleTagToJSON)),
         'domains': value['domains'] == null ? undefined : ((value['domains'] as Array<any>).map(ArticleDomainToJSON)),
+        'pin': ArticlePinToJSON(value['pin']),
         'created_by': value['createdBy'],
         'updated_by': value['updatedBy'],
         'created_at': value['createdAt'] == null ? value['createdAt'] : value['createdAt'].toISOString(),

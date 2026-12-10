@@ -22,7 +22,7 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 查询私聊聊天Messages 的请求参数。
  * @export
  * @interface ListPrivateChatMessagesReq
  */

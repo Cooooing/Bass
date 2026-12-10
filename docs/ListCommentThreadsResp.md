@@ -1,7 +1,7 @@
 
 # ListCommentThreadsResp
 
-响应结果。
+查询评论Threads 的响应数据。
 
 ## Properties
 
@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListCommentThreadsResp } from '@bass/bbs-sdk-fetch'
+import type { ListCommentThreadsResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

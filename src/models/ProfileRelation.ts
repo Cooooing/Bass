@@ -14,31 +14,31 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 资料关系 的数据结构。
  * @export
  * @interface ProfileRelation
  */
 export interface ProfileRelation {
     /**
-     * 协议字段。
+     * following。
      * @type {boolean}
      * @memberof ProfileRelation
      */
     following?: boolean;
     /**
-     * 协议字段。
+     * followed_by。
      * @type {boolean}
      * @memberof ProfileRelation
      */
     followedBy?: boolean;
     /**
-     * 协议字段。
+     * blocking。
      * @type {boolean}
      * @memberof ProfileRelation
      */
     blocking?: boolean;
     /**
-     * 协议字段。
+     * blocked_by。
      * @type {boolean}
      * @memberof ProfileRelation
      */

@@ -1,7 +1,7 @@
 
 # SendEmailOtpResp
 
-响应结果。
+发送邮箱Otp 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { SendEmailOtpResp } from '@bass/bbs-sdk-fetch'
+import type { SendEmailOtpResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

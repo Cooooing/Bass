@@ -6,9 +6,11 @@ All URIs are relative to *http://localhost*
 |------------- | ------------- | -------------|
 | [**acceptArticleAnswer**](ArticleService.md#acceptarticleanswer) | **POST** /v1/content/article/answer/accept |  |
 | [**archiveArticle**](ArticleService.md#archivearticle) | **POST** /v1/content/article/archive |  |
+| [**cancelAuthorArticlePin**](ArticleService.md#cancelauthorarticlepin) | **POST** /v1/content/article/pin/cancel |  |
 | [**cancelPublishArticle**](ArticleService.md#cancelpublisharticle) | **POST** /v1/content/article/publish/cancel |  |
 | [**collectArticle**](ArticleService.md#collectarticle) | **POST** /v1/content/article/collect |  |
 | [**countCollectedArticles**](ArticleService.md#countcollectedarticles) | **POST** /v1/content/article/collect/count |  |
+| [**createAuthorArticlePin**](ArticleService.md#createauthorarticlepin) | **POST** /v1/content/article/pin/create |  |
 | [**createDraftArticle**](ArticleService.md#createdraftarticle) | **POST** /v1/content/article/draft/create |  |
 | [**discardDraftArticle**](ArticleService.md#discarddraftarticle) | **POST** /v1/content/article/draft/discard |  |
 | [**enterArticleLottery**](ArticleService.md#enterarticlelottery) | **POST** /v1/content/article/lottery/entry |  |
@@ -44,11 +46,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { AcceptArticleAnswerRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { AcceptArticleAnswerRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -111,11 +113,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { ArchiveArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ArchiveArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -164,6 +166,73 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## cancelAuthorArticlePin
+
+> object cancelAuthorArticlePin(cancelAuthorArticlePinReq)
+
+
+
+取消当前账号文章的个人置顶，不退款。
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ArticleService,
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CancelAuthorArticlePinRequest } from '@bass/bff_bbs-sdk-fetch';
+
+async function example() {
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
+  const api = new ArticleService();
+
+  const body = {
+    // CancelAuthorArticlePinReq
+    cancelAuthorArticlePinReq: ...,
+  } satisfies CancelAuthorArticlePinRequest;
+
+  try {
+    const data = await api.cancelAuthorArticlePin(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **cancelAuthorArticlePinReq** | [CancelAuthorArticlePinReq](CancelAuthorArticlePinReq.md) |  | |
+
+### Return type
+
+**object**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## cancelPublishArticle
 
 > object cancelPublishArticle(cancelPublishArticleReq)
@@ -178,11 +247,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { CancelPublishArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CancelPublishArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -245,11 +314,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { CollectArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CollectArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -312,11 +381,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { CountCollectedArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CountCollectedArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -365,6 +434,73 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## createAuthorArticlePin
+
+> CreateAuthorArticlePinResp createAuthorArticlePin(createAuthorArticlePinReq)
+
+
+
+创建当前账号文章的付费限时置顶。
+
+### Example
+
+```ts
+import {
+  Configuration,
+  ArticleService,
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateAuthorArticlePinRequest } from '@bass/bff_bbs-sdk-fetch';
+
+async function example() {
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
+  const api = new ArticleService();
+
+  const body = {
+    // CreateAuthorArticlePinReq
+    createAuthorArticlePinReq: ...,
+  } satisfies CreateAuthorArticlePinRequest;
+
+  try {
+    const data = await api.createAuthorArticlePin(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **createAuthorArticlePinReq** | [CreateAuthorArticlePinReq](CreateAuthorArticlePinReq.md) |  | |
+
+### Return type
+
+[**CreateAuthorArticlePinResp**](CreateAuthorArticlePinResp.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## createDraftArticle
 
 > CreateDraftArticleResp createDraftArticle(createDraftArticleReq)
@@ -379,11 +515,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateDraftArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateDraftArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -446,11 +582,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { DiscardDraftArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { DiscardDraftArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -513,11 +649,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { EnterArticleLotteryRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { EnterArticleLotteryRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -580,11 +716,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -647,11 +783,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { LikeArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { LikeArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -714,11 +850,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -781,11 +917,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListFollowingArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListFollowingArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -848,11 +984,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListNearbyArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListNearbyArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -915,11 +1051,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { PageArticleViewHistoryRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PageArticleViewHistoryRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -982,11 +1118,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { PageCollectedArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PageCollectedArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1049,11 +1185,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { PageWatchedArticlesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PageWatchedArticlesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1116,11 +1252,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { PublishArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PublishArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1183,11 +1319,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { RewardArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RewardArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1250,11 +1386,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { SetPinnedArticleCommentRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SetPinnedArticleCommentRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1317,11 +1453,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { ThankArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ThankArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1384,11 +1520,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdateDraftArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdateDraftArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1451,11 +1587,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { VoteArticlePollRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { VoteArticlePollRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {
@@ -1518,11 +1654,11 @@ No authorization required
 import {
   Configuration,
   ArticleService,
-} from '@bass/bbs-sdk-fetch';
-import type { WatchArticleRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { WatchArticleRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new ArticleService();
 
   const body = {

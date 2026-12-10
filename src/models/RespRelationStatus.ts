@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 获取状态关系 操作使用的 关系状态 数据。
  * @export
  * @interface RespRelationStatus
  */

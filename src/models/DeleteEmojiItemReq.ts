@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 删除Emoji物品 的请求参数。
  * @export
  * @interface DeleteEmojiItemReq
  */

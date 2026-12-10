@@ -22,7 +22,7 @@ import {
 } from './GlobalChatMessage';
 
 /**
- * 响应结果。
+ * 撤回全局聊天消息 的响应数据。
  * @export
  * @interface RevokeGlobalChatMessageResp
  */

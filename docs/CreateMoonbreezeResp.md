@@ -1,7 +1,7 @@
 
 # CreateMoonbreezeResp
 
-响应结果。
+创建清风 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateMoonbreezeResp } from '@bass/bbs-sdk-fetch'
+import type { CreateMoonbreezeResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

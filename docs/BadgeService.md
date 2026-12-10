@@ -26,11 +26,11 @@ DeleteDraft 删除一个未发布草稿。
 import {
   Configuration,
   BadgeService,
-} from '@bass/bbs-sdk-fetch';
-import type { DeleteBadgeDraftRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { DeleteBadgeDraftRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new BadgeService();
 
   const body = {
@@ -93,11 +93,11 @@ ListDrafts 返回当前登录用户的徽章草稿。
 import {
   Configuration,
   BadgeService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListBadgeDraftsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListBadgeDraftsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new BadgeService();
 
   const body = {
@@ -160,11 +160,11 @@ RenderMaker 仅允许已登录用户预览其提交的完整 Maker 参数。
 import {
   Configuration,
   BadgeService,
-} from '@bass/bbs-sdk-fetch';
-import type { RenderMakerBadgeRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RenderMakerBadgeRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new BadgeService();
 
   const body = {
@@ -269,11 +269,11 @@ RenderPublished 匿名返回一个已发布徽章的主站 SVG。
 import {
   Configuration,
   BadgeService,
-} from '@bass/bbs-sdk-fetch';
-import type { RenderPublishedBadgeRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RenderPublishedBadgeRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new BadgeService();
 
   const body = {
@@ -336,11 +336,11 @@ UpsertDraft 保存当前登录用户的徽章草稿。
 import {
   Configuration,
   BadgeService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpsertBadgeDraftRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpsertBadgeDraftRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new BadgeService();
 
   const body = {

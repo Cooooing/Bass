@@ -1,7 +1,7 @@
 
 # CompleteProfileImageUploadAccountResp
 
-响应结果。
+完成资料图片上传账号 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CompleteProfileImageUploadAccountResp } from '@bass/bbs-sdk-fetch'
+import type { CompleteProfileImageUploadAccountResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

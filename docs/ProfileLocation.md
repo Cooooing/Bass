@@ -1,7 +1,7 @@
 
 # ProfileLocation
 
-协议消息。
+资料位置 的数据结构。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ProfileLocation } from '@bass/bbs-sdk-fetch'
+import type { ProfileLocation } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

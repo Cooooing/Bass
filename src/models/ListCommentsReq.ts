@@ -29,7 +29,7 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 查询Comments 的请求参数。
  * @export
  * @interface ListCommentsReq
  */

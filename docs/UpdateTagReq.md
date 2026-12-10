@@ -1,7 +1,7 @@
 
 # UpdateTagReq
 
-请求参数。
+更新标签 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { UpdateTagReq } from '@bass/bbs-sdk-fetch'
+import type { UpdateTagReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

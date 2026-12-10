@@ -22,7 +22,7 @@ import {
 } from './RespAccount';
 
 /**
- * 响应结果。
+ * 登录 的响应数据。
  * @export
  * @interface LoginResp
  */

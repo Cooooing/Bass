@@ -22,7 +22,7 @@ import {
 } from './PrivateChatMessage';
 
 /**
- * 响应结果。
+ * 撤回私聊聊天消息 的响应数据。
  * @export
  * @interface RevokePrivateChatMessageResp
  */

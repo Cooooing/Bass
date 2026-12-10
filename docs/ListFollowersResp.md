@@ -1,7 +1,7 @@
 
 # ListFollowersResp
 
-响应结果。
+查询Followers 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListFollowersResp } from '@bass/bbs-sdk-fetch'
+import type { ListFollowersResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

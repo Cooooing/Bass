@@ -1,7 +1,7 @@
 
 # ListPrivateChatMessagesResp
 
-响应结果。
+查询私聊聊天Messages 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListPrivateChatMessagesResp } from '@bass/bbs-sdk-fetch'
+import type { ListPrivateChatMessagesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

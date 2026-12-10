@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 创建EmojiShare 的请求参数。
  * @export
  * @interface CreateEmojiShareReq
  */

@@ -29,11 +29,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { BlockRelationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { BlockRelationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -96,11 +96,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { FollowRelationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { FollowRelationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -163,11 +163,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetStatusRelationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetStatusRelationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -230,11 +230,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListBlockedRelationsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListBlockedRelationsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -297,11 +297,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListFollowersRelationsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListFollowersRelationsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -364,11 +364,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListFollowingRelationsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListFollowingRelationsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -431,11 +431,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { UnblockRelationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UnblockRelationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {
@@ -498,11 +498,11 @@ No authorization required
 import {
   Configuration,
   RelationService,
-} from '@bass/bbs-sdk-fetch';
-import type { UnfollowRelationRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UnfollowRelationRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new RelationService();
 
   const body = {

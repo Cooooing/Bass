@@ -1,7 +1,7 @@
 
 # ArticleTag
 
-协议消息。
+文章标签 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleTag } from '@bass/bbs-sdk-fetch'
+import type { ArticleTag } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

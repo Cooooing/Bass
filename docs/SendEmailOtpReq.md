@@ -1,22 +1,24 @@
 
 # SendEmailOtpReq
 
-请求参数。
+发送邮箱Otp 的请求参数。
 
 ## Properties
 
 Name | Type
 ------------ | -------------
 `email` | string
+`purpose` | string
 
 ## Example
 
 ```typescript
-import type { SendEmailOtpReq } from '@bass/bbs-sdk-fetch'
+import type { SendEmailOtpReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {
   "email": null,
+  "purpose": null,
 } satisfies SendEmailOtpReq
 
 console.log(example)

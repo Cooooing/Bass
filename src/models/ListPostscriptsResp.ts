@@ -22,7 +22,7 @@ import {
 } from './ArticlePostscript';
 
 /**
- * 响应结果。
+ * 查询Postscripts 的响应数据。
  * @export
  * @interface ListPostscriptsResp
  */

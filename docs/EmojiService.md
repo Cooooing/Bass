@@ -33,11 +33,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { AddEmojiItemRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { AddEmojiItemRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -100,11 +100,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateEmojiGroupRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateEmojiGroupRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -167,11 +167,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateEmojiShareRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateEmojiShareRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -234,11 +234,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { DeleteEmojiGroupRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { DeleteEmojiGroupRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -301,11 +301,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { DeleteEmojiItemRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { DeleteEmojiItemRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -368,11 +368,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { ImportEmojiShareRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ImportEmojiShareRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -435,11 +435,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListEmojiGroupsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListEmojiGroupsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -502,11 +502,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { MoveEmojiItemRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { MoveEmojiItemRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -569,11 +569,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { RenameEmojiGroupRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RenameEmojiGroupRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -636,11 +636,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { RenameEmojiItemRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RenameEmojiItemRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -703,11 +703,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { ReorderEmojiGroupsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ReorderEmojiGroupsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {
@@ -770,11 +770,11 @@ No authorization required
 import {
   Configuration,
   EmojiService,
-} from '@bass/bbs-sdk-fetch';
-import type { ReorderEmojiItemsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ReorderEmojiItemsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new EmojiService();
 
   const body = {

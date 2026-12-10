@@ -1,7 +1,7 @@
 
 # CreateRealtimeTicketResp
 
-响应结果。
+创建实时Ticket 的响应数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateRealtimeTicketResp } from '@bass/bbs-sdk-fetch'
+import type { CreateRealtimeTicketResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

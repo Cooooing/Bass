@@ -1,7 +1,7 @@
 
 # BeginEnableTotpResp
 
-响应结果。
+Begin启用Totp 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { BeginEnableTotpResp } from '@bass/bbs-sdk-fetch'
+import type { BeginEnableTotpResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

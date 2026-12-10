@@ -36,7 +36,7 @@ import {
 } from './AccountProfile';
 
 /**
- * 协议消息。
+ * 获取当前账号 操作使用的 当前账号 数据。
  * @export
  * @interface RespCurrentAccount
  */

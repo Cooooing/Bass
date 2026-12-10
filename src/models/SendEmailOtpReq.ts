@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 发送邮箱Otp 的请求参数。
  * @export
  * @interface SendEmailOtpReq
  */
@@ -25,13 +25,35 @@ export interface SendEmailOtpReq {
      * @memberof SendEmailOtpReq
      */
     email: string;
+    /**
+     * 验证码用途。
+     * @type {SendEmailOtpReqPurposeEnum}
+     * @memberof SendEmailOtpReq
+     */
+    purpose: SendEmailOtpReqPurposeEnum;
 }
+
+
+/**
+ * @export
+ */
+export const SendEmailOtpReqPurposeEnum = {
+    VERIFICATION_PURPOSE_UNSPECIFIED: 'VERIFICATION_PURPOSE_UNSPECIFIED',
+    VERIFICATION_PURPOSE_REGISTRATION: 'VERIFICATION_PURPOSE_REGISTRATION',
+    VERIFICATION_PURPOSE_LOGIN: 'VERIFICATION_PURPOSE_LOGIN',
+    VERIFICATION_PURPOSE_UPDATE_EMAIL: 'VERIFICATION_PURPOSE_UPDATE_EMAIL',
+    VERIFICATION_PURPOSE_UPDATE_PHONE: 'VERIFICATION_PURPOSE_UPDATE_PHONE',
+    VERIFICATION_PURPOSE_PASSWORD_RESET: 'VERIFICATION_PURPOSE_PASSWORD_RESET'
+} as const;
+export type SendEmailOtpReqPurposeEnum = typeof SendEmailOtpReqPurposeEnum[keyof typeof SendEmailOtpReqPurposeEnum];
+
 
 /**
  * Check if a given object implements the SendEmailOtpReq interface.
  */
 export function instanceOfSendEmailOtpReq(value: object): value is SendEmailOtpReq {
     if (!('email' in value) || value['email'] === undefined) return false;
+    if (!('purpose' in value) || value['purpose'] === undefined) return false;
     return true;
 }
 
@@ -46,6 +68,7 @@ export function SendEmailOtpReqFromJSONTyped(json: any, ignoreDiscriminator: boo
     return {
         
         'email': json['email'],
+        'purpose': json['purpose'],
     };
 }
 
@@ -61,6 +84,7 @@ export function SendEmailOtpReqToJSONTyped(value?: SendEmailOtpReq | null, ignor
     return {
         
         'email': value['email'],
+        'purpose': value['purpose'],
     };
 }
 

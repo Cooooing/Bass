@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 查询Tags 操作使用的 标签查询 数据。
  * @export
  * @interface ReqTagQuery
  */

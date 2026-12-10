@@ -1,7 +1,7 @@
 
 # RevokePrivateChatMessageResp
 
-响应结果。
+撤回私聊聊天消息 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RevokePrivateChatMessageResp } from '@bass/bbs-sdk-fetch'
+import type { RevokePrivateChatMessageResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

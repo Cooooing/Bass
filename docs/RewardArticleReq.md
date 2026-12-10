@@ -1,7 +1,7 @@
 
 # RewardArticleReq
 
-请求参数。
+打赏文章 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RewardArticleReq } from '@bass/bbs-sdk-fetch'
+import type { RewardArticleReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -22,37 +22,37 @@ import {
 } from './AccountProfile';
 
 /**
- * 协议消息。
+ * 清风 的数据结构。
  * @export
  * @interface Moonbreeze
  */
 export interface Moonbreeze {
     /**
-     * 协议字段。
+     * 唯一编号。
      * @type {string}
      * @memberof Moonbreeze
      */
     id?: string;
     /**
-     * 协议字段。
+     * 内容。
      * @type {string}
      * @memberof Moonbreeze
      */
     content?: string;
     /**
-     * 协议字段。
+     * author。
      * @type {AccountProfile}
      * @memberof Moonbreeze
      */
     author?: AccountProfile;
     /**
-     * 协议字段。
+     * 城市名称。
      * @type {string}
      * @memberof Moonbreeze
      */
     city?: string;
     /**
-     * 协议字段。
+     * 创建时间。
      * @type {Date}
      * @memberof Moonbreeze
      */

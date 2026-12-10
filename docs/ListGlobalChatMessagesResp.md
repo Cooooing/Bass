@@ -1,7 +1,7 @@
 
 # ListGlobalChatMessagesResp
 
-响应结果。
+查询全局聊天Messages 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListGlobalChatMessagesResp } from '@bass/bbs-sdk-fetch'
+import type { ListGlobalChatMessagesResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

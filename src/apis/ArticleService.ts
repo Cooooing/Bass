@@ -24,6 +24,11 @@ import {
     ArchiveArticleReqToJSON,
 } from '../models/ArchiveArticleReq';
 import {
+    type CancelAuthorArticlePinReq,
+    CancelAuthorArticlePinReqFromJSON,
+    CancelAuthorArticlePinReqToJSON,
+} from '../models/CancelAuthorArticlePinReq';
+import {
     type CancelPublishArticleReq,
     CancelPublishArticleReqFromJSON,
     CancelPublishArticleReqToJSON,
@@ -43,6 +48,16 @@ import {
     CountCollectedArticlesRespFromJSON,
     CountCollectedArticlesRespToJSON,
 } from '../models/CountCollectedArticlesResp';
+import {
+    type CreateAuthorArticlePinReq,
+    CreateAuthorArticlePinReqFromJSON,
+    CreateAuthorArticlePinReqToJSON,
+} from '../models/CreateAuthorArticlePinReq';
+import {
+    type CreateAuthorArticlePinResp,
+    CreateAuthorArticlePinRespFromJSON,
+    CreateAuthorArticlePinRespToJSON,
+} from '../models/CreateAuthorArticlePinResp';
 import {
     type CreateDraftArticleReq,
     CreateDraftArticleReqFromJSON,
@@ -207,6 +222,10 @@ export interface ArchiveArticleRequest {
     archiveArticleReq: ArchiveArticleReq;
 }
 
+export interface CancelAuthorArticlePinRequest {
+    cancelAuthorArticlePinReq: CancelAuthorArticlePinReq;
+}
+
 export interface CancelPublishArticleRequest {
     cancelPublishArticleReq: CancelPublishArticleReq;
 }
@@ -217,6 +236,10 @@ export interface CollectArticleRequest {
 
 export interface CountCollectedArticlesRequest {
     body: object;
+}
+
+export interface CreateAuthorArticlePinRequest {
+    createAuthorArticlePinReq: CreateAuthorArticlePinReq;
 }
 
 export interface CreateDraftArticleRequest {
@@ -343,6 +366,28 @@ export interface ArticleServiceInterface {
     archiveArticle(requestParameters: ArchiveArticleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object>;
 
     /**
+     * Creates request options for cancelAuthorArticlePin without sending the request
+     * @param {CancelAuthorArticlePinReq} cancelAuthorArticlePinReq 
+     * @throws {RequiredError}
+     * @memberof ArticleServiceInterface
+     */
+    cancelAuthorArticlePinRequestOpts(requestParameters: CancelAuthorArticlePinRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 取消当前账号文章的个人置顶，不退款。
+     * @param {CancelAuthorArticlePinReq} cancelAuthorArticlePinReq 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ArticleServiceInterface
+     */
+    cancelAuthorArticlePinRaw(requestParameters: CancelAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>>;
+
+    /**
+     * 取消当前账号文章的个人置顶，不退款。
+     */
+    cancelAuthorArticlePin(requestParameters: CancelAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object>;
+
+    /**
      * Creates request options for cancelPublishArticle without sending the request
      * @param {CancelPublishArticleReq} cancelPublishArticleReq 
      * @throws {RequiredError}
@@ -407,6 +452,28 @@ export interface ArticleServiceInterface {
      * 统计当前账号收藏的文章数量。
      */
     countCollectedArticles(requestParameters: CountCollectedArticlesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CountCollectedArticlesResp>;
+
+    /**
+     * Creates request options for createAuthorArticlePin without sending the request
+     * @param {CreateAuthorArticlePinReq} createAuthorArticlePinReq 
+     * @throws {RequiredError}
+     * @memberof ArticleServiceInterface
+     */
+    createAuthorArticlePinRequestOpts(requestParameters: CreateAuthorArticlePinRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     * @param {CreateAuthorArticlePinReq} createAuthorArticlePinReq 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ArticleServiceInterface
+     */
+    createAuthorArticlePinRaw(requestParameters: CreateAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateAuthorArticlePinResp>>;
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     */
+    createAuthorArticlePin(requestParameters: CreateAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateAuthorArticlePinResp>;
 
     /**
      * Creates request options for createDraftArticle without sending the request
@@ -906,6 +973,53 @@ export class ArticleService extends runtime.BaseAPI implements ArticleServiceInt
     }
 
     /**
+     * Creates request options for cancelAuthorArticlePin without sending the request
+     */
+    async cancelAuthorArticlePinRequestOpts(requestParameters: CancelAuthorArticlePinRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['cancelAuthorArticlePinReq'] == null) {
+            throw new runtime.RequiredError(
+                'cancelAuthorArticlePinReq',
+                'Required parameter "cancelAuthorArticlePinReq" was null or undefined when calling cancelAuthorArticlePin().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/content/article/pin/cancel`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CancelAuthorArticlePinReqToJSON(requestParameters['cancelAuthorArticlePinReq']),
+        };
+    }
+
+    /**
+     * 取消当前账号文章的个人置顶，不退款。
+     */
+    async cancelAuthorArticlePinRaw(requestParameters: CancelAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>> {
+        const requestOptions = await this.cancelAuthorArticlePinRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * 取消当前账号文章的个人置顶，不退款。
+     */
+    async cancelAuthorArticlePin(requestParameters: CancelAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
+        const response = await this.cancelAuthorArticlePinRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for cancelPublishArticle without sending the request
      */
     async cancelPublishArticleRequestOpts(requestParameters: CancelPublishArticleRequest): Promise<runtime.RequestOpts> {
@@ -1043,6 +1157,53 @@ export class ArticleService extends runtime.BaseAPI implements ArticleServiceInt
      */
     async countCollectedArticles(requestParameters: CountCollectedArticlesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CountCollectedArticlesResp> {
         const response = await this.countCollectedArticlesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for createAuthorArticlePin without sending the request
+     */
+    async createAuthorArticlePinRequestOpts(requestParameters: CreateAuthorArticlePinRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['createAuthorArticlePinReq'] == null) {
+            throw new runtime.RequiredError(
+                'createAuthorArticlePinReq',
+                'Required parameter "createAuthorArticlePinReq" was null or undefined when calling createAuthorArticlePin().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/v1/content/article/pin/create`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateAuthorArticlePinReqToJSON(requestParameters['createAuthorArticlePinReq']),
+        };
+    }
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     */
+    async createAuthorArticlePinRaw(requestParameters: CreateAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<CreateAuthorArticlePinResp>> {
+        const requestOptions = await this.createAuthorArticlePinRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => CreateAuthorArticlePinRespFromJSON(jsonValue));
+    }
+
+    /**
+     * 创建当前账号文章的付费限时置顶。
+     */
+    async createAuthorArticlePin(requestParameters: CreateAuthorArticlePinRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CreateAuthorArticlePinResp> {
+        const response = await this.createAuthorArticlePinRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

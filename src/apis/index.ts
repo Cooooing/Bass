@@ -22,4 +22,5 @@ export * from './PrivacySettingService';
 export * from './PrivateChatService';
 export * from './RealtimeService';
 export * from './RelationService';
+export * from './SystemConfigurationService';
 export * from './TagService';

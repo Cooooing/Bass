@@ -1,7 +1,7 @@
 
 # RespLocation
 
-协议消息。
+获取当前位置 操作使用的 位置 数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespLocation } from '@bass/bbs-sdk-fetch'
+import type { RespLocation } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

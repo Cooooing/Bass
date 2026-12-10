@@ -22,7 +22,7 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 分页查询文章浏览History 的请求参数。
  * @export
  * @interface PageArticleViewHistoryReq
  */

@@ -22,7 +22,7 @@ import {
 } from './RespCurrentAccount';
 
 /**
- * 响应结果。
+ * 获取当前账号 的响应数据。
  * @export
  * @interface GetCurrentAccountResp
  */

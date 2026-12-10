@@ -1,7 +1,7 @@
 
 # CreateEmojiShareResp
 
-响应结果。
+创建EmojiShare 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CreateEmojiShareResp } from '@bass/bbs-sdk-fetch'
+import type { CreateEmojiShareResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

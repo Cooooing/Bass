@@ -1,22 +1,24 @@
 
 # SendPhoneOtpReq
 
-请求参数。
+发送PhoneOtp 的请求参数。
 
 ## Properties
 
 Name | Type
 ------------ | -------------
 `phone` | string
+`purpose` | string
 
 ## Example
 
 ```typescript
-import type { SendPhoneOtpReq } from '@bass/bbs-sdk-fetch'
+import type { SendPhoneOtpReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {
   "phone": null,
+  "purpose": null,
 } satisfies SendPhoneOtpReq
 
 console.log(example)

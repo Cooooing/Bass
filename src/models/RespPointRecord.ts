@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 查询积分Records 操作使用的 积分记录 数据。
  * @export
  * @interface RespPointRecord
  */

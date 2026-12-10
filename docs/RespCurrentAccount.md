@@ -1,7 +1,7 @@
 
 # RespCurrentAccount
 
-协议消息。
+获取当前账号 操作使用的 当前账号 数据。
 
 ## Properties
 
@@ -14,7 +14,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespCurrentAccount } from '@bass/bbs-sdk-fetch'
+import type { RespCurrentAccount } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

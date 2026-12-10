@@ -14,13 +14,13 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 创建清风 的请求参数。
  * @export
  * @interface CreateMoonbreezeReq
  */
 export interface CreateMoonbreezeReq {
     /**
-     * 协议字段。
+     * 内容。
      * @type {string}
      * @memberof CreateMoonbreezeReq
      */

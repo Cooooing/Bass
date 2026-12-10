@@ -1,7 +1,7 @@
 
 # AddPostscriptResp
 
-响应结果。
+新增后记 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { AddPostscriptResp } from '@bass/bbs-sdk-fetch'
+import type { AddPostscriptResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

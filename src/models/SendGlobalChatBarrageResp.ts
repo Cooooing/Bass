@@ -22,7 +22,7 @@ import {
 } from './GlobalChatBarrage';
 
 /**
- * 响应结果。
+ * 发送全局聊天Barrage 的响应数据。
  * @export
  * @interface SendGlobalChatBarrageResp
  */

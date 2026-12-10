@@ -1,7 +1,7 @@
 
 # GetCurrentPrivacySettingResp
 
-响应结果。
+获取当前隐私设置 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GetCurrentPrivacySettingResp } from '@bass/bbs-sdk-fetch'
+import type { GetCurrentPrivacySettingResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

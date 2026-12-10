@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 更新当前Preferences 操作使用的 偏好 数据。
  * @export
  * @interface RespPreference
  */

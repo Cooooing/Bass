@@ -1,7 +1,7 @@
 
 # ArticleDomain
 
-协议消息。
+文章领域 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ArticleDomain } from '@bass/bbs-sdk-fetch'
+import type { ArticleDomain } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

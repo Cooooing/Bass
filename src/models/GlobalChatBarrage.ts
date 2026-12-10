@@ -22,7 +22,7 @@ import {
 } from './GlobalChatMember';
 
 /**
- * 协议消息。
+ * 全局聊天Barrage 的数据结构。
  * @export
  * @interface GlobalChatBarrage
  */

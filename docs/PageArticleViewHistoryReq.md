@@ -1,7 +1,7 @@
 
 # PageArticleViewHistoryReq
 
-请求参数。
+分页查询文章浏览History 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PageArticleViewHistoryReq } from '@bass/bbs-sdk-fetch'
+import type { PageArticleViewHistoryReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

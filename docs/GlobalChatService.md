@@ -29,11 +29,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetGlobalChatTopicRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetGlobalChatTopicRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -96,11 +96,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListGlobalChatBarragesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListGlobalChatBarragesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -163,11 +163,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListGlobalChatMessagesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListGlobalChatMessagesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -230,11 +230,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListGlobalChatOnlineMembersRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListGlobalChatOnlineMembersRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -297,11 +297,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { RevokeGlobalChatMessageRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RevokeGlobalChatMessageRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -364,11 +364,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SendGlobalChatBarrageRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SendGlobalChatBarrageRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -431,11 +431,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SendGlobalChatMessageRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SendGlobalChatMessageRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {
@@ -498,11 +498,11 @@ No authorization required
 import {
   Configuration,
   GlobalChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SetGlobalChatTopicRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SetGlobalChatTopicRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new GlobalChatService();
 
   const body = {

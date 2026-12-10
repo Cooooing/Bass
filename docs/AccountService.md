@@ -36,11 +36,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { AvatarAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { AvatarAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -103,11 +103,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { CompleteProfileImageUploadAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CompleteProfileImageUploadAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -170,11 +170,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetAccountEconomyRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetAccountEconomyRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -237,11 +237,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetCurrentAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetCurrentAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -304,11 +304,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetProfileRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetProfileRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -371,11 +371,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListFollowersRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListFollowersRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -438,11 +438,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListFollowingRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListFollowingRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -505,11 +505,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListPointRecordsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListPointRecordsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -572,11 +572,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { PrepareProfileImageUploadAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PrepareProfileImageUploadAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -639,11 +639,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { SearchMentionAccountsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SearchMentionAccountsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -706,11 +706,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { TransferAccountPointsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { TransferAccountPointsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -773,11 +773,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdateEmailAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdateEmailAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -840,11 +840,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdatePasswordAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdatePasswordAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -907,11 +907,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdatePhoneAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdatePhoneAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {
@@ -974,11 +974,11 @@ No authorization required
 import {
   Configuration,
   AccountService,
-} from '@bass/bbs-sdk-fetch';
-import type { UpdateProfileAccountRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { UpdateProfileAccountRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AccountService();
 
   const body = {

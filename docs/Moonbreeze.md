@@ -1,7 +1,7 @@
 
 # Moonbreeze
 
-协议消息。
+清风 的数据结构。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { Moonbreeze } from '@bass/bbs-sdk-fetch'
+import type { Moonbreeze } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

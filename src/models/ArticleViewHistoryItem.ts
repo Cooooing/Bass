@@ -22,7 +22,7 @@ import {
 } from './ArticleListItem';
 
 /**
- * 协议消息。
+ * 文章浏览History物品 的数据结构。
  * @export
  * @interface ArticleViewHistoryItem
  */

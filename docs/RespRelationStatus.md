@@ -1,7 +1,7 @@
 
 # RespRelationStatus
 
-协议消息。
+获取状态关系 操作使用的 关系状态 数据。
 
 ## Properties
 
@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespRelationStatus } from '@bass/bbs-sdk-fetch'
+import type { RespRelationStatus } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

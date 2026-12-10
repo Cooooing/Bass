@@ -27,11 +27,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { BeginEnableTotpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { BeginEnableTotpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {
@@ -94,11 +94,11 @@ No authorization required
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { ConfirmEnableTotpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ConfirmEnableTotpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {
@@ -161,11 +161,11 @@ No authorization required
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { DisableTotpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { DisableTotpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {
@@ -228,11 +228,11 @@ No authorization required
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { GetCurrentTotpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { GetCurrentTotpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {
@@ -295,11 +295,11 @@ No authorization required
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { SendEmailOtpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SendEmailOtpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {
@@ -362,11 +362,11 @@ No authorization required
 import {
   Configuration,
   OtpService,
-} from '@bass/bbs-sdk-fetch';
-import type { SendPhoneOtpRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SendPhoneOtpRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new OtpService();
 
   const body = {

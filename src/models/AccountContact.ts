@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 账号Contact 的数据结构。
  * @export
  * @interface AccountContact
  */

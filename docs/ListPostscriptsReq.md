@@ -1,7 +1,7 @@
 
 # ListPostscriptsReq
 
-请求参数。
+查询Postscripts 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListPostscriptsReq } from '@bass/bbs-sdk-fetch'
+import type { ListPostscriptsReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

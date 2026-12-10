@@ -29,7 +29,7 @@ import {
 } from './ArticlePollDraft';
 
 /**
- * 协议消息。
+ * 更新草稿文章 操作使用的 文章 数据。
  * @export
  * @interface ReqArticle
  */

@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 图片响应 的数据结构。
  * @export
  * @interface ImageResp
  */

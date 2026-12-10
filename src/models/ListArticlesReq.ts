@@ -29,7 +29,7 @@ import {
 } from './PageReq';
 
 /**
- * 请求参数。
+ * 查询文章 的请求参数。
  * @export
  * @interface ListArticlesReq
  */

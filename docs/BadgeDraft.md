@@ -16,7 +16,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { BadgeDraft } from '@bass/bbs-sdk-fetch'
+import type { BadgeDraft } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

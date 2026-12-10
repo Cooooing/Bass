@@ -1,7 +1,7 @@
 
 # RenameEmojiGroupResp
 
-响应结果。
+RenameEmojiGroup 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RenameEmojiGroupResp } from '@bass/bbs-sdk-fetch'
+import type { RenameEmojiGroupResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

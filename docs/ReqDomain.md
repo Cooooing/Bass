@@ -1,7 +1,7 @@
 
 # ReqDomain
 
-协议消息。
+更新领域 操作使用的 领域 数据。
 
 ## Properties
 
@@ -19,7 +19,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqDomain } from '@bass/bbs-sdk-fetch'
+import type { ReqDomain } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

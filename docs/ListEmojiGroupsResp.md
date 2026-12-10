@@ -1,7 +1,7 @@
 
 # ListEmojiGroupsResp
 
-响应结果。
+查询EmojiGroups 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ListEmojiGroupsResp } from '@bass/bbs-sdk-fetch'
+import type { ListEmojiGroupsResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -29,7 +29,7 @@ import {
 } from './RespPointRecord';
 
 /**
- * 响应结果。
+ * 查询积分Records 的响应数据。
  * @export
  * @interface ListPointRecordsResp
  */

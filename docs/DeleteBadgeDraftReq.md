@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { DeleteBadgeDraftReq } from '@bass/bbs-sdk-fetch'
+import type { DeleteBadgeDraftReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

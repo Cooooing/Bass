@@ -12,6 +12,7 @@ docs/AddEmojiItemResp.md
 docs/AddPostscriptReq.md
 docs/AddPostscriptResp.md
 docs/ArchiveArticleReq.md
+docs/ArticleBusinessConfiguration.md
 docs/ArticleDetail.md
 docs/ArticleDomain.md
 docs/ArticleListItem.md
@@ -19,6 +20,7 @@ docs/ArticleLottery.md
 docs/ArticleLotteryDraft.md
 docs/ArticleLotteryPrize.md
 docs/ArticleLotteryPrizeDraft.md
+docs/ArticlePin.md
 docs/ArticlePoll.md
 docs/ArticlePollDraft.md
 docs/ArticlePollOption.md
@@ -37,11 +39,13 @@ docs/BeginEnableTotpResp.md
 docs/BindArticleTagsReq.md
 docs/BlockRelationReq.md
 docs/CancelAccountReq.md
+docs/CancelAuthorArticlePinReq.md
 docs/CancelPublishArticleReq.md
 docs/CheckRegistrationAvailabilityResp.md
 docs/ClaimYesterdayLivenessRewardResp.md
 docs/CollectArticleReq.md
 docs/CollectArticleResp.md
+docs/CommentBusinessConfiguration.md
 docs/CommentListItem.md
 docs/CommentService.md
 docs/CommentViewerActionState.md
@@ -51,12 +55,16 @@ docs/CompleteBadgeImageUploadReq.md
 docs/CompleteBadgeImageUploadResp.md
 docs/CompleteMarkdownImageUploadReq.md
 docs/CompleteMarkdownImageUploadResp.md
+docs/CompletePasswordResetReq.md
 docs/CompleteProfileImageUploadAccountReq.md
 docs/CompleteProfileImageUploadAccountResp.md
 docs/ConfirmEnableTotpReq.md
+docs/ContentBusinessConfiguration.md
 docs/CountCollectedArticlesResp.md
 docs/CountPrivateChatUnreadResp.md
 docs/CountUnreadNotificationsResp.md
+docs/CreateAuthorArticlePinReq.md
+docs/CreateAuthorArticlePinResp.md
 docs/CreateCommentReq.md
 docs/CreateCommentResp.md
 docs/CreateDomainReq.md
@@ -86,6 +94,7 @@ docs/FollowRelationReq.md
 docs/GetAccountEconomyResp.md
 docs/GetArticleReq.md
 docs/GetArticleResp.md
+docs/GetBusinessConfigurationResp.md
 docs/GetCurrentAccountResp.md
 docs/GetCurrentHolidayResp.md
 docs/GetCurrentLocationResp.md
@@ -276,6 +285,8 @@ docs/SetGlobalChatTopicResp.md
 docs/SetPinnedArticleCommentReq.md
 docs/SetPrivateChatSessionMutedReq.md
 docs/SetPrivateChatSessionPinnedReq.md
+docs/StartPasswordResetReq.md
+docs/SystemConfigurationService.md
 docs/TagService.md
 docs/ThankArticleReq.md
 docs/ThankArticleResp.md
@@ -329,6 +340,7 @@ src/apis/PrivacySettingService.ts
 src/apis/PrivateChatService.ts
 src/apis/RealtimeService.ts
 src/apis/RelationService.ts
+src/apis/SystemConfigurationService.ts
 src/apis/TagService.ts
 src/apis/index.ts
 src/index.ts
@@ -341,6 +353,7 @@ src/models/AddEmojiItemResp.ts
 src/models/AddPostscriptReq.ts
 src/models/AddPostscriptResp.ts
 src/models/ArchiveArticleReq.ts
+src/models/ArticleBusinessConfiguration.ts
 src/models/ArticleDetail.ts
 src/models/ArticleDomain.ts
 src/models/ArticleListItem.ts
@@ -348,6 +361,7 @@ src/models/ArticleLottery.ts
 src/models/ArticleLotteryDraft.ts
 src/models/ArticleLotteryPrize.ts
 src/models/ArticleLotteryPrizeDraft.ts
+src/models/ArticlePin.ts
 src/models/ArticlePoll.ts
 src/models/ArticlePollDraft.ts
 src/models/ArticlePollOption.ts
@@ -361,11 +375,13 @@ src/models/BeginEnableTotpResp.ts
 src/models/BindArticleTagsReq.ts
 src/models/BlockRelationReq.ts
 src/models/CancelAccountReq.ts
+src/models/CancelAuthorArticlePinReq.ts
 src/models/CancelPublishArticleReq.ts
 src/models/CheckRegistrationAvailabilityResp.ts
 src/models/ClaimYesterdayLivenessRewardResp.ts
 src/models/CollectArticleReq.ts
 src/models/CollectArticleResp.ts
+src/models/CommentBusinessConfiguration.ts
 src/models/CommentListItem.ts
 src/models/CommentViewerActionState.ts
 src/models/CompleteBadgeFontUploadReq.ts
@@ -374,12 +390,16 @@ src/models/CompleteBadgeImageUploadReq.ts
 src/models/CompleteBadgeImageUploadResp.ts
 src/models/CompleteMarkdownImageUploadReq.ts
 src/models/CompleteMarkdownImageUploadResp.ts
+src/models/CompletePasswordResetReq.ts
 src/models/CompleteProfileImageUploadAccountReq.ts
 src/models/CompleteProfileImageUploadAccountResp.ts
 src/models/ConfirmEnableTotpReq.ts
+src/models/ContentBusinessConfiguration.ts
 src/models/CountCollectedArticlesResp.ts
 src/models/CountPrivateChatUnreadResp.ts
 src/models/CountUnreadNotificationsResp.ts
+src/models/CreateAuthorArticlePinReq.ts
+src/models/CreateAuthorArticlePinResp.ts
 src/models/CreateCommentReq.ts
 src/models/CreateCommentResp.ts
 src/models/CreateDomainReq.ts
@@ -407,6 +427,7 @@ src/models/FollowRelationReq.ts
 src/models/GetAccountEconomyResp.ts
 src/models/GetArticleReq.ts
 src/models/GetArticleResp.ts
+src/models/GetBusinessConfigurationResp.ts
 src/models/GetCurrentAccountResp.ts
 src/models/GetCurrentHolidayResp.ts
 src/models/GetCurrentLocationResp.ts
@@ -584,6 +605,7 @@ src/models/SetGlobalChatTopicResp.ts
 src/models/SetPinnedArticleCommentReq.ts
 src/models/SetPrivateChatSessionMutedReq.ts
 src/models/SetPrivateChatSessionPinnedReq.ts
+src/models/StartPasswordResetReq.ts
 src/models/ThankArticleReq.ts
 src/models/ThankArticleResp.ts
 src/models/ThankCommentReq.ts

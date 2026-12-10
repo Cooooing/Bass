@@ -22,7 +22,7 @@ import {
 } from './ArticleDetail';
 
 /**
- * 响应结果。
+ * 获取文章 的响应数据。
  * @export
  * @interface GetArticleResp
  */

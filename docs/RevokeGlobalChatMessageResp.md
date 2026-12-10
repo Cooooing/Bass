@@ -1,7 +1,7 @@
 
 # RevokeGlobalChatMessageResp
 
-响应结果。
+撤回全局聊天消息 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RevokeGlobalChatMessageResp } from '@bass/bbs-sdk-fetch'
+import type { RevokeGlobalChatMessageResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 更新当前Preferences 的请求参数。
  * @export
  * @interface UpdateCurrentPreferencesReq
  */

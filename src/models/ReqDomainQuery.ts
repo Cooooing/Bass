@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 查询Domains 操作使用的 领域查询 数据。
  * @export
  * @interface ReqDomainQuery
  */

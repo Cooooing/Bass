@@ -22,7 +22,7 @@ import {
 } from './EmojiGroup';
 
 /**
- * 响应结果。
+ * RenameEmojiGroup 的响应数据。
  * @export
  * @interface RenameEmojiGroupResp
  */

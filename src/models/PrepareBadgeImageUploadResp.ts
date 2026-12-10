@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 响应结果。
+ * Prepare徽章图片上传 的响应数据。
  * @export
  * @interface PrepareBadgeImageUploadResp
  */

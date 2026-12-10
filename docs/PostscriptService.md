@@ -23,11 +23,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   PostscriptService,
-} from '@bass/bbs-sdk-fetch';
-import type { AddPostscriptRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { AddPostscriptRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PostscriptService();
 
   const body = {
@@ -90,11 +90,11 @@ No authorization required
 import {
   Configuration,
   PostscriptService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListPostscriptsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListPostscriptsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PostscriptService();
 
   const body = {

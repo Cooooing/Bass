@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 文章领域 的数据结构。
  * @export
  * @interface ArticleDomain
  */

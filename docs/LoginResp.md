@@ -1,7 +1,7 @@
 
 # LoginResp
 
-响应结果。
+登录 的响应数据。
 
 ## Properties
 
@@ -17,7 +17,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { LoginResp } from '@bass/bbs-sdk-fetch'
+import type { LoginResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

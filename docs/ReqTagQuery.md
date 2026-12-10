@@ -1,7 +1,7 @@
 
 # ReqTagQuery
 
-协议消息。
+查询Tags 操作使用的 标签查询 数据。
 
 ## Properties
 
@@ -18,7 +18,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { ReqTagQuery } from '@bass/bbs-sdk-fetch'
+import type { ReqTagQuery } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

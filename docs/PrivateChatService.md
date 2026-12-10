@@ -29,11 +29,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { CountPrivateChatUnreadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CountPrivateChatUnreadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -96,11 +96,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListPrivateChatMessagesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListPrivateChatMessagesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -163,11 +163,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListPrivateChatSessionsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListPrivateChatSessionsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -233,11 +233,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { MarkPrivateChatSessionReadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { MarkPrivateChatSessionReadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -300,11 +300,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { RevokePrivateChatMessageRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { RevokePrivateChatMessageRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -367,11 +367,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SendPrivateChatMessageRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SendPrivateChatMessageRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -434,11 +434,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SetPrivateChatSessionMutedRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SetPrivateChatSessionMutedRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {
@@ -501,11 +501,11 @@ No authorization required
 import {
   Configuration,
   PrivateChatService,
-} from '@bass/bbs-sdk-fetch';
-import type { SetPrivateChatSessionPinnedRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { SetPrivateChatSessionPinnedRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new PrivateChatService();
 
   const body = {

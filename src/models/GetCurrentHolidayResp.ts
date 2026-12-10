@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 响应结果。
+ * 获取当前Holiday 的响应数据。
  * @export
  * @interface GetCurrentHolidayResp
  */

@@ -1,7 +1,7 @@
 
 # PageArticleViewHistoryResp
 
-响应结果。
+分页查询文章浏览History 的响应数据。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PageArticleViewHistoryResp } from '@bass/bbs-sdk-fetch'
+import type { PageArticleViewHistoryResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

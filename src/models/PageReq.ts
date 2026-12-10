@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 分页请求 的数据结构。
  * @export
  * @interface PageReq
  */

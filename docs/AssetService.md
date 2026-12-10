@@ -27,11 +27,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { CompleteBadgeFontUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CompleteBadgeFontUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {
@@ -94,11 +94,11 @@ No authorization required
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { CompleteBadgeImageUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CompleteBadgeImageUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {
@@ -161,11 +161,11 @@ No authorization required
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { CompleteMarkdownImageUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CompleteMarkdownImageUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {
@@ -228,11 +228,11 @@ No authorization required
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { PrepareBadgeFontUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PrepareBadgeFontUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {
@@ -295,11 +295,11 @@ No authorization required
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { PrepareBadgeImageUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PrepareBadgeImageUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {
@@ -362,11 +362,11 @@ No authorization required
 import {
   Configuration,
   AssetService,
-} from '@bass/bbs-sdk-fetch';
-import type { PrepareMarkdownImageUploadRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { PrepareMarkdownImageUploadRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new AssetService();
 
   const body = {

@@ -1,7 +1,7 @@
 
 # TransferAccountPointsResp
 
-响应结果。
+转移账号Points 的响应数据。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { TransferAccountPointsResp } from '@bass/bbs-sdk-fetch'
+import type { TransferAccountPointsResp } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

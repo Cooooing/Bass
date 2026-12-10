@@ -14,19 +14,19 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 分页查询公开Moonbreezes 的请求参数。
  * @export
  * @interface PagePublicMoonbreezesReq
  */
 export interface PagePublicMoonbreezesReq {
     /**
-     * 协议字段。
+     * 游标。
      * @type {string}
      * @memberof PagePublicMoonbreezesReq
      */
     cursor?: string;
     /**
-     * 协议字段。
+     * 每页数量。
      * @type {number}
      * @memberof PagePublicMoonbreezesReq
      */

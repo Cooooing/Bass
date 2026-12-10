@@ -14,13 +14,13 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * 完成资料图片上传账号 的请求参数。
  * @export
  * @interface CompleteProfileImageUploadAccountReq
  */
 export interface CompleteProfileImageUploadAccountReq {
     /**
-     * 协议字段。
+     * purpose。
      * @type {CompleteProfileImageUploadAccountReqPurposeEnum}
      * @memberof CompleteProfileImageUploadAccountReq
      */

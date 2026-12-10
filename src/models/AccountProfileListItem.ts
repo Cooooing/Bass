@@ -29,19 +29,19 @@ import {
 } from './AccountProfile';
 
 /**
- * 协议消息。
+ * 账号资料查询物品 的数据结构。
  * @export
  * @interface AccountProfileListItem
  */
 export interface AccountProfileListItem {
     /**
-     * 协议字段。
+     * 账号信息。
      * @type {AccountProfile}
      * @memberof AccountProfileListItem
      */
     account?: AccountProfile;
     /**
-     * 协议字段。
+     * viewer_relation。
      * @type {ProfileRelation}
      * @memberof AccountProfileListItem
      */

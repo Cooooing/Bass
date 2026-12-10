@@ -36,7 +36,7 @@ import {
 } from './RespAccountProfile';
 
 /**
- * 协议消息。
+ * 查询评论Threads 操作使用的 评论查询物品 数据。
  * @export
  * @interface RespCommentListItem
  */

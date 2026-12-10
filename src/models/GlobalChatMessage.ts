@@ -22,7 +22,7 @@ import {
 } from './GlobalChatMember';
 
 /**
- * 协议消息。
+ * 全局聊天消息 的数据结构。
  * @export
  * @interface GlobalChatMessage
  */

@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { CompleteBadgeFontUploadReq } from '@bass/bbs-sdk-fetch'
+import type { CompleteBadgeFontUploadReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

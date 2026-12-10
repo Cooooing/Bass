@@ -29,19 +29,19 @@ import {
 } from './AccountProfileListItem';
 
 /**
- * 响应结果。
+ * 查询Followers 的响应数据。
  * @export
  * @interface ListFollowersResp
  */
 export interface ListFollowersResp {
     /**
-     * 协议字段。
+     * 分页参数。
      * @type {PageResp}
      * @memberof ListFollowersResp
      */
     page?: PageResp;
     /**
-     * 协议字段。
+     * 结果列表。
      * @type {Array<AccountProfileListItem>}
      * @memberof ListFollowersResp
      */

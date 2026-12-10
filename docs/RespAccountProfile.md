@@ -1,7 +1,7 @@
 
 # RespAccountProfile
 
-协议消息。
+查询评论Threads 操作使用的 账号资料 数据。
 
 ## Properties
 
@@ -23,7 +23,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { RespAccountProfile } from '@bass/bbs-sdk-fetch'
+import type { RespAccountProfile } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

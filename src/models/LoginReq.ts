@@ -36,7 +36,7 @@ import {
 } from './ReqPasswordCredential';
 
 /**
- * 请求参数。
+ * 登录 的请求参数。
  * @export
  * @interface LoginReq
  */

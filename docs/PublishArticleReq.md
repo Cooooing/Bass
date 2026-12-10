@@ -1,7 +1,7 @@
 
 # PublishArticleReq
 
-请求参数。
+发布文章 的请求参数。
 
 ## Properties
 
@@ -13,7 +13,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PublishArticleReq } from '@bass/bbs-sdk-fetch'
+import type { PublishArticleReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

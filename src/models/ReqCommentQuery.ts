@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 协议消息。
+ * 查询Comments 操作使用的 评论查询 数据。
  * @export
  * @interface ReqCommentQuery
  */

@@ -14,7 +14,7 @@
 
 import { mapValues } from '../runtime';
 /**
- * 请求参数。
+ * PrepareMarkdown图片上传 的请求参数。
  * @export
  * @interface PrepareMarkdownImageUploadReq
  */

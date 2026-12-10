@@ -1,7 +1,7 @@
 
 # GetProfileReq
 
-请求参数。
+获取资料 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GetProfileReq } from '@bass/bbs-sdk-fetch'
+import type { GetProfileReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

@@ -28,11 +28,11 @@ All URIs are relative to *http://localhost*
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { CreateCommentRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { CreateCommentRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -95,11 +95,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { LikeCommentRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { LikeCommentRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -162,11 +162,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListCommentRepliesRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListCommentRepliesRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -229,11 +229,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListCommentThreadsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListCommentThreadsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -296,11 +296,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListCommentTimelineRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListCommentTimelineRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -363,11 +363,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { ListCommentsRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ListCommentsRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {
@@ -430,11 +430,11 @@ No authorization required
 import {
   Configuration,
   CommentService,
-} from '@bass/bbs-sdk-fetch';
-import type { ThankCommentRequest } from '@bass/bbs-sdk-fetch';
+} from '@bass/bff_bbs-sdk-fetch';
+import type { ThankCommentRequest } from '@bass/bff_bbs-sdk-fetch';
 
 async function example() {
-  console.log("🚀 Testing @bass/bbs-sdk-fetch SDK...");
+  console.log("🚀 Testing @bass/bff_bbs-sdk-fetch SDK...");
   const api = new CommentService();
 
   const body = {

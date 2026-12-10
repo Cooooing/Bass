@@ -28,7 +28,7 @@ import {
  */
 export interface RenderMakerBadgeResp {
     /**
-     * 协议字段。
+     * raw_body。
      * @type {ImageResp}
      * @memberof RenderMakerBadgeResp
      */

@@ -22,13 +22,13 @@ import {
 } from './Moonbreeze';
 
 /**
- * 响应结果。
+ * 创建清风 的响应数据。
  * @export
  * @interface CreateMoonbreezeResp
  */
 export interface CreateMoonbreezeResp {
     /**
-     * 协议字段。
+     * moonbreeze。
      * @type {Moonbreeze}
      * @memberof CreateMoonbreezeResp
      */

@@ -1,7 +1,7 @@
 
 # GetStatusRelationReq
 
-请求参数。
+获取状态关系 的请求参数。
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { GetStatusRelationReq } from '@bass/bbs-sdk-fetch'
+import type { GetStatusRelationReq } from '@bass/bff_bbs-sdk-fetch'
 
 // TODO: Update the object below with actual values
 const example = {

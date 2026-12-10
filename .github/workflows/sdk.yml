@@ -6,6 +6,15 @@ permissions:
 on:
   push:
     branches: [master]
+    paths:
+      - ".github/workflows/sdk.yml"
+      - "Makefile"
+      - "buf.yaml"
+      - "buf.lock"
+      - "build/make/**"
+      - "common/proto/app/**"
+      - "common/proto/buf/**"
+      - "common/proto/sdk/**"
   workflow_dispatch:
 
 concurrency:
@@ -13,40 +22,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Generate only contracts whose public API could have changed.
-  plan:
-    name: Resolve SDK Targets
+  sdk:
+    name: Generate SDKs
     runs-on: ubuntu-24.04
-    outputs:
-      sdk: ${{ steps.targets.outputs.sdk }}
-      matrix: ${{ steps.targets.outputs.matrix }}
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      # BFF contracts generate only that BFF's SDK. Shared contracts and
-      # generator configuration regenerate all BFF SDKs.
-      - name: Resolve SDK targets
-        id: targets
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: node build/ci/resolve-sdk-targets.mjs
-
-  # Keep parallel generation bounded to avoid saturating external registries.
-  generate-sdk:
-    name: Generate SDK
-    needs: plan
-    if: needs.plan.outputs.sdk == 'true'
-    runs-on: ubuntu-24.04
-    strategy:
-      max-parallel: 5
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v5
@@ -78,7 +56,7 @@ jobs:
             ~/.npm
             ~/.openapi-generator
             ~/go/bin/protoc-gen-openapi
-          key: sdk-generator-${{ runner.os }}-go1.27-openapi-v0.7.1-openapi-cli-v2.41.0-${{ hashFiles('common/proto/sdk/openapitools.json') }}
+          key: sdk-generator-v2-${{ runner.os }}-go1.27-openapi-v0.7.1-openapi-cli-v2.41.0-${{ hashFiles('common/proto/sdk/openapitools.json') }}
       - name: Install OpenAPI plugin
         shell: bash
         run: |
@@ -87,50 +65,43 @@ jobs:
             go install github.com/google/gnostic/cmd/protoc-gen-openapi@v0.7.1
           fi
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: Generate SDK (${{ matrix.service }} / ${{ matrix.language }})
-        shell: bash
-        run: make -C app/${{ matrix.service }} sdk SDK_LANGUAGES=${{ matrix.language }}
-
-      - name: Prepare SDK branch
-        id: branch
+      - name: Generate SDKs
         shell: bash
         run: |
           set -euo pipefail
-          branch="sdk/${{ matrix.service }}/${{ matrix.language }}"
-          publish_dir="$(mktemp -d)"
+          while IFS= read -r service; do
+            make -C "app/${service}" sdk
+          done < <(make -s ci-bff-servers)
+      - name: Publish SDK branches
+        shell: bash
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            git fetch origin "$branch"
-            git worktree add "$publish_dir" "origin/$branch"
-          else
-            git worktree add --detach "$publish_dir"
-            git -C "$publish_dir" checkout --orphan "$branch"
-          fi
-          echo "directory=$publish_dir" >> "$GITHUB_OUTPUT"
 
-      - name: Replace generated SDK contents
-        env:
-          PUBLISH_DIRECTORY: ${{ steps.branch.outputs.directory }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          output_dir="common/proto/gen-sdk/${{ matrix.language }}/${{ matrix.service }}"
-          test -d "$output_dir"
-          find "$PUBLISH_DIRECTORY" -mindepth 1 ! -name .git -exec rm -rf {} +
-          cp -R "$output_dir"/. "$PUBLISH_DIRECTORY"/
-          # Generated Java SDKs include their own workflow; SDK branches publish
-          # source only, so GITHUB_TOKEN never needs the workflows permission.
-          rm -rf "$PUBLISH_DIRECTORY/.github"
+          while IFS= read -r service; do
+            while IFS= read -r language; do
+              branch="sdk/${service}/${language}"
+              output_dir="common/proto/gen-sdk/${language}/${service}"
+              publish_dir="$(mktemp -d)"
+              if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+                git fetch origin "$branch"
+                git worktree add "$publish_dir" "origin/$branch"
+              else
+                git worktree add --detach "$publish_dir"
+                git -C "$publish_dir" checkout --orphan "$branch"
+              fi
 
-      - name: Commit and publish SDK branch
-        env:
-          PUBLISH_DIRECTORY: ${{ steps.branch.outputs.directory }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch="sdk/${{ matrix.service }}/${{ matrix.language }}"
-          git -C "$PUBLISH_DIRECTORY" add -A
-          if git -C "$PUBLISH_DIRECTORY" diff --cached --quiet; then exit 0; fi
-          git -C "$PUBLISH_DIRECTORY" commit -m "chore: update ${{ matrix.service }} ${{ matrix.language }} sdk"
-          git -C "$PUBLISH_DIRECTORY" push origin "HEAD:$branch"
+              test -d "$output_dir"
+              find "$publish_dir" -mindepth 1 ! -name .git -exec rm -rf {} +
+              cp -R "$output_dir"/. "$publish_dir"/
+              # SDK branches publish generated source only.
+              rm -rf "$publish_dir/.github"
+              git -C "$publish_dir" add -A
+              if ! git -C "$publish_dir" diff --cached --quiet; then
+                git -C "$publish_dir" commit -m "chore: update ${service} ${language} sdk"
+                git -C "$publish_dir" push origin "HEAD:$branch"
+              fi
+              git worktree remove --force "$publish_dir"
+            done < <(make -C "app/${service}" -s ci-sdk-languages)
+          done < <(make -s ci-bff-servers)

@@ -6,9 +6,20 @@ import (
 	"github.com/88250/lute"
 	"github.com/88250/lute/ast"
 	"github.com/88250/lute/parse"
+	"github.com/microcosm-cc/bluemonday"
 )
 
 var LuteEngine = lute.New()
+
+var luteHTMLPolicy = bluemonday.UGCPolicy()
+
+func init() {
+	LuteEngine.SetSanitize(true)
+}
+
+func RenderMarkdownHTML(name string, markdown string) string {
+	return luteHTMLPolicy.Sanitize(LuteEngine.MarkdownStr(name, markdown))
+}
 
 func ParseAtUsernames(markdown string) []string {
 	if markdown == "" {

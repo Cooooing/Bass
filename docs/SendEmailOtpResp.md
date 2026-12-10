@@ -2,7 +2,7 @@
 
 # SendEmailOtpResp
 
-响应结果。
+发送邮箱Otp 的响应数据。
 
 ## Properties
 

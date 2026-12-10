@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 更新草稿文章 操作使用的 文章 数据。
  */
 @JsonPropertyOrder({
   ReqArticle.JSON_PROPERTY_TITLE,

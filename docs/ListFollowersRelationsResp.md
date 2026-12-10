@@ -2,7 +2,7 @@
 
 # ListFollowersRelationsResp
 
-响应结果。
+查询FollowersRelations 的响应数据。
 
 ## Properties
 

@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取当前位置 的响应数据。
  */
 @JsonPropertyOrder({
   GetCurrentLocationResp.JSON_PROPERTY_LOCATION

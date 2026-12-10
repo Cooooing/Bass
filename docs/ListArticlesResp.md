@@ -2,7 +2,7 @@
 
 # ListArticlesResp
 
-响应结果。
+查询文章 的响应数据。
 
 ## Properties
 

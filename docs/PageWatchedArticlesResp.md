@@ -2,7 +2,7 @@
 
 # PageWatchedArticlesResp
 
-响应结果。
+分页查询Watched文章 的响应数据。
 
 ## Properties
 

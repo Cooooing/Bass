@@ -2,7 +2,7 @@
 
 # SetGlobalChatTopicResp
 
-响应结果。
+设置全局聊天话题 的响应数据。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # UpdateCurrentPreferencesResp
 
-响应结果。
+更新当前Preferences 的响应数据。
 
 ## Properties
 

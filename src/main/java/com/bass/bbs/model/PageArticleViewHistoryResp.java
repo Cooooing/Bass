@@ -34,7 +34,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 分页查询文章浏览History 的响应数据。
  */
 @JsonPropertyOrder({
   PageArticleViewHistoryResp.JSON_PROPERTY_ROWS,
@@ -67,7 +67,7 @@ public class PageArticleViewHistoryResp {
   }
 
   /**
-   * 协议字段。
+   * 结果列表。
    * @return rows
    */
   @javax.annotation.Nullable
@@ -91,7 +91,7 @@ public class PageArticleViewHistoryResp {
   }
 
   /**
-   * 协议字段。
+   * 分页参数。
    * @return page
    */
   @javax.annotation.Nullable

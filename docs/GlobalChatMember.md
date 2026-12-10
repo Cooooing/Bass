@@ -2,7 +2,7 @@
 
 # GlobalChatMember
 
-协议消息。
+全局聊天成员 的数据结构。
 
 ## Properties
 

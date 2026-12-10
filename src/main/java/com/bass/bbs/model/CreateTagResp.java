@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 创建标签 的响应数据。
  */
 @JsonPropertyOrder({
   CreateTagResp.JSON_PROPERTY_TAG

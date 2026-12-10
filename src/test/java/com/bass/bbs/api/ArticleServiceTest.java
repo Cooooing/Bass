@@ -16,10 +16,13 @@ package com.bass.bbs.api;
 import com.bass.bbs.ApiException;
 import com.bass.bbs.model.AcceptArticleAnswerReq;
 import com.bass.bbs.model.ArchiveArticleReq;
+import com.bass.bbs.model.CancelAuthorArticlePinReq;
 import com.bass.bbs.model.CancelPublishArticleReq;
 import com.bass.bbs.model.CollectArticleReq;
 import com.bass.bbs.model.CollectArticleResp;
 import com.bass.bbs.model.CountCollectedArticlesResp;
+import com.bass.bbs.model.CreateAuthorArticlePinReq;
+import com.bass.bbs.model.CreateAuthorArticlePinResp;
 import com.bass.bbs.model.CreateDraftArticleReq;
 import com.bass.bbs.model.CreateDraftArticleResp;
 import com.bass.bbs.model.DiscardDraftArticleReq;
@@ -115,6 +118,27 @@ public class ArticleServiceTest {
     /**
      * 
      *
+     * 取消当前账号文章的个人置顶，不退款。
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void cancelAuthorArticlePinTest() throws ApiException {
+        CancelAuthorArticlePinReq cancelAuthorArticlePinReq = null;
+        
+        ArticleService.APIcancelAuthorArticlePinRequest request = ArticleService.APIcancelAuthorArticlePinRequest.newBuilder()
+          .cancelAuthorArticlePinReq(cancelAuthorArticlePinReq)
+          .build();
+        Object response = 
+        api.cancelAuthorArticlePin(request);
+
+        // TODO: test validations
+    }
+    
+    /**
+     * 
+     *
      * 取消定时发布
      *
      * @throws ApiException
@@ -171,6 +195,27 @@ public class ArticleServiceTest {
           .build();
         CountCollectedArticlesResp response = 
         api.countCollectedArticles(request);
+
+        // TODO: test validations
+    }
+    
+    /**
+     * 
+     *
+     * 创建当前账号文章的付费限时置顶。
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void createAuthorArticlePinTest() throws ApiException {
+        CreateAuthorArticlePinReq createAuthorArticlePinReq = null;
+        
+        ArticleService.APIcreateAuthorArticlePinRequest request = ArticleService.APIcreateAuthorArticlePinRequest.newBuilder()
+          .createAuthorArticlePinReq(createAuthorArticlePinReq)
+          .build();
+        CreateAuthorArticlePinResp response = 
+        api.createAuthorArticlePin(request);
 
         // TODO: test validations
     }

@@ -2,7 +2,7 @@
 
 # GetGlobalChatTopicResp
 
-响应结果。
+获取全局聊天话题 的响应数据。
 
 ## Properties
 

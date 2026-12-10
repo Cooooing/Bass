@@ -2,7 +2,7 @@
 
 # ListCommentsResp
 
-响应结果。
+查询Comments 的响应数据。
 
 ## Properties
 

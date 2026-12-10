@@ -2,7 +2,7 @@
 
 # ListNotificationsResp
 
-响应结果。
+查询Notifications 的响应数据。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # ReorderEmojiItemsReq
 
-请求参数。
+ReorderEmojiItems 的请求参数。
 
 ## Properties
 

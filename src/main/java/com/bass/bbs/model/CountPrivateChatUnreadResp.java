@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 统计私聊聊天Unread 的响应数据。
  */
 @JsonPropertyOrder({
   CountPrivateChatUnreadResp.JSON_PROPERTY_COUNT

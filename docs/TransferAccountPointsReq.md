@@ -2,7 +2,7 @@
 
 # TransferAccountPointsReq
 
-请求参数。
+转移账号Points 的请求参数。
 
 ## Properties
 

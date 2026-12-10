@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 更新当前隐私设置 的请求参数。
  */
 @JsonPropertyOrder({
   UpdateCurrentPrivacySettingReq.JSON_PROPERTY_PUBLIC_POINTS,

@@ -2,7 +2,7 @@
 
 # GetStatusRelationResp
 
-响应结果。
+获取状态关系 的响应数据。
 
 ## Properties
 

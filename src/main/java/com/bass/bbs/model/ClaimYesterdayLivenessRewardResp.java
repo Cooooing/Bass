@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * ClaimYesterdayLiveness打赏 的响应数据。
  */
 @JsonPropertyOrder({
   ClaimYesterdayLivenessRewardResp.JSON_PROPERTY_REWARD_POINTS,

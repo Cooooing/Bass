@@ -2,7 +2,7 @@
 
 # PageCollectedArticlesReq
 
-请求参数。
+分页查询Collected文章 的请求参数。
 
 ## Properties
 

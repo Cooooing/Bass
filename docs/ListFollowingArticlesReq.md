@@ -2,7 +2,7 @@
 
 # ListFollowingArticlesReq
 
-请求参数。
+查询Following文章 的请求参数。
 
 ## Properties
 

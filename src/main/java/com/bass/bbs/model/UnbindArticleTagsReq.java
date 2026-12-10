@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 解绑文章Tags 的请求参数。
  */
 @JsonPropertyOrder({
   UnbindArticleTagsReq.JSON_PROPERTY_ARTICLE_ID,

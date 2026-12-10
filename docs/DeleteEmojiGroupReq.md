@@ -2,7 +2,7 @@
 
 # DeleteEmojiGroupReq
 
-请求参数。
+删除EmojiGroup 的请求参数。
 
 ## Properties
 

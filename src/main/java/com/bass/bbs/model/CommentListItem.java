@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 评论查询物品 的数据结构。
  */
 @JsonPropertyOrder({
   CommentListItem.JSON_PROPERTY_ID,

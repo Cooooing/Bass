@@ -2,7 +2,7 @@
 
 # PageCollectedArticlesResp
 
-响应结果。
+分页查询Collected文章 的响应数据。
 
 ## Properties
 

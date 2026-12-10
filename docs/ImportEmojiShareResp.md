@@ -2,7 +2,7 @@
 
 # ImportEmojiShareResp
 
-响应结果。
+ImportEmojiShare 的响应数据。
 
 ## Properties
 

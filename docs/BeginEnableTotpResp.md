@@ -2,7 +2,7 @@
 
 # BeginEnableTotpResp
 
-响应结果。
+Begin启用Totp 的响应数据。
 
 ## Properties
 

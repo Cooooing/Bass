@@ -2,7 +2,7 @@
 
 # CancelAccountReq
 
-请求参数。
+取消账号 的请求参数。
 
 ## Properties
 

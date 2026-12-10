@@ -16,11 +16,13 @@ package com.bass.bbs.api;
 import com.bass.bbs.ApiException;
 import com.bass.bbs.model.CancelAccountReq;
 import com.bass.bbs.model.CheckRegistrationAvailabilityResp;
+import com.bass.bbs.model.CompletePasswordResetReq;
 import com.bass.bbs.model.LoginReq;
 import com.bass.bbs.model.LoginResp;
 import com.bass.bbs.model.RefreshTokenReq;
 import com.bass.bbs.model.RefreshTokenResp;
 import com.bass.bbs.model.RegisterReq;
+import com.bass.bbs.model.StartPasswordResetReq;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -82,6 +84,27 @@ public class AuthServiceTest {
           .build();
         CheckRegistrationAvailabilityResp response = 
         api.checkRegistrationAvailability(request);
+
+        // TODO: test validations
+    }
+    
+    /**
+     * 
+     *
+     * 完成密码找回。
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void completePasswordResetTest() throws ApiException {
+        CompletePasswordResetReq completePasswordResetReq = null;
+        
+        AuthService.APIcompletePasswordResetRequest request = AuthService.APIcompletePasswordResetRequest.newBuilder()
+          .completePasswordResetReq(completePasswordResetReq)
+          .build();
+        Object response = 
+        api.completePasswordReset(request);
 
         // TODO: test validations
     }
@@ -166,6 +189,27 @@ public class AuthServiceTest {
           .build();
         Object response = 
         api.register(request);
+
+        // TODO: test validations
+    }
+    
+    /**
+     * 
+     *
+     * 发起密码找回。
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void startPasswordResetTest() throws ApiException {
+        StartPasswordResetReq startPasswordResetReq = null;
+        
+        AuthService.APIstartPasswordResetRequest request = AuthService.APIstartPasswordResetRequest.newBuilder()
+          .startPasswordResetReq(startPasswordResetReq)
+          .build();
+        Object response = 
+        api.startPasswordReset(request);
 
         // TODO: test validations
     }

@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 更新领域 操作使用的 领域 数据。
  */
 @JsonPropertyOrder({
   ReqDomain.JSON_PROPERTY_CODE,

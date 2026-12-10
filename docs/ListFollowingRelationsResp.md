@@ -2,7 +2,7 @@
 
 # ListFollowingRelationsResp
 
-响应结果。
+查询FollowingRelations 的响应数据。
 
 ## Properties
 

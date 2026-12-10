@@ -2,14 +2,14 @@
 
 # CompleteProfileImageUploadAccountResp
 
-响应结果。
+完成资料图片上传账号 的响应数据。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**profile** | [**AccountProfile**](AccountProfile.md) | 协议字段。 |  [optional] |
-|**imageUrl** | **String** | 协议字段。 |  [optional] |
+|**profile** | [**AccountProfile**](AccountProfile.md) | 用户资料。 |  [optional] |
+|**imageUrl** | **String** | image_url。 |  [optional] |
 
 
 

@@ -8,12 +8,16 @@ All URIs are relative to *http://localhost*
 | [**acceptArticleAnswerWithHttpInfo**](ArticleService.md#acceptArticleAnswerWithHttpInfo) | **POST** /v1/content/article/answer/accept |  |
 | [**archiveArticle**](ArticleService.md#archiveArticle) | **POST** /v1/content/article/archive |  |
 | [**archiveArticleWithHttpInfo**](ArticleService.md#archiveArticleWithHttpInfo) | **POST** /v1/content/article/archive |  |
+| [**cancelAuthorArticlePin**](ArticleService.md#cancelAuthorArticlePin) | **POST** /v1/content/article/pin/cancel |  |
+| [**cancelAuthorArticlePinWithHttpInfo**](ArticleService.md#cancelAuthorArticlePinWithHttpInfo) | **POST** /v1/content/article/pin/cancel |  |
 | [**cancelPublishArticle**](ArticleService.md#cancelPublishArticle) | **POST** /v1/content/article/publish/cancel |  |
 | [**cancelPublishArticleWithHttpInfo**](ArticleService.md#cancelPublishArticleWithHttpInfo) | **POST** /v1/content/article/publish/cancel |  |
 | [**collectArticle**](ArticleService.md#collectArticle) | **POST** /v1/content/article/collect |  |
 | [**collectArticleWithHttpInfo**](ArticleService.md#collectArticleWithHttpInfo) | **POST** /v1/content/article/collect |  |
 | [**countCollectedArticles**](ArticleService.md#countCollectedArticles) | **POST** /v1/content/article/collect/count |  |
 | [**countCollectedArticlesWithHttpInfo**](ArticleService.md#countCollectedArticlesWithHttpInfo) | **POST** /v1/content/article/collect/count |  |
+| [**createAuthorArticlePin**](ArticleService.md#createAuthorArticlePin) | **POST** /v1/content/article/pin/create |  |
+| [**createAuthorArticlePinWithHttpInfo**](ArticleService.md#createAuthorArticlePinWithHttpInfo) | **POST** /v1/content/article/pin/create |  |
 | [**createDraftArticle**](ArticleService.md#createDraftArticle) | **POST** /v1/content/article/draft/create |  |
 | [**createDraftArticleWithHttpInfo**](ArticleService.md#createDraftArticleWithHttpInfo) | **POST** /v1/content/article/draft/create |  |
 | [**discardDraftArticle**](ArticleService.md#discardDraftArticle) | **POST** /v1/content/article/draft/discard |  |
@@ -350,6 +354,156 @@ No authorization required
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **archiveArticleReq** | [**ArchiveArticleReq**](ArchiveArticleReq.md) |  | |
+
+
+
+## cancelAuthorArticlePin
+
+> Object cancelAuthorArticlePin(cancelAuthorArticlePinRequest)
+
+
+
+取消当前账号文章的个人置顶，不退款。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.ArticleService;
+import com.bass.bbs.api.ArticleService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        ArticleService apiInstance = new ArticleService(defaultClient);
+        CancelAuthorArticlePinReq cancelAuthorArticlePinReq = new CancelAuthorArticlePinReq(); // CancelAuthorArticlePinReq | 
+        try {
+            APIcancelAuthorArticlePinRequest request = APIcancelAuthorArticlePinRequest.newBuilder()
+                .cancelAuthorArticlePinReq(cancelAuthorArticlePinReq)
+                .build();
+            Object result = apiInstance.cancelAuthorArticlePin(request);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling ArticleService#cancelAuthorArticlePin");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| cancelAuthorArticlePinRequest | [**APIcancelAuthorArticlePinRequest**](ArticleService.md#APIcancelAuthorArticlePinRequest)|-|-|
+
+### Return type
+
+**Object**
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+## cancelAuthorArticlePinWithHttpInfo
+
+> ApiResponse<Object> cancelAuthorArticlePinWithHttpInfo(cancelAuthorArticlePinRequest)
+
+
+
+取消当前账号文章的个人置顶，不退款。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.ApiResponse;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.ArticleService;
+import com.bass.bbs.api.ArticleService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        ArticleService apiInstance = new ArticleService(defaultClient);
+        CancelAuthorArticlePinReq cancelAuthorArticlePinReq = new CancelAuthorArticlePinReq(); // CancelAuthorArticlePinReq | 
+        try {
+            APIcancelAuthorArticlePinRequest request = APIcancelAuthorArticlePinRequest.newBuilder()
+                .cancelAuthorArticlePinReq(cancelAuthorArticlePinReq)
+                .build();
+            ApiResponse<Object> response = apiInstance.cancelAuthorArticlePinWithHttpInfo(request);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling ArticleService#cancelAuthorArticlePin");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| cancelAuthorArticlePinRequest | [**APIcancelAuthorArticlePinRequest**](ArticleService.md#APIcancelAuthorArticlePinRequest)|-|-|
+
+### Return type
+
+ApiResponse<**Object**>
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+
+<a id="APIcancelAuthorArticlePinRequest"></a>
+## APIcancelAuthorArticlePinRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **cancelAuthorArticlePinReq** | [**CancelAuthorArticlePinReq**](CancelAuthorArticlePinReq.md) |  | |
 
 
 
@@ -800,6 +954,156 @@ No authorization required
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **body** | **Object** |  | |
+
+
+
+## createAuthorArticlePin
+
+> CreateAuthorArticlePinResp createAuthorArticlePin(createAuthorArticlePinRequest)
+
+
+
+创建当前账号文章的付费限时置顶。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.ArticleService;
+import com.bass.bbs.api.ArticleService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        ArticleService apiInstance = new ArticleService(defaultClient);
+        CreateAuthorArticlePinReq createAuthorArticlePinReq = new CreateAuthorArticlePinReq(); // CreateAuthorArticlePinReq | 
+        try {
+            APIcreateAuthorArticlePinRequest request = APIcreateAuthorArticlePinRequest.newBuilder()
+                .createAuthorArticlePinReq(createAuthorArticlePinReq)
+                .build();
+            CreateAuthorArticlePinResp result = apiInstance.createAuthorArticlePin(request);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling ArticleService#createAuthorArticlePin");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createAuthorArticlePinRequest | [**APIcreateAuthorArticlePinRequest**](ArticleService.md#APIcreateAuthorArticlePinRequest)|-|-|
+
+### Return type
+
+[**CreateAuthorArticlePinResp**](CreateAuthorArticlePinResp.md)
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+## createAuthorArticlePinWithHttpInfo
+
+> ApiResponse<CreateAuthorArticlePinResp> createAuthorArticlePinWithHttpInfo(createAuthorArticlePinRequest)
+
+
+
+创建当前账号文章的付费限时置顶。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.ApiResponse;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.ArticleService;
+import com.bass.bbs.api.ArticleService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        ArticleService apiInstance = new ArticleService(defaultClient);
+        CreateAuthorArticlePinReq createAuthorArticlePinReq = new CreateAuthorArticlePinReq(); // CreateAuthorArticlePinReq | 
+        try {
+            APIcreateAuthorArticlePinRequest request = APIcreateAuthorArticlePinRequest.newBuilder()
+                .createAuthorArticlePinReq(createAuthorArticlePinReq)
+                .build();
+            ApiResponse<CreateAuthorArticlePinResp> response = apiInstance.createAuthorArticlePinWithHttpInfo(request);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling ArticleService#createAuthorArticlePin");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| createAuthorArticlePinRequest | [**APIcreateAuthorArticlePinRequest**](ArticleService.md#APIcreateAuthorArticlePinRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**CreateAuthorArticlePinResp**](CreateAuthorArticlePinResp.md)>
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+
+<a id="APIcreateAuthorArticlePinRequest"></a>
+## APIcreateAuthorArticlePinRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **createAuthorArticlePinReq** | [**CreateAuthorArticlePinReq**](CreateAuthorArticlePinReq.md) |  | |
 
 
 

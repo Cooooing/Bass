@@ -2,7 +2,7 @@
 
 # ListTagsResp
 
-响应结果。
+查询Tags 的响应数据。
 
 ## Properties
 

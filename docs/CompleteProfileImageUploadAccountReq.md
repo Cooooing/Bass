@@ -2,13 +2,13 @@
 
 # CompleteProfileImageUploadAccountReq
 
-请求参数。
+完成资料图片上传账号 的请求参数。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**purpose** | [**PurposeEnum**](#PurposeEnum) | 协议字段。 |  |
+|**purpose** | [**PurposeEnum**](#PurposeEnum) | purpose。 |  |
 |**hash** | **String** | 文件 SHA-256；回调尚未入库时返回可重试错误 |  |
 
 

@@ -2,7 +2,7 @@
 
 # GetCurrentAccountResp
 
-响应结果。
+获取当前账号 的响应数据。
 
 ## Properties
 

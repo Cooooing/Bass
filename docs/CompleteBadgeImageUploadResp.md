@@ -2,7 +2,7 @@
 
 # CompleteBadgeImageUploadResp
 
-响应结果。
+完成徽章图片上传 的响应数据。
 
 ## Properties
 

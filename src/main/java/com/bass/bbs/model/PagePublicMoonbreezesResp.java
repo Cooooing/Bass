@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 分页查询公开Moonbreezes 的响应数据。
  */
 @JsonPropertyOrder({
   PagePublicMoonbreezesResp.JSON_PROPERTY_ROWS,
@@ -66,7 +66,7 @@ public class PagePublicMoonbreezesResp {
   }
 
   /**
-   * 协议字段。
+   * 结果列表。
    * @return rows
    */
   @javax.annotation.Nullable
@@ -90,7 +90,7 @@ public class PagePublicMoonbreezesResp {
   }
 
   /**
-   * 协议字段。
+   * 下一页游标。
    * @return nextCursor
    */
   @javax.annotation.Nullable

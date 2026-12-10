@@ -2,13 +2,13 @@
 
 # CreateMoonbreezeReq
 
-请求参数。
+创建清风 的请求参数。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**content** | **String** | 协议字段。 |  [optional] |
+|**content** | **String** | 内容。 |  [optional] |
 
 
 

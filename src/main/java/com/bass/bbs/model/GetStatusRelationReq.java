@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 获取状态关系 的请求参数。
  */
 @JsonPropertyOrder({
   GetStatusRelationReq.JSON_PROPERTY_TARGET_ID

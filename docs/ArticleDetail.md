@@ -2,7 +2,7 @@
 
 # ArticleDetail
 
-协议消息。
+文章Detail 的数据结构。
 
 ## Properties
 
@@ -44,6 +44,7 @@
 |**acceptedCommentId** | **String** | 问答已采纳评论 ID |  [optional] |
 |**poll** | [**ArticlePoll**](ArticlePoll.md) | 投票详情 |  [optional] |
 |**lottery** | [**ArticleLottery**](ArticleLottery.md) | 抽奖详情 |  [optional] |
+|**pin** | [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 |  [optional] |
 |**createdBy** | **String** | 创建账号 ID |  [optional] |
 |**updatedBy** | **String** | 更新账号 ID |  [optional] |
 |**createdAt** | **OffsetDateTime** | 创建时间 |  [optional] |

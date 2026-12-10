@@ -45,4 +45,12 @@ class SendEmailOtpReqTest {
         // TODO: test email
     }
 
+    /**
+     * Test the property 'purpose'
+     */
+    @Test
+    void purposeTest() {
+        // TODO: test purpose
+    }
+
 }

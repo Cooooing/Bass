@@ -2,7 +2,7 @@
 
 # RefreshTokenReq
 
-请求参数。
+刷新令牌 的请求参数。
 
 ## Properties
 

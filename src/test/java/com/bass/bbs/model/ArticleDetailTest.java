@@ -16,6 +16,7 @@ package com.bass.bbs.model;
 import com.bass.bbs.model.AccountProfile;
 import com.bass.bbs.model.ArticleDomain;
 import com.bass.bbs.model.ArticleLottery;
+import com.bass.bbs.model.ArticlePin;
 import com.bass.bbs.model.ArticlePoll;
 import com.bass.bbs.model.ArticlePostscript;
 import com.bass.bbs.model.ArticleTag;
@@ -333,6 +334,14 @@ class ArticleDetailTest {
     @Test
     void lotteryTest() {
         // TODO: test lottery
+    }
+
+    /**
+     * Test the property 'pin'
+     */
+    @Test
+    void pinTest() {
+        // TODO: test pin
     }
 
     /**

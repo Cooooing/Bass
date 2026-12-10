@@ -2,7 +2,7 @@
 
 # VoteArticlePollReq
 
-请求参数。
+投票文章投票 的请求参数。
 
 ## Properties
 

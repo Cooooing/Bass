@@ -2,7 +2,7 @@
 
 # MarkReadNotificationReq
 
-请求参数。
+Mark已读通知 的请求参数。
 
 ## Properties
 

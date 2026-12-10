@@ -2,7 +2,7 @@
 
 # CreateDraftArticleReq
 
-请求参数。
+创建草稿文章 的请求参数。
 
 ## Properties
 

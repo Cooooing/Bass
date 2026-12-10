@@ -2,7 +2,7 @@
 
 # RenameEmojiItemReq
 
-请求参数。
+RenameEmoji物品 的请求参数。
 
 ## Properties
 

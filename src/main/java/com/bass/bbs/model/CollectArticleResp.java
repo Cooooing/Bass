@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 收藏文章 的响应数据。
  */
 @JsonPropertyOrder({
   CollectArticleResp.JSON_PROPERTY_COLLECTED

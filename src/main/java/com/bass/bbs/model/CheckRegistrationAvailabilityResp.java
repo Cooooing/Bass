@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 检查RegistrationAvailability 的响应数据。
  */
 @JsonPropertyOrder({
   CheckRegistrationAvailabilityResp.JSON_PROPERTY_NAME_AVAILABLE,

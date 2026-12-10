@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 获取当前账号 操作使用的 当前账号 数据。
  */
 @JsonPropertyOrder({
   RespCurrentAccount.JSON_PROPERTY_PROFILE,

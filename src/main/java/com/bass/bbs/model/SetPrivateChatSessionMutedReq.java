@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 设置私聊聊天会话Muted 的请求参数。
  */
 @JsonPropertyOrder({
   SetPrivateChatSessionMutedReq.JSON_PROPERTY_PEER_USER_ID,

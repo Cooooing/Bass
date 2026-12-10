@@ -2,7 +2,7 @@
 
 # RefreshTokenResp
 
-响应结果。
+刷新令牌 的响应数据。
 
 ## Properties
 

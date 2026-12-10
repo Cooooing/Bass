@@ -2,7 +2,7 @@
 
 # EnterArticleLotteryReq
 
-请求参数。
+报名文章Lottery 的请求参数。
 
 ## Properties
 

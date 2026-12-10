@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 设置全局聊天话题 的请求参数。
  */
 @JsonPropertyOrder({
   SetGlobalChatTopicReq.JSON_PROPERTY_CONTENT

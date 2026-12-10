@@ -2,7 +2,7 @@
 
 # ArticleLotteryPrize
 
-协议消息。
+文章LotteryPrize 的数据结构。
 
 ## Properties
 

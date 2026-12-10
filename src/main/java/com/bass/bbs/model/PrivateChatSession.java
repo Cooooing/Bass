@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 私聊聊天会话 的数据结构。
  */
 @JsonPropertyOrder({
   PrivateChatSession.JSON_PROPERTY_PEER_USER_ID,

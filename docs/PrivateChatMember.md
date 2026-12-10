@@ -2,7 +2,7 @@
 
 # PrivateChatMember
 
-协议消息。
+私聊聊天成员 的数据结构。
 
 ## Properties
 

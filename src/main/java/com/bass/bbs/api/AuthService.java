@@ -20,11 +20,13 @@ import com.bass.bbs.Pair;
 
 import com.bass.bbs.model.CancelAccountReq;
 import com.bass.bbs.model.CheckRegistrationAvailabilityResp;
+import com.bass.bbs.model.CompletePasswordResetReq;
 import com.bass.bbs.model.LoginReq;
 import com.bass.bbs.model.LoginResp;
 import com.bass.bbs.model.RefreshTokenReq;
 import com.bass.bbs.model.RefreshTokenResp;
 import com.bass.bbs.model.RegisterReq;
+import com.bass.bbs.model.StartPasswordResetReq;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -613,6 +615,207 @@ public class AuthService {
       }
       public APICheckRegistrationAvailabilityRequest build() {
         return new APICheckRegistrationAvailabilityRequest(this);
+      }
+    }
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param apiRequest {@link APICompletePasswordResetRequest}
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object completePasswordReset(APICompletePasswordResetRequest apiRequest) throws ApiException {
+    return completePasswordReset(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param apiRequest {@link APICompletePasswordResetRequest}
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object completePasswordReset(APICompletePasswordResetRequest apiRequest, Map<String, String> headers) throws ApiException {
+    @javax.annotation.Nonnull
+    CompletePasswordResetReq completePasswordResetReq = apiRequest.completePasswordResetReq();
+    return completePasswordReset(completePasswordResetReq, headers);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param apiRequest {@link APICompletePasswordResetRequest}
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> completePasswordResetWithHttpInfo(APICompletePasswordResetRequest apiRequest) throws ApiException {
+    return completePasswordResetWithHttpInfo(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param apiRequest {@link APICompletePasswordResetRequest}
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> completePasswordResetWithHttpInfo(APICompletePasswordResetRequest apiRequest, Map<String, String> headers) throws ApiException {
+    CompletePasswordResetReq completePasswordResetReq = apiRequest.completePasswordResetReq();
+    return completePasswordResetWithHttpInfo(completePasswordResetReq, headers);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param completePasswordResetReq  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object completePasswordReset(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq) throws ApiException {
+    return completePasswordReset(completePasswordResetReq, null);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param completePasswordResetReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object completePasswordReset(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq, Map<String, String> headers) throws ApiException {
+    ApiResponse<Object> localVarResponse = completePasswordResetWithHttpInfo(completePasswordResetReq, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param completePasswordResetReq  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> completePasswordResetWithHttpInfo(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq) throws ApiException {
+    return completePasswordResetWithHttpInfo(completePasswordResetReq, null);
+  }
+
+  /**
+   * 
+   * 完成密码找回。
+   * @param completePasswordResetReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> completePasswordResetWithHttpInfo(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = completePasswordResetRequestBuilder(completePasswordResetReq, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("completePasswordReset", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Object responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {});
+        
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder completePasswordResetRequestBuilder(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'completePasswordResetReq' is set
+    if (completePasswordResetReq == null) {
+      throw new ApiException(400, "Missing the required parameter 'completePasswordResetReq' when calling completePasswordReset");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/user/auth/password-reset/complete";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(completePasswordResetReq);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+
+  public static final class APICompletePasswordResetRequest {
+    @javax.annotation.Nonnull
+    private CompletePasswordResetReq completePasswordResetReq; //  (required)
+
+    private APICompletePasswordResetRequest(Builder builder) {
+      this.completePasswordResetReq = builder.completePasswordResetReq;
+    }
+    @javax.annotation.Nonnull
+    public CompletePasswordResetReq completePasswordResetReq() {
+      return completePasswordResetReq;
+    }
+    public static Builder newBuilder() {
+      return new Builder();
+    }
+
+    public static class Builder {
+      private CompletePasswordResetReq completePasswordResetReq;
+
+      public Builder completePasswordResetReq(@javax.annotation.Nonnull CompletePasswordResetReq completePasswordResetReq) {
+        this.completePasswordResetReq = completePasswordResetReq;
+        return this;
+      }
+      public APICompletePasswordResetRequest build() {
+        return new APICompletePasswordResetRequest(this);
       }
     }
   }
@@ -1417,6 +1620,207 @@ public class AuthService {
       }
       public APIRegisterRequest build() {
         return new APIRegisterRequest(this);
+      }
+    }
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param apiRequest {@link APIStartPasswordResetRequest}
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object startPasswordReset(APIStartPasswordResetRequest apiRequest) throws ApiException {
+    return startPasswordReset(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param apiRequest {@link APIStartPasswordResetRequest}
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object startPasswordReset(APIStartPasswordResetRequest apiRequest, Map<String, String> headers) throws ApiException {
+    @javax.annotation.Nonnull
+    StartPasswordResetReq startPasswordResetReq = apiRequest.startPasswordResetReq();
+    return startPasswordReset(startPasswordResetReq, headers);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param apiRequest {@link APIStartPasswordResetRequest}
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> startPasswordResetWithHttpInfo(APIStartPasswordResetRequest apiRequest) throws ApiException {
+    return startPasswordResetWithHttpInfo(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param apiRequest {@link APIStartPasswordResetRequest}
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> startPasswordResetWithHttpInfo(APIStartPasswordResetRequest apiRequest, Map<String, String> headers) throws ApiException {
+    StartPasswordResetReq startPasswordResetReq = apiRequest.startPasswordResetReq();
+    return startPasswordResetWithHttpInfo(startPasswordResetReq, headers);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param startPasswordResetReq  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object startPasswordReset(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq) throws ApiException {
+    return startPasswordReset(startPasswordResetReq, null);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param startPasswordResetReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object startPasswordReset(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq, Map<String, String> headers) throws ApiException {
+    ApiResponse<Object> localVarResponse = startPasswordResetWithHttpInfo(startPasswordResetReq, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param startPasswordResetReq  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> startPasswordResetWithHttpInfo(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq) throws ApiException {
+    return startPasswordResetWithHttpInfo(startPasswordResetReq, null);
+  }
+
+  /**
+   * 
+   * 发起密码找回。
+   * @param startPasswordResetReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> startPasswordResetWithHttpInfo(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = startPasswordResetRequestBuilder(startPasswordResetReq, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("startPasswordReset", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Object responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {});
+        
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder startPasswordResetRequestBuilder(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'startPasswordResetReq' is set
+    if (startPasswordResetReq == null) {
+      throw new ApiException(400, "Missing the required parameter 'startPasswordResetReq' when calling startPasswordReset");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/user/auth/password-reset/start";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(startPasswordResetReq);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+
+  public static final class APIStartPasswordResetRequest {
+    @javax.annotation.Nonnull
+    private StartPasswordResetReq startPasswordResetReq; //  (required)
+
+    private APIStartPasswordResetRequest(Builder builder) {
+      this.startPasswordResetReq = builder.startPasswordResetReq;
+    }
+    @javax.annotation.Nonnull
+    public StartPasswordResetReq startPasswordResetReq() {
+      return startPasswordResetReq;
+    }
+    public static Builder newBuilder() {
+      return new Builder();
+    }
+
+    public static class Builder {
+      private StartPasswordResetReq startPasswordResetReq;
+
+      public Builder startPasswordResetReq(@javax.annotation.Nonnull StartPasswordResetReq startPasswordResetReq) {
+        this.startPasswordResetReq = startPasswordResetReq;
+        return this;
+      }
+      public APIStartPasswordResetRequest build() {
+        return new APIStartPasswordResetRequest(this);
       }
     }
   }

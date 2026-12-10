@@ -2,7 +2,7 @@
 
 # ListPrivateChatMessagesResp
 
-响应结果。
+查询私聊聊天Messages 的响应数据。
 
 ## Properties
 

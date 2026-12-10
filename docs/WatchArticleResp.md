@@ -2,7 +2,7 @@
 
 # WatchArticleResp
 
-响应结果。
+关注文章 的响应数据。
 
 ## Properties
 

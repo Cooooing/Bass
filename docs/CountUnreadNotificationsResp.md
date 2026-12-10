@@ -2,7 +2,7 @@
 
 # CountUnreadNotificationsResp
 
-响应结果。
+统计UnreadNotifications 的响应数据。
 
 ## Properties
 

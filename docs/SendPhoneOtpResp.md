@@ -2,7 +2,7 @@
 
 # SendPhoneOtpResp
 
-响应结果。
+发送PhoneOtp 的响应数据。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # CreateDraftArticleResp
 
-响应结果。
+创建草稿文章 的响应数据。
 
 ## Properties
 

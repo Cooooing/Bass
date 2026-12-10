@@ -2,7 +2,7 @@
 
 # ArticleViewerActionState
 
-协议消息。
+文章Viewer操作State 的数据结构。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # ListCommentRepliesReq
 
-请求参数。
+查询评论Replies 的请求参数。
 
 ## Properties
 

@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 文章浏览History物品 的数据结构。
  */
 @JsonPropertyOrder({
   ArticleViewHistoryItem.JSON_PROPERTY_ARTICLE,

@@ -2,7 +2,7 @@
 
 # UpdateDomainResp
 
-响应结果。
+更新领域 的响应数据。
 
 ## Properties
 

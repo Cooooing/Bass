@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 报名文章Lottery 的请求参数。
  */
 @JsonPropertyOrder({
   EnterArticleLotteryReq.JSON_PROPERTY_ARTICLE_ID,

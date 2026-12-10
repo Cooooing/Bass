@@ -2,7 +2,7 @@
 
 # AccountProfile
 
-协议消息。
+账号资料 的数据结构。
 
 ## Properties
 

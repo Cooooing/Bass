@@ -2,7 +2,7 @@
 
 # ReqPasswordCredential
 
-协议消息。
+登录 操作使用的 密码Credential 数据。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # LoginReq
 
-请求参数。
+登录 的请求参数。
 
 ## Properties
 

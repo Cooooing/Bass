@@ -2,7 +2,7 @@
 
 # RespCommentViewerActionState
 
-协议消息。
+查询评论Threads 操作使用的 评论Viewer操作State 数据。
 
 ## Properties
 

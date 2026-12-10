@@ -2,7 +2,7 @@
 
 # CollectArticleReq
 
-请求参数。
+收藏文章 的请求参数。
 
 ## Properties
 

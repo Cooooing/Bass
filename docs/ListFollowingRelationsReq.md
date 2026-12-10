@@ -2,7 +2,7 @@
 
 # ListFollowingRelationsReq
 
-请求参数。
+查询FollowingRelations 的请求参数。
 
 ## Properties
 

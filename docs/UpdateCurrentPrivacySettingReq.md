@@ -2,7 +2,7 @@
 
 # UpdateCurrentPrivacySettingReq
 
-请求参数。
+更新当前隐私设置 的请求参数。
 
 ## Properties
 

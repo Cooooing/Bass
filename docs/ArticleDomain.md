@@ -2,7 +2,7 @@
 
 # ArticleDomain
 
-协议消息。
+文章领域 的数据结构。
 
 ## Properties
 

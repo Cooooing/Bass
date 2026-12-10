@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 取消关注关系 的请求参数。
  */
 @JsonPropertyOrder({
   UnfollowRelationReq.JSON_PROPERTY_TARGET_ID

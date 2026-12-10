@@ -8,6 +8,8 @@ All URIs are relative to *http://localhost*
 | [**cancelAccountWithHttpInfo**](AuthService.md#cancelAccountWithHttpInfo) | **POST** /v1/user/auth/cancel-account |  |
 | [**checkRegistrationAvailability**](AuthService.md#checkRegistrationAvailability) | **GET** /v1/user/auth/register-availability |  |
 | [**checkRegistrationAvailabilityWithHttpInfo**](AuthService.md#checkRegistrationAvailabilityWithHttpInfo) | **GET** /v1/user/auth/register-availability |  |
+| [**completePasswordReset**](AuthService.md#completePasswordReset) | **POST** /v1/user/auth/password-reset/complete |  |
+| [**completePasswordResetWithHttpInfo**](AuthService.md#completePasswordResetWithHttpInfo) | **POST** /v1/user/auth/password-reset/complete |  |
 | [**login**](AuthService.md#login) | **POST** /v1/user/auth/login |  |
 | [**loginWithHttpInfo**](AuthService.md#loginWithHttpInfo) | **POST** /v1/user/auth/login |  |
 | [**logout**](AuthService.md#logout) | **POST** /v1/user/auth/logout |  |
@@ -16,6 +18,8 @@ All URIs are relative to *http://localhost*
 | [**refreshTokenWithHttpInfo**](AuthService.md#refreshTokenWithHttpInfo) | **POST** /v1/user/auth/refresh-token |  |
 | [**register**](AuthService.md#register) | **POST** /v1/user/auth/register |  |
 | [**registerWithHttpInfo**](AuthService.md#registerWithHttpInfo) | **POST** /v1/user/auth/register |  |
+| [**startPasswordReset**](AuthService.md#startPasswordReset) | **POST** /v1/user/auth/password-reset/start |  |
+| [**startPasswordResetWithHttpInfo**](AuthService.md#startPasswordResetWithHttpInfo) | **POST** /v1/user/auth/password-reset/start |  |
 
 
 
@@ -326,6 +330,156 @@ No authorization required
 | **name** | **String** | 待检查的账号名 | [optional] |
 | **email** | **String** | 待检查的邮箱 | [optional] |
 | **phone** | **String** | 待检查的手机号 | [optional] |
+
+
+
+## completePasswordReset
+
+> Object completePasswordReset(completePasswordResetRequest)
+
+
+
+完成密码找回。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.AuthService;
+import com.bass.bbs.api.AuthService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        AuthService apiInstance = new AuthService(defaultClient);
+        CompletePasswordResetReq completePasswordResetReq = new CompletePasswordResetReq(); // CompletePasswordResetReq | 
+        try {
+            APIcompletePasswordResetRequest request = APIcompletePasswordResetRequest.newBuilder()
+                .completePasswordResetReq(completePasswordResetReq)
+                .build();
+            Object result = apiInstance.completePasswordReset(request);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AuthService#completePasswordReset");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| completePasswordResetRequest | [**APIcompletePasswordResetRequest**](AuthService.md#APIcompletePasswordResetRequest)|-|-|
+
+### Return type
+
+**Object**
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+## completePasswordResetWithHttpInfo
+
+> ApiResponse<Object> completePasswordResetWithHttpInfo(completePasswordResetRequest)
+
+
+
+完成密码找回。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.ApiResponse;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.AuthService;
+import com.bass.bbs.api.AuthService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        AuthService apiInstance = new AuthService(defaultClient);
+        CompletePasswordResetReq completePasswordResetReq = new CompletePasswordResetReq(); // CompletePasswordResetReq | 
+        try {
+            APIcompletePasswordResetRequest request = APIcompletePasswordResetRequest.newBuilder()
+                .completePasswordResetReq(completePasswordResetReq)
+                .build();
+            ApiResponse<Object> response = apiInstance.completePasswordResetWithHttpInfo(request);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AuthService#completePasswordReset");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| completePasswordResetRequest | [**APIcompletePasswordResetRequest**](AuthService.md#APIcompletePasswordResetRequest)|-|-|
+
+### Return type
+
+ApiResponse<**Object**>
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+
+<a id="APIcompletePasswordResetRequest"></a>
+## APIcompletePasswordResetRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **completePasswordResetReq** | [**CompletePasswordResetReq**](CompletePasswordResetReq.md) |  | |
 
 
 
@@ -926,5 +1080,155 @@ No authorization required
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **registerReq** | [**RegisterReq**](RegisterReq.md) |  | |
+
+
+
+## startPasswordReset
+
+> Object startPasswordReset(startPasswordResetRequest)
+
+
+
+发起密码找回。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.AuthService;
+import com.bass.bbs.api.AuthService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        AuthService apiInstance = new AuthService(defaultClient);
+        StartPasswordResetReq startPasswordResetReq = new StartPasswordResetReq(); // StartPasswordResetReq | 
+        try {
+            APIstartPasswordResetRequest request = APIstartPasswordResetRequest.newBuilder()
+                .startPasswordResetReq(startPasswordResetReq)
+                .build();
+            Object result = apiInstance.startPasswordReset(request);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AuthService#startPasswordReset");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| startPasswordResetRequest | [**APIstartPasswordResetRequest**](AuthService.md#APIstartPasswordResetRequest)|-|-|
+
+### Return type
+
+**Object**
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+## startPasswordResetWithHttpInfo
+
+> ApiResponse<Object> startPasswordResetWithHttpInfo(startPasswordResetRequest)
+
+
+
+发起密码找回。
+
+### Example
+
+```java
+// Import classes:
+import com.bass.bbs.ApiClient;
+import com.bass.bbs.ApiException;
+import com.bass.bbs.ApiResponse;
+import com.bass.bbs.Configuration;
+import com.bass.bbs.models.*;
+import com.bass.bbs.api.AuthService;
+import com.bass.bbs.api.AuthService.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("http://localhost");
+
+        AuthService apiInstance = new AuthService(defaultClient);
+        StartPasswordResetReq startPasswordResetReq = new StartPasswordResetReq(); // StartPasswordResetReq | 
+        try {
+            APIstartPasswordResetRequest request = APIstartPasswordResetRequest.newBuilder()
+                .startPasswordResetReq(startPasswordResetReq)
+                .build();
+            ApiResponse<Object> response = apiInstance.startPasswordResetWithHttpInfo(request);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AuthService#startPasswordReset");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| startPasswordResetRequest | [**APIstartPasswordResetRequest**](AuthService.md#APIstartPasswordResetRequest)|-|-|
+
+### Return type
+
+ApiResponse<**Object**>
+
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+
+<a id="APIstartPasswordResetRequest"></a>
+## APIstartPasswordResetRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **startPasswordResetReq** | [**StartPasswordResetReq**](StartPasswordResetReq.md) |  | |
 
 

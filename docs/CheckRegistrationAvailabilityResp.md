@@ -2,7 +2,7 @@
 
 # CheckRegistrationAvailabilityResp
 
-响应结果。
+检查RegistrationAvailability 的响应数据。
 
 ## Properties
 

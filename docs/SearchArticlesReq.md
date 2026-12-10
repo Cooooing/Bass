@@ -2,7 +2,7 @@
 
 # SearchArticlesReq
 
-请求参数。
+搜索文章 的请求参数。
 
 ## Properties
 

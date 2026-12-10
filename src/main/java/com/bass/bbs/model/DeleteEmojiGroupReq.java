@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 删除EmojiGroup 的请求参数。
  */
 @JsonPropertyOrder({
   DeleteEmojiGroupReq.JSON_PROPERTY_GROUP_ID

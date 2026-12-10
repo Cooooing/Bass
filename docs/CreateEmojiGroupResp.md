@@ -2,7 +2,7 @@
 
 # CreateEmojiGroupResp
 
-响应结果。
+创建EmojiGroup 的响应数据。
 
 ## Properties
 

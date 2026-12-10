@@ -2,7 +2,7 @@
 
 # ListBlockedRelationsReq
 
-请求参数。
+查询BlockedRelations 的请求参数。
 
 ## Properties
 

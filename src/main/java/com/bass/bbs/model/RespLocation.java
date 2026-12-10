@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 获取当前位置 操作使用的 位置 数据。
  */
 @JsonPropertyOrder({
   RespLocation.JSON_PROPERTY_COUNTRY,

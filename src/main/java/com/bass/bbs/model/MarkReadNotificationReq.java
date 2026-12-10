@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * Mark已读通知 的请求参数。
  */
 @JsonPropertyOrder({
   MarkReadNotificationReq.JSON_PROPERTY_IDS

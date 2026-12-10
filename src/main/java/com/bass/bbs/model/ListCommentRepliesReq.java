@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 查询评论Replies 的请求参数。
  */
 @JsonPropertyOrder({
   ListCommentRepliesReq.JSON_PROPERTY_PAGE,

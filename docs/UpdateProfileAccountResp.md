@@ -2,7 +2,7 @@
 
 # UpdateProfileAccountResp
 
-响应结果。
+更新资料账号 的响应数据。
 
 ## Properties
 

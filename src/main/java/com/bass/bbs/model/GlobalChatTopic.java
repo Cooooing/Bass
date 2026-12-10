@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 全局聊天话题 的数据结构。
  */
 @JsonPropertyOrder({
   GlobalChatTopic.JSON_PROPERTY_ID,

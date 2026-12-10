@@ -2,17 +2,17 @@
 
 # ProfileVisibility
 
-协议消息。
+资料Visibility 的数据结构。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**articleList** | **Boolean** | 协议字段。 |  [optional] |
-|**commentList** | **Boolean** | 协议字段。 |  [optional] |
-|**followerList** | **Boolean** | 协议字段。 |  [optional] |
-|**followingList** | **Boolean** | 协议字段。 |  [optional] |
-|**moonbreezeList** | **Boolean** | 协议字段。 |  [optional] |
+|**articleList** | **Boolean** | article_list。 |  [optional] |
+|**commentList** | **Boolean** | comment_list。 |  [optional] |
+|**followerList** | **Boolean** | follower_list。 |  [optional] |
+|**followingList** | **Boolean** | following_list。 |  [optional] |
+|**moonbreezeList** | **Boolean** | moonbreeze_list。 |  [optional] |
 
 
 

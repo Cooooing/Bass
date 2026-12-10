@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 取消账号 的请求参数。
  */
 @JsonPropertyOrder({
   CancelAccountReq.JSON_PROPERTY_PASSWORD,

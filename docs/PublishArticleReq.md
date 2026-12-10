@@ -2,7 +2,7 @@
 
 # PublishArticleReq
 
-请求参数。
+发布文章 的请求参数。
 
 ## Properties
 

@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 查询Postscripts 的请求参数。
  */
 @JsonPropertyOrder({
   ListPostscriptsReq.JSON_PROPERTY_ARTICLE_ID

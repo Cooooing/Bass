@@ -2,7 +2,7 @@
 
 # TransferAccountPointsResp
 
-响应结果。
+转移账号Points 的响应数据。
 
 ## Properties
 

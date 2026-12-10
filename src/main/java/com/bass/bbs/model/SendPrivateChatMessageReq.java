@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 发送私聊聊天消息 的请求参数。
  */
 @JsonPropertyOrder({
   SendPrivateChatMessageReq.JSON_PROPERTY_RECEIVER_ID,

@@ -15,6 +15,7 @@ package com.bass.bbs.model;
 
 import com.bass.bbs.model.AccountProfile;
 import com.bass.bbs.model.ArticleDomain;
+import com.bass.bbs.model.ArticlePin;
 import com.bass.bbs.model.ArticleTag;
 import com.bass.bbs.model.ArticleViewerActionState;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -266,6 +267,14 @@ class ArticleListItemTest {
     @Test
     void domainsTest() {
         // TODO: test domains
+    }
+
+    /**
+     * Test the property 'pin'
+     */
+    @Test
+    void pinTest() {
+        // TODO: test pin
     }
 
     /**

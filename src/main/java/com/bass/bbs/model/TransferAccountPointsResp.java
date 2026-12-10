@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 转移账号Points 的响应数据。
  */
 @JsonPropertyOrder({
   TransferAccountPointsResp.JSON_PROPERTY_BALANCE

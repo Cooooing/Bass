@@ -2,7 +2,7 @@
 
 # RenameEmojiGroupReq
 
-请求参数。
+RenameEmojiGroup 的请求参数。
 
 ## Properties
 

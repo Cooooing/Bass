@@ -2,7 +2,7 @@
 
 # GlobalChatOnlineMember
 
-协议消息。
+全局聊天Online成员 的数据结构。
 
 ## Properties
 

@@ -51,7 +51,7 @@ public class AvatarAccountResp {
   }
 
   /**
-   * 协议字段。
+   * raw_body。
    * @return rawBody
    */
   @javax.annotation.Nullable

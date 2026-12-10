@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 查询私聊聊天Messages 的请求参数。
  */
 @JsonPropertyOrder({
   ListPrivateChatMessagesReq.JSON_PROPERTY_PEER_USER_ID,

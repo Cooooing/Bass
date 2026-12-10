@@ -2,7 +2,7 @@
 
 # CollectArticleResp
 
-响应结果。
+收藏文章 的响应数据。
 
 ## Properties
 

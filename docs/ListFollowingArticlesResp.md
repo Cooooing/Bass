@@ -2,7 +2,7 @@
 
 # ListFollowingArticlesResp
 
-响应结果。
+查询Following文章 的响应数据。
 
 ## Properties
 

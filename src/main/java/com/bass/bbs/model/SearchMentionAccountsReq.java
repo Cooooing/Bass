@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 搜索MentionAccounts 的请求参数。
  */
 @JsonPropertyOrder({
   SearchMentionAccountsReq.JSON_PROPERTY_QUERY,

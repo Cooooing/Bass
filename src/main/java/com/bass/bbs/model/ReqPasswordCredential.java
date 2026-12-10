@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 登录 操作使用的 密码Credential 数据。
  */
 @JsonPropertyOrder({
   ReqPasswordCredential.JSON_PROPERTY_ACCOUNT,

@@ -2,7 +2,7 @@
 
 # UpdatePasswordAccountReq
 
-请求参数。
+更新密码账号 的请求参数。
 
 ## Properties
 

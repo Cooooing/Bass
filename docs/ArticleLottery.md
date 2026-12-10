@@ -2,7 +2,7 @@
 
 # ArticleLottery
 
-协议消息。
+文章Lottery 的数据结构。
 
 ## Properties
 

@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 完成资料图片上传账号 的请求参数。
  */
 @JsonPropertyOrder({
   CompleteProfileImageUploadAccountReq.JSON_PROPERTY_PURPOSE,
@@ -39,7 +39,7 @@ import com.bass.bbs.ApiClient;
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.22.0")
 public class CompleteProfileImageUploadAccountReq {
   /**
-   * 协议字段。
+   * purpose。
    */
   public enum PurposeEnum {
     PROFILE_IMAGE_PURPOSE_UNSPECIFIED(String.valueOf("PROFILE_IMAGE_PURPOSE_UNSPECIFIED")),
@@ -92,7 +92,7 @@ public class CompleteProfileImageUploadAccountReq {
   }
 
   /**
-   * 协议字段。
+   * purpose。
    * @return purpose
    */
   @javax.annotation.Nonnull

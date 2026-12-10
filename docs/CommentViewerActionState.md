@@ -2,7 +2,7 @@
 
 # CommentViewerActionState
 
-协议消息。
+评论Viewer操作State 的数据结构。
 
 ## Properties
 

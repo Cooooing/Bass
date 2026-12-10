@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 创建领域 的请求参数。
  */
 @JsonPropertyOrder({
   CreateDomainReq.JSON_PROPERTY_DOMAIN

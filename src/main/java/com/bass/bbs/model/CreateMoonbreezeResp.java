@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 创建清风 的响应数据。
  */
 @JsonPropertyOrder({
   CreateMoonbreezeResp.JSON_PROPERTY_MOONBREEZE
@@ -51,7 +51,7 @@ public class CreateMoonbreezeResp {
   }
 
   /**
-   * 协议字段。
+   * moonbreeze。
    * @return moonbreeze
    */
   @javax.annotation.Nullable

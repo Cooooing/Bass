@@ -2,7 +2,7 @@
 
 # ListPointRecordsReq
 
-请求参数。
+查询积分Records 的请求参数。
 
 ## Properties
 

@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 清风 的数据结构。
  */
 @JsonPropertyOrder({
   Moonbreeze.JSON_PROPERTY_ID,
@@ -72,7 +72,7 @@ public class Moonbreeze {
   }
 
   /**
-   * 协议字段。
+   * 唯一编号。
    * @return id
    */
   @javax.annotation.Nullable
@@ -96,7 +96,7 @@ public class Moonbreeze {
   }
 
   /**
-   * 协议字段。
+   * 内容。
    * @return content
    */
   @javax.annotation.Nullable
@@ -120,7 +120,7 @@ public class Moonbreeze {
   }
 
   /**
-   * 协议字段。
+   * author。
    * @return author
    */
   @javax.annotation.Nullable
@@ -144,7 +144,7 @@ public class Moonbreeze {
   }
 
   /**
-   * 协议字段。
+   * 城市名称。
    * @return city
    */
   @javax.annotation.Nullable
@@ -168,7 +168,7 @@ public class Moonbreeze {
   }
 
   /**
-   * 协议字段。
+   * 创建时间。
    * @return createdAt
    */
   @javax.annotation.Nullable

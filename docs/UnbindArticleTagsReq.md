@@ -2,7 +2,7 @@
 
 # UnbindArticleTagsReq
 
-请求参数。
+解绑文章Tags 的请求参数。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # PageResp
 
-协议消息。
+分页响应 的数据结构。
 
 ## Properties
 

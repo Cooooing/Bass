@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取当前Preferences 的响应数据。
  */
 @JsonPropertyOrder({
   GetCurrentPreferencesResp.JSON_PROPERTY_PREFERENCE

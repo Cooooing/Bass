@@ -2,7 +2,7 @@
 
 # CreateEmojiShareResp
 
-响应结果。
+创建EmojiShare 的响应数据。
 
 ## Properties
 

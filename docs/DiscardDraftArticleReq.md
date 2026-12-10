@@ -2,7 +2,7 @@
 
 # DiscardDraftArticleReq
 
-请求参数。
+Discard草稿文章 的请求参数。
 
 ## Properties
 

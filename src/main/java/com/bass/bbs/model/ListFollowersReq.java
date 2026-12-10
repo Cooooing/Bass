@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 查询Followers 的请求参数。
  */
 @JsonPropertyOrder({
   ListFollowersReq.JSON_PROPERTY_NAME,
@@ -56,7 +56,7 @@ public class ListFollowersReq {
   }
 
   /**
-   * 协议字段。
+   * 名称。
    * @return name
    */
   @javax.annotation.Nonnull
@@ -80,7 +80,7 @@ public class ListFollowersReq {
   }
 
   /**
-   * 协议字段。
+   * 分页参数。
    * @return page
    */
   @javax.annotation.Nullable

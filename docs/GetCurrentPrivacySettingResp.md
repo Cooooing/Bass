@@ -2,7 +2,7 @@
 
 # GetCurrentPrivacySettingResp
 
-响应结果。
+获取当前隐私设置 的响应数据。
 
 ## Properties
 

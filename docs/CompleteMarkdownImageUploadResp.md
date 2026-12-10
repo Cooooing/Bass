@@ -2,7 +2,7 @@
 
 # CompleteMarkdownImageUploadResp
 
-响应结果。
+完成Markdown图片上传 的响应数据。
 
 ## Properties
 

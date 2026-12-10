@@ -2,7 +2,7 @@
 
 # ReqArticleQuery
 
-协议消息。
+查询文章 操作使用的 文章查询 数据。
 
 ## Properties
 

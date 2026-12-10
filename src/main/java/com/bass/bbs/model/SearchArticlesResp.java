@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 搜索文章 的响应数据。
  */
 @JsonPropertyOrder({
   SearchArticlesResp.JSON_PROPERTY_ROWS,

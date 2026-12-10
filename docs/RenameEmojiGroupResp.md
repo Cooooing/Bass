@@ -2,7 +2,7 @@
 
 # RenameEmojiGroupResp
 
-响应结果。
+RenameEmojiGroup 的响应数据。
 
 ## Properties
 

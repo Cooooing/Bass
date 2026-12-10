@@ -2,7 +2,7 @@
 
 # UpdateDomainReq
 
-请求参数。
+更新领域 的请求参数。
 
 ## Properties
 

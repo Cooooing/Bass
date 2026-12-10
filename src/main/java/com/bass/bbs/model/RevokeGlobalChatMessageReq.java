@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 撤回全局聊天消息 的请求参数。
  */
 @JsonPropertyOrder({
   RevokeGlobalChatMessageReq.JSON_PROPERTY_MESSAGE_ID

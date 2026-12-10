@@ -2,7 +2,7 @@
 
 # SendPrivateChatMessageResp
 
-响应结果。
+发送私聊聊天消息 的响应数据。
 
 ## Properties
 

@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * Begin启用Totp 的响应数据。
  */
 @JsonPropertyOrder({
   BeginEnableTotpResp.JSON_PROPERTY_URL,

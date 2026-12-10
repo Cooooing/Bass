@@ -33,7 +33,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 登录 的请求参数。
  */
 @JsonPropertyOrder({
   LoginReq.JSON_PROPERTY_TYPE,

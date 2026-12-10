@@ -2,16 +2,16 @@
 
 # ProfileRelation
 
-协议消息。
+资料关系 的数据结构。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**following** | **Boolean** | 协议字段。 |  [optional] |
-|**followedBy** | **Boolean** | 协议字段。 |  [optional] |
-|**blocking** | **Boolean** | 协议字段。 |  [optional] |
-|**blockedBy** | **Boolean** | 协议字段。 |  [optional] |
+|**following** | **Boolean** | following。 |  [optional] |
+|**followedBy** | **Boolean** | followed_by。 |  [optional] |
+|**blocking** | **Boolean** | blocking。 |  [optional] |
+|**blockedBy** | **Boolean** | blocked_by。 |  [optional] |
 
 
 

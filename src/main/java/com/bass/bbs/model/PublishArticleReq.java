@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 发布文章 的请求参数。
  */
 @JsonPropertyOrder({
   PublishArticleReq.JSON_PROPERTY_ARTICLE_ID,

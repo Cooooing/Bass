@@ -2,7 +2,7 @@
 
 # UpdateCurrentPrivacySettingResp
 
-响应结果。
+更新当前隐私设置 的响应数据。
 
 ## Properties
 

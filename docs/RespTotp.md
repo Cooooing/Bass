@@ -2,7 +2,7 @@
 
 # RespTotp
 
-协议消息。
+获取当前Totp 操作使用的 Totp 数据。
 
 ## Properties
 

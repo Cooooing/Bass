@@ -2,7 +2,7 @@
 
 # SendGlobalChatMessageReq
 
-请求参数。
+发送全局聊天消息 的请求参数。
 
 ## Properties
 

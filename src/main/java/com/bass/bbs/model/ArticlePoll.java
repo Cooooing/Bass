@@ -34,7 +34,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 文章投票 的数据结构。
  */
 @JsonPropertyOrder({
   ArticlePoll.JSON_PROPERTY_ENDS_AT,

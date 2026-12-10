@@ -8,7 +8,7 @@ Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**rawBody** | [**ImageResp**](ImageResp.md) | 协议字段。 |  [optional] |
+|**rawBody** | [**ImageResp**](ImageResp.md) | raw_body。 |  [optional] |
 
 
 

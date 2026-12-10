@@ -2,7 +2,7 @@
 
 # ListDomainsReq
 
-请求参数。
+查询Domains 的请求参数。
 
 ## Properties
 

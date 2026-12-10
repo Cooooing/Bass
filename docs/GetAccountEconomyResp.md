@@ -2,7 +2,7 @@
 
 # GetAccountEconomyResp
 
-响应结果。
+获取账号积分 的响应数据。
 
 ## Properties
 

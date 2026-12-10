@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取账号积分 的响应数据。
  */
 @JsonPropertyOrder({
   GetAccountEconomyResp.JSON_PROPERTY_BALANCE,

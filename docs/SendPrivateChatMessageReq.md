@@ -2,7 +2,7 @@
 
 # SendPrivateChatMessageReq
 
-请求参数。
+发送私聊聊天消息 的请求参数。
 
 ## Properties
 

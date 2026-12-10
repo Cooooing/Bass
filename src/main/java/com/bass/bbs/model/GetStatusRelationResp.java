@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取状态关系 的响应数据。
  */
 @JsonPropertyOrder({
   GetStatusRelationResp.JSON_PROPERTY_STATUS

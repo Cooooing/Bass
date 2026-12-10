@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 查询Notifications 操作使用的 通知 数据。
  */
 @JsonPropertyOrder({
   RespNotification.JSON_PROPERTY_ID,
@@ -101,6 +101,10 @@ public class RespNotification {
     NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED(String.valueOf("NOTIFICATION_TYPE_POSTSCRIPT_MENTIONED")),
     
     NOTIFICATION_TYPE_ARTICLE_REWARDED(String.valueOf("NOTIFICATION_TYPE_ARTICLE_REWARDED")),
+    
+    NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED(String.valueOf("NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED")),
+    
+    NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED(String.valueOf("NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED")),
     
     NOTIFICATION_TYPE_COMMENT_PUBLISHED(String.valueOf("NOTIFICATION_TYPE_COMMENT_PUBLISHED")),
     

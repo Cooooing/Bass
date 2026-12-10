@@ -34,7 +34,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 创建评论 操作使用的 评论Detail 数据。
  */
 @JsonPropertyOrder({
   RespCommentDetail.JSON_PROPERTY_ID,

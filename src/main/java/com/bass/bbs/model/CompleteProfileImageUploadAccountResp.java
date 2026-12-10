@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 完成资料图片上传账号 的响应数据。
  */
 @JsonPropertyOrder({
   CompleteProfileImageUploadAccountResp.JSON_PROPERTY_PROFILE,
@@ -56,7 +56,7 @@ public class CompleteProfileImageUploadAccountResp {
   }
 
   /**
-   * 协议字段。
+   * 用户资料。
    * @return profile
    */
   @javax.annotation.Nullable
@@ -80,7 +80,7 @@ public class CompleteProfileImageUploadAccountResp {
   }
 
   /**
-   * 协议字段。
+   * image_url。
    * @return imageUrl
    */
   @javax.annotation.Nullable

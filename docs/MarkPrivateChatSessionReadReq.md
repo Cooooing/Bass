@@ -2,7 +2,7 @@
 
 # MarkPrivateChatSessionReadReq
 
-请求参数。
+Mark私聊聊天会话已读 的请求参数。
 
 ## Properties
 

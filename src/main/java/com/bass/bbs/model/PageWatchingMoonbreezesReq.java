@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 分页查询WatchingMoonbreezes 的请求参数。
  */
 @JsonPropertyOrder({
   PageWatchingMoonbreezesReq.JSON_PROPERTY_CURSOR,
@@ -55,7 +55,7 @@ public class PageWatchingMoonbreezesReq {
   }
 
   /**
-   * 协议字段。
+   * 游标。
    * @return cursor
    */
   @javax.annotation.Nullable
@@ -79,7 +79,7 @@ public class PageWatchingMoonbreezesReq {
   }
 
   /**
-   * 协议字段。
+   * 每页数量。
    * @return size
    */
   @javax.annotation.Nullable

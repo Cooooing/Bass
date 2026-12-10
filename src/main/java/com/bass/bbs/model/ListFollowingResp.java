@@ -34,7 +34,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 查询Following 的响应数据。
  */
 @JsonPropertyOrder({
   ListFollowingResp.JSON_PROPERTY_PAGE,
@@ -59,7 +59,7 @@ public class ListFollowingResp {
   }
 
   /**
-   * 协议字段。
+   * 分页参数。
    * @return page
    */
   @javax.annotation.Nullable
@@ -91,7 +91,7 @@ public class ListFollowingResp {
   }
 
   /**
-   * 协议字段。
+   * 结果列表。
    * @return rows
    */
   @javax.annotation.Nullable

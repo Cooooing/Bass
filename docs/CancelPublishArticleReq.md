@@ -2,7 +2,7 @@
 
 # CancelPublishArticleReq
 
-请求参数。
+取消发布文章 的请求参数。
 
 ## Properties
 

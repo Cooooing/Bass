@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取全局聊天话题 的响应数据。
  */
 @JsonPropertyOrder({
   GetGlobalChatTopicResp.JSON_PROPERTY_TOPIC

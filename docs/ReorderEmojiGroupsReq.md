@@ -2,7 +2,7 @@
 
 # ReorderEmojiGroupsReq
 
-请求参数。
+ReorderEmojiGroups 的请求参数。
 
 ## Properties
 

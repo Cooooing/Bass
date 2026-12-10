@@ -2,7 +2,7 @@
 
 # ArticleListItem
 
-协议消息。
+文章查询物品 的数据结构。
 
 ## Properties
 
@@ -36,6 +36,7 @@
 |**editedAt** | **OffsetDateTime** | 编辑时间 |  [optional] |
 |**tags** | [**List&lt;ArticleTag&gt;**](ArticleTag.md) | 文章标签 |  [optional] |
 |**domains** | [**List&lt;ArticleDomain&gt;**](ArticleDomain.md) | 文章所属领域 |  [optional] |
+|**pin** | [**ArticlePin**](ArticlePin.md) | 当前文章置顶信息 |  [optional] |
 |**createdBy** | **String** | 创建账号 ID |  [optional] |
 |**updatedBy** | **String** | 更新账号 ID |  [optional] |
 |**createdAt** | **OffsetDateTime** | 创建时间 |  [optional] |

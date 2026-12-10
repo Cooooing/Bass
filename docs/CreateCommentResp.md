@@ -2,7 +2,7 @@
 
 # CreateCommentResp
 
-响应结果。
+创建评论 的响应数据。
 
 ## Properties
 

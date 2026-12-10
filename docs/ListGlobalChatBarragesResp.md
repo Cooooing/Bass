@@ -2,7 +2,7 @@
 
 # ListGlobalChatBarragesResp
 
-响应结果。
+查询全局聊天Barrages 的响应数据。
 
 ## Properties
 

@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * ReorderEmojiItems 的请求参数。
  */
 @JsonPropertyOrder({
   ReorderEmojiItemsReq.JSON_PROPERTY_GROUP_ID,

@@ -20,10 +20,13 @@ import com.bass.bbs.Pair;
 
 import com.bass.bbs.model.AcceptArticleAnswerReq;
 import com.bass.bbs.model.ArchiveArticleReq;
+import com.bass.bbs.model.CancelAuthorArticlePinReq;
 import com.bass.bbs.model.CancelPublishArticleReq;
 import com.bass.bbs.model.CollectArticleReq;
 import com.bass.bbs.model.CollectArticleResp;
 import com.bass.bbs.model.CountCollectedArticlesResp;
+import com.bass.bbs.model.CreateAuthorArticlePinReq;
+import com.bass.bbs.model.CreateAuthorArticlePinResp;
 import com.bass.bbs.model.CreateDraftArticleReq;
 import com.bass.bbs.model.CreateDraftArticleResp;
 import com.bass.bbs.model.DiscardDraftArticleReq;
@@ -596,6 +599,207 @@ public class ArticleService {
       }
       public APIArchiveArticleRequest build() {
         return new APIArchiveArticleRequest(this);
+      }
+    }
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param apiRequest {@link APICancelAuthorArticlePinRequest}
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object cancelAuthorArticlePin(APICancelAuthorArticlePinRequest apiRequest) throws ApiException {
+    return cancelAuthorArticlePin(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param apiRequest {@link APICancelAuthorArticlePinRequest}
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object cancelAuthorArticlePin(APICancelAuthorArticlePinRequest apiRequest, Map<String, String> headers) throws ApiException {
+    @javax.annotation.Nonnull
+    CancelAuthorArticlePinReq cancelAuthorArticlePinReq = apiRequest.cancelAuthorArticlePinReq();
+    return cancelAuthorArticlePin(cancelAuthorArticlePinReq, headers);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param apiRequest {@link APICancelAuthorArticlePinRequest}
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> cancelAuthorArticlePinWithHttpInfo(APICancelAuthorArticlePinRequest apiRequest) throws ApiException {
+    return cancelAuthorArticlePinWithHttpInfo(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param apiRequest {@link APICancelAuthorArticlePinRequest}
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> cancelAuthorArticlePinWithHttpInfo(APICancelAuthorArticlePinRequest apiRequest, Map<String, String> headers) throws ApiException {
+    CancelAuthorArticlePinReq cancelAuthorArticlePinReq = apiRequest.cancelAuthorArticlePinReq();
+    return cancelAuthorArticlePinWithHttpInfo(cancelAuthorArticlePinReq, headers);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param cancelAuthorArticlePinReq  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object cancelAuthorArticlePin(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq) throws ApiException {
+    return cancelAuthorArticlePin(cancelAuthorArticlePinReq, null);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param cancelAuthorArticlePinReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object cancelAuthorArticlePin(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    ApiResponse<Object> localVarResponse = cancelAuthorArticlePinWithHttpInfo(cancelAuthorArticlePinReq, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param cancelAuthorArticlePinReq  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> cancelAuthorArticlePinWithHttpInfo(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq) throws ApiException {
+    return cancelAuthorArticlePinWithHttpInfo(cancelAuthorArticlePinReq, null);
+  }
+
+  /**
+   * 
+   * 取消当前账号文章的个人置顶，不退款。
+   * @param cancelAuthorArticlePinReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> cancelAuthorArticlePinWithHttpInfo(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = cancelAuthorArticlePinRequestBuilder(cancelAuthorArticlePinReq, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("cancelAuthorArticlePin", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        Object responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {});
+        
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder cancelAuthorArticlePinRequestBuilder(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'cancelAuthorArticlePinReq' is set
+    if (cancelAuthorArticlePinReq == null) {
+      throw new ApiException(400, "Missing the required parameter 'cancelAuthorArticlePinReq' when calling cancelAuthorArticlePin");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/content/article/pin/cancel";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(cancelAuthorArticlePinReq);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+
+  public static final class APICancelAuthorArticlePinRequest {
+    @javax.annotation.Nonnull
+    private CancelAuthorArticlePinReq cancelAuthorArticlePinReq; //  (required)
+
+    private APICancelAuthorArticlePinRequest(Builder builder) {
+      this.cancelAuthorArticlePinReq = builder.cancelAuthorArticlePinReq;
+    }
+    @javax.annotation.Nonnull
+    public CancelAuthorArticlePinReq cancelAuthorArticlePinReq() {
+      return cancelAuthorArticlePinReq;
+    }
+    public static Builder newBuilder() {
+      return new Builder();
+    }
+
+    public static class Builder {
+      private CancelAuthorArticlePinReq cancelAuthorArticlePinReq;
+
+      public Builder cancelAuthorArticlePinReq(@javax.annotation.Nonnull CancelAuthorArticlePinReq cancelAuthorArticlePinReq) {
+        this.cancelAuthorArticlePinReq = cancelAuthorArticlePinReq;
+        return this;
+      }
+      public APICancelAuthorArticlePinRequest build() {
+        return new APICancelAuthorArticlePinRequest(this);
       }
     }
   }
@@ -1199,6 +1403,207 @@ public class ArticleService {
       }
       public APICountCollectedArticlesRequest build() {
         return new APICountCollectedArticlesRequest(this);
+      }
+    }
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param apiRequest {@link APICreateAuthorArticlePinRequest}
+   * @return CreateAuthorArticlePinResp
+   * @throws ApiException if fails to make API call
+   */
+  public CreateAuthorArticlePinResp createAuthorArticlePin(APICreateAuthorArticlePinRequest apiRequest) throws ApiException {
+    return createAuthorArticlePin(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param apiRequest {@link APICreateAuthorArticlePinRequest}
+   * @param headers Optional headers to include in the request
+   * @return CreateAuthorArticlePinResp
+   * @throws ApiException if fails to make API call
+   */
+  public CreateAuthorArticlePinResp createAuthorArticlePin(APICreateAuthorArticlePinRequest apiRequest, Map<String, String> headers) throws ApiException {
+    @javax.annotation.Nonnull
+    CreateAuthorArticlePinReq createAuthorArticlePinReq = apiRequest.createAuthorArticlePinReq();
+    return createAuthorArticlePin(createAuthorArticlePinReq, headers);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param apiRequest {@link APICreateAuthorArticlePinRequest}
+   * @return ApiResponse&lt;CreateAuthorArticlePinResp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateAuthorArticlePinResp> createAuthorArticlePinWithHttpInfo(APICreateAuthorArticlePinRequest apiRequest) throws ApiException {
+    return createAuthorArticlePinWithHttpInfo(apiRequest, null);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param apiRequest {@link APICreateAuthorArticlePinRequest}
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;CreateAuthorArticlePinResp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateAuthorArticlePinResp> createAuthorArticlePinWithHttpInfo(APICreateAuthorArticlePinRequest apiRequest, Map<String, String> headers) throws ApiException {
+    CreateAuthorArticlePinReq createAuthorArticlePinReq = apiRequest.createAuthorArticlePinReq();
+    return createAuthorArticlePinWithHttpInfo(createAuthorArticlePinReq, headers);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param createAuthorArticlePinReq  (required)
+   * @return CreateAuthorArticlePinResp
+   * @throws ApiException if fails to make API call
+   */
+  public CreateAuthorArticlePinResp createAuthorArticlePin(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq) throws ApiException {
+    return createAuthorArticlePin(createAuthorArticlePinReq, null);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param createAuthorArticlePinReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return CreateAuthorArticlePinResp
+   * @throws ApiException if fails to make API call
+   */
+  public CreateAuthorArticlePinResp createAuthorArticlePin(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    ApiResponse<CreateAuthorArticlePinResp> localVarResponse = createAuthorArticlePinWithHttpInfo(createAuthorArticlePinReq, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param createAuthorArticlePinReq  (required)
+   * @return ApiResponse&lt;CreateAuthorArticlePinResp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateAuthorArticlePinResp> createAuthorArticlePinWithHttpInfo(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq) throws ApiException {
+    return createAuthorArticlePinWithHttpInfo(createAuthorArticlePinReq, null);
+  }
+
+  /**
+   * 
+   * 创建当前账号文章的付费限时置顶。
+   * @param createAuthorArticlePinReq  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;CreateAuthorArticlePinResp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateAuthorArticlePinResp> createAuthorArticlePinWithHttpInfo(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAuthorArticlePinRequestBuilder(createAuthorArticlePinReq, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      InputStream localVarResponseBody = null;
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createAuthorArticlePin", localVarResponse);
+        }
+        localVarResponseBody = ApiClient.getResponseBody(localVarResponse);
+        if (localVarResponseBody == null) {
+          return new ApiResponse<CreateAuthorArticlePinResp>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponseBody.readAllBytes());
+        CreateAuthorArticlePinResp responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAuthorArticlePinResp>() {});
+        
+
+        return new ApiResponse<CreateAuthorArticlePinResp>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+        if (localVarResponseBody != null) {
+          localVarResponseBody.close();
+        }
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createAuthorArticlePinRequestBuilder(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'createAuthorArticlePinReq' is set
+    if (createAuthorArticlePinReq == null) {
+      throw new ApiException(400, "Missing the required parameter 'createAuthorArticlePinReq' when calling createAuthorArticlePin");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/content/article/pin/create";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAuthorArticlePinReq);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+
+  public static final class APICreateAuthorArticlePinRequest {
+    @javax.annotation.Nonnull
+    private CreateAuthorArticlePinReq createAuthorArticlePinReq; //  (required)
+
+    private APICreateAuthorArticlePinRequest(Builder builder) {
+      this.createAuthorArticlePinReq = builder.createAuthorArticlePinReq;
+    }
+    @javax.annotation.Nonnull
+    public CreateAuthorArticlePinReq createAuthorArticlePinReq() {
+      return createAuthorArticlePinReq;
+    }
+    public static Builder newBuilder() {
+      return new Builder();
+    }
+
+    public static class Builder {
+      private CreateAuthorArticlePinReq createAuthorArticlePinReq;
+
+      public Builder createAuthorArticlePinReq(@javax.annotation.Nonnull CreateAuthorArticlePinReq createAuthorArticlePinReq) {
+        this.createAuthorArticlePinReq = createAuthorArticlePinReq;
+        return this;
+      }
+      public APICreateAuthorArticlePinRequest build() {
+        return new APICreateAuthorArticlePinRequest(this);
       }
     }
   }

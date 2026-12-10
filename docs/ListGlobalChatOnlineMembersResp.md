@@ -2,7 +2,7 @@
 
 # ListGlobalChatOnlineMembersResp
 
-响应结果。
+查询全局聊天OnlineMembers 的响应数据。
 
 ## Properties
 

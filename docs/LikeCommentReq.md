@@ -2,7 +2,7 @@
 
 # LikeCommentReq
 
-请求参数。
+点赞评论 的请求参数。
 
 ## Properties
 

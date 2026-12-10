@@ -2,7 +2,7 @@
 
 # DisableTotpReq
 
-请求参数。
+DisableTotp 的请求参数。
 
 ## Properties
 

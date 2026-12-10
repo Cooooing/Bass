@@ -2,14 +2,14 @@
 
 # PagePublicMoonbreezesResp
 
-响应结果。
+分页查询公开Moonbreezes 的响应数据。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**rows** | [**List&lt;Moonbreeze&gt;**](Moonbreeze.md) | 协议字段。 |  [optional] |
-|**nextCursor** | **String** | 协议字段。 |  [optional] |
+|**rows** | [**List&lt;Moonbreeze&gt;**](Moonbreeze.md) | 结果列表。 |  [optional] |
+|**nextCursor** | **String** | 下一页游标。 |  [optional] |
 
 
 

@@ -30,16 +30,64 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 发送PhoneOtp 的请求参数。
  */
 @JsonPropertyOrder({
-  SendPhoneOtpReq.JSON_PROPERTY_PHONE
+  SendPhoneOtpReq.JSON_PROPERTY_PHONE,
+  SendPhoneOtpReq.JSON_PROPERTY_PURPOSE
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.22.0")
 public class SendPhoneOtpReq {
   public static final String JSON_PROPERTY_PHONE = "phone";
   @javax.annotation.Nonnull
   private String phone;
+
+  /**
+   * 验证码用途。
+   */
+  public enum PurposeEnum {
+    VERIFICATION_PURPOSE_UNSPECIFIED(String.valueOf("VERIFICATION_PURPOSE_UNSPECIFIED")),
+    
+    VERIFICATION_PURPOSE_REGISTRATION(String.valueOf("VERIFICATION_PURPOSE_REGISTRATION")),
+    
+    VERIFICATION_PURPOSE_LOGIN(String.valueOf("VERIFICATION_PURPOSE_LOGIN")),
+    
+    VERIFICATION_PURPOSE_UPDATE_EMAIL(String.valueOf("VERIFICATION_PURPOSE_UPDATE_EMAIL")),
+    
+    VERIFICATION_PURPOSE_UPDATE_PHONE(String.valueOf("VERIFICATION_PURPOSE_UPDATE_PHONE")),
+    
+    VERIFICATION_PURPOSE_PASSWORD_RESET(String.valueOf("VERIFICATION_PURPOSE_PASSWORD_RESET"));
+
+    private String value;
+
+    PurposeEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static PurposeEnum fromValue(String value) {
+      for (PurposeEnum b : PurposeEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_PURPOSE = "purpose";
+  @javax.annotation.Nonnull
+  private PurposeEnum purpose;
 
   public SendPhoneOtpReq() { 
   }
@@ -68,6 +116,30 @@ public class SendPhoneOtpReq {
   }
 
 
+  public SendPhoneOtpReq purpose(@javax.annotation.Nonnull PurposeEnum purpose) {
+    this.purpose = purpose;
+    return this;
+  }
+
+  /**
+   * 验证码用途。
+   * @return purpose
+   */
+  @javax.annotation.Nonnull
+  @JsonProperty(value = JSON_PROPERTY_PURPOSE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public PurposeEnum getPurpose() {
+    return purpose;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PURPOSE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPurpose(@javax.annotation.Nonnull PurposeEnum purpose) {
+    this.purpose = purpose;
+  }
+
+
   /**
    * Return true if this SendPhoneOtp_Req object is equal to o.
    */
@@ -80,12 +152,13 @@ public class SendPhoneOtpReq {
       return false;
     }
     SendPhoneOtpReq sendPhoneOtpReq = (SendPhoneOtpReq) o;
-    return Objects.equals(this.phone, sendPhoneOtpReq.phone);
+    return Objects.equals(this.phone, sendPhoneOtpReq.phone) &&
+        Objects.equals(this.purpose, sendPhoneOtpReq.purpose);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(phone);
+    return Objects.hash(phone, purpose);
   }
 
   @Override
@@ -93,6 +166,7 @@ public class SendPhoneOtpReq {
     StringBuilder sb = new StringBuilder();
     sb.append("class SendPhoneOtpReq {\n");
     sb.append("    phone: ").append(toIndentedString(phone)).append("\n");
+    sb.append("    purpose: ").append(toIndentedString(purpose)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,6 +214,11 @@ public class SendPhoneOtpReq {
     // add `phone` to the URL query string
     if (getPhone() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%sphone%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPhone()))));
+    }
+
+    // add `purpose` to the URL query string
+    if (getPurpose() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%spurpose%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPurpose()))));
     }
 
     return joiner.toString();

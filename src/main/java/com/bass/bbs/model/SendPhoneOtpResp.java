@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 发送PhoneOtp 的响应数据。
  */
 @JsonPropertyOrder({
   SendPhoneOtpResp.JSON_PROPERTY_CODE

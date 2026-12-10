@@ -2,7 +2,7 @@
 
 # ArticleLotteryPrizeDraft
 
-协议消息。
+文章LotteryPrize草稿 的数据结构。
 
 ## Properties
 

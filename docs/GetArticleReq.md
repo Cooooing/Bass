@@ -2,7 +2,7 @@
 
 # GetArticleReq
 
-请求参数。
+获取文章 的请求参数。
 
 ## Properties
 

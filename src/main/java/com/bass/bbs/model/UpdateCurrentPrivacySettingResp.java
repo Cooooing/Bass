@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 更新当前隐私设置 的响应数据。
  */
 @JsonPropertyOrder({
   UpdateCurrentPrivacySettingResp.JSON_PROPERTY_PRIVACY_SETTING

@@ -30,16 +30,64 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 发送邮箱Otp 的请求参数。
  */
 @JsonPropertyOrder({
-  SendEmailOtpReq.JSON_PROPERTY_EMAIL
+  SendEmailOtpReq.JSON_PROPERTY_EMAIL,
+  SendEmailOtpReq.JSON_PROPERTY_PURPOSE
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.22.0")
 public class SendEmailOtpReq {
   public static final String JSON_PROPERTY_EMAIL = "email";
   @javax.annotation.Nonnull
   private String email;
+
+  /**
+   * 验证码用途。
+   */
+  public enum PurposeEnum {
+    VERIFICATION_PURPOSE_UNSPECIFIED(String.valueOf("VERIFICATION_PURPOSE_UNSPECIFIED")),
+    
+    VERIFICATION_PURPOSE_REGISTRATION(String.valueOf("VERIFICATION_PURPOSE_REGISTRATION")),
+    
+    VERIFICATION_PURPOSE_LOGIN(String.valueOf("VERIFICATION_PURPOSE_LOGIN")),
+    
+    VERIFICATION_PURPOSE_UPDATE_EMAIL(String.valueOf("VERIFICATION_PURPOSE_UPDATE_EMAIL")),
+    
+    VERIFICATION_PURPOSE_UPDATE_PHONE(String.valueOf("VERIFICATION_PURPOSE_UPDATE_PHONE")),
+    
+    VERIFICATION_PURPOSE_PASSWORD_RESET(String.valueOf("VERIFICATION_PURPOSE_PASSWORD_RESET"));
+
+    private String value;
+
+    PurposeEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static PurposeEnum fromValue(String value) {
+      for (PurposeEnum b : PurposeEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_PURPOSE = "purpose";
+  @javax.annotation.Nonnull
+  private PurposeEnum purpose;
 
   public SendEmailOtpReq() { 
   }
@@ -68,6 +116,30 @@ public class SendEmailOtpReq {
   }
 
 
+  public SendEmailOtpReq purpose(@javax.annotation.Nonnull PurposeEnum purpose) {
+    this.purpose = purpose;
+    return this;
+  }
+
+  /**
+   * 验证码用途。
+   * @return purpose
+   */
+  @javax.annotation.Nonnull
+  @JsonProperty(value = JSON_PROPERTY_PURPOSE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public PurposeEnum getPurpose() {
+    return purpose;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PURPOSE, required = true)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPurpose(@javax.annotation.Nonnull PurposeEnum purpose) {
+    this.purpose = purpose;
+  }
+
+
   /**
    * Return true if this SendEmailOtp_Req object is equal to o.
    */
@@ -80,12 +152,13 @@ public class SendEmailOtpReq {
       return false;
     }
     SendEmailOtpReq sendEmailOtpReq = (SendEmailOtpReq) o;
-    return Objects.equals(this.email, sendEmailOtpReq.email);
+    return Objects.equals(this.email, sendEmailOtpReq.email) &&
+        Objects.equals(this.purpose, sendEmailOtpReq.purpose);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(email);
+    return Objects.hash(email, purpose);
   }
 
   @Override
@@ -93,6 +166,7 @@ public class SendEmailOtpReq {
     StringBuilder sb = new StringBuilder();
     sb.append("class SendEmailOtpReq {\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    purpose: ").append(toIndentedString(purpose)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,6 +214,11 @@ public class SendEmailOtpReq {
     // add `email` to the URL query string
     if (getEmail() != null) {
       joiner.add(String.format(java.util.Locale.ROOT, "%semail%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEmail()))));
+    }
+
+    // add `purpose` to the URL query string
+    if (getPurpose() != null) {
+      joiner.add(String.format(java.util.Locale.ROOT, "%spurpose%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPurpose()))));
     }
 
     return joiner.toString();

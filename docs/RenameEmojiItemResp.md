@@ -2,7 +2,7 @@
 
 # RenameEmojiItemResp
 
-响应结果。
+RenameEmoji物品 的响应数据。
 
 ## Properties
 

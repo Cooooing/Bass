@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 发送全局聊天Barrage 的响应数据。
  */
 @JsonPropertyOrder({
   SendGlobalChatBarrageResp.JSON_PROPERTY_BARRAGE

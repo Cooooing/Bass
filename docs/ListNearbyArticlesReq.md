@@ -2,7 +2,7 @@
 
 # ListNearbyArticlesReq
 
-请求参数。
+查询Nearby文章 的请求参数。
 
 ## Properties
 

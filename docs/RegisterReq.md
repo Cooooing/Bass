@@ -2,7 +2,7 @@
 
 # RegisterReq
 
-请求参数。
+注册 的请求参数。
 
 ## Properties
 

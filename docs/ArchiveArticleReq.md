@@ -2,7 +2,7 @@
 
 # ArchiveArticleReq
 
-请求参数。
+Archive文章 的请求参数。
 
 ## Properties
 

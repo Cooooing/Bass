@@ -2,7 +2,7 @@
 
 # AddPostscriptReq
 
-请求参数。
+新增后记 的请求参数。
 
 ## Properties
 

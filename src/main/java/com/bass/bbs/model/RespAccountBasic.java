@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 登录 操作使用的 账号Basic 数据。
  */
 @JsonPropertyOrder({
   RespAccountBasic.JSON_PROPERTY_ID,

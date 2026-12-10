@@ -2,7 +2,7 @@
 
 # ThankArticleReq
 
-请求参数。
+感谢文章 的请求参数。
 
 ## Properties
 

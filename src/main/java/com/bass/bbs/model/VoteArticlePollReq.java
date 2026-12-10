@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 投票文章投票 的请求参数。
  */
 @JsonPropertyOrder({
   VoteArticlePollReq.JSON_PROPERTY_ARTICLE_ID,

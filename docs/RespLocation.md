@@ -2,7 +2,7 @@
 
 # RespLocation
 
-协议消息。
+获取当前位置 操作使用的 位置 数据。
 
 ## Properties
 

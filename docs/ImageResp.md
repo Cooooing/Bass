@@ -2,7 +2,7 @@
 
 # ImageResp
 
-协议消息。
+图片响应 的数据结构。
 
 ## Properties
 

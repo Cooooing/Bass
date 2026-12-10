@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 评论Viewer操作State 的数据结构。
  */
 @JsonPropertyOrder({
   CommentViewerActionState.JSON_PROPERTY_LIKED,

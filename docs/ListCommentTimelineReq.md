@@ -2,7 +2,7 @@
 
 # ListCommentTimelineReq
 
-请求参数。
+查询评论Timeline 的请求参数。
 
 ## Properties
 

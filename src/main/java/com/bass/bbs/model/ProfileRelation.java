@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 资料关系 的数据结构。
  */
 @JsonPropertyOrder({
   ProfileRelation.JSON_PROPERTY_FOLLOWING,
@@ -65,7 +65,7 @@ public class ProfileRelation {
   }
 
   /**
-   * 协议字段。
+   * following。
    * @return following
    */
   @javax.annotation.Nullable
@@ -89,7 +89,7 @@ public class ProfileRelation {
   }
 
   /**
-   * 协议字段。
+   * followed_by。
    * @return followedBy
    */
   @javax.annotation.Nullable
@@ -113,7 +113,7 @@ public class ProfileRelation {
   }
 
   /**
-   * 协议字段。
+   * blocking。
    * @return blocking
    */
   @javax.annotation.Nullable
@@ -137,7 +137,7 @@ public class ProfileRelation {
   }
 
   /**
-   * 协议字段。
+   * blocked_by。
    * @return blockedBy
    */
   @javax.annotation.Nullable

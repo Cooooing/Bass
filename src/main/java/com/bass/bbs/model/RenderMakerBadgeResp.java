@@ -51,7 +51,7 @@ public class RenderMakerBadgeResp {
   }
 
   /**
-   * 协议字段。
+   * raw_body。
    * @return rawBody
    */
   @javax.annotation.Nullable

@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * PrepareMarkdown图片上传 的响应数据。
  */
 @JsonPropertyOrder({
   PrepareMarkdownImageUploadResp.JSON_PROPERTY_ASSET_ID,

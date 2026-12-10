@@ -2,7 +2,7 @@
 
 # CreateCommentReq
 
-请求参数。
+创建评论 的请求参数。
 
 ## Properties
 

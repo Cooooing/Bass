@@ -2,15 +2,15 @@
 
 # ProfileLocation
 
-协议消息。
+资料位置 的数据结构。
 
 ## Properties
 
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
-|**country** | **String** | 协议字段。 |  [optional] |
-|**province** | **String** | 协议字段。 |  [optional] |
-|**city** | **String** | 协议字段。 |  [optional] |
+|**country** | **String** | country。 |  [optional] |
+|**province** | **String** | province。 |  [optional] |
+|**city** | **String** | 城市名称。 |  [optional] |
 
 
 

@@ -34,7 +34,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 查询私聊聊天Sessions 的响应数据。
  */
 @JsonPropertyOrder({
   ListPrivateChatSessionsResp.JSON_PROPERTY_PAGE,

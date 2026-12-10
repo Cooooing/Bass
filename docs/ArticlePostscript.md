@@ -2,7 +2,7 @@
 
 # ArticlePostscript
 
-协议消息。
+文章后记 的数据结构。
 
 ## Properties
 

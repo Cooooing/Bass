@@ -2,7 +2,7 @@
 
 # ListFollowersRelationsReq
 
-请求参数。
+查询FollowersRelations 的请求参数。
 
 ## Properties
 

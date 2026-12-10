@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 文章领域 的数据结构。
  */
 @JsonPropertyOrder({
   ArticleDomain.JSON_PROPERTY_ID,

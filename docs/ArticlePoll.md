@@ -2,7 +2,7 @@
 
 # ArticlePoll
 
-协议消息。
+文章投票 的数据结构。
 
 ## Properties
 

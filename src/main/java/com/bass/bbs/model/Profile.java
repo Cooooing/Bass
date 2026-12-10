@@ -35,7 +35,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 资料 的数据结构。
  */
 @JsonPropertyOrder({
   Profile.JSON_PROPERTY_ACCOUNT,
@@ -90,7 +90,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * 账号信息。
    * @return account
    */
   @javax.annotation.Nullable
@@ -114,7 +114,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * background_url。
    * @return backgroundUrl
    */
   @javax.annotation.Nullable
@@ -138,7 +138,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * location。
    * @return location
    */
   @javax.annotation.Nullable
@@ -162,7 +162,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * last_success_login_at。
    * @return lastSuccessLoginAt
    */
   @javax.annotation.Nullable
@@ -186,7 +186,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * 可见性。
    * @return visibility
    */
   @javax.annotation.Nullable
@@ -210,7 +210,7 @@ public class Profile {
   }
 
   /**
-   * 协议字段。
+   * viewer_relation。
    * @return viewerRelation
    */
   @javax.annotation.Nullable

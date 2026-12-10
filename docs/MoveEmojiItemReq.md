@@ -2,7 +2,7 @@
 
 # MoveEmojiItemReq
 
-请求参数。
+MoveEmoji物品 的请求参数。
 
 ## Properties
 

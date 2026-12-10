@@ -2,7 +2,7 @@
 
 # GetStatusRelationReq
 
-请求参数。
+获取状态关系 的请求参数。
 
 ## Properties
 

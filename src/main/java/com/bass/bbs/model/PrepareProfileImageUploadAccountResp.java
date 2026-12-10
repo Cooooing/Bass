@@ -32,7 +32,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * Prepare资料图片上传账号 的响应数据。
  */
 @JsonPropertyOrder({
   PrepareProfileImageUploadAccountResp.JSON_PROPERTY_ASSET_ID,
@@ -118,7 +118,7 @@ public class PrepareProfileImageUploadAccountResp {
   }
 
   /**
-   * 协议字段。
+   * form_fields。
    * @return formFields
    */
   @javax.annotation.Nullable

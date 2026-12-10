@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 新增后记 的响应数据。
  */
 @JsonPropertyOrder({
   AddPostscriptResp.JSON_PROPERTY_POSTSCRIPT

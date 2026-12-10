@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 获取当前账号 的响应数据。
  */
 @JsonPropertyOrder({
   GetCurrentAccountResp.JSON_PROPERTY_ACCOUNT

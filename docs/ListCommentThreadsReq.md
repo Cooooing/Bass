@@ -2,7 +2,7 @@
 
 # ListCommentThreadsReq
 
-请求参数。
+查询评论Threads 的请求参数。
 
 ## Properties
 

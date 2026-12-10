@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 资料位置 的数据结构。
  */
 @JsonPropertyOrder({
   ProfileLocation.JSON_PROPERTY_COUNTRY,
@@ -60,7 +60,7 @@ public class ProfileLocation {
   }
 
   /**
-   * 协议字段。
+   * country。
    * @return country
    */
   @javax.annotation.Nullable
@@ -84,7 +84,7 @@ public class ProfileLocation {
   }
 
   /**
-   * 协议字段。
+   * province。
    * @return province
    */
   @javax.annotation.Nullable
@@ -108,7 +108,7 @@ public class ProfileLocation {
   }
 
   /**
-   * 协议字段。
+   * 城市名称。
    * @return city
    */
   @javax.annotation.Nullable

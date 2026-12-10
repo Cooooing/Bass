@@ -2,7 +2,7 @@
 
 # ListEmojiGroupsResp
 
-响应结果。
+查询EmojiGroups 的响应数据。
 
 ## Properties
 

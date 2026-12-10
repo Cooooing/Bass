@@ -2,7 +2,7 @@
 
 # RespPrivacySetting
 
-协议消息。
+更新当前隐私设置 操作使用的 隐私设置 数据。
 
 ## Properties
 

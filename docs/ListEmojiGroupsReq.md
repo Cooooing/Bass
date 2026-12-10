@@ -2,7 +2,7 @@
 
 # ListEmojiGroupsReq
 
-请求参数。
+查询EmojiGroups 的请求参数。
 
 ## Properties
 

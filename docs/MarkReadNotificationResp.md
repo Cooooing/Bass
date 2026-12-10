@@ -2,7 +2,7 @@
 
 # MarkReadNotificationResp
 
-响应结果。
+Mark已读通知 的响应数据。
 
 ## Properties
 

@@ -2,7 +2,7 @@
 
 # ListTagsReq
 
-请求参数。
+查询Tags 的请求参数。
 
 ## Properties
 

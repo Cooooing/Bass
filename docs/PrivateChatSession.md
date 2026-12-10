@@ -2,7 +2,7 @@
 
 # PrivateChatSession
 
-协议消息。
+私聊聊天会话 的数据结构。
 
 ## Properties
 

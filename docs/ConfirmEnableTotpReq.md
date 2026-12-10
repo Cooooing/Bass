@@ -2,7 +2,7 @@
 
 # ConfirmEnableTotpReq
 
-请求参数。
+确认启用Totp 的请求参数。
 
 ## Properties
 

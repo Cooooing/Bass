@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 全局聊天Online成员 的数据结构。
  */
 @JsonPropertyOrder({
   GlobalChatOnlineMember.JSON_PROPERTY_USER_ID,

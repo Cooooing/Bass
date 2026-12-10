@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 转移账号Points 的请求参数。
  */
 @JsonPropertyOrder({
   TransferAccountPointsReq.JSON_PROPERTY_TARGET_NAME,

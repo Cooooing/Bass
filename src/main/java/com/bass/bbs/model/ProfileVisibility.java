@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 资料Visibility 的数据结构。
  */
 @JsonPropertyOrder({
   ProfileVisibility.JSON_PROPERTY_ARTICLE_LIST,
@@ -70,7 +70,7 @@ public class ProfileVisibility {
   }
 
   /**
-   * 协议字段。
+   * article_list。
    * @return articleList
    */
   @javax.annotation.Nullable
@@ -94,7 +94,7 @@ public class ProfileVisibility {
   }
 
   /**
-   * 协议字段。
+   * comment_list。
    * @return commentList
    */
   @javax.annotation.Nullable
@@ -118,7 +118,7 @@ public class ProfileVisibility {
   }
 
   /**
-   * 协议字段。
+   * follower_list。
    * @return followerList
    */
   @javax.annotation.Nullable
@@ -142,7 +142,7 @@ public class ProfileVisibility {
   }
 
   /**
-   * 协议字段。
+   * following_list。
    * @return followingList
    */
   @javax.annotation.Nullable
@@ -166,7 +166,7 @@ public class ProfileVisibility {
   }
 
   /**
-   * 协议字段。
+   * moonbreeze_list。
    * @return moonbreezeList
    */
   @javax.annotation.Nullable

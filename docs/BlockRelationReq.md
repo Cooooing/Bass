@@ -2,7 +2,7 @@
 
 # BlockRelationReq
 
-请求参数。
+屏蔽关系 的请求参数。
 
 ## Properties
 

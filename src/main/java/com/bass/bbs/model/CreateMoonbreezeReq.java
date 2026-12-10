@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 创建清风 的请求参数。
  */
 @JsonPropertyOrder({
   CreateMoonbreezeReq.JSON_PROPERTY_CONTENT
@@ -50,7 +50,7 @@ public class CreateMoonbreezeReq {
   }
 
   /**
-   * 协议字段。
+   * 内容。
    * @return content
    */
   @javax.annotation.Nullable

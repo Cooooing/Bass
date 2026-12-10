@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 图片响应 的数据结构。
  */
 @JsonPropertyOrder({
   ImageResp.JSON_PROPERTY_DATA,

@@ -2,7 +2,7 @@
 
 # ThankArticleResp
 
-响应结果。
+感谢文章 的响应数据。
 
 ## Properties
 

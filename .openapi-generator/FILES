@@ -16,6 +16,7 @@ docs/AddEmojiItemResp.md
 docs/AddPostscriptReq.md
 docs/AddPostscriptResp.md
 docs/ArchiveArticleReq.md
+docs/ArticleBusinessConfiguration.md
 docs/ArticleDetail.md
 docs/ArticleDomain.md
 docs/ArticleListItem.md
@@ -23,6 +24,7 @@ docs/ArticleLottery.md
 docs/ArticleLotteryDraft.md
 docs/ArticleLotteryPrize.md
 docs/ArticleLotteryPrizeDraft.md
+docs/ArticlePin.md
 docs/ArticlePoll.md
 docs/ArticlePollDraft.md
 docs/ArticlePollOption.md
@@ -41,11 +43,13 @@ docs/BeginEnableTotpResp.md
 docs/BindArticleTagsReq.md
 docs/BlockRelationReq.md
 docs/CancelAccountReq.md
+docs/CancelAuthorArticlePinReq.md
 docs/CancelPublishArticleReq.md
 docs/CheckRegistrationAvailabilityResp.md
 docs/ClaimYesterdayLivenessRewardResp.md
 docs/CollectArticleReq.md
 docs/CollectArticleResp.md
+docs/CommentBusinessConfiguration.md
 docs/CommentListItem.md
 docs/CommentService.md
 docs/CommentViewerActionState.md
@@ -55,12 +59,16 @@ docs/CompleteBadgeImageUploadReq.md
 docs/CompleteBadgeImageUploadResp.md
 docs/CompleteMarkdownImageUploadReq.md
 docs/CompleteMarkdownImageUploadResp.md
+docs/CompletePasswordResetReq.md
 docs/CompleteProfileImageUploadAccountReq.md
 docs/CompleteProfileImageUploadAccountResp.md
 docs/ConfirmEnableTotpReq.md
+docs/ContentBusinessConfiguration.md
 docs/CountCollectedArticlesResp.md
 docs/CountPrivateChatUnreadResp.md
 docs/CountUnreadNotificationsResp.md
+docs/CreateAuthorArticlePinReq.md
+docs/CreateAuthorArticlePinResp.md
 docs/CreateCommentReq.md
 docs/CreateCommentResp.md
 docs/CreateDomainReq.md
@@ -90,6 +98,7 @@ docs/FollowRelationReq.md
 docs/GetAccountEconomyResp.md
 docs/GetArticleReq.md
 docs/GetArticleResp.md
+docs/GetBusinessConfigurationResp.md
 docs/GetCurrentAccountResp.md
 docs/GetCurrentHolidayResp.md
 docs/GetCurrentLocationResp.md
@@ -280,6 +289,8 @@ docs/SetGlobalChatTopicResp.md
 docs/SetPinnedArticleCommentReq.md
 docs/SetPrivateChatSessionMutedReq.md
 docs/SetPrivateChatSessionPinnedReq.md
+docs/StartPasswordResetReq.md
+docs/SystemConfigurationService.md
 docs/TagService.md
 docs/ThankArticleReq.md
 docs/ThankArticleResp.md
@@ -352,6 +363,7 @@ src/main/java/com/bass/bbs/api/PrivacySettingService.java
 src/main/java/com/bass/bbs/api/PrivateChatService.java
 src/main/java/com/bass/bbs/api/RealtimeService.java
 src/main/java/com/bass/bbs/api/RelationService.java
+src/main/java/com/bass/bbs/api/SystemConfigurationService.java
 src/main/java/com/bass/bbs/api/TagService.java
 src/main/java/com/bass/bbs/model/AbstractOpenApiSchema.java
 src/main/java/com/bass/bbs/model/AcceptArticleAnswerReq.java
@@ -363,6 +375,7 @@ src/main/java/com/bass/bbs/model/AddEmojiItemResp.java
 src/main/java/com/bass/bbs/model/AddPostscriptReq.java
 src/main/java/com/bass/bbs/model/AddPostscriptResp.java
 src/main/java/com/bass/bbs/model/ArchiveArticleReq.java
+src/main/java/com/bass/bbs/model/ArticleBusinessConfiguration.java
 src/main/java/com/bass/bbs/model/ArticleDetail.java
 src/main/java/com/bass/bbs/model/ArticleDomain.java
 src/main/java/com/bass/bbs/model/ArticleListItem.java
@@ -370,6 +383,7 @@ src/main/java/com/bass/bbs/model/ArticleLottery.java
 src/main/java/com/bass/bbs/model/ArticleLotteryDraft.java
 src/main/java/com/bass/bbs/model/ArticleLotteryPrize.java
 src/main/java/com/bass/bbs/model/ArticleLotteryPrizeDraft.java
+src/main/java/com/bass/bbs/model/ArticlePin.java
 src/main/java/com/bass/bbs/model/ArticlePoll.java
 src/main/java/com/bass/bbs/model/ArticlePollDraft.java
 src/main/java/com/bass/bbs/model/ArticlePollOption.java
@@ -383,11 +397,13 @@ src/main/java/com/bass/bbs/model/BeginEnableTotpResp.java
 src/main/java/com/bass/bbs/model/BindArticleTagsReq.java
 src/main/java/com/bass/bbs/model/BlockRelationReq.java
 src/main/java/com/bass/bbs/model/CancelAccountReq.java
+src/main/java/com/bass/bbs/model/CancelAuthorArticlePinReq.java
 src/main/java/com/bass/bbs/model/CancelPublishArticleReq.java
 src/main/java/com/bass/bbs/model/CheckRegistrationAvailabilityResp.java
 src/main/java/com/bass/bbs/model/ClaimYesterdayLivenessRewardResp.java
 src/main/java/com/bass/bbs/model/CollectArticleReq.java
 src/main/java/com/bass/bbs/model/CollectArticleResp.java
+src/main/java/com/bass/bbs/model/CommentBusinessConfiguration.java
 src/main/java/com/bass/bbs/model/CommentListItem.java
 src/main/java/com/bass/bbs/model/CommentViewerActionState.java
 src/main/java/com/bass/bbs/model/CompleteBadgeFontUploadReq.java
@@ -396,12 +412,16 @@ src/main/java/com/bass/bbs/model/CompleteBadgeImageUploadReq.java
 src/main/java/com/bass/bbs/model/CompleteBadgeImageUploadResp.java
 src/main/java/com/bass/bbs/model/CompleteMarkdownImageUploadReq.java
 src/main/java/com/bass/bbs/model/CompleteMarkdownImageUploadResp.java
+src/main/java/com/bass/bbs/model/CompletePasswordResetReq.java
 src/main/java/com/bass/bbs/model/CompleteProfileImageUploadAccountReq.java
 src/main/java/com/bass/bbs/model/CompleteProfileImageUploadAccountResp.java
 src/main/java/com/bass/bbs/model/ConfirmEnableTotpReq.java
+src/main/java/com/bass/bbs/model/ContentBusinessConfiguration.java
 src/main/java/com/bass/bbs/model/CountCollectedArticlesResp.java
 src/main/java/com/bass/bbs/model/CountPrivateChatUnreadResp.java
 src/main/java/com/bass/bbs/model/CountUnreadNotificationsResp.java
+src/main/java/com/bass/bbs/model/CreateAuthorArticlePinReq.java
+src/main/java/com/bass/bbs/model/CreateAuthorArticlePinResp.java
 src/main/java/com/bass/bbs/model/CreateCommentReq.java
 src/main/java/com/bass/bbs/model/CreateCommentResp.java
 src/main/java/com/bass/bbs/model/CreateDomainReq.java
@@ -429,6 +449,7 @@ src/main/java/com/bass/bbs/model/FollowRelationReq.java
 src/main/java/com/bass/bbs/model/GetAccountEconomyResp.java
 src/main/java/com/bass/bbs/model/GetArticleReq.java
 src/main/java/com/bass/bbs/model/GetArticleResp.java
+src/main/java/com/bass/bbs/model/GetBusinessConfigurationResp.java
 src/main/java/com/bass/bbs/model/GetCurrentAccountResp.java
 src/main/java/com/bass/bbs/model/GetCurrentHolidayResp.java
 src/main/java/com/bass/bbs/model/GetCurrentLocationResp.java
@@ -606,6 +627,7 @@ src/main/java/com/bass/bbs/model/SetGlobalChatTopicResp.java
 src/main/java/com/bass/bbs/model/SetPinnedArticleCommentReq.java
 src/main/java/com/bass/bbs/model/SetPrivateChatSessionMutedReq.java
 src/main/java/com/bass/bbs/model/SetPrivateChatSessionPinnedReq.java
+src/main/java/com/bass/bbs/model/StartPasswordResetReq.java
 src/main/java/com/bass/bbs/model/ThankArticleReq.java
 src/main/java/com/bass/bbs/model/ThankArticleResp.java
 src/main/java/com/bass/bbs/model/ThankCommentReq.java
@@ -657,6 +679,7 @@ src/test/java/com/bass/bbs/api/PrivacySettingServiceTest.java
 src/test/java/com/bass/bbs/api/PrivateChatServiceTest.java
 src/test/java/com/bass/bbs/api/RealtimeServiceTest.java
 src/test/java/com/bass/bbs/api/RelationServiceTest.java
+src/test/java/com/bass/bbs/api/SystemConfigurationServiceTest.java
 src/test/java/com/bass/bbs/api/TagServiceTest.java
 src/test/java/com/bass/bbs/model/AcceptArticleAnswerReqTest.java
 src/test/java/com/bass/bbs/model/AccountContactTest.java
@@ -667,6 +690,7 @@ src/test/java/com/bass/bbs/model/AddEmojiItemRespTest.java
 src/test/java/com/bass/bbs/model/AddPostscriptReqTest.java
 src/test/java/com/bass/bbs/model/AddPostscriptRespTest.java
 src/test/java/com/bass/bbs/model/ArchiveArticleReqTest.java
+src/test/java/com/bass/bbs/model/ArticleBusinessConfigurationTest.java
 src/test/java/com/bass/bbs/model/ArticleDetailTest.java
 src/test/java/com/bass/bbs/model/ArticleDomainTest.java
 src/test/java/com/bass/bbs/model/ArticleListItemTest.java
@@ -674,6 +698,7 @@ src/test/java/com/bass/bbs/model/ArticleLotteryDraftTest.java
 src/test/java/com/bass/bbs/model/ArticleLotteryPrizeDraftTest.java
 src/test/java/com/bass/bbs/model/ArticleLotteryPrizeTest.java
 src/test/java/com/bass/bbs/model/ArticleLotteryTest.java
+src/test/java/com/bass/bbs/model/ArticlePinTest.java
 src/test/java/com/bass/bbs/model/ArticlePollDraftTest.java
 src/test/java/com/bass/bbs/model/ArticlePollOptionTest.java
 src/test/java/com/bass/bbs/model/ArticlePollTest.java
@@ -687,11 +712,13 @@ src/test/java/com/bass/bbs/model/BeginEnableTotpRespTest.java
 src/test/java/com/bass/bbs/model/BindArticleTagsReqTest.java
 src/test/java/com/bass/bbs/model/BlockRelationReqTest.java
 src/test/java/com/bass/bbs/model/CancelAccountReqTest.java
+src/test/java/com/bass/bbs/model/CancelAuthorArticlePinReqTest.java
 src/test/java/com/bass/bbs/model/CancelPublishArticleReqTest.java
 src/test/java/com/bass/bbs/model/CheckRegistrationAvailabilityRespTest.java
 src/test/java/com/bass/bbs/model/ClaimYesterdayLivenessRewardRespTest.java
 src/test/java/com/bass/bbs/model/CollectArticleReqTest.java
 src/test/java/com/bass/bbs/model/CollectArticleRespTest.java
+src/test/java/com/bass/bbs/model/CommentBusinessConfigurationTest.java
 src/test/java/com/bass/bbs/model/CommentListItemTest.java
 src/test/java/com/bass/bbs/model/CommentViewerActionStateTest.java
 src/test/java/com/bass/bbs/model/CompleteBadgeFontUploadReqTest.java
@@ -700,12 +727,16 @@ src/test/java/com/bass/bbs/model/CompleteBadgeImageUploadReqTest.java
 src/test/java/com/bass/bbs/model/CompleteBadgeImageUploadRespTest.java
 src/test/java/com/bass/bbs/model/CompleteMarkdownImageUploadReqTest.java
 src/test/java/com/bass/bbs/model/CompleteMarkdownImageUploadRespTest.java
+src/test/java/com/bass/bbs/model/CompletePasswordResetReqTest.java
 src/test/java/com/bass/bbs/model/CompleteProfileImageUploadAccountReqTest.java
 src/test/java/com/bass/bbs/model/CompleteProfileImageUploadAccountRespTest.java
 src/test/java/com/bass/bbs/model/ConfirmEnableTotpReqTest.java
+src/test/java/com/bass/bbs/model/ContentBusinessConfigurationTest.java
 src/test/java/com/bass/bbs/model/CountCollectedArticlesRespTest.java
 src/test/java/com/bass/bbs/model/CountPrivateChatUnreadRespTest.java
 src/test/java/com/bass/bbs/model/CountUnreadNotificationsRespTest.java
+src/test/java/com/bass/bbs/model/CreateAuthorArticlePinReqTest.java
+src/test/java/com/bass/bbs/model/CreateAuthorArticlePinRespTest.java
 src/test/java/com/bass/bbs/model/CreateCommentReqTest.java
 src/test/java/com/bass/bbs/model/CreateCommentRespTest.java
 src/test/java/com/bass/bbs/model/CreateDomainReqTest.java
@@ -733,6 +764,7 @@ src/test/java/com/bass/bbs/model/FollowRelationReqTest.java
 src/test/java/com/bass/bbs/model/GetAccountEconomyRespTest.java
 src/test/java/com/bass/bbs/model/GetArticleReqTest.java
 src/test/java/com/bass/bbs/model/GetArticleRespTest.java
+src/test/java/com/bass/bbs/model/GetBusinessConfigurationRespTest.java
 src/test/java/com/bass/bbs/model/GetCurrentAccountRespTest.java
 src/test/java/com/bass/bbs/model/GetCurrentHolidayRespTest.java
 src/test/java/com/bass/bbs/model/GetCurrentLocationRespTest.java
@@ -910,6 +942,7 @@ src/test/java/com/bass/bbs/model/SetGlobalChatTopicRespTest.java
 src/test/java/com/bass/bbs/model/SetPinnedArticleCommentReqTest.java
 src/test/java/com/bass/bbs/model/SetPrivateChatSessionMutedReqTest.java
 src/test/java/com/bass/bbs/model/SetPrivateChatSessionPinnedReqTest.java
+src/test/java/com/bass/bbs/model/StartPasswordResetReqTest.java
 src/test/java/com/bass/bbs/model/ThankArticleReqTest.java
 src/test/java/com/bass/bbs/model/ThankArticleRespTest.java
 src/test/java/com/bass/bbs/model/ThankCommentReqTest.java

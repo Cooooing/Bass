@@ -2,7 +2,7 @@
 
 # SearchMentionAccountsResp
 
-响应结果。
+搜索MentionAccounts 的响应数据。
 
 ## Properties
 

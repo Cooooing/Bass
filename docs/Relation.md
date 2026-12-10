@@ -2,7 +2,7 @@
 
 # Relation
 
-协议消息。
+关系 的数据结构。
 
 ## Properties
 

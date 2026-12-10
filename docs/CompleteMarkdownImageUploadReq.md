@@ -2,7 +2,7 @@
 
 # CompleteMarkdownImageUploadReq
 
-请求参数。
+完成Markdown图片上传 的请求参数。
 
 ## Properties
 

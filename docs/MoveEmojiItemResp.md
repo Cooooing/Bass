@@ -2,7 +2,7 @@
 
 # MoveEmojiItemResp
 
-响应结果。
+MoveEmoji物品 的响应数据。
 
 ## Properties
 

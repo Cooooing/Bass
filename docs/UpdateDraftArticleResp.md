@@ -2,7 +2,7 @@
 
 # UpdateDraftArticleResp
 
-响应结果。
+更新草稿文章 的响应数据。
 
 ## Properties
 

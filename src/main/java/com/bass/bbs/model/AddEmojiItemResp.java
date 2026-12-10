@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 新增Emoji物品 的响应数据。
  */
 @JsonPropertyOrder({
   AddEmojiItemResp.JSON_PROPERTY_ITEM

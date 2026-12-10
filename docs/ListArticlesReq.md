@@ -2,7 +2,7 @@
 
 # ListArticlesReq
 
-请求参数。
+查询文章 的请求参数。
 
 ## Properties
 

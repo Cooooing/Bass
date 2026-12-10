@@ -22,6 +22,7 @@ import java.util.HashMap;
 import com.bass.bbs.model.AccountProfile;
 import com.bass.bbs.model.ArticleDomain;
 import com.bass.bbs.model.ArticleLottery;
+import com.bass.bbs.model.ArticlePin;
 import com.bass.bbs.model.ArticlePoll;
 import com.bass.bbs.model.ArticlePostscript;
 import com.bass.bbs.model.ArticleTag;
@@ -40,7 +41,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 文章Detail 的数据结构。
  */
 @JsonPropertyOrder({
   ArticleDetail.JSON_PROPERTY_ID,
@@ -79,6 +80,7 @@ import com.bass.bbs.ApiClient;
   ArticleDetail.JSON_PROPERTY_ACCEPTED_COMMENT_ID,
   ArticleDetail.JSON_PROPERTY_POLL,
   ArticleDetail.JSON_PROPERTY_LOTTERY,
+  ArticleDetail.JSON_PROPERTY_PIN,
   ArticleDetail.JSON_PROPERTY_CREATED_BY,
   ArticleDetail.JSON_PROPERTY_UPDATED_BY,
   ArticleDetail.JSON_PROPERTY_CREATED_AT,
@@ -387,6 +389,10 @@ public class ArticleDetail {
   public static final String JSON_PROPERTY_LOTTERY = "lottery";
   @javax.annotation.Nullable
   private ArticleLottery lottery;
+
+  public static final String JSON_PROPERTY_PIN = "pin";
+  @javax.annotation.Nullable
+  private ArticlePin pin;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
   @javax.annotation.Nullable
@@ -1295,6 +1301,30 @@ public class ArticleDetail {
   }
 
 
+  public ArticleDetail pin(@javax.annotation.Nullable ArticlePin pin) {
+    this.pin = pin;
+    return this;
+  }
+
+  /**
+   * 当前文章置顶信息
+   * @return pin
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_PIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ArticlePin getPin() {
+    return pin;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPin(@javax.annotation.Nullable ArticlePin pin) {
+    this.pin = pin;
+  }
+
+
   public ArticleDetail createdBy(@javax.annotation.Nullable String createdBy) {
     this.createdBy = createdBy;
     return this;
@@ -1439,6 +1469,7 @@ public class ArticleDetail {
         Objects.equals(this.acceptedCommentId, articleDetail.acceptedCommentId) &&
         Objects.equals(this.poll, articleDetail.poll) &&
         Objects.equals(this.lottery, articleDetail.lottery) &&
+        Objects.equals(this.pin, articleDetail.pin) &&
         Objects.equals(this.createdBy, articleDetail.createdBy) &&
         Objects.equals(this.updatedBy, articleDetail.updatedBy) &&
         Objects.equals(this.createdAt, articleDetail.createdAt) &&
@@ -1447,7 +1478,7 @@ public class ArticleDetail {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, title, content, contentRender, hasPostscript, hasReward, rewardContent, rewardContentRender, rewardPoints, type, statement, commentable, viewCount, thankCount, likeCount, collectCount, watchCount, rewardCount, replyCount, authorUser, lastReplyUser, lastReplyAt, coverImageUrl, viewerActionState, publishedAt, postscripts, publishStatus, visibility, restriction, editedAt, tags, domains, city, acceptedCommentId, poll, lottery, createdBy, updatedBy, createdAt, updatedAt);
+    return Objects.hash(id, title, content, contentRender, hasPostscript, hasReward, rewardContent, rewardContentRender, rewardPoints, type, statement, commentable, viewCount, thankCount, likeCount, collectCount, watchCount, rewardCount, replyCount, authorUser, lastReplyUser, lastReplyAt, coverImageUrl, viewerActionState, publishedAt, postscripts, publishStatus, visibility, restriction, editedAt, tags, domains, city, acceptedCommentId, poll, lottery, pin, createdBy, updatedBy, createdAt, updatedAt);
   }
 
   @Override
@@ -1490,6 +1521,7 @@ public class ArticleDetail {
     sb.append("    acceptedCommentId: ").append(toIndentedString(acceptedCommentId)).append("\n");
     sb.append("    poll: ").append(toIndentedString(poll)).append("\n");
     sb.append("    lottery: ").append(toIndentedString(lottery)).append("\n");
+    sb.append("    pin: ").append(toIndentedString(pin)).append("\n");
     sb.append("    createdBy: ").append(toIndentedString(createdBy)).append("\n");
     sb.append("    updatedBy: ").append(toIndentedString(updatedBy)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
@@ -1731,6 +1763,11 @@ public class ArticleDetail {
     // add `lottery` to the URL query string
     if (getLottery() != null) {
       joiner.add(getLottery().toUrlQueryString(prefix + "lottery" + suffix));
+    }
+
+    // add `pin` to the URL query string
+    if (getPin() != null) {
+      joiner.add(getPin().toUrlQueryString(prefix + "pin" + suffix));
     }
 
     // add `created_by` to the URL query string

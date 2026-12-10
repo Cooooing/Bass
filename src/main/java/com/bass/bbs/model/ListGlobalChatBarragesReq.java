@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 查询全局聊天Barrages 的请求参数。
  */
 @JsonPropertyOrder({
   ListGlobalChatBarragesReq.JSON_PROPERTY_USER_ID,

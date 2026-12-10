@@ -2,7 +2,7 @@
 
 # ListArticleTagsResp
 
-响应结果。
+查询文章Tags 的响应数据。
 
 ## Properties
 

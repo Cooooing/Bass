@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.HashMap;
 import com.bass.bbs.model.AccountProfile;
 import com.bass.bbs.model.ArticleDomain;
+import com.bass.bbs.model.ArticlePin;
 import com.bass.bbs.model.ArticleTag;
 import com.bass.bbs.model.ArticleViewerActionState;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -37,7 +38,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 协议消息。
+ * 文章查询物品 的数据结构。
  */
 @JsonPropertyOrder({
   ArticleListItem.JSON_PROPERTY_ID,
@@ -68,6 +69,7 @@ import com.bass.bbs.ApiClient;
   ArticleListItem.JSON_PROPERTY_EDITED_AT,
   ArticleListItem.JSON_PROPERTY_TAGS,
   ArticleListItem.JSON_PROPERTY_DOMAINS,
+  ArticleListItem.JSON_PROPERTY_PIN,
   ArticleListItem.JSON_PROPERTY_CREATED_BY,
   ArticleListItem.JSON_PROPERTY_UPDATED_BY,
   ArticleListItem.JSON_PROPERTY_CREATED_AT,
@@ -344,6 +346,10 @@ public class ArticleListItem {
   public static final String JSON_PROPERTY_DOMAINS = "domains";
   @javax.annotation.Nullable
   private List<ArticleDomain> domains = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_PIN = "pin";
+  @javax.annotation.Nullable
+  private ArticlePin pin;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
   @javax.annotation.Nullable
@@ -1052,6 +1058,30 @@ public class ArticleListItem {
   }
 
 
+  public ArticleListItem pin(@javax.annotation.Nullable ArticlePin pin) {
+    this.pin = pin;
+    return this;
+  }
+
+  /**
+   * 当前文章置顶信息
+   * @return pin
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(value = JSON_PROPERTY_PIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ArticlePin getPin() {
+    return pin;
+  }
+
+
+  @JsonProperty(value = JSON_PROPERTY_PIN, required = false)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPin(@javax.annotation.Nullable ArticlePin pin) {
+    this.pin = pin;
+  }
+
+
   public ArticleListItem createdBy(@javax.annotation.Nullable String createdBy) {
     this.createdBy = createdBy;
     return this;
@@ -1188,6 +1218,7 @@ public class ArticleListItem {
         Objects.equals(this.editedAt, articleListItem.editedAt) &&
         Objects.equals(this.tags, articleListItem.tags) &&
         Objects.equals(this.domains, articleListItem.domains) &&
+        Objects.equals(this.pin, articleListItem.pin) &&
         Objects.equals(this.createdBy, articleListItem.createdBy) &&
         Objects.equals(this.updatedBy, articleListItem.updatedBy) &&
         Objects.equals(this.createdAt, articleListItem.createdAt) &&
@@ -1196,7 +1227,7 @@ public class ArticleListItem {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, title, content, contentRender, hasPostscript, hasReward, type, statement, commentable, viewCount, thankCount, likeCount, collectCount, watchCount, rewardCount, replyCount, authorUser, lastReplyUser, lastReplyAt, coverImageUrl, viewerActionState, publishedAt, publishStatus, visibility, restriction, editedAt, tags, domains, createdBy, updatedBy, createdAt, updatedAt);
+    return Objects.hash(id, title, content, contentRender, hasPostscript, hasReward, type, statement, commentable, viewCount, thankCount, likeCount, collectCount, watchCount, rewardCount, replyCount, authorUser, lastReplyUser, lastReplyAt, coverImageUrl, viewerActionState, publishedAt, publishStatus, visibility, restriction, editedAt, tags, domains, pin, createdBy, updatedBy, createdAt, updatedAt);
   }
 
   @Override
@@ -1231,6 +1262,7 @@ public class ArticleListItem {
     sb.append("    editedAt: ").append(toIndentedString(editedAt)).append("\n");
     sb.append("    tags: ").append(toIndentedString(tags)).append("\n");
     sb.append("    domains: ").append(toIndentedString(domains)).append("\n");
+    sb.append("    pin: ").append(toIndentedString(pin)).append("\n");
     sb.append("    createdBy: ").append(toIndentedString(createdBy)).append("\n");
     sb.append("    updatedBy: ").append(toIndentedString(updatedBy)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
@@ -1427,6 +1459,11 @@ public class ArticleListItem {
           "".equals(suffix) ? "" : String.format(java.util.Locale.ROOT, "%s%d%s", containerPrefix, i, containerSuffix))));
         }
       }
+    }
+
+    // add `pin` to the URL query string
+    if (getPin() != null) {
+      joiner.add(getPin().toUrlQueryString(prefix + "pin" + suffix));
     }
 
     // add `created_by` to the URL query string

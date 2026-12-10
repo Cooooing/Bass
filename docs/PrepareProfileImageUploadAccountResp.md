@@ -2,7 +2,7 @@
 
 # PrepareProfileImageUploadAccountResp
 
-响应结果。
+Prepare资料图片上传账号 的响应数据。
 
 ## Properties
 
@@ -10,7 +10,7 @@
 |------------ | ------------- | ------------- | -------------|
 |**assetId** | **String** | 已存在时直接返回 |  [optional] |
 |**uploadUrl** | **String** | 新资源的 MinIO multipart POST 地址 |  [optional] |
-|**formFields** | **Map&lt;String, String&gt;** | 协议字段。 |  [optional] |
+|**formFields** | **Map&lt;String, String&gt;** | form_fields。 |  [optional] |
 
 
 

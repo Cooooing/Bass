@@ -2,7 +2,7 @@
 
 # CommentListItem
 
-协议消息。
+评论查询物品 的数据结构。
 
 ## Properties
 

@@ -17,7 +17,7 @@ import (
 // checks if the CreateWebSocketTicketResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateWebSocketTicketResp{}
 
-// CreateWebSocketTicketResp 响应结果。
+// CreateWebSocketTicketResp 创建WebSocketTicket 的响应数据。
 type CreateWebSocketTicketResp struct {
 	// 角色 ID
 	CharacterId *string `json:"character_id,omitempty"`

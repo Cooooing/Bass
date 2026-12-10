@@ -19,7 +19,7 @@ import (
 // checks if the LoginAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &LoginAccountReq{}
 
-// LoginAccountReq 请求参数。
+// LoginAccountReq 登录账号 的请求参数。
 type LoginAccountReq struct {
 	// 邮箱
 	Email string `json:"email"`

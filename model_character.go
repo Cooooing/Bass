@@ -18,7 +18,7 @@ import (
 // checks if the Character type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &Character{}
 
-// Character 协议消息。
+// Character 角色 的数据结构。
 type Character struct {
 	// 角色 ID
 	Id *string `json:"id,omitempty"`

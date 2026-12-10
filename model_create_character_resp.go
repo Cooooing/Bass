@@ -17,7 +17,7 @@ import (
 // checks if the CreateCharacterResp type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &CreateCharacterResp{}
 
-// CreateCharacterResp 响应结果。
+// CreateCharacterResp 创建角色 的响应数据。
 type CreateCharacterResp struct {
 	// 角色
 	Row *Character `json:"row,omitempty"`

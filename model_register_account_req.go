@@ -19,7 +19,7 @@ import (
 // checks if the RegisterAccountReq type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &RegisterAccountReq{}
 
-// RegisterAccountReq 请求参数。
+// RegisterAccountReq 注册账号 的请求参数。
 type RegisterAccountReq struct {
 	// 邮箱
 	Email string `json:"email"`

@@ -1,0 +1,1394 @@
+openapi: 3.0.3
+info:
+  description: Bass 社区管理端 HTTP/JSON API
+  title: Bass Admin API
+  version: 1.0.0
+servers:
+- url: /
+tags:
+- description: AdminAuthService 提供管理端独立登录域的认证入口。
+  name: AdminAuthService
+- description: AdminRbacAPIService 提供管理 BFF API 目录查询。
+  name: AdminRbacAPIService
+- description: AdminRbacAccountService 提供管理端账号目录与角色授权操作。
+  name: AdminRbacAccountService
+- description: AdminRbacPermissionService 提供管理端菜单、子菜单和按钮权限操作。
+  name: AdminRbacPermissionService
+- description: AdminRbacRoleService 提供管理端角色和角色权限操作。
+  name: AdminRbacRoleService
+- description: SystemConfigurationService 提供管理端所需的业务配置。
+  name: SystemConfigurationService
+paths:
+  /v1/admin/auth/avatar:
+    get:
+      description: 返回当前管理账号的默认头像。
+      operationId: AdminAuthService_GetCurrentAvatar
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCurrentAvatar_Resp"
+          description: OK
+      tags:
+      - AdminAuthService
+  /v1/admin/auth/login:
+    post:
+      description: 使用管理端登录域验证账号并签发双 token。
+      operationId: AdminAuthService_Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Login_Resp"
+          description: OK
+      tags:
+      - AdminAuthService
+  /v1/admin/auth/logout:
+    post:
+      description: 退出当前管理端会话。
+      operationId: AdminAuthService_Logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Logout_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Logout_Resp"
+          description: OK
+      tags:
+      - AdminAuthService
+  /v1/admin/auth/principal:
+    post:
+      description: 获取当前操作人的角色和 UI 权限树。
+      operationId: AdminAuthService_GetPrincipal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetPrincipal_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetPrincipal_Resp"
+          description: OK
+      tags:
+      - AdminAuthService
+  /v1/admin/auth/refresh-token:
+    post:
+      description: 轮换管理端 refresh token。
+      operationId: AdminAuthService_RefreshToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshToken_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefreshToken_Resp"
+          description: OK
+      tags:
+      - AdminAuthService
+  /v1/admin/system/configuration:
+    post:
+      description: 获取当前生效的管理端业务配置。
+      operationId: SystemConfigurationService_GetBusinessConfiguration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetBusinessConfiguration_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBusinessConfiguration_Resp"
+          description: OK
+      tags:
+      - SystemConfigurationService
+  /v1/user/rbac/accounts/page:
+    post:
+      description: 分页查询可授予后台角色的账号目录。
+      operationId: AdminRbacAccountService_PageAccounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageAccounts_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageAccounts_Resp"
+          description: OK
+      tags:
+      - AdminRbacAccountService
+  /v1/user/rbac/accounts/roles:
+    post:
+      description: 替换账号在指定登录域内拥有的角色授权。
+      operationId: AdminRbacAccountService_SetAccountRoles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetAccountRoles_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetAccountRoles_Resp"
+          description: OK
+      tags:
+      - AdminRbacAccountService
+  /v1/user/rbac/accounts/roles/page:
+    post:
+      description: 查询账号当前拥有的后台角色。
+      operationId: AdminRbacAccountService_PageAccountRoles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageAccountRoles_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageAccountRoles_Resp"
+          description: OK
+      tags:
+      - AdminRbacAccountService
+  /v1/user/rbac/apis/delete:
+    post:
+      description: 删除停用的 API 目录项。
+      operationId: AdminRbacAPIService_DeleteAPIs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAPIs_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteAPIs_Resp"
+          description: OK
+      tags:
+      - AdminRbacAPIService
+  /v1/user/rbac/apis/page:
+    post:
+      description: 查询 BFF 注册的 API 目录。
+      operationId: AdminRbacAPIService_PageAPIs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageAPIs_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageAPIs_Resp"
+          description: OK
+      tags:
+      - AdminRbacAPIService
+  /v1/user/rbac/permissions:
+    post:
+      description: 保存自定义 UI 权限与其 API 关联。
+      operationId: AdminRbacPermissionService_UpsertPermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertPermission_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertPermission_Resp"
+          description: OK
+      tags:
+      - AdminRbacPermissionService
+  /v1/user/rbac/permissions/delete:
+    post:
+      description: 删除自定义 UI 权限。
+      operationId: AdminRbacPermissionService_DeletePermission
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeletePermission_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletePermission_Resp"
+          description: OK
+      tags:
+      - AdminRbacPermissionService
+  /v1/user/rbac/permissions/page:
+    post:
+      description: 查询权限树。
+      operationId: AdminRbacPermissionService_PagePermissions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PagePermissions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagePermissions_Resp"
+          description: OK
+      tags:
+      - AdminRbacPermissionService
+  /v1/user/rbac/roles:
+    post:
+      description: 保存自定义角色。
+      operationId: AdminRbacRoleService_UpsertRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertRole_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertRole_Resp"
+          description: OK
+      tags:
+      - AdminRbacRoleService
+  /v1/user/rbac/roles/delete:
+    post:
+      description: 删除自定义角色。
+      operationId: AdminRbacRoleService_DeleteRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteRole_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteRole_Resp"
+          description: OK
+      tags:
+      - AdminRbacRoleService
+  /v1/user/rbac/roles/page:
+    post:
+      description: 查询角色。
+      operationId: AdminRbacRoleService_PageRoles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageRoles_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageRoles_Resp"
+          description: OK
+      tags:
+      - AdminRbacRoleService
+  /v1/user/rbac/roles/permissions:
+    post:
+      description: 替换角色的 UI 权限集合。
+      operationId: AdminRbacRoleService_SetRolePermissions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRolePermissions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetRolePermissions_Resp"
+          description: OK
+      tags:
+      - AdminRbacRoleService
+components:
+  schemas:
+    AccountReference:
+      description: AccountReference 表示用于后台展示的轻量账号引用。
+      properties:
+        id:
+          description: 账号 ID。
+          type: string
+        name:
+          description: 账号名。
+          type: string
+        nickname:
+          description: 昵称。
+          type: string
+      type: object
+    AccountRole:
+      description: AccountRole 表示账号当前拥有的角色授权。
+      example:
+        role: ""
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        granted_by: ""
+      properties:
+        role:
+          allOf:
+          - $ref: "#/components/schemas/Role"
+          description: 角色。
+        granted_by:
+          allOf:
+          - $ref: "#/components/schemas/AccountReference"
+          description: 授权人账号。
+        expires_at:
+          description: 授权过期时间；未设置表示永久。
+          format: date-time
+          type: string
+        created_at:
+          description: 授权时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 最后更新时间。
+          format: date-time
+          type: string
+      type: object
+    AccountRoleAssignment:
+      description: AccountRoleAssignment 表示一次账号角色授权配置。
+      properties:
+        role_id:
+          description: 角色 ID。
+          type: string
+        expires_at:
+          description: 授权过期时间；未设置表示永久。
+          format: date-time
+          type: string
+      type: object
+    Api:
+      description: Api 表示 BFF API 目录项。
+      example:
+        name: name
+        active: true
+        realm: LOGIN_REALM_UNSPECIFIED
+        id: id
+        operation_code: operation_code
+        authorization_required: true
+      properties:
+        id:
+          description: API ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        operation_code:
+          description: 稳定 operation 编码。
+          type: string
+        name:
+          description: API 名称。
+          type: string
+        authorization_required:
+          description: 是否需要角色权限授权。
+          type: boolean
+        active:
+          description: 是否启用。
+          type: boolean
+      type: object
+    AuthorizationBusinessConfiguration:
+      description: AuthorizationBusinessConfiguration 是管理端授权领域的展示配置。
+      properties:
+        root_account_name:
+          description: 配置根账号名称。
+          type: string
+        root_role_name:
+          description: 配置根角色名称。
+          type: string
+      type: object
+    DeleteAPIs_Req:
+      description: 删除请求。
+      properties:
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        ids:
+          description: API 目录 ID。
+          items:
+            type: string
+          type: array
+      type: object
+    DeleteAPIs_Resp:
+      description: 删除结果。
+      properties: {}
+      type: object
+    DeletePermission_Req:
+      description: 删除请求。
+      properties:
+        id:
+          description: 权限 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+      type: object
+    DeletePermission_Resp:
+      description: 删除响应。
+      properties: {}
+      type: object
+    DeleteRole_Req:
+      description: 删除请求。
+      properties:
+        id:
+          description: 角色 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+      type: object
+    DeleteRole_Resp:
+      description: 删除响应。
+      properties: {}
+      type: object
+    GetBusinessConfiguration_Req:
+      description: 查询请求。
+      properties: {}
+      type: object
+    GetBusinessConfiguration_Resp:
+      description: 查询响应。
+      example:
+        authorization: ""
+      properties:
+        authorization:
+          allOf:
+          - $ref: "#/components/schemas/AuthorizationBusinessConfiguration"
+          description: 授权业务配置。
+      type: object
+    GetCurrentAvatar_Resp:
+      description: 响应通过 raw_body 返回头像原始字节及内容类型。
+      example:
+        raw_body: ""
+      properties:
+        raw_body:
+          allOf:
+          - $ref: "#/components/schemas/ImageResp"
+          description: raw_body。
+      type: object
+    GetPrincipal_Req:
+      description: 查询请求。
+      properties: {}
+      type: object
+    GetPrincipal_Resp:
+      description: 查询响应。
+      example:
+        permissions:
+        - route: route
+          parent_id: parent_id
+          icon: icon
+          id: id
+          sort: 0
+          type: type
+        - route: route
+          parent_id: parent_id
+          icon: icon
+          id: id
+          sort: 0
+          type: type
+        roles:
+        - name: name
+          id: id
+        - name: name
+          id: id
+      properties:
+        roles:
+          description: 当前账号拥有的启用角色。
+          items:
+            $ref: "#/components/schemas/Resp_Role"
+          type: array
+        permissions:
+          description: 可见菜单和按钮权限树的扁平节点。
+          items:
+            $ref: "#/components/schemas/Resp_Permission"
+          type: array
+      type: object
+    ImageResp:
+      description: 图片响应 的数据结构。
+      properties:
+        data:
+          description: 图片数据
+          format: bytes
+          type: string
+        content_type:
+          description: 图片类型
+          type: string
+      type: object
+    Login_Req:
+      description: 登录请求。
+      properties:
+        type:
+          description: 登录方式；首期支持账号密码。
+          enum:
+          - LOGIN_TYPE_UNSPECIFIED
+          - LOGIN_TYPE_PASSWORD
+          - LOGIN_TYPE_EMAIL
+          - LOGIN_TYPE_PHONE
+          format: enum
+          type: string
+        password_credential:
+          allOf:
+          - $ref: "#/components/schemas/Req_PasswordCredential"
+          description: 账号密码凭据。
+      type: object
+    Login_Resp:
+      description: 登录响应。
+      example:
+        access_token: access_token
+        access_token_expires_at: 2000-01-23T04:56:07.000+00:00
+        refresh_token: refresh_token
+        refresh_token_expires_at: 2000-01-23T04:56:07.000+00:00
+        session_expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        access_token:
+          description: 访问令牌。
+          type: string
+        refresh_token:
+          description: 刷新令牌。
+          type: string
+        access_token_expires_at:
+          description: 访问令牌过期时间。
+          format: date-time
+          type: string
+        refresh_token_expires_at:
+          description: 刷新令牌过期时间。
+          format: date-time
+          type: string
+        session_expires_at:
+          description: 会话绝对过期时间。
+          format: date-time
+          type: string
+      type: object
+    Logout_Req:
+      description: 退出请求。
+      properties: {}
+      type: object
+    Logout_Resp:
+      description: 退出响应。
+      properties: {}
+      type: object
+    PageAPIs_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        name:
+          description: API 名称；未设置时不过滤。
+          type: string
+        operation_code:
+          description: operation 编码；未设置时不过滤。
+          type: string
+        authorization_required:
+          description: 是否需要角色权限；未设置时不过滤。
+          type: boolean
+        active:
+          description: 是否启用；未设置时不过滤。
+          type: boolean
+      type: object
+    PageAPIs_Resp:
+      description: 查询响应。
+      example:
+        page: ""
+        rows:
+        - name: name
+          active: true
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          operation_code: operation_code
+          authorization_required: true
+        - name: name
+          active: true
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          operation_code: operation_code
+          authorization_required: true
+      properties:
+        rows:
+          description: API 目录项。
+          items:
+            $ref: "#/components/schemas/Api"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+      type: object
+    PageAccountRoles_Req:
+      description: 查询请求。
+      properties:
+        user_id:
+          description: 账号 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageAccountRoles_Resp:
+      description: 查询响应。
+      example:
+        page: ""
+        rows:
+        - role: ""
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          granted_by: ""
+        - role: ""
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          granted_by: ""
+      properties:
+        rows:
+          description: 当前有效角色。
+          items:
+            $ref: "#/components/schemas/AccountRole"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+      type: object
+    PageAccounts_Req:
+      description: 查询请求。
+      properties:
+        id:
+          description: 账号 ID；未设置时不过滤。
+          type: string
+        name:
+          description: 账号名；未设置时不过滤。
+          type: string
+        nickname:
+          description: 昵称；未设置时不过滤。
+          type: string
+        email:
+          description: 邮箱地址；未设置时不过滤。
+          type: string
+        phone:
+          description: 手机号；未设置时不过滤。
+          type: string
+        status:
+          description: 账号状态；未设置时不过滤。
+          enum:
+          - ACCOUNT_STATUS_UNSPECIFIED
+          - ACCOUNT_STATUS_NORMAL
+          - ACCOUNT_STATUS_BANNED
+          - ACCOUNT_STATUS_CANCELLED
+          format: enum
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageAccounts_Resp:
+      description: 查询响应。
+      example:
+        page: ""
+        rows:
+        - phone: phone
+          avatar_asset_id: avatar_asset_id
+          name: name
+          nickname: nickname
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          email: email
+          status: ACCOUNT_STATUS_UNSPECIFIED
+        - phone: phone
+          avatar_asset_id: avatar_asset_id
+          name: name
+          nickname: nickname
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          email: email
+          status: ACCOUNT_STATUS_UNSPECIFIED
+      properties:
+        rows:
+          description: 账号目录项。
+          items:
+            $ref: "#/components/schemas/RbacAccount"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+      type: object
+    PagePermissions_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        route:
+          description: 路由模糊查询文本；按忽略大小写的包含关系匹配，命中子节点时保留其祖先。
+          type: string
+        type:
+          description: 节点类型；未设置时不过滤。
+          type: string
+        enabled:
+          description: 是否启用；未设置时不过滤。
+          type: boolean
+      type: object
+    PagePermissions_Resp:
+      description: 查询响应。
+      example:
+        page: ""
+        rows:
+        - icon: icon
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          sort: 0
+          type: type
+          created_by: ""
+          enabled: true
+          route: route
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          children:
+          - null
+          - null
+          parent_id: parent_id
+          updated_by: ""
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          api_ids:
+          - api_ids
+          - api_ids
+        - icon: icon
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          sort: 0
+          type: type
+          created_by: ""
+          enabled: true
+          route: route
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          children:
+          - null
+          - null
+          parent_id: parent_id
+          updated_by: ""
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          api_ids:
+          - api_ids
+          - api_ids
+      properties:
+        rows:
+          description: 根菜单分页结果；每个根菜单包含匹配节点及其必要祖先路径。
+          items:
+            $ref: "#/components/schemas/Permission"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+      type: object
+    PageReq:
+      description: 分页请求 的数据结构。
+      properties:
+        page:
+          description: 页码
+          type: string
+        size:
+          description: 页大小
+          type: string
+      type: object
+    PageResp:
+      description: 分页响应 的数据结构。
+      properties:
+        total:
+          description: 总数
+          type: string
+        page:
+          description: 页码
+          type: string
+        size:
+          description: 页大小
+          type: string
+      type: object
+    PageRoles_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        name:
+          description: 角色名称；未设置时不过滤。
+          type: string
+        enabled:
+          description: 是否启用；未设置时不过滤。
+          type: boolean
+      type: object
+    PageRoles_Resp:
+      description: 查询响应。
+      example:
+        page: ""
+        rows:
+        - updated_at: 2000-01-23T04:56:07.000+00:00
+          permission_ids:
+          - permission_ids
+          - permission_ids
+          name: name
+          updated_by: ""
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          created_by: ""
+          enabled: true
+        - updated_at: 2000-01-23T04:56:07.000+00:00
+          permission_ids:
+          - permission_ids
+          - permission_ids
+          name: name
+          updated_by: ""
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          realm: LOGIN_REALM_UNSPECIFIED
+          id: id
+          created_by: ""
+          enabled: true
+      properties:
+        rows:
+          description: 角色列表。
+          items:
+            $ref: "#/components/schemas/Role"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+      type: object
+    Permission:
+      description: Permission 表示管理端 UI 权限节点。
+      example:
+        icon: icon
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        sort: 0
+        type: type
+        created_by: ""
+        enabled: true
+        route: route
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        children:
+        - null
+        - null
+        parent_id: parent_id
+        updated_by: ""
+        realm: LOGIN_REALM_UNSPECIFIED
+        id: id
+        api_ids:
+        - api_ids
+        - api_ids
+      properties:
+        id:
+          description: 权限 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        description:
+          description: 管理员可读说明。
+          type: string
+        type:
+          description: 节点类型，取值为 root_menu、menu 或 button。
+          type: string
+        parent_id:
+          description: 父节点 ID；根菜单不设置。
+          type: string
+        route:
+          description: realm 内唯一的前端路由或按钮权限标识。
+          type: string
+        icon:
+          description: 前端图标标识。
+          type: string
+        sort:
+          description: 同级排序值。
+          format: int32
+          type: integer
+        enabled:
+          description: 是否启用。
+          type: boolean
+        api_ids:
+          description: 关联 API 目录 ID。
+          items:
+            type: string
+          type: array
+        created_by:
+          allOf:
+          - $ref: "#/components/schemas/AccountReference"
+          description: 创建人账号。
+        updated_by:
+          allOf:
+          - $ref: "#/components/schemas/AccountReference"
+          description: 最后更新人账号。
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+        children:
+          description: 子权限节点，按同级排序值升序排列。
+          items:
+            $ref: "#/components/schemas/Permission"
+          type: array
+      type: object
+    RbacAccount:
+      description: RbacAccount 表示后台账号目录项。
+      example:
+        phone: phone
+        avatar_asset_id: avatar_asset_id
+        name: name
+        nickname: nickname
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        email: email
+        status: ACCOUNT_STATUS_UNSPECIFIED
+      properties:
+        id:
+          description: 账号 ID。
+          type: string
+        name:
+          description: 账号名。
+          type: string
+        nickname:
+          description: 昵称。
+          type: string
+        email:
+          description: 邮箱地址。
+          type: string
+        phone:
+          description: 手机号。
+          type: string
+        avatar_asset_id:
+          description: 头像资源 ID。
+          type: string
+        status:
+          description: 账号状态。
+          enum:
+          - ACCOUNT_STATUS_UNSPECIFIED
+          - ACCOUNT_STATUS_NORMAL
+          - ACCOUNT_STATUS_BANNED
+          - ACCOUNT_STATUS_CANCELLED
+          format: enum
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+      type: object
+    RefreshToken_Req:
+      description: 刷新请求。
+      properties:
+        refresh_token:
+          description: 当前 refresh token。
+          type: string
+      type: object
+    RefreshToken_Resp:
+      description: 刷新响应。
+      example:
+        access_token: access_token
+        access_token_expires_at: 2000-01-23T04:56:07.000+00:00
+        refresh_token: refresh_token
+        refresh_token_expires_at: 2000-01-23T04:56:07.000+00:00
+        session_expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        access_token:
+          description: 新访问令牌。
+          type: string
+        refresh_token:
+          description: 新刷新令牌。
+          type: string
+        access_token_expires_at:
+          description: 访问令牌过期时间。
+          format: date-time
+          type: string
+        refresh_token_expires_at:
+          description: 刷新令牌过期时间。
+          format: date-time
+          type: string
+        session_expires_at:
+          description: 会话绝对过期时间。
+          format: date-time
+          type: string
+      type: object
+    Req_PasswordCredential:
+      description: 账号密码凭据。
+      properties:
+        account:
+          description: 账号名、邮箱或手机号。
+          type: string
+        password:
+          description: 密码。
+          type: string
+        code:
+          description: 已启用 TOTP 时的验证码。
+          type: string
+      type: object
+    Resp_Permission:
+      description: 管理端 UI 权限节点。
+      example:
+        route: route
+        parent_id: parent_id
+        icon: icon
+        id: id
+        sort: 0
+        type: type
+      properties:
+        id:
+          description: 权限 ID。
+          type: string
+        type:
+          description: 节点类型，取值为 root_menu、menu 或 button。
+          type: string
+        parent_id:
+          description: 父节点 ID；根菜单不设置。
+          type: string
+        route:
+          description: 前端路由或按钮权限标识。
+          type: string
+        icon:
+          description: 前端图标标识。
+          type: string
+        sort:
+          description: 同级排序值。
+          format: int32
+          type: integer
+      type: object
+    Resp_Role:
+      description: 管理端角色。
+      example:
+        name: name
+        id: id
+      properties:
+        id:
+          description: 角色 ID。
+          type: string
+        name:
+          description: 角色名称。
+          type: string
+      type: object
+    Role:
+      description: Role 表示管理端角色。
+      example:
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        permission_ids:
+        - permission_ids
+        - permission_ids
+        name: name
+        updated_by: ""
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        realm: LOGIN_REALM_UNSPECIFIED
+        id: id
+        created_by: ""
+        enabled: true
+      properties:
+        id:
+          description: 角色 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        name:
+          description: 角色名称。
+          type: string
+        description:
+          description: 角色说明。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+        permission_ids:
+          description: 已绑定的 UI 权限 ID。
+          items:
+            type: string
+          type: array
+        created_by:
+          allOf:
+          - $ref: "#/components/schemas/AccountReference"
+          description: 创建人账号。
+        updated_by:
+          allOf:
+          - $ref: "#/components/schemas/AccountReference"
+          description: 最后更新人账号。
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+      type: object
+    SetAccountRoles_Req:
+      description: 保存请求。
+      properties:
+        user_id:
+          description: 被授权账号 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        assignments:
+          description: 指定登录域内完整角色授权集合。
+          items:
+            $ref: "#/components/schemas/AccountRoleAssignment"
+          type: array
+      type: object
+    SetAccountRoles_Resp:
+      description: 保存响应。
+      properties: {}
+      type: object
+    SetRolePermissions_Req:
+      description: 替换请求。
+      properties:
+        role_id:
+          description: 角色 ID。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        permission_ids:
+          description: 完整权限 ID 集合。
+          items:
+            type: string
+          type: array
+      type: object
+    SetRolePermissions_Resp:
+      description: 替换响应。
+      properties: {}
+      type: object
+    UpsertPermission_Req:
+      description: 保存请求。
+      properties:
+        id:
+          description: 权限 ID；零表示新增。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        description:
+          description: 管理员可读说明。
+          type: string
+        type:
+          description: 节点类型，取值为 root_menu、menu 或 button。
+          type: string
+        parent_id:
+          description: 父节点 ID；根菜单不设置。
+          type: string
+        route:
+          description: realm 内唯一的前端路由或按钮权限标识。
+          type: string
+        icon:
+          description: 前端图标标识。
+          type: string
+        sort:
+          description: 同级排序值。
+          format: int32
+          type: integer
+        enabled:
+          description: 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+          type: boolean
+        api_ids:
+          description: 关联 API 目录 ID。
+          items:
+            type: string
+          type: array
+      type: object
+    UpsertPermission_Resp:
+      description: 保存响应。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/Permission"
+          description: 已保存权限。
+      type: object
+    UpsertRole_Req:
+      description: 保存请求。
+      properties:
+        id:
+          description: 角色 ID；零表示新增。
+          type: string
+        realm:
+          description: 登录域。
+          enum:
+          - LOGIN_REALM_UNSPECIFIED
+          - LOGIN_REALM_BBS
+          - LOGIN_REALM_BBS_ADMIN
+          - LOGIN_REALM_GAME_IDLE
+          format: enum
+          type: string
+        name:
+          description: 角色名称。
+          type: string
+        description:
+          description: 角色说明。
+          type: string
+        enabled:
+          description: 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+          type: boolean
+      type: object
+    UpsertRole_Resp:
+      description: 保存响应。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/Role"
+          description: 已保存角色。
+      type: object

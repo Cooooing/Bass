@@ -1,9 +1,11 @@
 package module
 
 import (
+	commonclient "common/pkg/client"
 	"common/pkg/client/localrpc"
 	commonmodule "common/pkg/module"
 	commonserver "common/pkg/server"
+	"context"
 	"fmt"
 	"log/slog"
 	"monolith/internal/catalog"
@@ -21,6 +23,8 @@ var ProviderSet = wire.NewSet(
 	ProvideRegistry,
 	ProvideServices,
 	ProvideHTTPMiddlewares,
+	ProvideBeforeStart,
+	ProvideObserver,
 )
 
 // Registry 保存单体中的模块实例、本地连接、本地客户端和对外服务。
@@ -28,8 +32,10 @@ type Registry struct {
 	modules         map[string]any
 	conns           map[string]*localrpc.Conn
 	clients         *commonmodule.Clients
+	observer        *commonclient.Observer
 	services        []commonserver.Service
 	servers         []transport.Server
+	beforeStart     []func(context.Context) error
 	httpMiddlewares []middleware.Middleware
 }
 
@@ -57,6 +63,14 @@ func ProvideHTTPMiddlewares(registry *Registry) []middleware.Middleware {
 	return registry.HTTPMiddlewares()
 }
 
+func ProvideBeforeStart(registry *Registry) []func(context.Context) error {
+	return registry.BeforeStart()
+}
+
+func ProvideObserver(registry *Registry) *commonclient.Observer {
+	return registry.observer
+}
+
 // Assemble 按模块描述装配模块化单体。
 func Assemble(
 	descriptors []commonmodule.Descriptor,
@@ -80,6 +94,7 @@ func Assemble(
 		return nil, func() {}, err
 	}
 	cleanups = append(cleanups, infrastructureCleanup)
+	registry.observer = commonmodule.ProvideObserver(infrastructure)
 
 	runtime := &commonmodule.Runtime{
 		Config:         config,
@@ -152,6 +167,7 @@ func (r *Registry) Mount(descriptor commonmodule.Descriptor, mounted commonmodul
 		descriptor.Mount(r.conns[descriptor.Name], mounted.Services)
 	}
 	r.servers = append(r.servers, mounted.Servers...)
+	r.beforeStart = append(r.beforeStart, mounted.BeforeStart...)
 	if mounted.External {
 		r.services = append(r.services, mounted.Services...)
 		r.httpMiddlewares = append(r.httpMiddlewares, mounted.HTTPMiddlewares...)
@@ -166,6 +182,10 @@ func (r *Registry) Services() []commonserver.Service {
 // Servers 返回模块内部需要跟随单体启停的后台服务。
 func (r *Registry) Servers() []transport.Server {
 	return r.servers
+}
+
+func (r *Registry) BeforeStart() []func(context.Context) error {
+	return r.beforeStart
 }
 
 // HTTPMiddlewares 返回对外 HTTP 服务需要追加的模块中间件。

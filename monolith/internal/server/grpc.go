@@ -1,6 +1,7 @@
 package server
 
 import (
+	commonclient "common/pkg/client"
 	commonserver "common/pkg/server"
 	servermiddleware "common/pkg/server/middleware"
 	"fmt"
@@ -19,6 +20,7 @@ import (
 func NewGRPCServer(
 	c *config.Bootstrap,
 	_ *slog.Logger,
+	observer *commonclient.Observer,
 	services []commonserver.Service,
 ) *grpc.Server {
 	ka := []ggrpc.ServerOption{
@@ -37,6 +39,7 @@ func NewGRPCServer(
 	serverOpts := []grpc.ServerOption{
 		grpc.Middleware(
 			servermiddleware.RequestLogContextMiddleware(),
+			observer.ServerMiddleware(),
 			recovery.Recovery(),
 			validate.ProtoValidate(),
 		),

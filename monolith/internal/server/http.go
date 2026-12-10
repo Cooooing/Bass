@@ -1,6 +1,7 @@
 package server
 
 import (
+	commonclient "common/pkg/client"
 	commonserver "common/pkg/server"
 	servermiddleware "common/pkg/server/middleware"
 	cerrors "common/proto/gen/common/errors/v1"
@@ -15,24 +16,27 @@ import (
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	kratoshttp "github.com/go-kratos/kratos/v3/transport/http"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func NewHTTPServer(
 	c *config.Bootstrap,
 	logger *slog.Logger,
+	observer *commonclient.Observer,
 	services []commonserver.Service,
 	moduleMiddlewares []middleware.Middleware,
 ) *kratoshttp.Server {
 	var middlewares []middleware.Middleware
 	middlewares = append(middlewares,
 		servermiddleware.RequestLogContextMiddleware(),
+		observer.ServerMiddleware(),
 		recovery.Recovery(),
 	)
 	middlewares = append(middlewares, moduleMiddlewares...)
 	middlewares = append(middlewares, validate.ProtoValidate())
 
 	var opts = []kratoshttp.ServerOption{
-		kratoshttp.Filter(servermiddleware.HTTPAccessLogMiddleware(logger)),
+		kratoshttp.Filter(servermiddleware.HTTPTraceMiddleware(), servermiddleware.HTTPAccessLogMiddleware(logger)),
 		kratoshttp.Middleware(middlewares...),
 		kratoshttp.RequestDecoder(commonserver.ProtoJSONRequestDecoder),
 		kratoshttp.ResponseEncoder(commonserver.HttpRespEncoder),
@@ -50,6 +54,10 @@ func NewHTTPServer(
 		opts = append(opts, kratoshttp.Timeout(c.GetHttp().GetTimeout().AsDuration()))
 	}
 	srv := kratoshttp.NewServer(opts...)
+	if c.GetObservability() != nil && c.GetObservability().GetEnableMetrics() {
+		srv.Handle("/metrics", promhttp.Handler())
+		logger.Info("metrics endpoint registered", "path", "/metrics")
+	}
 	for _, s := range services {
 		s.RegisterHTTP(srv)
 	}

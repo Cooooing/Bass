@@ -1,7 +1,9 @@
 package main
 
 import (
+	commonclient "common/pkg/client"
 	commonserver "common/pkg/server"
+	"context"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -25,19 +27,23 @@ func init() {
 	flag.StringVar(&flagBootstrap, "bootstrap", flagBootstrap, "config path for bootstrap.yaml")
 }
 
-func newApp(c *config.Bootstrap, logger *slog.Logger, servers []transport.Server) *kratos.App {
+func newApp(c *config.Bootstrap, logger *slog.Logger, servers []transport.Server, beforeStart []func(context.Context) error) *kratos.App {
 	hostname, _ := os.Hostname()
 	id := fmt.Sprintf("%s.%s.%s", hostname, Name, Version)
 	slog.Info("start monolith", "id", id)
 
-	return kratos.New(
+	options := []kratos.Option{
 		kratos.ID(id),
 		kratos.Name(Name),
 		kratos.Version(Version),
 		kratos.Metadata(map[string]string{}),
 		kratos.Logger(logger),
 		kratos.Server(servers...),
-	)
+	}
+	for _, hook := range beforeStart {
+		options = append(options, kratos.BeforeStart(hook))
+	}
+	return kratos.New(options...)
 }
 
 func main() {
@@ -57,6 +63,15 @@ func main() {
 	}
 
 	logger := commonserver.NewLogger(c.GetServer(), bc.GetLog())
+	shutdownTracing, err := commonclient.SetupTracing(context.Background(), Name, Version, c.GetTrace())
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		if err := shutdownTracing(context.Background()); err != nil {
+			panic(err)
+		}
+	}()
 
 	app, cleanup, err := wireApp(c, c.GetServer(), logger)
 	if err != nil {

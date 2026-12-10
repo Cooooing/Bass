@@ -26,7 +26,7 @@ database:
   sample_rate: 1
 redis:
   addr: ${REDIS_HOST:127.0.0.1}:${REDIS_PORT:6379}
-  password: ${REDIS_PASSWORD:"123456"}
+  password: ${REDIS_PASSWORD:}
   dial_timeout: 5s
   db: 0
   read_timeout: 5s
@@ -122,15 +122,22 @@ modules:
       totp:
         temporary_secret_ttl: 300s
   bff_bbs: {}
-  bff_bbs_admin: {}
+  bff_bbs_admin:
+    authorization:
+      permission_cache_ttl: 1800s
+      root_account:
+        username: admin
+        password: "Admin@123"
+      root_role:
+        name: admin
   content:
     article:
       published_edit_window: 600s
       published_edit_max_view_count: 100
-  economy: {}
-      timeout: 30s
-      candidate_limit: 32
-      result_limit: 8
+  economy:
+    timeout: 30s
+    candidate_limit: 32
+    result_limit: 8
   im: {}
   notify:
     email:

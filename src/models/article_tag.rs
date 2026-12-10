@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleTag : 协议消息。
+/// ArticleTag : 文章标签 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleTag {
     /// 标签 ID
@@ -32,7 +32,7 @@ pub struct ArticleTag {
 }
 
 impl ArticleTag {
-    /// 协议消息。
+    /// 文章标签 的数据结构。
     pub fn new() -> ArticleTag {
         ArticleTag {
             id: None,

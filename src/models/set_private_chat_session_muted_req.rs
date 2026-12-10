@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SetPrivateChatSessionMutedReq : 请求参数。
+/// SetPrivateChatSessionMutedReq : 设置私聊聊天会话Muted 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SetPrivateChatSessionMutedReq {
     /// 对端账号 ID。
@@ -23,7 +23,7 @@ pub struct SetPrivateChatSessionMutedReq {
 }
 
 impl SetPrivateChatSessionMutedReq {
-    /// 请求参数。
+    /// 设置私聊聊天会话Muted 的请求参数。
     pub fn new() -> SetPrivateChatSessionMutedReq {
         SetPrivateChatSessionMutedReq {
             peer_user_id: None,

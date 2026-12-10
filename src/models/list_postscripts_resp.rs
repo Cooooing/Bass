@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPostscriptsResp : 响应结果。
+/// ListPostscriptsResp : 查询Postscripts 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPostscriptsResp {
     /// 文章附言列表。
@@ -20,7 +20,7 @@ pub struct ListPostscriptsResp {
 }
 
 impl ListPostscriptsResp {
-    /// 响应结果。
+    /// 查询Postscripts 的响应数据。
     pub fn new() -> ListPostscriptsResp {
         ListPostscriptsResp {
             rows: None,

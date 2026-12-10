@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrepareProfileImageUploadAccountResp : 响应结果。
+/// PrepareProfileImageUploadAccountResp : Prepare资料图片上传账号 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrepareProfileImageUploadAccountResp {
     /// 已存在时直接返回
@@ -20,13 +20,13 @@ pub struct PrepareProfileImageUploadAccountResp {
     /// 新资源的 MinIO multipart POST 地址
     #[serde(rename = "upload_url", skip_serializing_if = "Option::is_none")]
     pub upload_url: Option<String>,
-    /// 协议字段。
+    /// form_fields。
     #[serde(rename = "form_fields", skip_serializing_if = "Option::is_none")]
     pub form_fields: Option<std::collections::HashMap<String, String>>,
 }
 
 impl PrepareProfileImageUploadAccountResp {
-    /// 响应结果。
+    /// Prepare资料图片上传账号 的响应数据。
     pub fn new() -> PrepareProfileImageUploadAccountResp {
         PrepareProfileImageUploadAccountResp {
             asset_id: None,

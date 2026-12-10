@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateDomainReq : 请求参数。
+/// UpdateDomainReq : 更新领域 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateDomainReq {
     /// 领域 ID
@@ -23,7 +23,7 @@ pub struct UpdateDomainReq {
 }
 
 impl UpdateDomainReq {
-    /// 请求参数。
+    /// 更新领域 的请求参数。
     pub fn new(domain_id: String, domain: models::ReqDomain) -> UpdateDomainReq {
         UpdateDomainReq {
             domain_id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetCurrentAccountResp : 响应结果。
+/// GetCurrentAccountResp : 获取当前账号 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCurrentAccountResp {
     /// 当前账号完整资料
@@ -20,7 +20,7 @@ pub struct GetCurrentAccountResp {
 }
 
 impl GetCurrentAccountResp {
-    /// 响应结果。
+    /// 获取当前账号 的响应数据。
     pub fn new() -> GetCurrentAccountResp {
         GetCurrentAccountResp {
             account: None,

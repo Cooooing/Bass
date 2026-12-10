@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SearchArticlesReq : 请求参数。
+/// SearchArticlesReq : 搜索文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchArticlesReq {
     /// 必填，搜索词
@@ -26,7 +26,7 @@ pub struct SearchArticlesReq {
 }
 
 impl SearchArticlesReq {
-    /// 请求参数。
+    /// 搜索文章 的请求参数。
     pub fn new(query: String) -> SearchArticlesReq {
         SearchArticlesReq {
             query,

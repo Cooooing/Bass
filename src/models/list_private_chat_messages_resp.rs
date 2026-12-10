@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPrivateChatMessagesResp : 响应结果。
+/// ListPrivateChatMessagesResp : 查询私聊聊天Messages 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPrivateChatMessagesResp {
     /// 分页信息。
@@ -23,7 +23,7 @@ pub struct ListPrivateChatMessagesResp {
 }
 
 impl ListPrivateChatMessagesResp {
-    /// 响应结果。
+    /// 查询私聊聊天Messages 的响应数据。
     pub fn new() -> ListPrivateChatMessagesResp {
         ListPrivateChatMessagesResp {
             page: None,

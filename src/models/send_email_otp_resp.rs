@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendEmailOtpResp : 响应结果。
+/// SendEmailOtpResp : 发送邮箱Otp 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendEmailOtpResp {
     /// 非生产环境返回验证码，生产环境为空
@@ -20,7 +20,7 @@ pub struct SendEmailOtpResp {
 }
 
 impl SendEmailOtpResp {
-    /// 响应结果。
+    /// 发送邮箱Otp 的响应数据。
     pub fn new() -> SendEmailOtpResp {
         SendEmailOtpResp {
             code: None,

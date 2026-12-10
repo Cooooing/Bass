@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqArticleQuery : 协议消息。
+/// ReqArticleQuery : 查询文章 操作使用的 文章查询 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqArticleQuery {
     /// 可选，标签 ID
@@ -53,7 +53,7 @@ pub struct ReqArticleQuery {
 }
 
 impl ReqArticleQuery {
-    /// 协议消息。
+    /// 查询文章 操作使用的 文章查询 数据。
     pub fn new() -> ReqArticleQuery {
         ReqArticleQuery {
             tag_id: None,

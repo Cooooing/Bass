@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// RenderMakerBadgeResp : Resp 通过 raw_body 返回 SVG 原始字节及内容类型。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenderMakerBadgeResp {
-    /// 协议字段。
+    /// raw_body。
     #[serde(rename = "raw_body", skip_serializing_if = "Option::is_none")]
     pub raw_body: Option<models::ImageResp>,
 }

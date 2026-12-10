@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListGlobalChatBarragesResp : 响应结果。
+/// ListGlobalChatBarragesResp : 查询全局聊天Barrages 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListGlobalChatBarragesResp {
     /// 分页信息。
@@ -23,7 +23,7 @@ pub struct ListGlobalChatBarragesResp {
 }
 
 impl ListGlobalChatBarragesResp {
-    /// 响应结果。
+    /// 查询全局聊天Barrages 的响应数据。
     pub fn new() -> ListGlobalChatBarragesResp {
         ListGlobalChatBarragesResp {
             page: None,

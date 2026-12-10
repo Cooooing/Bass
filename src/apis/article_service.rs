@@ -30,6 +30,11 @@ pub trait ArticleService: Send + Sync {
     /// 归档文章
     async fn archive_article<'archive_article_req>(&self, archive_article_req: models::ArchiveArticleReq) -> Result<serde_json::Value, Error<ArchiveArticleError>>;
 
+    /// POST /v1/content/article/pin/cancel
+    ///
+    /// 取消当前账号文章的个人置顶，不退款。
+    async fn cancel_author_article_pin<'cancel_author_article_pin_req>(&self, cancel_author_article_pin_req: models::CancelAuthorArticlePinReq) -> Result<serde_json::Value, Error<CancelAuthorArticlePinError>>;
+
     /// POST /v1/content/article/publish/cancel
     ///
     /// 取消定时发布
@@ -44,6 +49,11 @@ pub trait ArticleService: Send + Sync {
     ///
     /// 统计当前账号收藏的文章数量。
     async fn count_collected_articles<'body>(&self, body: serde_json::Value) -> Result<models::CountCollectedArticlesResp, Error<CountCollectedArticlesError>>;
+
+    /// POST /v1/content/article/pin/create
+    ///
+    /// 创建当前账号文章的付费限时置顶。
+    async fn create_author_article_pin<'create_author_article_pin_req>(&self, create_author_article_pin_req: models::CreateAuthorArticlePinReq) -> Result<models::CreateAuthorArticlePinResp, Error<CreateAuthorArticlePinError>>;
 
     /// POST /v1/content/article/draft/create
     ///
@@ -228,6 +238,45 @@ impl ArticleService for ArticleServiceClient {
         }
     }
 
+    /// 取消当前账号文章的个人置顶，不退款。
+    async fn cancel_author_article_pin<'cancel_author_article_pin_req>(&self, cancel_author_article_pin_req: models::CancelAuthorArticlePinReq) -> Result<serde_json::Value, Error<CancelAuthorArticlePinError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!("{}/v1/content/article/pin/cancel", local_var_configuration.base_path);
+        let mut local_var_req_builder = local_var_client.request(reqwest::Method::POST, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder.header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        local_var_req_builder = local_var_req_builder.json(&cancel_author_article_pin_req);
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+            }
+        } else {
+            let local_var_entity: Option<CancelAuthorArticlePinError> = serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
     /// 取消定时发布
     async fn cancel_publish_article<'cancel_publish_article_req>(&self, cancel_publish_article_req: models::CancelPublishArticleReq) -> Result<serde_json::Value, Error<CancelPublishArticleError>> {
         let local_var_configuration = &self.configuration;
@@ -340,6 +389,45 @@ impl ArticleService for ArticleServiceClient {
             }
         } else {
             let local_var_entity: Option<CountCollectedArticlesError> = serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
+    /// 创建当前账号文章的付费限时置顶。
+    async fn create_author_article_pin<'create_author_article_pin_req>(&self, create_author_article_pin_req: models::CreateAuthorArticlePinReq) -> Result<models::CreateAuthorArticlePinResp, Error<CreateAuthorArticlePinError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!("{}/v1/content/article/pin/create", local_var_configuration.base_path);
+        let mut local_var_req_builder = local_var_client.request(reqwest::Method::POST, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder.header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        local_var_req_builder = local_var_req_builder.json(&create_author_article_pin_req);
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::CreateAuthorArticlePinResp`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::CreateAuthorArticlePinResp`")))),
+            }
+        } else {
+            let local_var_entity: Option<CreateAuthorArticlePinError> = serde_json::from_str(&local_var_content).ok();
             let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
             Err(Error::ResponseError(local_var_error))
         }
@@ -1063,6 +1151,13 @@ pub enum ArchiveArticleError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`ArticleService::cancel_author_article_pin`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CancelAuthorArticlePinError {
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`ArticleService::cancel_publish_article`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -1081,6 +1176,13 @@ pub enum CollectArticleError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CountCollectedArticlesError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`ArticleService::create_author_article_pin`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CreateAuthorArticlePinError {
     UnknownValue(serde_json::Value),
 }
 

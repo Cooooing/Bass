@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListFollowingResp : 响应结果。
+/// ListFollowingResp : 查询Following 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListFollowingResp {
-    /// 协议字段。
+    /// 分页参数。
     #[serde(rename = "page", skip_serializing_if = "Option::is_none")]
     pub page: Option<models::PageResp>,
-    /// 协议字段。
+    /// 结果列表。
     #[serde(rename = "rows", skip_serializing_if = "Option::is_none")]
     pub rows: Option<Vec<models::AccountProfileListItem>>,
 }
 
 impl ListFollowingResp {
-    /// 响应结果。
+    /// 查询Following 的响应数据。
     pub fn new() -> ListFollowingResp {
         ListFollowingResp {
             page: None,

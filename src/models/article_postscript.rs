@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticlePostscript : 协议消息。
+/// ArticlePostscript : 文章后记 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticlePostscript {
     /// 附言 ID
@@ -44,7 +44,7 @@ pub struct ArticlePostscript {
 }
 
 impl ArticlePostscript {
-    /// 协议消息。
+    /// 文章后记 的数据结构。
     pub fn new() -> ArticlePostscript {
         ArticlePostscript {
             id: None,

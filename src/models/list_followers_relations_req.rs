@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListFollowersRelationsReq : 请求参数。
+/// ListFollowersRelationsReq : 查询FollowersRelations 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListFollowersRelationsReq {
     /// 分页参数
@@ -20,7 +20,7 @@ pub struct ListFollowersRelationsReq {
 }
 
 impl ListFollowersRelationsReq {
-    /// 请求参数。
+    /// 查询FollowersRelations 的请求参数。
     pub fn new() -> ListFollowersRelationsReq {
         ListFollowersRelationsReq {
             page: None,

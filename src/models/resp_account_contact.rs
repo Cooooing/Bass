@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespAccountContact : 协议消息。
+/// RespAccountContact : 登录 操作使用的 账号Contact 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespAccountContact {
     /// 账号 ID
@@ -26,7 +26,7 @@ pub struct RespAccountContact {
 }
 
 impl RespAccountContact {
-    /// 协议消息。
+    /// 登录 操作使用的 账号Contact 数据。
     pub fn new() -> RespAccountContact {
         RespAccountContact {
             user_id: None,

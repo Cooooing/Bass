@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendPhoneOtpResp : 响应结果。
+/// SendPhoneOtpResp : 发送PhoneOtp 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendPhoneOtpResp {
     /// 非生产环境返回验证码，生产环境为空
@@ -20,7 +20,7 @@ pub struct SendPhoneOtpResp {
 }
 
 impl SendPhoneOtpResp {
-    /// 响应结果。
+    /// 发送PhoneOtp 的响应数据。
     pub fn new() -> SendPhoneOtpResp {
         SendPhoneOtpResp {
             code: None,

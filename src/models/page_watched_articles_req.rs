@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PageWatchedArticlesReq : 请求参数。
+/// PageWatchedArticlesReq : 分页查询Watched文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageWatchedArticlesReq {
     /// 可选，分页参数
@@ -20,7 +20,7 @@ pub struct PageWatchedArticlesReq {
 }
 
 impl PageWatchedArticlesReq {
-    /// 请求参数。
+    /// 分页查询Watched文章 的请求参数。
     pub fn new() -> PageWatchedArticlesReq {
         PageWatchedArticlesReq {
             page: None,

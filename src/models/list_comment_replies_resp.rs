@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListCommentRepliesResp : 响应结果。
+/// ListCommentRepliesResp : 查询评论Replies 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListCommentRepliesResp {
     /// 分页结果
@@ -23,7 +23,7 @@ pub struct ListCommentRepliesResp {
 }
 
 impl ListCommentRepliesResp {
-    /// 响应结果。
+    /// 查询评论Replies 的响应数据。
     pub fn new() -> ListCommentRepliesResp {
         ListCommentRepliesResp {
             page: None,

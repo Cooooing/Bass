@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespNotification : 协议消息。
+/// RespNotification : 查询Notifications 操作使用的 通知 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespNotification {
     /// 通知 ID
@@ -44,7 +44,7 @@ pub struct RespNotification {
 }
 
 impl RespNotification {
-    /// 协议消息。
+    /// 查询Notifications 操作使用的 通知 数据。
     pub fn new() -> RespNotification {
         RespNotification {
             id: None,
@@ -102,6 +102,10 @@ pub enum NotificationType {
     NotificationTypePostscriptMentioned,
     #[serde(rename = "NOTIFICATION_TYPE_ARTICLE_REWARDED")]
     NotificationTypeArticleRewarded,
+    #[serde(rename = "NOTIFICATION_TYPE_ARTICLE_ADMIN_PINNED")]
+    NotificationTypeArticleAdminPinned,
+    #[serde(rename = "NOTIFICATION_TYPE_ARTICLE_ADMIN_UNPINNED")]
+    NotificationTypeArticleAdminUnpinned,
     #[serde(rename = "NOTIFICATION_TYPE_COMMENT_PUBLISHED")]
     NotificationTypeCommentPublished,
     #[serde(rename = "NOTIFICATION_TYPE_COMMENT_LIKED")]

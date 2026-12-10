@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AddEmojiItemReq : 请求参数。
+/// AddEmojiItemReq : 新增Emoji物品 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AddEmojiItemReq {
     /// 可选目标分组 ID；缺省时加入默认分组。
@@ -26,7 +26,7 @@ pub struct AddEmojiItemReq {
 }
 
 impl AddEmojiItemReq {
-    /// 请求参数。
+    /// 新增Emoji物品 的请求参数。
     pub fn new() -> AddEmojiItemReq {
         AddEmojiItemReq {
             group_id: None,

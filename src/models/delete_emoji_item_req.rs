@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// DeleteEmojiItemReq : 请求参数。
+/// DeleteEmojiItemReq : 删除Emoji物品 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DeleteEmojiItemReq {
     /// 待删除表情项 ID。
@@ -20,7 +20,7 @@ pub struct DeleteEmojiItemReq {
 }
 
 impl DeleteEmojiItemReq {
-    /// 请求参数。
+    /// 删除Emoji物品 的请求参数。
     pub fn new() -> DeleteEmojiItemReq {
         DeleteEmojiItemReq {
             item_id: None,

@@ -40,6 +40,7 @@ Name | Type | Description | Notes
 **accepted_comment_id** | Option<**String**> | 问答已采纳评论 ID | [optional]
 **poll** | Option<[**models::ArticlePoll**](ArticlePoll.md)> | 投票详情 | [optional]
 **lottery** | Option<[**models::ArticleLottery**](ArticleLottery.md)> | 抽奖详情 | [optional]
+**pin** | Option<[**models::ArticlePin**](ArticlePin.md)> | 当前文章置顶信息 | [optional]
 **created_by** | Option<**String**> | 创建账号 ID | [optional]
 **updated_by** | Option<**String**> | 更新账号 ID | [optional]
 **created_at** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 创建时间 | [optional]

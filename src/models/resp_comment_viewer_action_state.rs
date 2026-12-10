@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespCommentViewerActionState : 协议消息。
+/// RespCommentViewerActionState : 查询评论Threads 操作使用的 评论Viewer操作State 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespCommentViewerActionState {
     /// 是否已点赞
@@ -23,7 +23,7 @@ pub struct RespCommentViewerActionState {
 }
 
 impl RespCommentViewerActionState {
-    /// 协议消息。
+    /// 查询评论Threads 操作使用的 评论Viewer操作State 数据。
     pub fn new() -> RespCommentViewerActionState {
         RespCommentViewerActionState {
             liked: None,

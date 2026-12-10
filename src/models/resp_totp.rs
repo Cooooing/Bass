@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespTotp : 协议消息。
+/// RespTotp : 获取当前Totp 操作使用的 Totp 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespTotp {
     /// 账号 ID
@@ -26,7 +26,7 @@ pub struct RespTotp {
 }
 
 impl RespTotp {
-    /// 协议消息。
+    /// 获取当前Totp 操作使用的 Totp 数据。
     pub fn new() -> RespTotp {
         RespTotp {
             user_id: None,

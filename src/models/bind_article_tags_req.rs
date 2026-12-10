@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// BindArticleTagsReq : 请求参数。
+/// BindArticleTagsReq : 绑定文章Tags 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BindArticleTagsReq {
     /// 文章 ID
@@ -23,7 +23,7 @@ pub struct BindArticleTagsReq {
 }
 
 impl BindArticleTagsReq {
-    /// 请求参数。
+    /// 绑定文章Tags 的请求参数。
     pub fn new(article_id: String, tag_ids: Vec<String>) -> BindArticleTagsReq {
         BindArticleTagsReq {
             article_id,

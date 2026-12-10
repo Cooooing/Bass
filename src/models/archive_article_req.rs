@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArchiveArticleReq : 请求参数。
+/// ArchiveArticleReq : Archive文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArchiveArticleReq {
     /// 必填，文章 ID
@@ -23,7 +23,7 @@ pub struct ArchiveArticleReq {
 }
 
 impl ArchiveArticleReq {
-    /// 请求参数。
+    /// Archive文章 的请求参数。
     pub fn new(article_id: String) -> ArchiveArticleReq {
         ArchiveArticleReq {
             article_id,

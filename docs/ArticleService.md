@@ -6,9 +6,11 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**accept_article_answer**](ArticleService.md#accept_article_answer) | **POST** /v1/content/article/answer/accept | 
 [**archive_article**](ArticleService.md#archive_article) | **POST** /v1/content/article/archive | 
+[**cancel_author_article_pin**](ArticleService.md#cancel_author_article_pin) | **POST** /v1/content/article/pin/cancel | 
 [**cancel_publish_article**](ArticleService.md#cancel_publish_article) | **POST** /v1/content/article/publish/cancel | 
 [**collect_article**](ArticleService.md#collect_article) | **POST** /v1/content/article/collect | 
 [**count_collected_articles**](ArticleService.md#count_collected_articles) | **POST** /v1/content/article/collect/count | 
+[**create_author_article_pin**](ArticleService.md#create_author_article_pin) | **POST** /v1/content/article/pin/create | 
 [**create_draft_article**](ArticleService.md#create_draft_article) | **POST** /v1/content/article/draft/create | 
 [**discard_draft_article**](ArticleService.md#discard_draft_article) | **POST** /v1/content/article/draft/discard | 
 [**enter_article_lottery**](ArticleService.md#enter_article_lottery) | **POST** /v1/content/article/lottery/entry | 
@@ -73,6 +75,36 @@ No authorization required
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **archive_article_req** | [**ArchiveArticleReq**](ArchiveArticleReq.md) |  | [required] |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## cancel_author_article_pin
+
+> serde_json::Value cancel_author_article_pin(cancel_author_article_pin_req)
+
+
+取消当前账号文章的个人置顶，不退款。
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**cancel_author_article_pin_req** | [**CancelAuthorArticlePinReq**](CancelAuthorArticlePinReq.md) |  | [required] |
 
 ### Return type
 
@@ -167,6 +199,36 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**models::CountCollectedArticlesResp**](CountCollectedArticles_Resp.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## create_author_article_pin
+
+> models::CreateAuthorArticlePinResp create_author_article_pin(create_author_article_pin_req)
+
+
+创建当前账号文章的付费限时置顶。
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**create_author_article_pin_req** | [**CreateAuthorArticlePinReq**](CreateAuthorArticlePinReq.md) |  | [required] |
+
+### Return type
+
+[**models::CreateAuthorArticlePinResp**](CreateAuthorArticlePin_Resp.md)
 
 ### Authorization
 

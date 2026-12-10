@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UnbindArticleTagsReq : 请求参数。
+/// UnbindArticleTagsReq : 解绑文章Tags 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UnbindArticleTagsReq {
     /// 文章 ID
@@ -23,7 +23,7 @@ pub struct UnbindArticleTagsReq {
 }
 
 impl UnbindArticleTagsReq {
-    /// 请求参数。
+    /// 解绑文章Tags 的请求参数。
     pub fn new(article_id: String, tag_ids: Vec<String>) -> UnbindArticleTagsReq {
         UnbindArticleTagsReq {
             article_id,

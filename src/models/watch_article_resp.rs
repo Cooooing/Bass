@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// WatchArticleResp : 响应结果。
+/// WatchArticleResp : 关注文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WatchArticleResp {
     /// 是否已关注
@@ -20,7 +20,7 @@ pub struct WatchArticleResp {
 }
 
 impl WatchArticleResp {
-    /// 响应结果。
+    /// 关注文章 的响应数据。
     pub fn new() -> WatchArticleResp {
         WatchArticleResp {
             watched: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RevokeGlobalChatMessageReq : 请求参数。
+/// RevokeGlobalChatMessageReq : 撤回全局聊天消息 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RevokeGlobalChatMessageReq {
     /// 消息 ID。
@@ -20,7 +20,7 @@ pub struct RevokeGlobalChatMessageReq {
 }
 
 impl RevokeGlobalChatMessageReq {
-    /// 请求参数。
+    /// 撤回全局聊天消息 的请求参数。
     pub fn new() -> RevokeGlobalChatMessageReq {
         RevokeGlobalChatMessageReq {
             message_id: None,

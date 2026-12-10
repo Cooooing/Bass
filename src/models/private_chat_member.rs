@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrivateChatMember : 协议消息。
+/// PrivateChatMember : 私聊聊天成员 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrivateChatMember {
     /// 账号 ID。
@@ -32,7 +32,7 @@ pub struct PrivateChatMember {
 }
 
 impl PrivateChatMember {
-    /// 协议消息。
+    /// 私聊聊天成员 的数据结构。
     pub fn new() -> PrivateChatMember {
         PrivateChatMember {
             user_id: None,

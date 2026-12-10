@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleLottery : 协议消息。
+/// ArticleLottery : 文章Lottery 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleLottery {
     /// 开奖时间
@@ -32,7 +32,7 @@ pub struct ArticleLottery {
 }
 
 impl ArticleLottery {
-    /// 协议消息。
+    /// 文章Lottery 的数据结构。
     pub fn new() -> ArticleLottery {
         ArticleLottery {
             draw_at: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendPrivateChatMessageResp : 响应结果。
+/// SendPrivateChatMessageResp : 发送私聊聊天消息 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendPrivateChatMessageResp {
     /// 消息。
@@ -20,7 +20,7 @@ pub struct SendPrivateChatMessageResp {
 }
 
 impl SendPrivateChatMessageResp {
-    /// 响应结果。
+    /// 发送私聊聊天消息 的响应数据。
     pub fn new() -> SendPrivateChatMessageResp {
         SendPrivateChatMessageResp {
             message: None,

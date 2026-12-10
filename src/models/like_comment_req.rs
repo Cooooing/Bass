@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// LikeCommentReq : 请求参数。
+/// LikeCommentReq : 点赞评论 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LikeCommentReq {
     /// 评论 ID
@@ -23,7 +23,7 @@ pub struct LikeCommentReq {
 }
 
 impl LikeCommentReq {
-    /// 请求参数。
+    /// 点赞评论 的请求参数。
     pub fn new(id: String, active: bool) -> LikeCommentReq {
         LikeCommentReq {
             id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdatePasswordAccountReq : 请求参数。
+/// UpdatePasswordAccountReq : 更新密码账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdatePasswordAccountReq {
     /// 旧密码，必填
@@ -23,7 +23,7 @@ pub struct UpdatePasswordAccountReq {
 }
 
 impl UpdatePasswordAccountReq {
-    /// 请求参数。
+    /// 更新密码账号 的请求参数。
     pub fn new(old_password: String, new_password: String) -> UpdatePasswordAccountReq {
         UpdatePasswordAccountReq {
             old_password,

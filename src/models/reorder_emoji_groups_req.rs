@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReorderEmojiGroupsReq : 请求参数。
+/// ReorderEmojiGroupsReq : ReorderEmojiGroups 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReorderEmojiGroupsReq {
     /// 按最终展示顺序排列的完整分组 ID 序列。
@@ -20,7 +20,7 @@ pub struct ReorderEmojiGroupsReq {
 }
 
 impl ReorderEmojiGroupsReq {
-    /// 请求参数。
+    /// ReorderEmojiGroups 的请求参数。
     pub fn new() -> ReorderEmojiGroupsReq {
         ReorderEmojiGroupsReq {
             group_ids: None,

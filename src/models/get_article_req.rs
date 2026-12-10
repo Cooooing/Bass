@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetArticleReq : 请求参数。
+/// GetArticleReq : 获取文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetArticleReq {
     /// 必填，文章 ID
@@ -23,7 +23,7 @@ pub struct GetArticleReq {
 }
 
 impl GetArticleReq {
-    /// 请求参数。
+    /// 获取文章 的请求参数。
     pub fn new(article_id: String) -> GetArticleReq {
         GetArticleReq {
             article_id,

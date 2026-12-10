@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReorderEmojiItemsReq : 请求参数。
+/// ReorderEmojiItemsReq : ReorderEmojiItems 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReorderEmojiItemsReq {
     /// 可选目标分组 ID；为空时重排未分组表情。
@@ -23,7 +23,7 @@ pub struct ReorderEmojiItemsReq {
 }
 
 impl ReorderEmojiItemsReq {
-    /// 请求参数。
+    /// ReorderEmojiItems 的请求参数。
     pub fn new() -> ReorderEmojiItemsReq {
         ReorderEmojiItemsReq {
             group_id: None,

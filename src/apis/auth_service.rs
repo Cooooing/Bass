@@ -30,6 +30,11 @@ pub trait AuthService: Send + Sync {
     /// 检查注册字段是否可用。
     async fn check_registration_availability<'name, 'email, 'phone>(&self, name: Option<&'name str>, email: Option<&'email str>, phone: Option<&'phone str>) -> Result<models::CheckRegistrationAvailabilityResp, Error<CheckRegistrationAvailabilityError>>;
 
+    /// POST /v1/user/auth/password-reset/complete
+    ///
+    /// 完成密码找回。
+    async fn complete_password_reset<'complete_password_reset_req>(&self, complete_password_reset_req: models::CompletePasswordResetReq) -> Result<serde_json::Value, Error<CompletePasswordResetError>>;
+
     /// POST /v1/user/auth/login
     ///
     /// 登录账号。
@@ -49,6 +54,11 @@ pub trait AuthService: Send + Sync {
     ///
     /// 注册账号。
     async fn register<'register_req>(&self, register_req: models::RegisterReq) -> Result<serde_json::Value, Error<RegisterError>>;
+
+    /// POST /v1/user/auth/password-reset/start
+    ///
+    /// 发起密码找回。
+    async fn start_password_reset<'start_password_reset_req>(&self, start_password_reset_req: models::StartPasswordResetReq) -> Result<serde_json::Value, Error<StartPasswordResetError>>;
 }
 
 pub struct AuthServiceClient {
@@ -146,6 +156,45 @@ impl AuthService for AuthServiceClient {
             }
         } else {
             let local_var_entity: Option<CheckRegistrationAvailabilityError> = serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
+    /// 完成密码找回。
+    async fn complete_password_reset<'complete_password_reset_req>(&self, complete_password_reset_req: models::CompletePasswordResetReq) -> Result<serde_json::Value, Error<CompletePasswordResetError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!("{}/v1/user/auth/password-reset/complete", local_var_configuration.base_path);
+        let mut local_var_req_builder = local_var_client.request(reqwest::Method::POST, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder.header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        local_var_req_builder = local_var_req_builder.json(&complete_password_reset_req);
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+            }
+        } else {
+            let local_var_entity: Option<CompletePasswordResetError> = serde_json::from_str(&local_var_content).ok();
             let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
             Err(Error::ResponseError(local_var_error))
         }
@@ -307,6 +356,45 @@ impl AuthService for AuthServiceClient {
         }
     }
 
+    /// 发起密码找回。
+    async fn start_password_reset<'start_password_reset_req>(&self, start_password_reset_req: models::StartPasswordResetReq) -> Result<serde_json::Value, Error<StartPasswordResetError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!("{}/v1/user/auth/password-reset/start", local_var_configuration.base_path);
+        let mut local_var_req_builder = local_var_client.request(reqwest::Method::POST, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder.header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        local_var_req_builder = local_var_req_builder.json(&start_password_reset_req);
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+            }
+        } else {
+            let local_var_entity: Option<StartPasswordResetError> = serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
 }
 
 /// struct for typed errors of method [`AuthService::cancel_account`]
@@ -320,6 +408,13 @@ pub enum CancelAccountError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CheckRegistrationAvailabilityError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`AuthService::complete_password_reset`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CompletePasswordResetError {
     UnknownValue(serde_json::Value),
 }
 
@@ -348,6 +443,13 @@ pub enum RefreshTokenError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum RegisterError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`AuthService::start_password_reset`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum StartPasswordResetError {
     UnknownValue(serde_json::Value),
 }
 

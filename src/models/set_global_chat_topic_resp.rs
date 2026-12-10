@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SetGlobalChatTopicResp : 响应结果。
+/// SetGlobalChatTopicResp : 设置全局聊天话题 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SetGlobalChatTopicResp {
     /// 话题记录。
@@ -20,7 +20,7 @@ pub struct SetGlobalChatTopicResp {
 }
 
 impl SetGlobalChatTopicResp {
-    /// 响应结果。
+    /// 设置全局聊天话题 的响应数据。
     pub fn new() -> SetGlobalChatTopicResp {
         SetGlobalChatTopicResp {
             topic: None,

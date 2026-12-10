@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticlePollDraft : 协议消息。
+/// ArticlePollDraft : 文章投票草稿 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticlePollDraft {
     /// 投票选项
@@ -26,7 +26,7 @@ pub struct ArticlePollDraft {
 }
 
 impl ArticlePollDraft {
-    /// 协议消息。
+    /// 文章投票草稿 的数据结构。
     pub fn new() -> ArticlePollDraft {
         ArticlePollDraft {
             options: None,

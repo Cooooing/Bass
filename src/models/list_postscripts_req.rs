@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPostscriptsReq : 请求参数。
+/// ListPostscriptsReq : 查询Postscripts 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPostscriptsReq {
     /// 必填，文章 ID。
@@ -20,7 +20,7 @@ pub struct ListPostscriptsReq {
 }
 
 impl ListPostscriptsReq {
-    /// 请求参数。
+    /// 查询Postscripts 的请求参数。
     pub fn new(article_id: String) -> ListPostscriptsReq {
         ListPostscriptsReq {
             article_id,

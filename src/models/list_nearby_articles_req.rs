@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListNearbyArticlesReq : 请求参数。
+/// ListNearbyArticlesReq : 查询Nearby文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListNearbyArticlesReq {
     /// 可选，分页参数
@@ -20,7 +20,7 @@ pub struct ListNearbyArticlesReq {
 }
 
 impl ListNearbyArticlesReq {
-    /// 请求参数。
+    /// 查询Nearby文章 的请求参数。
     pub fn new() -> ListNearbyArticlesReq {
         ListNearbyArticlesReq {
             page: None,

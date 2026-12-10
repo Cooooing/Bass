@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleDomain : 协议消息。
+/// ArticleDomain : 文章领域 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleDomain {
     /// 领域 ID
@@ -32,7 +32,7 @@ pub struct ArticleDomain {
 }
 
 impl ArticleDomain {
-    /// 协议消息。
+    /// 文章领域 的数据结构。
     pub fn new() -> ArticleDomain {
         ArticleDomain {
             id: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SetGlobalChatTopicReq : 请求参数。
+/// SetGlobalChatTopicReq : 设置全局聊天话题 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SetGlobalChatTopicReq {
     /// 话题内容。
@@ -20,7 +20,7 @@ pub struct SetGlobalChatTopicReq {
 }
 
 impl SetGlobalChatTopicReq {
-    /// 请求参数。
+    /// 设置全局聊天话题 的请求参数。
     pub fn new() -> SetGlobalChatTopicReq {
         SetGlobalChatTopicReq {
             content: None,

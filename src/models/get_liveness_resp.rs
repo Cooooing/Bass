@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetLivenessResp : 响应结果。
+/// GetLivenessResp : 获取Liveness 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetLivenessResp {
     /// 当前活跃度总分。
@@ -26,7 +26,7 @@ pub struct GetLivenessResp {
 }
 
 impl GetLivenessResp {
-    /// 响应结果。
+    /// 获取Liveness 的响应数据。
     pub fn new() -> GetLivenessResp {
         GetLivenessResp {
             score: None,

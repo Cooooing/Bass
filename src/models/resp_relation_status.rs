@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespRelationStatus : 协议消息。
+/// RespRelationStatus : 获取状态关系 操作使用的 关系状态 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespRelationStatus {
     /// 目标账号 ID
@@ -32,7 +32,7 @@ pub struct RespRelationStatus {
 }
 
 impl RespRelationStatus {
-    /// 协议消息。
+    /// 获取状态关系 操作使用的 关系状态 数据。
     pub fn new() -> RespRelationStatus {
         RespRelationStatus {
             target_id: None,

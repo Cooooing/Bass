@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateCurrentPrivacySettingReq : 请求参数。
+/// UpdateCurrentPrivacySettingReq : 更新当前隐私设置 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateCurrentPrivacySettingReq {
     /// 是否公开积分
@@ -41,7 +41,7 @@ pub struct UpdateCurrentPrivacySettingReq {
 }
 
 impl UpdateCurrentPrivacySettingReq {
-    /// 请求参数。
+    /// 更新当前隐私设置 的请求参数。
     pub fn new() -> UpdateCurrentPrivacySettingReq {
         UpdateCurrentPrivacySettingReq {
             public_points: None,

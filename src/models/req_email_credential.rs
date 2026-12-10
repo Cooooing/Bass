@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqEmailCredential : 协议消息。
+/// ReqEmailCredential : 登录 操作使用的 邮箱Credential 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqEmailCredential {
     /// 邮箱地址
@@ -23,7 +23,7 @@ pub struct ReqEmailCredential {
 }
 
 impl ReqEmailCredential {
-    /// 协议消息。
+    /// 登录 操作使用的 邮箱Credential 数据。
     pub fn new() -> ReqEmailCredential {
         ReqEmailCredential {
             email: None,

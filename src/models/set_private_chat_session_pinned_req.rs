@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SetPrivateChatSessionPinnedReq : 请求参数。
+/// SetPrivateChatSessionPinnedReq : 设置私聊聊天会话置顶 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SetPrivateChatSessionPinnedReq {
     /// 对端账号 ID。
@@ -23,7 +23,7 @@ pub struct SetPrivateChatSessionPinnedReq {
 }
 
 impl SetPrivateChatSessionPinnedReq {
-    /// 请求参数。
+    /// 设置私聊聊天会话置顶 的请求参数。
     pub fn new() -> SetPrivateChatSessionPinnedReq {
         SetPrivateChatSessionPinnedReq {
             peer_user_id: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqTag : 协议消息。
+/// ReqTag : 更新标签 操作使用的 标签 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqTag {
     /// 稳定编码
@@ -38,7 +38,7 @@ pub struct ReqTag {
 }
 
 impl ReqTag {
-    /// 协议消息。
+    /// 更新标签 操作使用的 标签 数据。
     pub fn new(code: String, name: String) -> ReqTag {
         ReqTag {
             code,

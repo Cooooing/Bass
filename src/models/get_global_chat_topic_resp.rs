@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetGlobalChatTopicResp : 响应结果。
+/// GetGlobalChatTopicResp : 获取全局聊天话题 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetGlobalChatTopicResp {
     /// 当前话题；未设置时为空。
@@ -20,7 +20,7 @@ pub struct GetGlobalChatTopicResp {
 }
 
 impl GetGlobalChatTopicResp {
-    /// 响应结果。
+    /// 获取全局聊天话题 的响应数据。
     pub fn new() -> GetGlobalChatTopicResp {
         GetGlobalChatTopicResp {
             topic: None,

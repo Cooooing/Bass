@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PageResp : 协议消息。
+/// PageResp : 分页响应 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageResp {
     /// 总数
@@ -26,7 +26,7 @@ pub struct PageResp {
 }
 
 impl PageResp {
-    /// 协议消息。
+    /// 分页响应 的数据结构。
     pub fn new() -> PageResp {
         PageResp {
             total: None,

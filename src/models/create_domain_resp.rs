@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateDomainResp : 响应结果。
+/// CreateDomainResp : 创建领域 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateDomainResp {
     /// 领域信息
@@ -20,7 +20,7 @@ pub struct CreateDomainResp {
 }
 
 impl CreateDomainResp {
-    /// 响应结果。
+    /// 创建领域 的响应数据。
     pub fn new() -> CreateDomainResp {
         CreateDomainResp {
             domain: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// MoveEmojiItemReq : 请求参数。
+/// MoveEmojiItemReq : MoveEmoji物品 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MoveEmojiItemReq {
     /// 待移动表情项 ID。
@@ -23,7 +23,7 @@ pub struct MoveEmojiItemReq {
 }
 
 impl MoveEmojiItemReq {
-    /// 请求参数。
+    /// MoveEmoji物品 的请求参数。
     pub fn new() -> MoveEmojiItemReq {
         MoveEmojiItemReq {
             item_id: None,

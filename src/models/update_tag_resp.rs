@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateTagResp : 响应结果。
+/// UpdateTagResp : 更新标签 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateTagResp {
     /// 标签信息
@@ -20,7 +20,7 @@ pub struct UpdateTagResp {
 }
 
 impl UpdateTagResp {
-    /// 响应结果。
+    /// 更新标签 的响应数据。
     pub fn new() -> UpdateTagResp {
         UpdateTagResp {
             tag: None,

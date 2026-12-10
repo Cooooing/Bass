@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// FollowRelationReq : 请求参数。
+/// FollowRelationReq : 关注关系 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FollowRelationReq {
     /// 目标账号 ID
@@ -20,7 +20,7 @@ pub struct FollowRelationReq {
 }
 
 impl FollowRelationReq {
-    /// 请求参数。
+    /// 关注关系 的请求参数。
     pub fn new(target_id: String) -> FollowRelationReq {
         FollowRelationReq {
             target_id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ClaimYesterdayLivenessRewardResp : 响应结果。
+/// ClaimYesterdayLivenessRewardResp : ClaimYesterdayLiveness打赏 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ClaimYesterdayLivenessRewardResp {
     /// 本次领取的积分。
@@ -23,7 +23,7 @@ pub struct ClaimYesterdayLivenessRewardResp {
 }
 
 impl ClaimYesterdayLivenessRewardResp {
-    /// 响应结果。
+    /// ClaimYesterdayLiveness打赏 的响应数据。
     pub fn new() -> ClaimYesterdayLivenessRewardResp {
         ClaimYesterdayLivenessRewardResp {
             reward_points: None,

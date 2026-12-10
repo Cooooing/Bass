@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CountPrivateChatUnreadResp : 响应结果。
+/// CountPrivateChatUnreadResp : 统计私聊聊天Unread 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CountPrivateChatUnreadResp {
     /// 未读消息总数。
@@ -20,7 +20,7 @@ pub struct CountPrivateChatUnreadResp {
 }
 
 impl CountPrivateChatUnreadResp {
-    /// 响应结果。
+    /// 统计私聊聊天Unread 的响应数据。
     pub fn new() -> CountPrivateChatUnreadResp {
         CountPrivateChatUnreadResp {
             count: None,

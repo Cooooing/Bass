@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqCommentQuery : 协议消息。
+/// ReqCommentQuery : 查询Comments 操作使用的 评论查询 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqCommentQuery {
     /// 评论 ID
@@ -44,7 +44,7 @@ pub struct ReqCommentQuery {
 }
 
 impl ReqCommentQuery {
-    /// 协议消息。
+    /// 查询Comments 操作使用的 评论查询 数据。
     pub fn new() -> ReqCommentQuery {
         ReqCommentQuery {
             comment_id: None,

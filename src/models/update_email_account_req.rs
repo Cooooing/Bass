@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateEmailAccountReq : 请求参数。
+/// UpdateEmailAccountReq : 更新邮箱账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateEmailAccountReq {
     /// 新邮箱地址，必填
@@ -23,7 +23,7 @@ pub struct UpdateEmailAccountReq {
 }
 
 impl UpdateEmailAccountReq {
-    /// 请求参数。
+    /// 更新邮箱账号 的请求参数。
     pub fn new(email: String, code: String) -> UpdateEmailAccountReq {
         UpdateEmailAccountReq {
             email,

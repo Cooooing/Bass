@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetCurrentLocationResp : 响应结果。
+/// GetCurrentLocationResp : 获取当前位置 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCurrentLocationResp {
     /// 当前请求来源地理数据
@@ -20,7 +20,7 @@ pub struct GetCurrentLocationResp {
 }
 
 impl GetCurrentLocationResp {
-    /// 响应结果。
+    /// 获取当前位置 的响应数据。
     pub fn new() -> GetCurrentLocationResp {
         GetCurrentLocationResp {
             location: None,

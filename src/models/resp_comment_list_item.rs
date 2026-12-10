@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespCommentListItem : 协议消息。
+/// RespCommentListItem : 查询评论Threads 操作使用的 评论查询物品 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespCommentListItem {
     /// 评论 ID
@@ -77,7 +77,7 @@ pub struct RespCommentListItem {
 }
 
 impl RespCommentListItem {
-    /// 协议消息。
+    /// 查询评论Threads 操作使用的 评论查询物品 数据。
     pub fn new() -> RespCommentListItem {
         RespCommentListItem {
             id: None,

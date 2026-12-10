@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateCommentReq : 请求参数。
+/// CreateCommentReq : 创建评论 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateCommentReq {
     /// 文章 ID
@@ -26,7 +26,7 @@ pub struct CreateCommentReq {
 }
 
 impl CreateCommentReq {
-    /// 请求参数。
+    /// 创建评论 的请求参数。
     pub fn new(article_id: String, content: String) -> CreateCommentReq {
         CreateCommentReq {
             article_id,

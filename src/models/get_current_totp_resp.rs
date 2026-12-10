@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetCurrentTotpResp : 响应结果。
+/// GetCurrentTotpResp : 获取当前Totp 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCurrentTotpResp {
     /// TOTP 状态
@@ -20,7 +20,7 @@ pub struct GetCurrentTotpResp {
 }
 
 impl GetCurrentTotpResp {
-    /// 响应结果。
+    /// 获取当前Totp 的响应数据。
     pub fn new() -> GetCurrentTotpResp {
         GetCurrentTotpResp {
             totp: None,

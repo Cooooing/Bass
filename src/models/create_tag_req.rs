@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateTagReq : 请求参数。
+/// CreateTagReq : 创建标签 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateTagReq {
     /// 标签信息
@@ -20,7 +20,7 @@ pub struct CreateTagReq {
 }
 
 impl CreateTagReq {
-    /// 请求参数。
+    /// 创建标签 的请求参数。
     pub fn new(tag: models::ReqTag) -> CreateTagReq {
         CreateTagReq {
             tag,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetCurrentHolidayResp : 响应结果。
+/// GetCurrentHolidayResp : 获取当前Holiday 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCurrentHolidayResp {
     /// 当前日期。
@@ -35,7 +35,7 @@ pub struct GetCurrentHolidayResp {
 }
 
 impl GetCurrentHolidayResp {
-    /// 响应结果。
+    /// 获取当前Holiday 的响应数据。
     pub fn new() -> GetCurrentHolidayResp {
         GetCurrentHolidayResp {
             date: None,

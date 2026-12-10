@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PageCollectedArticlesReq : 请求参数。
+/// PageCollectedArticlesReq : 分页查询Collected文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageCollectedArticlesReq {
     /// 可选，分页参数
@@ -20,7 +20,7 @@ pub struct PageCollectedArticlesReq {
 }
 
 impl PageCollectedArticlesReq {
-    /// 请求参数。
+    /// 分页查询Collected文章 的请求参数。
     pub fn new() -> PageCollectedArticlesReq {
         PageCollectedArticlesReq {
             page: None,

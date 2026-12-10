@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListCommentsReq : 请求参数。
+/// ListCommentsReq : 查询Comments 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListCommentsReq {
     /// 分页参数
@@ -23,7 +23,7 @@ pub struct ListCommentsReq {
 }
 
 impl ListCommentsReq {
-    /// 请求参数。
+    /// 查询Comments 的请求参数。
     pub fn new() -> ListCommentsReq {
         ListCommentsReq {
             page: None,

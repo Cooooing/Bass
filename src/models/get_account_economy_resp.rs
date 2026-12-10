@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetAccountEconomyResp : 响应结果。
+/// GetAccountEconomyResp : 获取账号积分 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetAccountEconomyResp {
     /// 当前积分
@@ -26,7 +26,7 @@ pub struct GetAccountEconomyResp {
 }
 
 impl GetAccountEconomyResp {
-    /// 响应结果。
+    /// 获取账号积分 的响应数据。
     pub fn new() -> GetAccountEconomyResp {
         GetAccountEconomyResp {
             balance: None,

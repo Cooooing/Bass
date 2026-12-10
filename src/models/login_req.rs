@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// LoginReq : 请求参数。
+/// LoginReq : 登录 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LoginReq {
     /// 登录方式
@@ -29,7 +29,7 @@ pub struct LoginReq {
 }
 
 impl LoginReq {
-    /// 请求参数。
+    /// 登录 的请求参数。
     pub fn new(r#type: Type) -> LoginReq {
         LoginReq {
             r#type,

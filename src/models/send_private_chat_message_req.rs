@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendPrivateChatMessageReq : 请求参数。
+/// SendPrivateChatMessageReq : 发送私聊聊天消息 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendPrivateChatMessageReq {
     /// 接收账号 ID。
@@ -26,7 +26,7 @@ pub struct SendPrivateChatMessageReq {
 }
 
 impl SendPrivateChatMessageReq {
-    /// 请求参数。
+    /// 发送私聊聊天消息 的请求参数。
     pub fn new() -> SendPrivateChatMessageReq {
         SendPrivateChatMessageReq {
             receiver_id: None,

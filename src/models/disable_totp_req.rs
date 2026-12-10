@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// DisableTotpReq : 请求参数。
+/// DisableTotpReq : DisableTotp 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DisableTotpReq {
     /// TOTP 验证码
@@ -20,7 +20,7 @@ pub struct DisableTotpReq {
 }
 
 impl DisableTotpReq {
-    /// 请求参数。
+    /// DisableTotp 的请求参数。
     pub fn new(code: String) -> DisableTotpReq {
         DisableTotpReq {
             code,

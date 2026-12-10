@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespTag : 协议消息。
+/// RespTag : 更新标签 操作使用的 标签 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespTag {
     /// 标签 ID
@@ -56,7 +56,7 @@ pub struct RespTag {
 }
 
 impl RespTag {
-    /// 协议消息。
+    /// 更新标签 操作使用的 标签 数据。
     pub fn new() -> RespTag {
         RespTag {
             id: None,

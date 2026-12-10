@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CompleteProfileImageUploadAccountResp : 响应结果。
+/// CompleteProfileImageUploadAccountResp : 完成资料图片上传账号 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CompleteProfileImageUploadAccountResp {
-    /// 协议字段。
+    /// 用户资料。
     #[serde(rename = "profile", skip_serializing_if = "Option::is_none")]
     pub profile: Option<models::AccountProfile>,
-    /// 协议字段。
+    /// image_url。
     #[serde(rename = "image_url", skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
 }
 
 impl CompleteProfileImageUploadAccountResp {
-    /// 响应结果。
+    /// 完成资料图片上传账号 的响应数据。
     pub fn new() -> CompleteProfileImageUploadAccountResp {
         CompleteProfileImageUploadAccountResp {
             profile: None,

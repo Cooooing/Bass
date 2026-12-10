@@ -6,10 +6,12 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**cancel_account**](AuthService.md#cancel_account) | **POST** /v1/user/auth/cancel-account | 
 [**check_registration_availability**](AuthService.md#check_registration_availability) | **GET** /v1/user/auth/register-availability | 
+[**complete_password_reset**](AuthService.md#complete_password_reset) | **POST** /v1/user/auth/password-reset/complete | 
 [**login**](AuthService.md#login) | **POST** /v1/user/auth/login | 
 [**logout**](AuthService.md#logout) | **POST** /v1/user/auth/logout | 
 [**refresh_token**](AuthService.md#refresh_token) | **POST** /v1/user/auth/refresh-token | 
 [**register**](AuthService.md#register) | **POST** /v1/user/auth/register | 
+[**start_password_reset**](AuthService.md#start_password_reset) | **POST** /v1/user/auth/password-reset/start | 
 
 
 
@@ -70,6 +72,36 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## complete_password_reset
+
+> serde_json::Value complete_password_reset(complete_password_reset_req)
+
+
+完成密码找回。
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**complete_password_reset_req** | [**CompletePasswordResetReq**](CompletePasswordResetReq.md) |  | [required] |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -178,6 +210,36 @@ No authorization required
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **register_req** | [**RegisterReq**](RegisterReq.md) |  | [required] |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## start_password_reset
+
+> serde_json::Value start_password_reset(start_password_reset_req)
+
+
+发起密码找回。
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**start_password_reset_req** | [**StartPasswordResetReq**](StartPasswordResetReq.md) |  | [required] |
 
 ### Return type
 

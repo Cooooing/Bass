@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateDomainResp : 响应结果。
+/// UpdateDomainResp : 更新领域 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateDomainResp {
     /// 领域信息
@@ -20,7 +20,7 @@ pub struct UpdateDomainResp {
 }
 
 impl UpdateDomainResp {
-    /// 响应结果。
+    /// 更新领域 的响应数据。
     pub fn new() -> UpdateDomainResp {
         UpdateDomainResp {
             domain: None,

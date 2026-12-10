@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListGlobalChatBarragesReq : 请求参数。
+/// ListGlobalChatBarragesReq : 查询全局聊天Barrages 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListGlobalChatBarragesReq {
     /// 按发送账号筛选；仅管理端可用。
@@ -23,7 +23,7 @@ pub struct ListGlobalChatBarragesReq {
 }
 
 impl ListGlobalChatBarragesReq {
-    /// 请求参数。
+    /// 查询全局聊天Barrages 的请求参数。
     pub fn new() -> ListGlobalChatBarragesReq {
         ListGlobalChatBarragesReq {
             user_id: None,

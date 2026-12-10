@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RegisterReq : 请求参数。
+/// RegisterReq : 注册 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RegisterReq {
     /// 注册方式
@@ -35,7 +35,7 @@ pub struct RegisterReq {
 }
 
 impl RegisterReq {
-    /// 请求参数。
+    /// 注册 的请求参数。
     pub fn new(r#type: Type, name: String, password: String) -> RegisterReq {
         RegisterReq {
             r#type,

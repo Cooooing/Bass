@@ -11,16 +11,16 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateMoonbreezeResp : 响应结果。
+/// CreateMoonbreezeResp : 创建清风 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateMoonbreezeResp {
-    /// 协议字段。
+    /// moonbreeze。
     #[serde(rename = "moonbreeze", skip_serializing_if = "Option::is_none")]
     pub moonbreeze: Option<models::Moonbreeze>,
 }
 
 impl CreateMoonbreezeResp {
-    /// 响应结果。
+    /// 创建清风 的响应数据。
     pub fn new() -> CreateMoonbreezeResp {
         CreateMoonbreezeResp {
             moonbreeze: None,

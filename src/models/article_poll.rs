@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticlePoll : 协议消息。
+/// ArticlePoll : 文章投票 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticlePoll {
     /// 截止时间
@@ -38,7 +38,7 @@ pub struct ArticlePoll {
 }
 
 impl ArticlePoll {
-    /// 协议消息。
+    /// 文章投票 的数据结构。
     pub fn new() -> ArticlePoll {
         ArticlePoll {
             ends_at: None,

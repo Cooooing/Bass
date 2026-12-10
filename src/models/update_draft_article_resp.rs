@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateDraftArticleResp : 响应结果。
+/// UpdateDraftArticleResp : 更新草稿文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateDraftArticleResp {
     /// 已保存草稿的文章 ID
@@ -20,7 +20,7 @@ pub struct UpdateDraftArticleResp {
 }
 
 impl UpdateDraftArticleResp {
-    /// 响应结果。
+    /// 更新草稿文章 的响应数据。
     pub fn new() -> UpdateDraftArticleResp {
         UpdateDraftArticleResp {
             article_id: None,

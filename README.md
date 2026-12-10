@@ -44,9 +44,11 @@ Class | Method | HTTP request | Description
 *ArticleSearchService* | [**search_articles**](docs/ArticleSearchService.md#search_articles) | **POST** /v1/content/article/search | 
 *ArticleService* | [**accept_article_answer**](docs/ArticleService.md#accept_article_answer) | **POST** /v1/content/article/answer/accept | 
 *ArticleService* | [**archive_article**](docs/ArticleService.md#archive_article) | **POST** /v1/content/article/archive | 
+*ArticleService* | [**cancel_author_article_pin**](docs/ArticleService.md#cancel_author_article_pin) | **POST** /v1/content/article/pin/cancel | 
 *ArticleService* | [**cancel_publish_article**](docs/ArticleService.md#cancel_publish_article) | **POST** /v1/content/article/publish/cancel | 
 *ArticleService* | [**collect_article**](docs/ArticleService.md#collect_article) | **POST** /v1/content/article/collect | 
 *ArticleService* | [**count_collected_articles**](docs/ArticleService.md#count_collected_articles) | **POST** /v1/content/article/collect/count | 
+*ArticleService* | [**create_author_article_pin**](docs/ArticleService.md#create_author_article_pin) | **POST** /v1/content/article/pin/create | 
 *ArticleService* | [**create_draft_article**](docs/ArticleService.md#create_draft_article) | **POST** /v1/content/article/draft/create | 
 *ArticleService* | [**discard_draft_article**](docs/ArticleService.md#discard_draft_article) | **POST** /v1/content/article/draft/discard | 
 *ArticleService* | [**enter_article_lottery**](docs/ArticleService.md#enter_article_lottery) | **POST** /v1/content/article/lottery/entry | 
@@ -73,10 +75,12 @@ Class | Method | HTTP request | Description
 *AssetService* | [**prepare_markdown_image_upload**](docs/AssetService.md#prepare_markdown_image_upload) | **POST** /v1/asset/markdown-image/prepare | 
 *AuthService* | [**cancel_account**](docs/AuthService.md#cancel_account) | **POST** /v1/user/auth/cancel-account | 
 *AuthService* | [**check_registration_availability**](docs/AuthService.md#check_registration_availability) | **GET** /v1/user/auth/register-availability | 
+*AuthService* | [**complete_password_reset**](docs/AuthService.md#complete_password_reset) | **POST** /v1/user/auth/password-reset/complete | 
 *AuthService* | [**login**](docs/AuthService.md#login) | **POST** /v1/user/auth/login | 
 *AuthService* | [**logout**](docs/AuthService.md#logout) | **POST** /v1/user/auth/logout | 
 *AuthService* | [**refresh_token**](docs/AuthService.md#refresh_token) | **POST** /v1/user/auth/refresh-token | 
 *AuthService* | [**register**](docs/AuthService.md#register) | **POST** /v1/user/auth/register | 
+*AuthService* | [**start_password_reset**](docs/AuthService.md#start_password_reset) | **POST** /v1/user/auth/password-reset/start | 
 *BadgeService* | [**delete_badge_draft**](docs/BadgeService.md#delete_badge_draft) | **POST** /v1/badge/draft/delete | 
 *BadgeService* | [**list_badge_drafts**](docs/BadgeService.md#list_badge_drafts) | **POST** /v1/badge/draft/list | 
 *BadgeService* | [**render_maker_badge**](docs/BadgeService.md#render_maker_badge) | **GET** /v1/badge/maker/render | 
@@ -152,6 +156,7 @@ Class | Method | HTTP request | Description
 *RelationService* | [**list_following_relations**](docs/RelationService.md#list_following_relations) | **POST** /v1/user/relation/list-following | 
 *RelationService* | [**unblock_relation**](docs/RelationService.md#unblock_relation) | **POST** /v1/user/relation/unblock | 
 *RelationService* | [**unfollow_relation**](docs/RelationService.md#unfollow_relation) | **POST** /v1/user/relation/unfollow | 
+*SystemConfigurationService* | [**get_business_configuration**](docs/SystemConfigurationService.md#get_business_configuration) | **POST** /v1/system/configuration | 
 *TagService* | [**bind_article_tags**](docs/TagService.md#bind_article_tags) | **POST** /v1/content/tag/bind-article | 
 *TagService* | [**create_tag**](docs/TagService.md#create_tag) | **POST** /v1/content/tag/create | 
 *TagService* | [**list_article_tags**](docs/TagService.md#list_article_tags) | **POST** /v1/content/tag/list-article-tags | 
@@ -171,6 +176,7 @@ Class | Method | HTTP request | Description
  - [AddPostscriptReq](docs/AddPostscriptReq.md)
  - [AddPostscriptResp](docs/AddPostscriptResp.md)
  - [ArchiveArticleReq](docs/ArchiveArticleReq.md)
+ - [ArticleBusinessConfiguration](docs/ArticleBusinessConfiguration.md)
  - [ArticleDetail](docs/ArticleDetail.md)
  - [ArticleDomain](docs/ArticleDomain.md)
  - [ArticleListItem](docs/ArticleListItem.md)
@@ -178,6 +184,7 @@ Class | Method | HTTP request | Description
  - [ArticleLotteryDraft](docs/ArticleLotteryDraft.md)
  - [ArticleLotteryPrize](docs/ArticleLotteryPrize.md)
  - [ArticleLotteryPrizeDraft](docs/ArticleLotteryPrizeDraft.md)
+ - [ArticlePin](docs/ArticlePin.md)
  - [ArticlePoll](docs/ArticlePoll.md)
  - [ArticlePollDraft](docs/ArticlePollDraft.md)
  - [ArticlePollOption](docs/ArticlePollOption.md)
@@ -191,11 +198,13 @@ Class | Method | HTTP request | Description
  - [BindArticleTagsReq](docs/BindArticleTagsReq.md)
  - [BlockRelationReq](docs/BlockRelationReq.md)
  - [CancelAccountReq](docs/CancelAccountReq.md)
+ - [CancelAuthorArticlePinReq](docs/CancelAuthorArticlePinReq.md)
  - [CancelPublishArticleReq](docs/CancelPublishArticleReq.md)
  - [CheckRegistrationAvailabilityResp](docs/CheckRegistrationAvailabilityResp.md)
  - [ClaimYesterdayLivenessRewardResp](docs/ClaimYesterdayLivenessRewardResp.md)
  - [CollectArticleReq](docs/CollectArticleReq.md)
  - [CollectArticleResp](docs/CollectArticleResp.md)
+ - [CommentBusinessConfiguration](docs/CommentBusinessConfiguration.md)
  - [CommentListItem](docs/CommentListItem.md)
  - [CommentViewerActionState](docs/CommentViewerActionState.md)
  - [CompleteBadgeFontUploadReq](docs/CompleteBadgeFontUploadReq.md)
@@ -204,12 +213,16 @@ Class | Method | HTTP request | Description
  - [CompleteBadgeImageUploadResp](docs/CompleteBadgeImageUploadResp.md)
  - [CompleteMarkdownImageUploadReq](docs/CompleteMarkdownImageUploadReq.md)
  - [CompleteMarkdownImageUploadResp](docs/CompleteMarkdownImageUploadResp.md)
+ - [CompletePasswordResetReq](docs/CompletePasswordResetReq.md)
  - [CompleteProfileImageUploadAccountReq](docs/CompleteProfileImageUploadAccountReq.md)
  - [CompleteProfileImageUploadAccountResp](docs/CompleteProfileImageUploadAccountResp.md)
  - [ConfirmEnableTotpReq](docs/ConfirmEnableTotpReq.md)
+ - [ContentBusinessConfiguration](docs/ContentBusinessConfiguration.md)
  - [CountCollectedArticlesResp](docs/CountCollectedArticlesResp.md)
  - [CountPrivateChatUnreadResp](docs/CountPrivateChatUnreadResp.md)
  - [CountUnreadNotificationsResp](docs/CountUnreadNotificationsResp.md)
+ - [CreateAuthorArticlePinReq](docs/CreateAuthorArticlePinReq.md)
+ - [CreateAuthorArticlePinResp](docs/CreateAuthorArticlePinResp.md)
  - [CreateCommentReq](docs/CreateCommentReq.md)
  - [CreateCommentResp](docs/CreateCommentResp.md)
  - [CreateDomainReq](docs/CreateDomainReq.md)
@@ -237,6 +250,7 @@ Class | Method | HTTP request | Description
  - [GetAccountEconomyResp](docs/GetAccountEconomyResp.md)
  - [GetArticleReq](docs/GetArticleReq.md)
  - [GetArticleResp](docs/GetArticleResp.md)
+ - [GetBusinessConfigurationResp](docs/GetBusinessConfigurationResp.md)
  - [GetCurrentAccountResp](docs/GetCurrentAccountResp.md)
  - [GetCurrentHolidayResp](docs/GetCurrentHolidayResp.md)
  - [GetCurrentLocationResp](docs/GetCurrentLocationResp.md)
@@ -414,6 +428,7 @@ Class | Method | HTTP request | Description
  - [SetPinnedArticleCommentReq](docs/SetPinnedArticleCommentReq.md)
  - [SetPrivateChatSessionMutedReq](docs/SetPrivateChatSessionMutedReq.md)
  - [SetPrivateChatSessionPinnedReq](docs/SetPrivateChatSessionPinnedReq.md)
+ - [StartPasswordResetReq](docs/StartPasswordResetReq.md)
  - [ThankArticleReq](docs/ThankArticleReq.md)
  - [ThankArticleResp](docs/ThankArticleResp.md)
  - [ThankCommentReq](docs/ThankCommentReq.md)

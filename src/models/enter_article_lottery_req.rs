@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// EnterArticleLotteryReq : 请求参数。
+/// EnterArticleLotteryReq : 报名文章Lottery 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EnterArticleLotteryReq {
     /// 必填，文章 ID
@@ -23,7 +23,7 @@ pub struct EnterArticleLotteryReq {
 }
 
 impl EnterArticleLotteryReq {
-    /// 请求参数。
+    /// 报名文章Lottery 的请求参数。
     pub fn new(article_id: String) -> EnterArticleLotteryReq {
         EnterArticleLotteryReq {
             article_id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateEmojiGroupReq : 请求参数。
+/// CreateEmojiGroupReq : 创建EmojiGroup 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateEmojiGroupReq {
     /// 新分组名称。
@@ -20,7 +20,7 @@ pub struct CreateEmojiGroupReq {
 }
 
 impl CreateEmojiGroupReq {
-    /// 请求参数。
+    /// 创建EmojiGroup 的请求参数。
     pub fn new() -> CreateEmojiGroupReq {
         CreateEmojiGroupReq {
             name: None,

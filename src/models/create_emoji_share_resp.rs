@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateEmojiShareResp : 响应结果。
+/// CreateEmojiShareResp : 创建EmojiShare 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateEmojiShareResp {
     /// 高熵分享码。
@@ -23,7 +23,7 @@ pub struct CreateEmojiShareResp {
 }
 
 impl CreateEmojiShareResp {
-    /// 响应结果。
+    /// 创建EmojiShare 的响应数据。
     pub fn new() -> CreateEmojiShareResp {
         CreateEmojiShareResp {
             code: None,

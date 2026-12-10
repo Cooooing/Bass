@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateDomainReq : 请求参数。
+/// CreateDomainReq : 创建领域 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateDomainReq {
     /// 领域信息
@@ -20,7 +20,7 @@ pub struct CreateDomainReq {
 }
 
 impl CreateDomainReq {
-    /// 请求参数。
+    /// 创建领域 的请求参数。
     pub fn new(domain: models::ReqDomain) -> CreateDomainReq {
         CreateDomainReq {
             domain,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RevokePrivateChatMessageResp : 响应结果。
+/// RevokePrivateChatMessageResp : 撤回私聊聊天消息 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RevokePrivateChatMessageResp {
     /// 已撤回消息。
@@ -20,7 +20,7 @@ pub struct RevokePrivateChatMessageResp {
 }
 
 impl RevokePrivateChatMessageResp {
-    /// 响应结果。
+    /// 撤回私聊聊天消息 的响应数据。
     pub fn new() -> RevokePrivateChatMessageResp {
         RevokePrivateChatMessageResp {
             message: None,

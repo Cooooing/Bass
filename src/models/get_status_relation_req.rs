@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetStatusRelationReq : 请求参数。
+/// GetStatusRelationReq : 获取状态关系 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetStatusRelationReq {
     /// 目标账号 ID
@@ -20,7 +20,7 @@ pub struct GetStatusRelationReq {
 }
 
 impl GetStatusRelationReq {
-    /// 请求参数。
+    /// 获取状态关系 的请求参数。
     pub fn new(target_id: String) -> GetStatusRelationReq {
         GetStatusRelationReq {
             target_id,

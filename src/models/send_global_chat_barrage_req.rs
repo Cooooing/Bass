@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendGlobalChatBarrageReq : 请求参数。
+/// SendGlobalChatBarrageReq : 发送全局聊天Barrage 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendGlobalChatBarrageReq {
     /// 原始弹幕内容。
@@ -20,7 +20,7 @@ pub struct SendGlobalChatBarrageReq {
 }
 
 impl SendGlobalChatBarrageReq {
-    /// 请求参数。
+    /// 发送全局聊天Barrage 的请求参数。
     pub fn new() -> SendGlobalChatBarrageReq {
         SendGlobalChatBarrageReq {
             content: None,

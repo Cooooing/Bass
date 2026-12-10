@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PageReq : 协议消息。
+/// PageReq : 分页请求 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageReq {
     /// 页码
@@ -23,7 +23,7 @@ pub struct PageReq {
 }
 
 impl PageReq {
-    /// 协议消息。
+    /// 分页请求 的数据结构。
     pub fn new() -> PageReq {
         PageReq {
             page: None,

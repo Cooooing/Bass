@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AddPostscriptResp : 响应结果。
+/// AddPostscriptResp : 新增后记 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AddPostscriptResp {
     /// 创建后的文章附言。
@@ -20,7 +20,7 @@ pub struct AddPostscriptResp {
 }
 
 impl AddPostscriptResp {
-    /// 响应结果。
+    /// 新增后记 的响应数据。
     pub fn new() -> AddPostscriptResp {
         AddPostscriptResp {
             postscript: None,

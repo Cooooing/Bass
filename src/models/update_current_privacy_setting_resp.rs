@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateCurrentPrivacySettingResp : 响应结果。
+/// UpdateCurrentPrivacySettingResp : 更新当前隐私设置 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateCurrentPrivacySettingResp {
     /// 更新后的账号隐私设置
@@ -20,7 +20,7 @@ pub struct UpdateCurrentPrivacySettingResp {
 }
 
 impl UpdateCurrentPrivacySettingResp {
-    /// 响应结果。
+    /// 更新当前隐私设置 的响应数据。
     pub fn new() -> UpdateCurrentPrivacySettingResp {
         UpdateCurrentPrivacySettingResp {
             privacy_setting: None,

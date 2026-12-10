@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListGlobalChatMessagesReq : 请求参数。
+/// ListGlobalChatMessagesReq : 查询全局聊天Messages 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListGlobalChatMessagesReq {
     /// 向前分页游标。
@@ -23,7 +23,7 @@ pub struct ListGlobalChatMessagesReq {
 }
 
 impl ListGlobalChatMessagesReq {
-    /// 请求参数。
+    /// 查询全局聊天Messages 的请求参数。
     pub fn new() -> ListGlobalChatMessagesReq {
         ListGlobalChatMessagesReq {
             before_id: None,

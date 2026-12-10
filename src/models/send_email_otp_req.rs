@@ -11,20 +11,46 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendEmailOtpReq : 请求参数。
+/// SendEmailOtpReq : 发送邮箱Otp 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendEmailOtpReq {
     /// 邮箱地址
     #[serde(rename = "email")]
     pub email: String,
+    /// 验证码用途。
+    #[serde(rename = "purpose")]
+    pub purpose: Purpose,
 }
 
 impl SendEmailOtpReq {
-    /// 请求参数。
-    pub fn new(email: String) -> SendEmailOtpReq {
+    /// 发送邮箱Otp 的请求参数。
+    pub fn new(email: String, purpose: Purpose) -> SendEmailOtpReq {
         SendEmailOtpReq {
             email,
+            purpose,
         }
+    }
+}
+/// 验证码用途。
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Purpose {
+    #[serde(rename = "VERIFICATION_PURPOSE_UNSPECIFIED")]
+    VerificationPurposeUnspecified,
+    #[serde(rename = "VERIFICATION_PURPOSE_REGISTRATION")]
+    VerificationPurposeRegistration,
+    #[serde(rename = "VERIFICATION_PURPOSE_LOGIN")]
+    VerificationPurposeLogin,
+    #[serde(rename = "VERIFICATION_PURPOSE_UPDATE_EMAIL")]
+    VerificationPurposeUpdateEmail,
+    #[serde(rename = "VERIFICATION_PURPOSE_UPDATE_PHONE")]
+    VerificationPurposeUpdatePhone,
+    #[serde(rename = "VERIFICATION_PURPOSE_PASSWORD_RESET")]
+    VerificationPurposePasswordReset,
+}
+
+impl Default for Purpose {
+    fn default() -> Purpose {
+        Self::VerificationPurposeUnspecified
     }
 }
 

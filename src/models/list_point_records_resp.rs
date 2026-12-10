@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPointRecordsResp : 响应结果。
+/// ListPointRecordsResp : 查询积分Records 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPointRecordsResp {
     /// 积分流水列表
@@ -23,7 +23,7 @@ pub struct ListPointRecordsResp {
 }
 
 impl ListPointRecordsResp {
-    /// 响应结果。
+    /// 查询积分Records 的响应数据。
     pub fn new() -> ListPointRecordsResp {
         ListPointRecordsResp {
             rows: None,

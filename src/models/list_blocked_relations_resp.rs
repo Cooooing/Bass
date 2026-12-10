@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListBlockedRelationsResp : 响应结果。
+/// ListBlockedRelationsResp : 查询BlockedRelations 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListBlockedRelationsResp {
     /// 分页结果
@@ -23,7 +23,7 @@ pub struct ListBlockedRelationsResp {
 }
 
 impl ListBlockedRelationsResp {
-    /// 响应结果。
+    /// 查询BlockedRelations 的响应数据。
     pub fn new() -> ListBlockedRelationsResp {
         ListBlockedRelationsResp {
             page: None,

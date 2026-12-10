@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RenameEmojiGroupReq : 请求参数。
+/// RenameEmojiGroupReq : RenameEmojiGroup 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenameEmojiGroupReq {
     /// 待修改分组 ID。
@@ -23,7 +23,7 @@ pub struct RenameEmojiGroupReq {
 }
 
 impl RenameEmojiGroupReq {
-    /// 请求参数。
+    /// RenameEmojiGroup 的请求参数。
     pub fn new() -> RenameEmojiGroupReq {
         RenameEmojiGroupReq {
             group_id: None,

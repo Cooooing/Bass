@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqDomainQuery : 协议消息。
+/// ReqDomainQuery : 查询Domains 操作使用的 领域查询 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqDomainQuery {
     /// 领域 ID 列表
@@ -41,7 +41,7 @@ pub struct ReqDomainQuery {
 }
 
 impl ReqDomainQuery {
-    /// 协议消息。
+    /// 查询Domains 操作使用的 领域查询 数据。
     pub fn new() -> ReqDomainQuery {
         ReqDomainQuery {
             ids: None,

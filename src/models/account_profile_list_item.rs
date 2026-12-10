@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AccountProfileListItem : 协议消息。
+/// AccountProfileListItem : 账号资料查询物品 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AccountProfileListItem {
-    /// 协议字段。
+    /// 账号信息。
     #[serde(rename = "account", skip_serializing_if = "Option::is_none")]
     pub account: Option<models::AccountProfile>,
-    /// 协议字段。
+    /// viewer_relation。
     #[serde(rename = "viewer_relation", skip_serializing_if = "Option::is_none")]
     pub viewer_relation: Option<models::ProfileRelation>,
 }
 
 impl AccountProfileListItem {
-    /// 协议消息。
+    /// 账号资料查询物品 的数据结构。
     pub fn new() -> AccountProfileListItem {
         AccountProfileListItem {
             account: None,

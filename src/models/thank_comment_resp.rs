@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ThankCommentResp : 响应结果。
+/// ThankCommentResp : 感谢评论 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ThankCommentResp {
     /// 是否已感谢
@@ -20,7 +20,7 @@ pub struct ThankCommentResp {
 }
 
 impl ThankCommentResp {
-    /// 响应结果。
+    /// 感谢评论 的响应数据。
     pub fn new() -> ThankCommentResp {
         ThankCommentResp {
             thanked: None,

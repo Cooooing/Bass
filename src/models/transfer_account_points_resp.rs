@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// TransferAccountPointsResp : 响应结果。
+/// TransferAccountPointsResp : 转移账号Points 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TransferAccountPointsResp {
     /// 转账后的当前积分
@@ -20,7 +20,7 @@ pub struct TransferAccountPointsResp {
 }
 
 impl TransferAccountPointsResp {
-    /// 响应结果。
+    /// 转移账号Points 的响应数据。
     pub fn new() -> TransferAccountPointsResp {
         TransferAccountPointsResp {
             balance: None,

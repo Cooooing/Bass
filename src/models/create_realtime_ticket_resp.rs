@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateRealtimeTicketResp : 响应结果。
+/// CreateRealtimeTicketResp : 创建实时Ticket 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateRealtimeTicketResp {
     /// 一次性 SSE 建连凭证。
@@ -26,7 +26,7 @@ pub struct CreateRealtimeTicketResp {
 }
 
 impl CreateRealtimeTicketResp {
-    /// 响应结果。
+    /// 创建实时Ticket 的响应数据。
     pub fn new() -> CreateRealtimeTicketResp {
         CreateRealtimeTicketResp {
             ticket: None,

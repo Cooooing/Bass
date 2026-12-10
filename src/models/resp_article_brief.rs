@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespArticleBrief : 协议消息。
+/// RespArticleBrief : 查询评论Threads 操作使用的 文章Brief 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespArticleBrief {
     /// 文章 ID
@@ -53,7 +53,7 @@ pub struct RespArticleBrief {
 }
 
 impl RespArticleBrief {
-    /// 协议消息。
+    /// 查询评论Threads 操作使用的 文章Brief 数据。
     pub fn new() -> RespArticleBrief {
         RespArticleBrief {
             id: None,

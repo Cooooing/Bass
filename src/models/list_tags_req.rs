@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListTagsReq : 请求参数。
+/// ListTagsReq : 查询Tags 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListTagsReq {
     /// 分页参数
@@ -23,7 +23,7 @@ pub struct ListTagsReq {
 }
 
 impl ListTagsReq {
-    /// 请求参数。
+    /// 查询Tags 的请求参数。
     pub fn new() -> ListTagsReq {
         ListTagsReq {
             page: None,

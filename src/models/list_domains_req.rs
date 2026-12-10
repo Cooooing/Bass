@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListDomainsReq : 请求参数。
+/// ListDomainsReq : 查询Domains 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListDomainsReq {
     /// 分页参数
@@ -23,7 +23,7 @@ pub struct ListDomainsReq {
 }
 
 impl ListDomainsReq {
-    /// 请求参数。
+    /// 查询Domains 的请求参数。
     pub fn new() -> ListDomainsReq {
         ListDomainsReq {
             page: None,

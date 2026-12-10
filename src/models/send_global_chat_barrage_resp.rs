@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendGlobalChatBarrageResp : 响应结果。
+/// SendGlobalChatBarrageResp : 发送全局聊天Barrage 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendGlobalChatBarrageResp {
     /// 已发布的弹幕。
@@ -20,7 +20,7 @@ pub struct SendGlobalChatBarrageResp {
 }
 
 impl SendGlobalChatBarrageResp {
-    /// 响应结果。
+    /// 发送全局聊天Barrage 的响应数据。
     pub fn new() -> SendGlobalChatBarrageResp {
         SendGlobalChatBarrageResp {
             barrage: None,

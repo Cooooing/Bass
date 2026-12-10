@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CancelPublishArticleReq : 请求参数。
+/// CancelPublishArticleReq : 取消发布文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CancelPublishArticleReq {
     /// 必填，文章 ID
@@ -20,7 +20,7 @@ pub struct CancelPublishArticleReq {
 }
 
 impl CancelPublishArticleReq {
-    /// 请求参数。
+    /// 取消发布文章 的请求参数。
     pub fn new(article_id: String) -> CancelPublishArticleReq {
         CancelPublishArticleReq {
             article_id,

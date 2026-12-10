@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListCommentThreadsReq : 请求参数。
+/// ListCommentThreadsReq : 查询评论Threads 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListCommentThreadsReq {
     /// 分页参数
@@ -29,7 +29,7 @@ pub struct ListCommentThreadsReq {
 }
 
 impl ListCommentThreadsReq {
-    /// 请求参数。
+    /// 查询评论Threads 的请求参数。
     pub fn new(article_id: String) -> ListCommentThreadsReq {
         ListCommentThreadsReq {
             page: None,

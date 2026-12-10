@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AccountProfile : 协议消息。
+/// AccountProfile : 账号资料 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AccountProfile {
     /// 账号 ID
@@ -53,7 +53,7 @@ pub struct AccountProfile {
 }
 
 impl AccountProfile {
-    /// 协议消息。
+    /// 账号资料 的数据结构。
     pub fn new() -> AccountProfile {
         AccountProfile {
             id: None,

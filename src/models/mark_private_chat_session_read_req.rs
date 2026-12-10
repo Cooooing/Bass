@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// MarkPrivateChatSessionReadReq : 请求参数。
+/// MarkPrivateChatSessionReadReq : Mark私聊聊天会话已读 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MarkPrivateChatSessionReadReq {
     /// 对端账号 ID。
@@ -23,7 +23,7 @@ pub struct MarkPrivateChatSessionReadReq {
 }
 
 impl MarkPrivateChatSessionReadReq {
-    /// 请求参数。
+    /// Mark私聊聊天会话已读 的请求参数。
     pub fn new() -> MarkPrivateChatSessionReadReq {
         MarkPrivateChatSessionReadReq {
             peer_user_id: None,

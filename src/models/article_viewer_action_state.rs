@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleViewerActionState : 协议消息。
+/// ArticleViewerActionState : 文章Viewer操作State 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleViewerActionState {
     /// 是否已点赞
@@ -32,7 +32,7 @@ pub struct ArticleViewerActionState {
 }
 
 impl ArticleViewerActionState {
-    /// 协议消息。
+    /// 文章Viewer操作State 的数据结构。
     pub fn new() -> ArticleViewerActionState {
         ArticleViewerActionState {
             liked: None,

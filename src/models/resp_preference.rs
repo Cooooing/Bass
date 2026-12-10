@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespPreference : 协议消息。
+/// RespPreference : 更新当前Preferences 操作使用的 偏好 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespPreference {
     /// 账号 ID
@@ -32,7 +32,7 @@ pub struct RespPreference {
 }
 
 impl RespPreference {
-    /// 协议消息。
+    /// 更新当前Preferences 操作使用的 偏好 数据。
     pub fn new() -> RespPreference {
         RespPreference {
             user_id: None,

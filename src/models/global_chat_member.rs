@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GlobalChatMember : 协议消息。
+/// GlobalChatMember : 全局聊天成员 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GlobalChatMember {
     /// 账号 ID。
@@ -29,7 +29,7 @@ pub struct GlobalChatMember {
 }
 
 impl GlobalChatMember {
-    /// 协议消息。
+    /// 全局聊天成员 的数据结构。
     pub fn new() -> GlobalChatMember {
         GlobalChatMember {
             user_id: None,

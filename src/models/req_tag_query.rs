@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqTagQuery : 协议消息。
+/// ReqTagQuery : 查询Tags 操作使用的 标签查询 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqTagQuery {
     /// 标签 ID 列表
@@ -38,7 +38,7 @@ pub struct ReqTagQuery {
 }
 
 impl ReqTagQuery {
-    /// 协议消息。
+    /// 查询Tags 操作使用的 标签查询 数据。
     pub fn new() -> ReqTagQuery {
         ReqTagQuery {
             ids: None,

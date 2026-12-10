@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendGlobalChatMessageResp : 响应结果。
+/// SendGlobalChatMessageResp : 发送全局聊天消息 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendGlobalChatMessageResp {
     /// 消息。
@@ -20,7 +20,7 @@ pub struct SendGlobalChatMessageResp {
 }
 
 impl SendGlobalChatMessageResp {
-    /// 响应结果。
+    /// 发送全局聊天消息 的响应数据。
     pub fn new() -> SendGlobalChatMessageResp {
         SendGlobalChatMessageResp {
             message: None,

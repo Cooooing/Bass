@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// Relation : 协议消息。
+/// Relation : 关系 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Relation {
     /// 关系 ID
@@ -35,7 +35,7 @@ pub struct Relation {
 }
 
 impl Relation {
-    /// 协议消息。
+    /// 关系 的数据结构。
     pub fn new() -> Relation {
         Relation {
             id: None,

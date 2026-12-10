@@ -32,6 +32,7 @@ Name | Type | Description | Notes
 **edited_at** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 编辑时间 | [optional]
 **tags** | Option<[**Vec<models::ArticleTag>**](ArticleTag.md)> | 文章标签 | [optional]
 **domains** | Option<[**Vec<models::ArticleDomain>**](ArticleDomain.md)> | 文章所属领域 | [optional]
+**pin** | Option<[**models::ArticlePin**](ArticlePin.md)> | 当前文章置顶信息 | [optional]
 **created_by** | Option<**String**> | 创建账号 ID | [optional]
 **updated_by** | Option<**String**> | 更新账号 ID | [optional]
 **created_at** | Option<**chrono::DateTime<chrono::FixedOffset>**> | 创建时间 | [optional]

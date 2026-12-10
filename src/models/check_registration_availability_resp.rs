@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CheckRegistrationAvailabilityResp : 响应结果。
+/// CheckRegistrationAvailabilityResp : 检查RegistrationAvailability 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CheckRegistrationAvailabilityResp {
     /// 账号名是否可用
@@ -26,7 +26,7 @@ pub struct CheckRegistrationAvailabilityResp {
 }
 
 impl CheckRegistrationAvailabilityResp {
-    /// 响应结果。
+    /// 检查RegistrationAvailability 的响应数据。
     pub fn new() -> CheckRegistrationAvailabilityResp {
         CheckRegistrationAvailabilityResp {
             name_available: None,

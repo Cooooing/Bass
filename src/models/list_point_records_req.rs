@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPointRecordsReq : 请求参数。
+/// ListPointRecordsReq : 查询积分Records 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPointRecordsReq {
     /// 账号名，必填
@@ -23,7 +23,7 @@ pub struct ListPointRecordsReq {
 }
 
 impl ListPointRecordsReq {
-    /// 请求参数。
+    /// 查询积分Records 的请求参数。
     pub fn new(name: String) -> ListPointRecordsReq {
         ListPointRecordsReq {
             name,

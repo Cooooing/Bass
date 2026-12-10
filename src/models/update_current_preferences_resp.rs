@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateCurrentPreferencesResp : 响应结果。
+/// UpdateCurrentPreferencesResp : 更新当前Preferences 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateCurrentPreferencesResp {
     /// 更新后的账号偏好设置
@@ -20,7 +20,7 @@ pub struct UpdateCurrentPreferencesResp {
 }
 
 impl UpdateCurrentPreferencesResp {
-    /// 响应结果。
+    /// 更新当前Preferences 的响应数据。
     pub fn new() -> UpdateCurrentPreferencesResp {
         UpdateCurrentPreferencesResp {
             preference: None,

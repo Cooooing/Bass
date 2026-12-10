@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// DeleteEmojiGroupReq : 请求参数。
+/// DeleteEmojiGroupReq : 删除EmojiGroup 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DeleteEmojiGroupReq {
     /// 待删除分组 ID。
@@ -20,7 +20,7 @@ pub struct DeleteEmojiGroupReq {
 }
 
 impl DeleteEmojiGroupReq {
-    /// 请求参数。
+    /// 删除EmojiGroup 的请求参数。
     pub fn new() -> DeleteEmojiGroupReq {
         DeleteEmojiGroupReq {
             group_id: None,

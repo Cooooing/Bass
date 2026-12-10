@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SendGlobalChatMessageReq : 请求参数。
+/// SendGlobalChatMessageReq : 发送全局聊天消息 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SendGlobalChatMessageReq {
     /// 客户端幂等消息 ID。
@@ -23,7 +23,7 @@ pub struct SendGlobalChatMessageReq {
 }
 
 impl SendGlobalChatMessageReq {
-    /// 请求参数。
+    /// 发送全局聊天消息 的请求参数。
     pub fn new() -> SendGlobalChatMessageReq {
         SendGlobalChatMessageReq {
             client_message_id: None,

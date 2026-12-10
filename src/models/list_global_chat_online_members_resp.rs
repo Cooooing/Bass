@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListGlobalChatOnlineMembersResp : 响应结果。
+/// ListGlobalChatOnlineMembersResp : 查询全局聊天OnlineMembers 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListGlobalChatOnlineMembersResp {
     /// 在线成员列表。
@@ -20,7 +20,7 @@ pub struct ListGlobalChatOnlineMembersResp {
 }
 
 impl ListGlobalChatOnlineMembersResp {
-    /// 响应结果。
+    /// 查询全局聊天OnlineMembers 的响应数据。
     pub fn new() -> ListGlobalChatOnlineMembersResp {
         ListGlobalChatOnlineMembersResp {
             rows: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqArticle : 协议消息。
+/// ReqArticle : 更新草稿文章 操作使用的 文章 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqArticle {
     /// 必填，标题
@@ -44,7 +44,7 @@ pub struct ReqArticle {
 }
 
 impl ReqArticle {
-    /// 协议消息。
+    /// 更新草稿文章 操作使用的 文章 数据。
     pub fn new(title: String, content: String, r#type: Type) -> ReqArticle {
         ReqArticle {
             title,

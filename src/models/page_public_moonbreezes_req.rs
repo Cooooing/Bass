@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PagePublicMoonbreezesReq : 请求参数。
+/// PagePublicMoonbreezesReq : 分页查询公开Moonbreezes 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PagePublicMoonbreezesReq {
-    /// 协议字段。
+    /// 游标。
     #[serde(rename = "cursor", skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
-    /// 协议字段。
+    /// 每页数量。
     #[serde(rename = "size", skip_serializing_if = "Option::is_none")]
     pub size: Option<i32>,
 }
 
 impl PagePublicMoonbreezesReq {
-    /// 请求参数。
+    /// 分页查询公开Moonbreezes 的请求参数。
     pub fn new() -> PagePublicMoonbreezesReq {
         PagePublicMoonbreezesReq {
             cursor: None,

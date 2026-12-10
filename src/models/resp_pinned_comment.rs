@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespPinnedComment : 协议消息。
+/// RespPinnedComment : 查询评论Threads 操作使用的 置顶评论 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespPinnedComment {
     /// 独立置顶评论线程
@@ -20,7 +20,7 @@ pub struct RespPinnedComment {
 }
 
 impl RespPinnedComment {
-    /// 协议消息。
+    /// 查询评论Threads 操作使用的 置顶评论 数据。
     pub fn new() -> RespPinnedComment {
         RespPinnedComment {
             thread: None,

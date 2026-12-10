@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RevokePrivateChatMessageReq : 请求参数。
+/// RevokePrivateChatMessageReq : 撤回私聊聊天消息 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RevokePrivateChatMessageReq {
     /// 消息 ID。
@@ -20,7 +20,7 @@ pub struct RevokePrivateChatMessageReq {
 }
 
 impl RevokePrivateChatMessageReq {
-    /// 请求参数。
+    /// 撤回私聊聊天消息 的请求参数。
     pub fn new() -> RevokePrivateChatMessageReq {
         RevokePrivateChatMessageReq {
             message_id: None,

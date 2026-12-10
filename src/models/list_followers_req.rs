@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListFollowersReq : 请求参数。
+/// ListFollowersReq : 查询Followers 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListFollowersReq {
-    /// 协议字段。
+    /// 名称。
     #[serde(rename = "name")]
     pub name: String,
-    /// 协议字段。
+    /// 分页参数。
     #[serde(rename = "page", skip_serializing_if = "Option::is_none")]
     pub page: Option<models::PageReq>,
 }
 
 impl ListFollowersReq {
-    /// 请求参数。
+    /// 查询Followers 的请求参数。
     pub fn new(name: String) -> ListFollowersReq {
         ListFollowersReq {
             name,

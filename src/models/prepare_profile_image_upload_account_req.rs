@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrepareProfileImageUploadAccountReq : 请求参数。
+/// PrepareProfileImageUploadAccountReq : Prepare资料图片上传账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrepareProfileImageUploadAccountReq {
     /// 图片用途，必填；仅用于 BFF 业务校验
@@ -29,7 +29,7 @@ pub struct PrepareProfileImageUploadAccountReq {
 }
 
 impl PrepareProfileImageUploadAccountReq {
-    /// 请求参数。
+    /// Prepare资料图片上传账号 的请求参数。
     pub fn new(purpose: Purpose, hash: String, mime_type: String, size: String) -> PrepareProfileImageUploadAccountReq {
         PrepareProfileImageUploadAccountReq {
             purpose,

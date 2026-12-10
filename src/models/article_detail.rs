@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleDetail : 协议消息。
+/// ArticleDetail : 文章Detail 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleDetail {
     /// 文章 ID
@@ -122,6 +122,9 @@ pub struct ArticleDetail {
     /// 抽奖详情
     #[serde(rename = "lottery", skip_serializing_if = "Option::is_none")]
     pub lottery: Option<models::ArticleLottery>,
+    /// 当前文章置顶信息
+    #[serde(rename = "pin", skip_serializing_if = "Option::is_none")]
+    pub pin: Option<models::ArticlePin>,
     /// 创建账号 ID
     #[serde(rename = "created_by", skip_serializing_if = "Option::is_none")]
     pub created_by: Option<String>,
@@ -137,7 +140,7 @@ pub struct ArticleDetail {
 }
 
 impl ArticleDetail {
-    /// 协议消息。
+    /// 文章Detail 的数据结构。
     pub fn new() -> ArticleDetail {
         ArticleDetail {
             id: None,
@@ -176,6 +179,7 @@ impl ArticleDetail {
             accepted_comment_id: None,
             poll: None,
             lottery: None,
+            pin: None,
             created_by: None,
             updated_by: None,
             created_at: None,

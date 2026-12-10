@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqPasswordCredential : 协议消息。
+/// ReqPasswordCredential : 登录 操作使用的 密码Credential 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqPasswordCredential {
     /// 账号名、邮箱或手机号
@@ -26,7 +26,7 @@ pub struct ReqPasswordCredential {
 }
 
 impl ReqPasswordCredential {
-    /// 协议消息。
+    /// 登录 操作使用的 密码Credential 数据。
     pub fn new() -> ReqPasswordCredential {
         ReqPasswordCredential {
             account: None,

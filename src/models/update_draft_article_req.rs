@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateDraftArticleReq : 请求参数。
+/// UpdateDraftArticleReq : 更新草稿文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateDraftArticleReq {
     /// 必填，文章 ID
@@ -23,7 +23,7 @@ pub struct UpdateDraftArticleReq {
 }
 
 impl UpdateDraftArticleReq {
-    /// 请求参数。
+    /// 更新草稿文章 的请求参数。
     pub fn new(article_id: String, article: models::ReqArticle) -> UpdateDraftArticleReq {
         UpdateDraftArticleReq {
             article_id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CancelAccountReq : 请求参数。
+/// CancelAccountReq : 取消账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CancelAccountReq {
     /// 当前密码
@@ -23,7 +23,7 @@ pub struct CancelAccountReq {
 }
 
 impl CancelAccountReq {
-    /// 请求参数。
+    /// 取消账号 的请求参数。
     pub fn new(password: String) -> CancelAccountReq {
         CancelAccountReq {
             password,

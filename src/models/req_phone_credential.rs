@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqPhoneCredential : 协议消息。
+/// ReqPhoneCredential : 登录 操作使用的 PhoneCredential 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqPhoneCredential {
     /// 手机号
@@ -23,7 +23,7 @@ pub struct ReqPhoneCredential {
 }
 
 impl ReqPhoneCredential {
-    /// 协议消息。
+    /// 登录 操作使用的 PhoneCredential 数据。
     pub fn new() -> ReqPhoneCredential {
         ReqPhoneCredential {
             phone: None,

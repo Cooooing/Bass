@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RenameEmojiItemReq : 请求参数。
+/// RenameEmojiItemReq : RenameEmoji物品 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenameEmojiItemReq {
     /// 待重命名表情项 ID。
@@ -23,7 +23,7 @@ pub struct RenameEmojiItemReq {
 }
 
 impl RenameEmojiItemReq {
-    /// 请求参数。
+    /// RenameEmoji物品 的请求参数。
     pub fn new() -> RenameEmojiItemReq {
         RenameEmojiItemReq {
             item_id: None,

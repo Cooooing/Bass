@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ImportEmojiShareResp : 响应结果。
+/// ImportEmojiShareResp : ImportEmojiShare 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ImportEmojiShareResp {
     /// 新建的导入分组。
@@ -23,7 +23,7 @@ pub struct ImportEmojiShareResp {
 }
 
 impl ImportEmojiShareResp {
-    /// 响应结果。
+    /// ImportEmojiShare 的响应数据。
     pub fn new() -> ImportEmojiShareResp {
         ImportEmojiShareResp {
             group: None,

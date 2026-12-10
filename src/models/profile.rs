@@ -11,25 +11,25 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// Profile : 协议消息。
+/// Profile : 资料 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Profile {
-    /// 协议字段。
+    /// 账号信息。
     #[serde(rename = "account", skip_serializing_if = "Option::is_none")]
     pub account: Option<models::AccountProfile>,
-    /// 协议字段。
+    /// background_url。
     #[serde(rename = "background_url", skip_serializing_if = "Option::is_none")]
     pub background_url: Option<String>,
-    /// 协议字段。
+    /// location。
     #[serde(rename = "location", skip_serializing_if = "Option::is_none")]
     pub location: Option<models::ProfileLocation>,
-    /// 协议字段。
+    /// last_success_login_at。
     #[serde(rename = "last_success_login_at", skip_serializing_if = "Option::is_none")]
     pub last_success_login_at: Option<chrono::DateTime<chrono::FixedOffset>>,
-    /// 协议字段。
+    /// 可见性。
     #[serde(rename = "visibility", skip_serializing_if = "Option::is_none")]
     pub visibility: Option<models::ProfileVisibility>,
-    /// 协议字段。
+    /// viewer_relation。
     #[serde(rename = "viewer_relation", skip_serializing_if = "Option::is_none")]
     pub viewer_relation: Option<models::ProfileRelation>,
     /// 仅本人或允许公开在线状态的账号返回。
@@ -41,7 +41,7 @@ pub struct Profile {
 }
 
 impl Profile {
-    /// 协议消息。
+    /// 资料 的数据结构。
     pub fn new() -> Profile {
         Profile {
             account: None,

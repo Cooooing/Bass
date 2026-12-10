@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListNearbyArticlesResp : 响应结果。
+/// ListNearbyArticlesResp : 查询Nearby文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListNearbyArticlesResp {
     /// 分页结果
@@ -23,7 +23,7 @@ pub struct ListNearbyArticlesResp {
 }
 
 impl ListNearbyArticlesResp {
-    /// 响应结果。
+    /// 查询Nearby文章 的响应数据。
     pub fn new() -> ListNearbyArticlesResp {
         ListNearbyArticlesResp {
             page: None,

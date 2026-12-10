@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// MarkReadNotificationResp : 响应结果。
+/// MarkReadNotificationResp : Mark已读通知 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MarkReadNotificationResp {
     /// 成功标记的通知数量
@@ -20,7 +20,7 @@ pub struct MarkReadNotificationResp {
 }
 
 impl MarkReadNotificationResp {
-    /// 响应结果。
+    /// Mark已读通知 的响应数据。
     pub fn new() -> MarkReadNotificationResp {
         MarkReadNotificationResp {
             count: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespAccountProfile : 协议消息。
+/// RespAccountProfile : 查询评论Threads 操作使用的 账号资料 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespAccountProfile {
     /// 账号 ID
@@ -53,7 +53,7 @@ pub struct RespAccountProfile {
 }
 
 impl RespAccountProfile {
-    /// 协议消息。
+    /// 查询评论Threads 操作使用的 账号资料 数据。
     pub fn new() -> RespAccountProfile {
         RespAccountProfile {
             id: None,

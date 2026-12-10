@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RenameEmojiItemResp : 响应结果。
+/// RenameEmojiItemResp : RenameEmoji物品 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenameEmojiItemResp {
     /// 已重命名表情项。
@@ -20,7 +20,7 @@ pub struct RenameEmojiItemResp {
 }
 
 impl RenameEmojiItemResp {
-    /// 响应结果。
+    /// RenameEmoji物品 的响应数据。
     pub fn new() -> RenameEmojiItemResp {
         RenameEmojiItemResp {
             item: None,

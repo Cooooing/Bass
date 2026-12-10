@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespDomain : 协议消息。
+/// RespDomain : 更新领域 操作使用的 领域 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespDomain {
     /// 领域 ID
@@ -56,7 +56,7 @@ pub struct RespDomain {
 }
 
 impl RespDomain {
-    /// 协议消息。
+    /// 更新领域 操作使用的 领域 数据。
     pub fn new() -> RespDomain {
         RespDomain {
             id: None,

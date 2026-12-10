@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// TransferAccountPointsReq : 请求参数。
+/// TransferAccountPointsReq : 转移账号Points 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TransferAccountPointsReq {
     /// 收款账号名，必填
@@ -29,7 +29,7 @@ pub struct TransferAccountPointsReq {
 }
 
 impl TransferAccountPointsReq {
-    /// 请求参数。
+    /// 转移账号Points 的请求参数。
     pub fn new(target_name: String, amount: String, idempotency_key: String) -> TransferAccountPointsReq {
         TransferAccountPointsReq {
             target_name,

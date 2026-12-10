@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListPrivateChatMessagesReq : 请求参数。
+/// ListPrivateChatMessagesReq : 查询私聊聊天Messages 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListPrivateChatMessagesReq {
     /// 对端账号 ID。
@@ -26,7 +26,7 @@ pub struct ListPrivateChatMessagesReq {
 }
 
 impl ListPrivateChatMessagesReq {
-    /// 请求参数。
+    /// 查询私聊聊天Messages 的请求参数。
     pub fn new() -> ListPrivateChatMessagesReq {
         ListPrivateChatMessagesReq {
             peer_user_id: None,

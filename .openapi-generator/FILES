@@ -13,6 +13,7 @@ docs/AddEmojiItemResp.md
 docs/AddPostscriptReq.md
 docs/AddPostscriptResp.md
 docs/ArchiveArticleReq.md
+docs/ArticleBusinessConfiguration.md
 docs/ArticleDetail.md
 docs/ArticleDomain.md
 docs/ArticleListItem.md
@@ -20,6 +21,7 @@ docs/ArticleLottery.md
 docs/ArticleLotteryDraft.md
 docs/ArticleLotteryPrize.md
 docs/ArticleLotteryPrizeDraft.md
+docs/ArticlePin.md
 docs/ArticlePoll.md
 docs/ArticlePollDraft.md
 docs/ArticlePollOption.md
@@ -38,11 +40,13 @@ docs/BeginEnableTotpResp.md
 docs/BindArticleTagsReq.md
 docs/BlockRelationReq.md
 docs/CancelAccountReq.md
+docs/CancelAuthorArticlePinReq.md
 docs/CancelPublishArticleReq.md
 docs/CheckRegistrationAvailabilityResp.md
 docs/ClaimYesterdayLivenessRewardResp.md
 docs/CollectArticleReq.md
 docs/CollectArticleResp.md
+docs/CommentBusinessConfiguration.md
 docs/CommentListItem.md
 docs/CommentService.md
 docs/CommentViewerActionState.md
@@ -52,12 +56,16 @@ docs/CompleteBadgeImageUploadReq.md
 docs/CompleteBadgeImageUploadResp.md
 docs/CompleteMarkdownImageUploadReq.md
 docs/CompleteMarkdownImageUploadResp.md
+docs/CompletePasswordResetReq.md
 docs/CompleteProfileImageUploadAccountReq.md
 docs/CompleteProfileImageUploadAccountResp.md
 docs/ConfirmEnableTotpReq.md
+docs/ContentBusinessConfiguration.md
 docs/CountCollectedArticlesResp.md
 docs/CountPrivateChatUnreadResp.md
 docs/CountUnreadNotificationsResp.md
+docs/CreateAuthorArticlePinReq.md
+docs/CreateAuthorArticlePinResp.md
 docs/CreateCommentReq.md
 docs/CreateCommentResp.md
 docs/CreateDomainReq.md
@@ -87,6 +95,7 @@ docs/FollowRelationReq.md
 docs/GetAccountEconomyResp.md
 docs/GetArticleReq.md
 docs/GetArticleResp.md
+docs/GetBusinessConfigurationResp.md
 docs/GetCurrentAccountResp.md
 docs/GetCurrentHolidayResp.md
 docs/GetCurrentLocationResp.md
@@ -277,6 +286,8 @@ docs/SetGlobalChatTopicResp.md
 docs/SetPinnedArticleCommentReq.md
 docs/SetPrivateChatSessionMutedReq.md
 docs/SetPrivateChatSessionPinnedReq.md
+docs/StartPasswordResetReq.md
+docs/SystemConfigurationService.md
 docs/TagService.md
 docs/ThankArticleReq.md
 docs/ThankArticleResp.md
@@ -332,6 +343,7 @@ src/apis/privacy_setting_service.rs
 src/apis/private_chat_service.rs
 src/apis/realtime_service.rs
 src/apis/relation_service.rs
+src/apis/system_configuration_service.rs
 src/apis/tag_service.rs
 src/lib.rs
 src/models/accept_article_answer_req.rs
@@ -343,6 +355,7 @@ src/models/add_emoji_item_resp.rs
 src/models/add_postscript_req.rs
 src/models/add_postscript_resp.rs
 src/models/archive_article_req.rs
+src/models/article_business_configuration.rs
 src/models/article_detail.rs
 src/models/article_domain.rs
 src/models/article_list_item.rs
@@ -350,6 +363,7 @@ src/models/article_lottery.rs
 src/models/article_lottery_draft.rs
 src/models/article_lottery_prize.rs
 src/models/article_lottery_prize_draft.rs
+src/models/article_pin.rs
 src/models/article_poll.rs
 src/models/article_poll_draft.rs
 src/models/article_poll_option.rs
@@ -363,11 +377,13 @@ src/models/begin_enable_totp_resp.rs
 src/models/bind_article_tags_req.rs
 src/models/block_relation_req.rs
 src/models/cancel_account_req.rs
+src/models/cancel_author_article_pin_req.rs
 src/models/cancel_publish_article_req.rs
 src/models/check_registration_availability_resp.rs
 src/models/claim_yesterday_liveness_reward_resp.rs
 src/models/collect_article_req.rs
 src/models/collect_article_resp.rs
+src/models/comment_business_configuration.rs
 src/models/comment_list_item.rs
 src/models/comment_viewer_action_state.rs
 src/models/complete_badge_font_upload_req.rs
@@ -376,12 +392,16 @@ src/models/complete_badge_image_upload_req.rs
 src/models/complete_badge_image_upload_resp.rs
 src/models/complete_markdown_image_upload_req.rs
 src/models/complete_markdown_image_upload_resp.rs
+src/models/complete_password_reset_req.rs
 src/models/complete_profile_image_upload_account_req.rs
 src/models/complete_profile_image_upload_account_resp.rs
 src/models/confirm_enable_totp_req.rs
+src/models/content_business_configuration.rs
 src/models/count_collected_articles_resp.rs
 src/models/count_private_chat_unread_resp.rs
 src/models/count_unread_notifications_resp.rs
+src/models/create_author_article_pin_req.rs
+src/models/create_author_article_pin_resp.rs
 src/models/create_comment_req.rs
 src/models/create_comment_resp.rs
 src/models/create_domain_req.rs
@@ -409,6 +429,7 @@ src/models/follow_relation_req.rs
 src/models/get_account_economy_resp.rs
 src/models/get_article_req.rs
 src/models/get_article_resp.rs
+src/models/get_business_configuration_resp.rs
 src/models/get_current_account_resp.rs
 src/models/get_current_holiday_resp.rs
 src/models/get_current_location_resp.rs
@@ -587,6 +608,7 @@ src/models/set_global_chat_topic_resp.rs
 src/models/set_pinned_article_comment_req.rs
 src/models/set_private_chat_session_muted_req.rs
 src/models/set_private_chat_session_pinned_req.rs
+src/models/start_password_reset_req.rs
 src/models/thank_article_req.rs
 src/models/thank_article_resp.rs
 src/models/thank_comment_req.rs

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespPointRecord : 协议消息。
+/// RespPointRecord : 查询积分Records 操作使用的 积分记录 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespPointRecord {
     /// 记录创建时间
@@ -32,7 +32,7 @@ pub struct RespPointRecord {
 }
 
 impl RespPointRecord {
-    /// 协议消息。
+    /// 查询积分Records 操作使用的 积分记录 数据。
     pub fn new() -> RespPointRecord {
         RespPointRecord {
             created_at: None,

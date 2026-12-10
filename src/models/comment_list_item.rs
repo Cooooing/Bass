@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CommentListItem : 协议消息。
+/// CommentListItem : 评论查询物品 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommentListItem {
     /// 评论 ID
@@ -71,7 +71,7 @@ pub struct CommentListItem {
 }
 
 impl CommentListItem {
-    /// 协议消息。
+    /// 评论查询物品 的数据结构。
     pub fn new() -> CommentListItem {
         CommentListItem {
             id: None,

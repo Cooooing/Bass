@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListBlockedRelationsReq : 请求参数。
+/// ListBlockedRelationsReq : 查询BlockedRelations 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListBlockedRelationsReq {
     /// 分页参数
@@ -20,7 +20,7 @@ pub struct ListBlockedRelationsReq {
 }
 
 impl ListBlockedRelationsReq {
-    /// 请求参数。
+    /// 查询BlockedRelations 的请求参数。
     pub fn new() -> ListBlockedRelationsReq {
         ListBlockedRelationsReq {
             page: None,

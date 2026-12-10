@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// LikeArticleResp : 响应结果。
+/// LikeArticleResp : 点赞文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LikeArticleResp {
     /// 是否已点赞
@@ -20,7 +20,7 @@ pub struct LikeArticleResp {
 }
 
 impl LikeArticleResp {
-    /// 响应结果。
+    /// 点赞文章 的响应数据。
     pub fn new() -> LikeArticleResp {
         LikeArticleResp {
             liked: None,

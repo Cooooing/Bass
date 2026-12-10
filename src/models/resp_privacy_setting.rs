@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespPrivacySetting : 协议消息。
+/// RespPrivacySetting : 更新当前隐私设置 操作使用的 隐私设置 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespPrivacySetting {
     /// 账号 ID
@@ -44,7 +44,7 @@ pub struct RespPrivacySetting {
 }
 
 impl RespPrivacySetting {
-    /// 协议消息。
+    /// 更新当前隐私设置 操作使用的 隐私设置 数据。
     pub fn new() -> RespPrivacySetting {
         RespPrivacySetting {
             user_id: None,

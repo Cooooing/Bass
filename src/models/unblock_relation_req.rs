@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UnblockRelationReq : 请求参数。
+/// UnblockRelationReq : 取消屏蔽关系 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UnblockRelationReq {
     /// 目标账号 ID
@@ -20,7 +20,7 @@ pub struct UnblockRelationReq {
 }
 
 impl UnblockRelationReq {
-    /// 请求参数。
+    /// 取消屏蔽关系 的请求参数。
     pub fn new(target_id: String) -> UnblockRelationReq {
         UnblockRelationReq {
             target_id,

@@ -11,22 +11,22 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ProfileLocation : 协议消息。
+/// ProfileLocation : 资料位置 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProfileLocation {
-    /// 协议字段。
+    /// country。
     #[serde(rename = "country", skip_serializing_if = "Option::is_none")]
     pub country: Option<String>,
-    /// 协议字段。
+    /// province。
     #[serde(rename = "province", skip_serializing_if = "Option::is_none")]
     pub province: Option<String>,
-    /// 协议字段。
+    /// 城市名称。
     #[serde(rename = "city", skip_serializing_if = "Option::is_none")]
     pub city: Option<String>,
 }
 
 impl ProfileLocation {
-    /// 协议消息。
+    /// 资料位置 的数据结构。
     pub fn new() -> ProfileLocation {
         ProfileLocation {
             country: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleLotteryDraft : 协议消息。
+/// ArticleLotteryDraft : 文章Lottery草稿 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleLotteryDraft {
     /// 奖项配置
@@ -23,7 +23,7 @@ pub struct ArticleLotteryDraft {
 }
 
 impl ArticleLotteryDraft {
-    /// 协议消息。
+    /// 文章Lottery草稿 的数据结构。
     pub fn new() -> ArticleLotteryDraft {
         ArticleLotteryDraft {
             prizes: None,

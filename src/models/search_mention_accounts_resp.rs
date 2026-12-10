@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SearchMentionAccountsResp : 响应结果。
+/// SearchMentionAccountsResp : 搜索MentionAccounts 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchMentionAccountsResp {
     /// 最多五个可提及账号候选。
@@ -23,7 +23,7 @@ pub struct SearchMentionAccountsResp {
 }
 
 impl SearchMentionAccountsResp {
-    /// 响应结果。
+    /// 搜索MentionAccounts 的响应数据。
     pub fn new() -> SearchMentionAccountsResp {
         SearchMentionAccountsResp {
             rows: None,

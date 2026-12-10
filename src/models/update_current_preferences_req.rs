@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateCurrentPreferencesReq : 请求参数。
+/// UpdateCurrentPreferencesReq : 更新当前Preferences 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateCurrentPreferencesReq {
     /// 时区
@@ -29,7 +29,7 @@ pub struct UpdateCurrentPreferencesReq {
 }
 
 impl UpdateCurrentPreferencesReq {
-    /// 请求参数。
+    /// 更新当前Preferences 的请求参数。
     pub fn new() -> UpdateCurrentPreferencesReq {
         UpdateCurrentPreferencesReq {
             timezone: None,

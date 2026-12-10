@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RewardArticleResp : 响应结果。
+/// RewardArticleResp : 打赏文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RewardArticleResp {
     /// 是否已完成打赏
@@ -20,7 +20,7 @@ pub struct RewardArticleResp {
 }
 
 impl RewardArticleResp {
-    /// 响应结果。
+    /// 打赏文章 的响应数据。
     pub fn new() -> RewardArticleResp {
         RewardArticleResp {
             rewarded: None,

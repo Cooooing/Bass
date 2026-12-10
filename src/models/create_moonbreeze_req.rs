@@ -11,16 +11,16 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateMoonbreezeReq : 请求参数。
+/// CreateMoonbreezeReq : 创建清风 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateMoonbreezeReq {
-    /// 协议字段。
+    /// 内容。
     #[serde(rename = "content", skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
 }
 
 impl CreateMoonbreezeReq {
-    /// 请求参数。
+    /// 创建清风 的请求参数。
     pub fn new() -> CreateMoonbreezeReq {
         CreateMoonbreezeReq {
             content: None,

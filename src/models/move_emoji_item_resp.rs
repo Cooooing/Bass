@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// MoveEmojiItemResp : 响应结果。
+/// MoveEmojiItemResp : MoveEmoji物品 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MoveEmojiItemResp {
     /// 已移动表情项。
@@ -20,7 +20,7 @@ pub struct MoveEmojiItemResp {
 }
 
 impl MoveEmojiItemResp {
-    /// 响应结果。
+    /// MoveEmoji物品 的响应数据。
     pub fn new() -> MoveEmojiItemResp {
         MoveEmojiItemResp {
             item: None,

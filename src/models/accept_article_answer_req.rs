@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AcceptArticleAnswerReq : 请求参数。
+/// AcceptArticleAnswerReq : 采纳文章Answer 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AcceptArticleAnswerReq {
     /// 问答文章 ID
@@ -23,7 +23,7 @@ pub struct AcceptArticleAnswerReq {
 }
 
 impl AcceptArticleAnswerReq {
-    /// 请求参数。
+    /// 采纳文章Answer 的请求参数。
     pub fn new(article_id: String, comment_id: String) -> AcceptArticleAnswerReq {
         AcceptArticleAnswerReq {
             article_id,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SearchMentionAccountsReq : 请求参数。
+/// SearchMentionAccountsReq : 搜索MentionAccounts 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchMentionAccountsReq {
     /// 用户名或昵称搜索词，可为空。
@@ -23,7 +23,7 @@ pub struct SearchMentionAccountsReq {
 }
 
 impl SearchMentionAccountsReq {
-    /// 请求参数。
+    /// 搜索MentionAccounts 的请求参数。
     pub fn new() -> SearchMentionAccountsReq {
         SearchMentionAccountsReq {
             query: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespLocation : 协议消息。
+/// RespLocation : 获取当前位置 操作使用的 位置 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespLocation {
     /// 国家或地区
@@ -26,7 +26,7 @@ pub struct RespLocation {
 }
 
 impl RespLocation {
-    /// 协议消息。
+    /// 获取当前位置 操作使用的 位置 数据。
     pub fn new() -> RespLocation {
         RespLocation {
             country: None,

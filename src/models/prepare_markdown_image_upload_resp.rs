@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrepareMarkdownImageUploadResp : 响应结果。
+/// PrepareMarkdownImageUploadResp : PrepareMarkdown图片上传 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrepareMarkdownImageUploadResp {
     /// 已存在资源的 ID。
@@ -26,7 +26,7 @@ pub struct PrepareMarkdownImageUploadResp {
 }
 
 impl PrepareMarkdownImageUploadResp {
-    /// 响应结果。
+    /// PrepareMarkdown图片上传 的响应数据。
     pub fn new() -> PrepareMarkdownImageUploadResp {
         PrepareMarkdownImageUploadResp {
             asset_id: None,

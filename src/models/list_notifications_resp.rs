@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListNotificationsResp : 响应结果。
+/// ListNotificationsResp : 查询Notifications 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListNotificationsResp {
     /// 分页结果
@@ -23,7 +23,7 @@ pub struct ListNotificationsResp {
 }
 
 impl ListNotificationsResp {
-    /// 响应结果。
+    /// 查询Notifications 的响应数据。
     pub fn new() -> ListNotificationsResp {
         ListNotificationsResp {
             page: None,

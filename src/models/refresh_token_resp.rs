@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RefreshTokenResp : 响应结果。
+/// RefreshTokenResp : 刷新令牌 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RefreshTokenResp {
     /// 新的访问令牌
@@ -32,7 +32,7 @@ pub struct RefreshTokenResp {
 }
 
 impl RefreshTokenResp {
-    /// 响应结果。
+    /// 刷新令牌 的响应数据。
     pub fn new() -> RefreshTokenResp {
         RefreshTokenResp {
             access_token: None,

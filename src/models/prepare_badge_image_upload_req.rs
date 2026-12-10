@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrepareBadgeImageUploadReq : 请求参数。
+/// PrepareBadgeImageUploadReq : Prepare徽章图片上传 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrepareBadgeImageUploadReq {
     /// 文件 SHA-256，小写十六进制。
@@ -26,7 +26,7 @@ pub struct PrepareBadgeImageUploadReq {
 }
 
 impl PrepareBadgeImageUploadReq {
-    /// 请求参数。
+    /// Prepare徽章图片上传 的请求参数。
     pub fn new(hash: String, mime_type: String, size: String) -> PrepareBadgeImageUploadReq {
         PrepareBadgeImageUploadReq {
             hash,

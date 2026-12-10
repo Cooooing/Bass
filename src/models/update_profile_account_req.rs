@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// UpdateProfileAccountReq : 请求参数。
+/// UpdateProfileAccountReq : 更新资料账号 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateProfileAccountReq {
     /// 昵称，选填
@@ -29,7 +29,7 @@ pub struct UpdateProfileAccountReq {
 }
 
 impl UpdateProfileAccountReq {
-    /// 请求参数。
+    /// 更新资料账号 的请求参数。
     pub fn new() -> UpdateProfileAccountReq {
         UpdateProfileAccountReq {
             nickname: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListEmojiGroupsReq : 请求参数。
+/// ListEmojiGroupsReq : 查询EmojiGroups 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListEmojiGroupsReq {
     /// 按表情别名进行的模糊查询。
@@ -20,7 +20,7 @@ pub struct ListEmojiGroupsReq {
 }
 
 impl ListEmojiGroupsReq {
-    /// 请求参数。
+    /// 查询EmojiGroups 的请求参数。
     pub fn new() -> ListEmojiGroupsReq {
         ListEmojiGroupsReq {
             query: None,

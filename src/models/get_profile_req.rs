@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetProfileReq : 请求参数。
+/// GetProfileReq : 获取资料 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetProfileReq {
     /// 账号名，必填
@@ -20,7 +20,7 @@ pub struct GetProfileReq {
 }
 
 impl GetProfileReq {
-    /// 请求参数。
+    /// 获取资料 的请求参数。
     pub fn new(name: String) -> GetProfileReq {
         GetProfileReq {
             name,

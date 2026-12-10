@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RespCurrentAccount : 协议消息。
+/// RespCurrentAccount : 获取当前账号 操作使用的 当前账号 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RespCurrentAccount {
     /// 账号展示资料
@@ -26,7 +26,7 @@ pub struct RespCurrentAccount {
 }
 
 impl RespCurrentAccount {
-    /// 协议消息。
+    /// 获取当前账号 操作使用的 当前账号 数据。
     pub fn new() -> RespCurrentAccount {
         RespCurrentAccount {
             profile: None,

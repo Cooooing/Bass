@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// AddEmojiItemResp : 响应结果。
+/// AddEmojiItemResp : 新增Emoji物品 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AddEmojiItemResp {
     /// 已添加表情项。
@@ -20,7 +20,7 @@ pub struct AddEmojiItemResp {
 }
 
 impl AddEmojiItemResp {
-    /// 响应结果。
+    /// 新增Emoji物品 的响应数据。
     pub fn new() -> AddEmojiItemResp {
         AddEmojiItemResp {
             item: None,

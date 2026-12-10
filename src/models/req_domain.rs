@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ReqDomain : 协议消息。
+/// ReqDomain : 更新领域 操作使用的 领域 数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReqDomain {
     /// 稳定编码
@@ -41,7 +41,7 @@ pub struct ReqDomain {
 }
 
 impl ReqDomain {
-    /// 协议消息。
+    /// 更新领域 操作使用的 领域 数据。
     pub fn new(code: String, name: String) -> ReqDomain {
         ReqDomain {
             code,

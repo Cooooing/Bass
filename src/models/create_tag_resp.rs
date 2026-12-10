@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateTagResp : 响应结果。
+/// CreateTagResp : 创建标签 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateTagResp {
     /// 标签信息
@@ -20,7 +20,7 @@ pub struct CreateTagResp {
 }
 
 impl CreateTagResp {
-    /// 响应结果。
+    /// 创建标签 的响应数据。
     pub fn new() -> CreateTagResp {
         CreateTagResp {
             tag: None,

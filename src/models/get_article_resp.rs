@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetArticleResp : 响应结果。
+/// GetArticleResp : 获取文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetArticleResp {
     /// 文章详情
@@ -20,7 +20,7 @@ pub struct GetArticleResp {
 }
 
 impl GetArticleResp {
-    /// 响应结果。
+    /// 获取文章 的响应数据。
     pub fn new() -> GetArticleResp {
         GetArticleResp {
             article: None,

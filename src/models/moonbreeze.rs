@@ -11,28 +11,28 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// Moonbreeze : 协议消息。
+/// Moonbreeze : 清风 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Moonbreeze {
-    /// 协议字段。
+    /// 唯一编号。
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
-    /// 协议字段。
+    /// 内容。
     #[serde(rename = "content", skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
-    /// 协议字段。
+    /// author。
     #[serde(rename = "author", skip_serializing_if = "Option::is_none")]
     pub author: Option<models::AccountProfile>,
-    /// 协议字段。
+    /// 城市名称。
     #[serde(rename = "city", skip_serializing_if = "Option::is_none")]
     pub city: Option<String>,
-    /// 协议字段。
+    /// 创建时间。
     #[serde(rename = "created_at", skip_serializing_if = "Option::is_none")]
     pub created_at: Option<chrono::DateTime<chrono::FixedOffset>>,
 }
 
 impl Moonbreeze {
-    /// 协议消息。
+    /// 清风 的数据结构。
     pub fn new() -> Moonbreeze {
         Moonbreeze {
             id: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CountCollectedArticlesResp : 响应结果。
+/// CountCollectedArticlesResp : 统计Collected文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CountCollectedArticlesResp {
     /// 当前收藏文章数量。
@@ -20,7 +20,7 @@ pub struct CountCollectedArticlesResp {
 }
 
 impl CountCollectedArticlesResp {
-    /// 响应结果。
+    /// 统计Collected文章 的响应数据。
     pub fn new() -> CountCollectedArticlesResp {
         CountCollectedArticlesResp {
             count: None,

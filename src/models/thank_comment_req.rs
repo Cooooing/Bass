@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ThankCommentReq : 请求参数。
+/// ThankCommentReq : 感谢评论 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ThankCommentReq {
     /// 评论 ID
@@ -20,7 +20,7 @@ pub struct ThankCommentReq {
 }
 
 impl ThankCommentReq {
-    /// 请求参数。
+    /// 感谢评论 的请求参数。
     pub fn new(id: String) -> ThankCommentReq {
         ThankCommentReq {
             id,

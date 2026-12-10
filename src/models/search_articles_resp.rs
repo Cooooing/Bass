@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// SearchArticlesResp : 响应结果。
+/// SearchArticlesResp : 搜索文章 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SearchArticlesResp {
     /// 文章列表
@@ -23,7 +23,7 @@ pub struct SearchArticlesResp {
 }
 
 impl SearchArticlesResp {
-    /// 响应结果。
+    /// 搜索文章 的响应数据。
     pub fn new() -> SearchArticlesResp {
         SearchArticlesResp {
             rows: None,

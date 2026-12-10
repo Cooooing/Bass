@@ -11,28 +11,28 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ProfileVisibility : 协议消息。
+/// ProfileVisibility : 资料Visibility 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProfileVisibility {
-    /// 协议字段。
+    /// article_list。
     #[serde(rename = "article_list", skip_serializing_if = "Option::is_none")]
     pub article_list: Option<bool>,
-    /// 协议字段。
+    /// comment_list。
     #[serde(rename = "comment_list", skip_serializing_if = "Option::is_none")]
     pub comment_list: Option<bool>,
-    /// 协议字段。
+    /// follower_list。
     #[serde(rename = "follower_list", skip_serializing_if = "Option::is_none")]
     pub follower_list: Option<bool>,
-    /// 协议字段。
+    /// following_list。
     #[serde(rename = "following_list", skip_serializing_if = "Option::is_none")]
     pub following_list: Option<bool>,
-    /// 协议字段。
+    /// moonbreeze_list。
     #[serde(rename = "moonbreeze_list", skip_serializing_if = "Option::is_none")]
     pub moonbreeze_list: Option<bool>,
 }
 
 impl ProfileVisibility {
-    /// 协议消息。
+    /// 资料Visibility 的数据结构。
     pub fn new() -> ProfileVisibility {
         ProfileVisibility {
             article_list: None,

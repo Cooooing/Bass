@@ -133,6 +133,7 @@ pub mod privacy_setting_service;
 pub mod private_chat_service;
 pub mod realtime_service;
 pub mod relation_service;
+pub mod system_configuration_service;
 pub mod tag_service;
 
 pub mod configuration;
@@ -162,6 +163,7 @@ pub trait Api {
     fn private_chat_service(&self) -> &dyn private_chat_service::PrivateChatService;
     fn realtime_service(&self) -> &dyn realtime_service::RealtimeService;
     fn relation_service(&self) -> &dyn relation_service::RelationService;
+    fn system_configuration_service(&self) -> &dyn system_configuration_service::SystemConfigurationService;
     fn tag_service(&self) -> &dyn tag_service::TagService;
 }
 
@@ -188,6 +190,7 @@ pub struct ApiClient {
     private_chat_service: Box<dyn private_chat_service::PrivateChatService>,
     realtime_service: Box<dyn realtime_service::RealtimeService>,
     relation_service: Box<dyn relation_service::RelationService>,
+    system_configuration_service: Box<dyn system_configuration_service::SystemConfigurationService>,
     tag_service: Box<dyn tag_service::TagService>,
 }
 
@@ -216,6 +219,7 @@ impl ApiClient {
             private_chat_service: Box::new(private_chat_service::PrivateChatServiceClient::new(configuration.clone())),
             realtime_service: Box::new(realtime_service::RealtimeServiceClient::new(configuration.clone())),
             relation_service: Box::new(relation_service::RelationServiceClient::new(configuration.clone())),
+            system_configuration_service: Box::new(system_configuration_service::SystemConfigurationServiceClient::new(configuration.clone())),
             tag_service: Box::new(tag_service::TagServiceClient::new(configuration.clone())),
         }
     }
@@ -287,6 +291,9 @@ impl Api for ApiClient {
     }
     fn relation_service(&self) -> &dyn relation_service::RelationService {
         self.relation_service.as_ref()
+    }
+    fn system_configuration_service(&self) -> &dyn system_configuration_service::SystemConfigurationService {
+        self.system_configuration_service.as_ref()
     }
     fn tag_service(&self) -> &dyn tag_service::TagService {
         self.tag_service.as_ref()

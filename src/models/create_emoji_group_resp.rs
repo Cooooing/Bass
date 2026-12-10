@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateEmojiGroupResp : 响应结果。
+/// CreateEmojiGroupResp : 创建EmojiGroup 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateEmojiGroupResp {
     /// 已创建分组。
@@ -20,7 +20,7 @@ pub struct CreateEmojiGroupResp {
 }
 
 impl CreateEmojiGroupResp {
-    /// 响应结果。
+    /// 创建EmojiGroup 的响应数据。
     pub fn new() -> CreateEmojiGroupResp {
         CreateEmojiGroupResp {
             group: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CompleteBadgeImageUploadReq : 请求参数。
+/// CompleteBadgeImageUploadReq : 完成徽章图片上传 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CompleteBadgeImageUploadReq {
     /// 文件 SHA-256；回调尚未入库时返回可重试的未找到错误。
@@ -20,7 +20,7 @@ pub struct CompleteBadgeImageUploadReq {
 }
 
 impl CompleteBadgeImageUploadReq {
-    /// 请求参数。
+    /// 完成徽章图片上传 的请求参数。
     pub fn new(hash: String) -> CompleteBadgeImageUploadReq {
         CompleteBadgeImageUploadReq {
             hash,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RevokeGlobalChatMessageResp : 响应结果。
+/// RevokeGlobalChatMessageResp : 撤回全局聊天消息 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RevokeGlobalChatMessageResp {
     /// 已撤回消息。
@@ -20,7 +20,7 @@ pub struct RevokeGlobalChatMessageResp {
 }
 
 impl RevokeGlobalChatMessageResp {
-    /// 响应结果。
+    /// 撤回全局聊天消息 的响应数据。
     pub fn new() -> RevokeGlobalChatMessageResp {
         RevokeGlobalChatMessageResp {
             message: None,

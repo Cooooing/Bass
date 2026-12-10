@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GlobalChatBarrage : 协议消息。
+/// GlobalChatBarrage : 全局聊天Barrage 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GlobalChatBarrage {
     /// 弹幕 ID。
@@ -35,7 +35,7 @@ pub struct GlobalChatBarrage {
 }
 
 impl GlobalChatBarrage {
-    /// 协议消息。
+    /// 全局聊天Barrage 的数据结构。
     pub fn new() -> GlobalChatBarrage {
         GlobalChatBarrage {
             id: None,

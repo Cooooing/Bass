@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// BeginEnableTotpResp : 响应结果。
+/// BeginEnableTotpResp : Begin启用Totp 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BeginEnableTotpResp {
     /// TOTP 绑定 URL
@@ -23,7 +23,7 @@ pub struct BeginEnableTotpResp {
 }
 
 impl BeginEnableTotpResp {
-    /// 响应结果。
+    /// Begin启用Totp 的响应数据。
     pub fn new() -> BeginEnableTotpResp {
         BeginEnableTotpResp {
             url: None,

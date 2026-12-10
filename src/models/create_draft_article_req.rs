@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateDraftArticleReq : 请求参数。
+/// CreateDraftArticleReq : 创建草稿文章 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateDraftArticleReq {
     /// 必填，草稿内容
@@ -20,7 +20,7 @@ pub struct CreateDraftArticleReq {
 }
 
 impl CreateDraftArticleReq {
-    /// 请求参数。
+    /// 创建草稿文章 的请求参数。
     pub fn new(article: models::ReqArticle) -> CreateDraftArticleReq {
         CreateDraftArticleReq {
             article,

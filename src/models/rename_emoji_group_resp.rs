@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RenameEmojiGroupResp : 响应结果。
+/// RenameEmojiGroupResp : RenameEmojiGroup 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RenameEmojiGroupResp {
     /// 已重命名分组。
@@ -20,7 +20,7 @@ pub struct RenameEmojiGroupResp {
 }
 
 impl RenameEmojiGroupResp {
-    /// 响应结果。
+    /// RenameEmojiGroup 的响应数据。
     pub fn new() -> RenameEmojiGroupResp {
         RenameEmojiGroupResp {
             group: None,

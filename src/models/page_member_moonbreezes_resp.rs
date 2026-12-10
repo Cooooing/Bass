@@ -11,19 +11,19 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PageMemberMoonbreezesResp : 响应结果。
+/// PageMemberMoonbreezesResp : 分页查询成员Moonbreezes 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PageMemberMoonbreezesResp {
-    /// 协议字段。
+    /// 结果列表。
     #[serde(rename = "rows", skip_serializing_if = "Option::is_none")]
     pub rows: Option<Vec<models::Moonbreeze>>,
-    /// 协议字段。
+    /// 下一页游标。
     #[serde(rename = "next_cursor", skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
 }
 
 impl PageMemberMoonbreezesResp {
-    /// 响应结果。
+    /// 分页查询成员Moonbreezes 的响应数据。
     pub fn new() -> PageMemberMoonbreezesResp {
         PageMemberMoonbreezesResp {
             rows: None,

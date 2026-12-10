@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateEmojiShareReq : 请求参数。
+/// CreateEmojiShareReq : 创建EmojiShare 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateEmojiShareReq {
     /// 待分享分组 ID。
@@ -20,7 +20,7 @@ pub struct CreateEmojiShareReq {
 }
 
 impl CreateEmojiShareReq {
-    /// 请求参数。
+    /// 创建EmojiShare 的请求参数。
     pub fn new() -> CreateEmojiShareReq {
         CreateEmojiShareReq {
             group_id: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CountUnreadNotificationsResp : 响应结果。
+/// CountUnreadNotificationsResp : 统计UnreadNotifications 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CountUnreadNotificationsResp {
     /// 未读通知数量
@@ -20,7 +20,7 @@ pub struct CountUnreadNotificationsResp {
 }
 
 impl CountUnreadNotificationsResp {
-    /// 响应结果。
+    /// 统计UnreadNotifications 的响应数据。
     pub fn new() -> CountUnreadNotificationsResp {
         CountUnreadNotificationsResp {
             count: None,

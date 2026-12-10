@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetStatusRelationResp : 响应结果。
+/// GetStatusRelationResp : 获取状态关系 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetStatusRelationResp {
     /// 关系状态
@@ -20,7 +20,7 @@ pub struct GetStatusRelationResp {
 }
 
 impl GetStatusRelationResp {
-    /// 响应结果。
+    /// 获取状态关系 的响应数据。
     pub fn new() -> GetStatusRelationResp {
         GetStatusRelationResp {
             status: None,

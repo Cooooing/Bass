@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ListNotificationsReq : 请求参数。
+/// ListNotificationsReq : 查询Notifications 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ListNotificationsReq {
     /// 分页参数
@@ -20,7 +20,7 @@ pub struct ListNotificationsReq {
 }
 
 impl ListNotificationsReq {
-    /// 请求参数。
+    /// 查询Notifications 的请求参数。
     pub fn new() -> ListNotificationsReq {
         ListNotificationsReq {
             page: None,

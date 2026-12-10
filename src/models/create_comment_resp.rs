@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// CreateCommentResp : 响应结果。
+/// CreateCommentResp : 创建评论 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CreateCommentResp {
     /// 创建后的评论
@@ -20,7 +20,7 @@ pub struct CreateCommentResp {
 }
 
 impl CreateCommentResp {
-    /// 响应结果。
+    /// 创建评论 的响应数据。
     pub fn new() -> CreateCommentResp {
         CreateCommentResp {
             comment: None,

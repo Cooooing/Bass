@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ArticleViewHistoryItem : 协议消息。
+/// ArticleViewHistoryItem : 文章浏览History物品 的数据结构。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArticleViewHistoryItem {
     /// 当前仍可展示的文章
@@ -23,7 +23,7 @@ pub struct ArticleViewHistoryItem {
 }
 
 impl ArticleViewHistoryItem {
-    /// 协议消息。
+    /// 文章浏览History物品 的数据结构。
     pub fn new() -> ArticleViewHistoryItem {
         ArticleViewHistoryItem {
             article: None,

@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// GetCurrentPrivacySettingResp : 响应结果。
+/// GetCurrentPrivacySettingResp : 获取当前隐私设置 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GetCurrentPrivacySettingResp {
     /// 当前账号隐私设置
@@ -20,7 +20,7 @@ pub struct GetCurrentPrivacySettingResp {
 }
 
 impl GetCurrentPrivacySettingResp {
-    /// 响应结果。
+    /// 获取当前隐私设置 的响应数据。
     pub fn new() -> GetCurrentPrivacySettingResp {
         GetCurrentPrivacySettingResp {
             privacy_setting: None,

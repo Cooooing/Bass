@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// ImportEmojiShareReq : 请求参数。
+/// ImportEmojiShareReq : ImportEmojiShare 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ImportEmojiShareReq {
     /// 待导入分享码。
@@ -20,7 +20,7 @@ pub struct ImportEmojiShareReq {
 }
 
 impl ImportEmojiShareReq {
-    /// 请求参数。
+    /// ImportEmojiShare 的请求参数。
     pub fn new() -> ImportEmojiShareReq {
         ImportEmojiShareReq {
             code: None,

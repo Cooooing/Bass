@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// RefreshTokenReq : 请求参数。
+/// RefreshTokenReq : 刷新令牌 的请求参数。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RefreshTokenReq {
     /// 刷新令牌
@@ -20,7 +20,7 @@ pub struct RefreshTokenReq {
 }
 
 impl RefreshTokenReq {
-    /// 请求参数。
+    /// 刷新令牌 的请求参数。
     pub fn new(refresh_token: String) -> RefreshTokenReq {
         RefreshTokenReq {
             refresh_token,

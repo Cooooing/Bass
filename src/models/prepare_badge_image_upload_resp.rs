@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// PrepareBadgeImageUploadResp : 响应结果。
+/// PrepareBadgeImageUploadResp : Prepare徽章图片上传 的响应数据。
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PrepareBadgeImageUploadResp {
     /// 已存在资源的 ID。
@@ -26,7 +26,7 @@ pub struct PrepareBadgeImageUploadResp {
 }
 
 impl PrepareBadgeImageUploadResp {
-    /// 响应结果。
+    /// Prepare徽章图片上传 的响应数据。
     pub fn new() -> PrepareBadgeImageUploadResp {
         PrepareBadgeImageUploadResp {
             asset_id: None,

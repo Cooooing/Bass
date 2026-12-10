@@ -125,7 +125,7 @@ paths:
 components:
   schemas:
     Character:
-      description: 协议消息。
+      description: 角色 的数据结构。
       example:
         updated_at: 2000-01-23T04:56:07.000+00:00
         name: name
@@ -176,14 +176,14 @@ components:
           type: string
       type: object
     CreateCharacter_Req:
-      description: 请求参数。
+      description: 创建角色 的请求参数。
       properties:
         name:
           description: 角色名称
           type: string
       type: object
     CreateCharacter_Resp:
-      description: 响应结果。
+      description: 创建角色 的响应数据。
       example:
         row: ""
       properties:
@@ -193,14 +193,14 @@ components:
           description: 角色
       type: object
     CreateWebSocketTicket_Req:
-      description: 请求参数。
+      description: 创建WebSocketTicket 的请求参数。
       properties:
         character_id:
           description: 角色 ID
           type: string
       type: object
     CreateWebSocketTicket_Resp:
-      description: 响应结果。
+      description: 创建WebSocketTicket 的响应数据。
       example:
         path: path
         expires_in_seconds: expires_in_seconds
@@ -221,11 +221,11 @@ components:
           type: string
       type: object
     ListCharacter_Req:
-      description: 请求参数。
+      description: 查询角色 的请求参数。
       properties: {}
       type: object
     ListCharacter_Resp:
-      description: 响应结果。
+      description: 查询角色 的响应数据。
       example:
         rows:
         - updated_at: 2000-01-23T04:56:07.000+00:00
@@ -254,7 +254,7 @@ components:
           type: array
       type: object
     LoginAccount_Req:
-      description: 请求参数。
+      description: 登录账号 的请求参数。
       properties:
         email:
           description: 邮箱
@@ -267,7 +267,7 @@ components:
       - password
       type: object
     LoginAccount_Resp:
-      description: 响应结果。
+      description: 登录账号 的响应数据。
       example:
         access_token: access_token
         access_token_expires_at: 2000-01-23T04:56:07.000+00:00
@@ -307,7 +307,7 @@ components:
           type: string
       type: object
     RegisterAccount_Req:
-      description: 请求参数。
+      description: 注册账号 的请求参数。
       properties:
         email:
           description: 邮箱
@@ -320,7 +320,7 @@ components:
       - password
       type: object
     RegisterAccount_Resp:
-      description: 响应结果。
+      description: 注册账号 的响应数据。
       properties: {}
       type: object
 

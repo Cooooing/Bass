@@ -2,7 +2,7 @@
 
 # LoginAccountResp
 
-响应结果。
+登录账号 的响应数据。
 
 ## Properties
 

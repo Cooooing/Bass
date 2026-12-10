@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 响应结果。
+ * 登录账号 的响应数据。
  */
 @JsonPropertyOrder({
   LoginAccountResp.JSON_PROPERTY_ACCESS_TOKEN,

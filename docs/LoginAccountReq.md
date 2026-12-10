@@ -2,7 +2,7 @@
 
 # LoginAccountReq
 
-请求参数。
+登录账号 的请求参数。
 
 ## Properties
 

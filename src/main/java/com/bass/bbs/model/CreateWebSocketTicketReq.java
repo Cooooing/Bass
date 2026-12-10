@@ -30,7 +30,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import com.bass.bbs.ApiClient;
 /**
- * 请求参数。
+ * 创建WebSocketTicket 的请求参数。
  */
 @JsonPropertyOrder({
   CreateWebSocketTicketReq.JSON_PROPERTY_CHARACTER_ID

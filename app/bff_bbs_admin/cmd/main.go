@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 
+	"bff_bbs_admin/internal/biz/usecase"
 	"bff_bbs_admin/internal/config"
 
 	"github.com/go-kratos/kratos/v3"
@@ -27,7 +28,7 @@ func init() {
 	flag.StringVar(&flagBootstrap, "bootstrap", flagBootstrap, "config path for bootstrap.yaml")
 }
 
-func newApp(c *config.Bootstrap, logger *slog.Logger, servers []transport.Server, consul *commonclient.ConsulClient) *kratos.App {
+func newApp(c *config.Bootstrap, logger *slog.Logger, servers []transport.Server, initializationUsecase *usecase.AdminRbacInitializationUsecase, consul *commonclient.ConsulClient) *kratos.App {
 	hostname, _ := os.Hostname()
 	id := fmt.Sprintf("%s.%s.%s", hostname, Name, Version)
 	slog.Info("start server", "id", id)
@@ -38,6 +39,7 @@ func newApp(c *config.Bootstrap, logger *slog.Logger, servers []transport.Server
 		kratos.Metadata(map[string]string{}),
 		kratos.Logger(logger),
 		kratos.Server(servers...),
+		kratos.BeforeStart(initializationUsecase.Start),
 		kratos.Registrar(consul.Registrar()),
 	)
 }

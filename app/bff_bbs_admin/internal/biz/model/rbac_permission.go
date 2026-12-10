@@ -1,20 +1,26 @@
 package model
 
-import "time"
+import (
+	commonenum "common/pkg/enum"
+	"time"
+)
 
 type RbacPermission struct {
-	ID        int64
-	Code      string
-	Name      string
-	Type      string
-	ParentID  *int64
-	Route     *string
-	Icon      *string
-	Sort      int32
-	Enabled   bool
-	APIIDs    []int64
-	CreatedAt *time.Time
-	UpdatedAt *time.Time
+	ID          int64
+	Realm       commonenum.LoginRealm
+	Description *string
+	Type        string
+	ParentID    *int64
+	Route       string
+	Icon        *string
+	Sort        int32
+	Enabled     bool
+	APIIDs      []int64
+	CreatedBy   *RbacAccountReference
+	UpdatedBy   *RbacAccountReference
+	CreatedAt   *time.Time
+	UpdatedAt   *time.Time
+	Children    []*RbacPermission
 }
 
 type RbacPermissionPage struct {

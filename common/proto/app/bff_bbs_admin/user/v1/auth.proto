@@ -1,18 +1,20 @@
 syntax = "proto3";
 
-package common.api.app.bff_bbs_admin.v1;
+package common.api.app.bff_bbs_admin.user.v1;
 
 import "common/v1/common.proto";
+import "common/v1/options.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "user/enum/v1/login_type.proto";
 
-option go_package = "common/proto/gen/bff_bbs_admin/v1;v1";
+option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
 
 // AdminAuthService 提供管理端独立登录域的认证入口。
 service AdminAuthService {
   // 使用管理端登录域验证账号并签发双 token。
   rpc Login(Login.Req) returns (Login.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {
       post: "/v1/admin/auth/login"
       body: "*"
@@ -20,6 +22,7 @@ service AdminAuthService {
   }
   // 轮换管理端 refresh token。
   rpc RefreshToken(RefreshToken.Req) returns (RefreshToken.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {
       post: "/v1/admin/auth/refresh-token"
       body: "*"
@@ -27,6 +30,7 @@ service AdminAuthService {
   }
   // 退出当前管理端会话。
   rpc Logout(Logout.Req) returns (Logout.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {
       post: "/v1/admin/auth/logout"
       body: "*"
@@ -34,6 +38,7 @@ service AdminAuthService {
   }
   // 获取当前操作人的角色和 UI 权限树。
   rpc GetPrincipal(GetPrincipal.Req) returns (GetPrincipal.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {
       post: "/v1/admin/auth/principal"
       body: "*"
@@ -41,6 +46,7 @@ service AdminAuthService {
   }
   // 返回当前管理账号的默认头像。
   rpc GetCurrentAvatar(GetCurrentAvatar.Req) returns (GetCurrentAvatar.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {get: "/v1/admin/auth/avatar"};
   }
 }
@@ -132,16 +138,12 @@ message GetPrincipal {
     message Permission {
       // 权限 ID。
       int64 id = 1;
-      // 权限编码。
-      string code = 2;
-      // 展示名称。
-      string name = 3;
       // 节点类型，取值为 root_menu、menu 或 button。
       string type = 4;
       // 父节点 ID；根菜单不设置。
       optional int64 parent_id = 5;
-      // 前端路由。
-      optional string route = 6;
+      // 前端路由或按钮权限标识。
+      string route = 6;
       // 前端图标标识。
       optional string icon = 7;
       // 同级排序值。

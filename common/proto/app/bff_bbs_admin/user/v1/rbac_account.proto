@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.user.v1;
+
+import "bff_bbs_admin/user/v1/rbac_role.proto";
+import "common/enums/v1/login_realm.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "user/enum/v1/account_status.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
+
+// AdminRbacAccountService 提供管理端账号目录与角色授权操作。
+service AdminRbacAccountService {
+  // 分页查询可授予后台角色的账号目录。
+  rpc PageAccounts(PageAccounts.Req) returns (PageAccounts.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/accounts/page"
+      body: "*"
+    };
+  }
+  // 查询账号当前拥有的后台角色。
+  rpc PageAccountRoles(PageAccountRoles.Req) returns (PageAccountRoles.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/accounts/roles/page"
+      body: "*"
+    };
+  }
+  // 替换账号在指定登录域内拥有的角色授权。
+  rpc SetAccountRoles(SetAccountRoles.Req) returns (SetAccountRoles.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/accounts/roles"
+      body: "*"
+    };
+  }
+}
+
+// RbacAccount 表示后台账号目录项。
+message RbacAccount {
+  // 账号 ID。
+  int64 id = 1;
+  // 账号名。
+  string name = 2;
+  // 昵称。
+  optional string nickname = 3;
+  // 邮箱地址。
+  optional string email = 5;
+  // 手机号。
+  optional string phone = 6;
+  // 头像资源 ID。
+  optional int64 avatar_asset_id = 7;
+  // 账号状态。
+  .common.api.app.user.enum.v1.AccountStatus status = 4;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+}
+
+// PageAccounts 表示后台账号分页查询。
+message PageAccounts {
+  // 查询请求。
+  message Req {
+    // 账号 ID；未设置时不过滤。
+    optional int64 id = 1;
+    // 账号名；未设置时不过滤。
+    optional string name = 2;
+    // 昵称；未设置时不过滤。
+    optional string nickname = 3;
+    // 邮箱地址；未设置时不过滤。
+    optional string email = 4;
+    // 手机号；未设置时不过滤。
+    optional string phone = 5;
+    // 账号状态；未设置时不过滤。
+    optional .common.api.app.user.enum.v1.AccountStatus status = 6;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 7;
+  }
+  // 查询响应。
+  message Resp {
+    // 账号目录项。
+    repeated RbacAccount rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageAccountRoles 表示账号角色分页查询。
+message PageAccountRoles {
+  // 查询请求。
+  message Req {
+    // 账号 ID。
+    int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 3;
+  }
+  // 查询响应。
+  message Resp {
+    // 当前有效角色。
+    repeated AccountRole rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// SetAccountRoles 表示账号角色集合替换。
+message SetAccountRoles {
+  // 保存请求。
+  message Req {
+    // 被授权账号 ID。
+    int64 user_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 指定登录域内完整角色授权集合。
+    repeated AccountRoleAssignment assignments = 3;
+  }
+  // 保存响应。
+  message Resp {}
+}

@@ -9,7 +9,7 @@ import (
 	"common/pkg/constant"
 	commonmodel "common/pkg/model"
 	"common/pkg/util"
-	adminv1 "common/proto/gen/bff_bbs_admin/v1"
+	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	commonv1 "common/proto/gen/common/v1"
 
@@ -22,7 +22,7 @@ import (
 )
 
 type AdminAuthService struct {
-	adminv1.UnimplementedAdminAuthServiceServer
+	adminuserv1.UnimplementedAdminAuthServiceServer
 	authUsecase          *usecase.AdminAuthUsecase
 	authorizationUsecase *usecase.RbacAuthorizationUsecase
 }
@@ -34,10 +34,10 @@ func NewAdminAuthService(authUsecase *usecase.AdminAuthUsecase, authorizationUse
 func (s *AdminAuthService) RegisterGrpc(gs *grpc.Server) {}
 
 func (s *AdminAuthService) RegisterHTTP(hs *http.Server) {
-	adminv1.RegisterAdminAuthServiceHTTPServer(hs, s)
+	adminuserv1.RegisterAdminAuthServiceHTTPServer(hs, s)
 }
 
-func (s *AdminAuthService) Login(ctx context.Context, req *adminv1.Login_Req) (*adminv1.Login_Resp, error) {
+func (s *AdminAuthService) Login(ctx context.Context, req *adminuserv1.Login_Req) (*adminuserv1.Login_Resp, error) {
 	if req == nil || req.GetPasswordCredential() == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_LOGIN_CREDENTIAL_REQUIRED)
 	}
@@ -52,7 +52,7 @@ func (s *AdminAuthService) Login(ctx context.Context, req *adminv1.Login_Req) (*
 	return s.tokenPairToProto(result), nil
 }
 
-func (s *AdminAuthService) RefreshToken(ctx context.Context, req *adminv1.RefreshToken_Req) (*adminv1.RefreshToken_Resp, error) {
+func (s *AdminAuthService) RefreshToken(ctx context.Context, req *adminuserv1.RefreshToken_Req) (*adminuserv1.RefreshToken_Resp, error) {
 	if req == nil || strings.TrimSpace(req.GetRefreshToken()) == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_REFRESH_TOKEN_REQUIRED)
 	}
@@ -60,18 +60,18 @@ func (s *AdminAuthService) RefreshToken(ctx context.Context, req *adminv1.Refres
 	if err != nil {
 		return nil, err
 	}
-	return &adminv1.RefreshToken_Resp{AccessToken: result.AccessToken, RefreshToken: result.RefreshToken, AccessTokenExpiresAt: s.timestamp(result.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(result.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(result.SessionExpiresAt)}, nil
+	return &adminuserv1.RefreshToken_Resp{AccessToken: result.AccessToken, RefreshToken: result.RefreshToken, AccessTokenExpiresAt: s.timestamp(result.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(result.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(result.SessionExpiresAt)}, nil
 }
 
-func (s *AdminAuthService) Logout(ctx context.Context, req *adminv1.Logout_Req) (*adminv1.Logout_Resp, error) {
+func (s *AdminAuthService) Logout(ctx context.Context, req *adminuserv1.Logout_Req) (*adminuserv1.Logout_Resp, error) {
 	token, ok := util.GetContextValue[string](ctx, constant.CtxToken)
 	if !ok || token == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
-	return &adminv1.Logout_Resp{}, s.authUsecase.Logout(ctx, &usecase.LogoutReq{AccessToken: token})
+	return &adminuserv1.Logout_Resp{}, s.authUsecase.Logout(ctx, &usecase.LogoutReq{AccessToken: token})
 }
 
-func (s *AdminAuthService) GetPrincipal(ctx context.Context, req *adminv1.GetPrincipal_Req) (*adminv1.GetPrincipal_Resp, error) {
+func (s *AdminAuthService) GetPrincipal(ctx context.Context, req *adminuserv1.GetPrincipal_Req) (*adminuserv1.GetPrincipal_Resp, error) {
 	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
 	if !ok || user == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
@@ -80,17 +80,17 @@ func (s *AdminAuthService) GetPrincipal(ctx context.Context, req *adminv1.GetPri
 	if err != nil {
 		return nil, err
 	}
-	resp := &adminv1.GetPrincipal_Resp{Roles: make([]*adminv1.GetPrincipal_Resp_Role, 0, len(principal.Roles)), Permissions: make([]*adminv1.GetPrincipal_Resp_Permission, 0, len(principal.Permissions))}
+	resp := &adminuserv1.GetPrincipal_Resp{Roles: make([]*adminuserv1.GetPrincipal_Resp_Role, 0, len(principal.Roles)), Permissions: make([]*adminuserv1.GetPrincipal_Resp_Permission, 0, len(principal.Permissions))}
 	for _, role := range principal.Roles {
-		resp.Roles = append(resp.Roles, &adminv1.GetPrincipal_Resp_Role{Id: role.ID, Name: role.Name})
+		resp.Roles = append(resp.Roles, &adminuserv1.GetPrincipal_Resp_Role{Id: role.ID, Name: role.Name})
 	}
 	for _, permission := range principal.Permissions {
-		resp.Permissions = append(resp.Permissions, &adminv1.GetPrincipal_Resp_Permission{Id: permission.ID, Code: permission.Code, Name: permission.Name, Type: permission.Type, ParentId: permission.ParentID, Route: permission.Route, Icon: permission.Icon, Sort: permission.Sort})
+		resp.Permissions = append(resp.Permissions, &adminuserv1.GetPrincipal_Resp_Permission{Id: permission.ID, Type: permission.Type, ParentId: permission.ParentID, Route: permission.Route, Icon: permission.Icon, Sort: permission.Sort})
 	}
 	return resp, nil
 }
 
-func (s *AdminAuthService) GetCurrentAvatar(ctx context.Context, req *adminv1.GetCurrentAvatar_Req) (*adminv1.GetCurrentAvatar_Resp, error) {
+func (s *AdminAuthService) GetCurrentAvatar(ctx context.Context, req *adminuserv1.GetCurrentAvatar_Req) (*adminuserv1.GetCurrentAvatar_Resp, error) {
 	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
 	if !ok || user == nil || user.Name == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
@@ -99,11 +99,11 @@ func (s *AdminAuthService) GetCurrentAvatar(ctx context.Context, req *adminv1.Ge
 	if err != nil {
 		return nil, err
 	}
-	return &adminv1.GetCurrentAvatar_Resp{RawBody: &commonv1.ImageResp{Data: avatar.Data, ContentType: avatar.ContentType}}, nil
+	return &adminuserv1.GetCurrentAvatar_Resp{RawBody: &commonv1.ImageResp{Data: avatar.Data, ContentType: avatar.ContentType}}, nil
 }
 
-func (s *AdminAuthService) tokenPairToProto(row *model.TokenPair) *adminv1.Login_Resp {
-	return &adminv1.Login_Resp{AccessToken: row.AccessToken, RefreshToken: row.RefreshToken, AccessTokenExpiresAt: s.timestamp(row.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(row.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(row.SessionExpiresAt)}
+func (s *AdminAuthService) tokenPairToProto(row *model.TokenPair) *adminuserv1.Login_Resp {
+	return &adminuserv1.Login_Resp{AccessToken: row.AccessToken, RefreshToken: row.RefreshToken, AccessTokenExpiresAt: s.timestamp(row.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(row.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(row.SessionExpiresAt)}
 }
 
 func (s *AdminAuthService) timestamp(value *time.Time) *timestamppb.Timestamp {

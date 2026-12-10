@@ -3,6 +3,7 @@ package module
 import (
 	"common/pkg/client/localrpc"
 	"common/pkg/server"
+	"context"
 	"fmt"
 	"log/slog"
 
@@ -85,6 +86,7 @@ type Mounted struct {
 	Module          any
 	Services        []server.Service
 	Servers         []transport.Server
+	BeforeStart     []func(context.Context) error
 	External        bool
 	HTTPMiddlewares []middleware.Middleware
 }

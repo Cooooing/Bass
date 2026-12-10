@@ -6,6 +6,7 @@ import (
 	contractrpc "bff_bbs_admin/internal/biz/contract/rpc"
 
 	"common/pkg/client/rpc"
+	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
 	userv1 "common/proto/gen/user/v1"
 
@@ -23,16 +24,16 @@ func NewRbacAPIRepo(userClient *rpc.UserClient) contractrpc.RbacAPIRepo {
 }
 
 func (r *RbacAPIRepo) SyncAPIs(ctx context.Context, req *contractrpc.SyncAPIsReq) error {
-	requestRows := make([]*userv1.RbacApi, 0, len(req.Rows))
+	requestRows := make([]*userv1.SyncAPIs_Req_Operation, 0, len(req.Rows))
 	for _, row := range req.Rows {
-		requestRows = append(requestRows, &userv1.RbacApi{OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active})
+		requestRows = append(requestRows, &userv1.SyncAPIs_Req_Operation{OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired})
 	}
-	_, err := r.userClient.RbacAPI.SyncAPIs(ctx, &userv1.SyncAPIs_Req{Rows: requestRows})
+	_, err := r.userClient.RbacAPI.SyncAPIs(ctx, &userv1.SyncAPIs_Req{Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealm(req.Realm)), Rows: requestRows})
 	return err
 }
 
 func (r *RbacAPIRepo) PageAPIs(ctx context.Context, page *commonmodel.PageReq, req *contractrpc.PageAPIsReq) (*model.RbacAPIPage, error) {
-	resp, err := r.userClient.RbacAPI.PageAPIs(ctx, &userv1.PageAPIs_Req{Page: page.ToProto(), Keyword: req.Keyword, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
+	resp, err := r.userClient.RbacAPI.PageAPIs(ctx, &userv1.PageAPIs_Req{Page: page.ToProto(), Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealm(req.Realm)), Name: req.Name, OperationCode: req.OperationCode, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
 	if err != nil {
 		return nil, err
 	}
@@ -48,9 +49,18 @@ func (r *RbacAPIRepo) PageAPIs(ctx context.Context, page *commonmodel.PageReq, r
 	return result, nil
 }
 
+func (r *RbacAPIRepo) DeleteAPIs(ctx context.Context, req *contractrpc.DeleteAPIsReq) error {
+	_, err := r.userClient.RbacAPI.DeleteAPIs(ctx, &userv1.DeleteAPIs_Req{
+		Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealm(req.Realm)),
+		Ids:   req.IDs,
+	})
+	return err
+}
+
 func (r *RbacAPIRepo) apiFromUser(row *userv1.RbacApi) *model.RbacAPI {
 	if row == nil {
 		return nil
 	}
-	return &model.RbacAPI{ID: row.GetId(), OperationCode: row.GetOperationCode(), Name: row.GetName(), AuthorizationRequired: row.GetAuthorizationRequired(), Active: row.GetActive()}
+	realm, _ := commonenum.LoginRealmMap.ToEnum(row.GetRealm())
+	return &model.RbacAPI{ID: row.GetId(), Realm: realm, OperationCode: row.GetOperationCode(), Name: row.GetName(), AuthorizationRequired: row.GetAuthorizationRequired(), Active: row.GetActive()}
 }

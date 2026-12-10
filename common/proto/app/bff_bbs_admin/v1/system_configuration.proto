@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs_admin.v1;
 
+import "common/v1/options.proto";
 import "google/api/annotations.proto";
 
 option go_package = "common/proto/gen/bff_bbs_admin/v1;v1";
@@ -10,6 +11,7 @@ option go_package = "common/proto/gen/bff_bbs_admin/v1;v1";
 service SystemConfigurationService {
   // 获取当前生效的管理端业务配置。
   rpc GetBusinessConfiguration(GetBusinessConfiguration.Req) returns (GetBusinessConfiguration.Resp) {
+    option (.common.api.app.common.v1.authorization_required) = false;
     option (google.api.http) = {
       post: "/v1/admin/system/configuration"
       body: "*"

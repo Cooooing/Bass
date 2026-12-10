@@ -21,6 +21,8 @@ message Bootstrap {
   common.api.app.common.v1.Trace trace = 5;
   // 可观测性配置。
   common.api.app.common.v1.Observability observability = 6;
+  // Redis 缓存配置。
+  common.api.app.common.v1.Redis redis = 7;
   // 业务运行配置。
   Business business = 10;
 }

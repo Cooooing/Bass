@@ -7,6 +7,8 @@ import (
 	contractrpc "bff_bbs_admin/internal/biz/contract/rpc"
 
 	"common/pkg/client/rpc"
+	commonenum "common/pkg/enum"
+	commonmodel "common/pkg/model"
 	userenum "common/proto/gen/user/enum/v1"
 	userv1 "common/proto/gen/user/v1"
 
@@ -17,6 +19,7 @@ import (
 )
 
 var _ contractrpc.RbacAuthorizationRepo = (*RbacAuthorizationRepo)(nil)
+var _ contractrpc.AuthorizationRepo = (*RbacAuthorizationRepo)(nil)
 
 type RbacAuthorizationRepo struct {
 	config     *config.Bootstrap
@@ -27,8 +30,12 @@ func NewRbacAuthorizationRepo(config *config.Bootstrap, userClient *rpc.UserClie
 	return &RbacAuthorizationRepo{config: config, userClient: userClient}
 }
 
+func NewAuthorizationRepo(config *config.Bootstrap, userClient *rpc.UserClient) contractrpc.AuthorizationRepo {
+	return &RbacAuthorizationRepo{config: config, userClient: userClient}
+}
+
 func (r *RbacAuthorizationRepo) GetPrincipal(ctx context.Context, req *contractrpc.GetPrincipalReq) (*model.RbacPrincipal, error) {
-	resp, err := r.userClient.RbacAuthorization.GetPrincipal(ctx, &userv1.GetPrincipal_Req{UserId: req.UserID, CacheTtl: r.permissionCacheTTL(), RootRoleName: r.rootRoleName()})
+	resp, err := r.userClient.RbacAuthorization.GetPrincipal(ctx, &userv1.GetPrincipal_Req{UserId: req.UserID, CacheTtl: r.permissionCacheTTL(), IsRoot: req.IsRoot, Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealmBBSAdmin)})
 	if err != nil {
 		return nil, err
 	}
@@ -39,32 +46,50 @@ func (r *RbacAuthorizationRepo) GetPrincipal(ctx context.Context, req *contractr
 	for _, row := range resp.GetPermissions() {
 		result.Permissions = append(result.Permissions, r.permissionFromUser(row))
 	}
+	result.APICodes = resp.GetApiCodes()
 	return result, nil
 }
 
+func (r *RbacAuthorizationRepo) GetOperation(ctx context.Context, req *contractrpc.GetAuthorizationOperationReq) (*contractrpc.GetAuthorizationOperationResp, error) {
+	operationCode := req.OperationCode
+	result, err := r.userClient.RbacAPI.PageAPIs(ctx, &userv1.PageAPIs_Req{
+		Page:          (&commonmodel.PageReq{Page: 1, Size: 1}).ToProto(),
+		Realm:         commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealmBBSAdmin),
+		OperationCode: &operationCode,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if len(result.GetRows()) == 0 {
+		return &contractrpc.GetAuthorizationOperationResp{}, nil
+	}
+	row := result.GetRows()[0]
+	return &contractrpc.GetAuthorizationOperationResp{Exists: true, Active: row.GetActive(), AuthorizationRequired: row.GetAuthorizationRequired()}, nil
+}
+
 func (r *RbacAuthorizationRepo) permissionCacheTTL() *durationpb.Duration {
+	if r.config == nil || r.config.GetBusiness() == nil || r.config.GetBusiness().GetAuthorization() == nil {
+		return nil
+	}
 	if r.config.GetBusiness().GetAuthorization().GetPermissionCacheTtl() == nil {
 		return nil
 	}
 	return r.config.GetBusiness().GetAuthorization().GetPermissionCacheTtl()
 }
 
-func (r *RbacAuthorizationRepo) rootRoleName() string {
-	return r.config.GetBusiness().GetAuthorization().GetRootRole().GetName()
-}
-
 func (r *RbacAuthorizationRepo) roleFromUser(row *userv1.RbacRole) *model.RbacRole {
 	if row == nil {
 		return nil
 	}
-	return &model.RbacRole{ID: row.GetId(), Name: row.GetName()}
+	realm, _ := commonenum.LoginRealmMap.ToEnum(row.GetRealm())
+	return &model.RbacRole{ID: row.GetId(), Realm: realm, Name: row.GetName()}
 }
 
 func (r *RbacAuthorizationRepo) permissionFromUser(row *userv1.RbacPermission) *model.RbacPermission {
 	if row == nil {
 		return nil
 	}
-	return &model.RbacPermission{ID: row.GetId(), Code: row.GetCode(), Name: row.GetName(), Type: r.permissionType(row.GetType()), ParentID: row.ParentId, Route: row.Route, Icon: row.Icon, Sort: row.GetSort()}
+	return &model.RbacPermission{ID: row.GetId(), Type: r.permissionType(row.GetType()), ParentID: row.ParentId, Route: row.GetRoute(), Icon: row.Icon, Sort: row.GetSort()}
 }
 
 func (r *RbacAuthorizationRepo) permissionType(value userenum.RbacPermissionType) string {

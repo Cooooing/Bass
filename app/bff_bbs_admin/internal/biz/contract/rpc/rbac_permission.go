@@ -15,25 +15,28 @@ type RbacPermissionRepo interface {
 }
 
 type PagePermissionsReq struct {
-	Keyword string
+	Realm   string
+	Route   *string
 	Type    *string
+	Enabled *bool
 }
 
 type UpsertPermissionReq struct {
-	ID         int64
-	Code       string
-	Name       string
-	Type       string
-	ParentID   *int64
-	Route      *string
-	Icon       *string
-	Sort       int32
-	Enabled    bool
-	APIIDs     []int64
-	OperatorID int64
+	ID          int64
+	Realm       string
+	Description *string
+	Type        string
+	ParentID    *int64
+	Route       string
+	Icon        *string
+	Sort        int32
+	Enabled     *bool
+	APIIDs      []int64
+	OperatorID  int64
 }
 
 type DeletePermissionReq struct {
 	ID         int64
+	Realm      string
 	OperatorID int64
 }

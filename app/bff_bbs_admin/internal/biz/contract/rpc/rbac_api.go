@@ -11,11 +11,28 @@ import (
 type RbacAPIRepo interface {
 	SyncAPIs(ctx context.Context, req *SyncAPIsReq) error
 	PageAPIs(ctx context.Context, page *commonmodel.PageReq, req *PageAPIsReq) (*model.RbacAPIPage, error)
+	DeleteAPIs(ctx context.Context, req *DeleteAPIsReq) error
 }
 
-type SyncAPIsReq struct{ Rows []*model.RbacAPI }
+type SyncAPIsReq struct {
+	Realm string
+	Rows  []SyncAPIOperation
+}
+
+type SyncAPIOperation struct {
+	OperationCode         string
+	Name                  string
+	AuthorizationRequired bool
+}
 type PageAPIsReq struct {
-	Keyword               string
+	Realm                 string
+	Name                  *string
+	OperationCode         *string
 	AuthorizationRequired *bool
 	Active                *bool
+}
+
+type DeleteAPIsReq struct {
+	Realm string
+	IDs   []int64
 }

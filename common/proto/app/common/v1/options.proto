@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package common.api.app.common.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "common/proto/gen/common/v1;common";
+
+// AuthorizationRequired 表示 HTTP operation 是否必须由已登录账号发起。
+extend google.protobuf.MethodOptions {
+  // 未显式设置时默认为 true。
+  bool authorization_required = 50001;
+}

@@ -7,6 +7,7 @@ var ProviderSet = wire.NewSet(
 	NewRbacAccountRepo,
 	NewRbacAPIRepo,
 	NewRbacAuthorizationRepo,
+	NewAuthorizationRepo,
 	NewRbacPermissionRepo,
 	NewRbacRoleRepo,
 )

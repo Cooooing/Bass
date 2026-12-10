@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.user.v1;
+
+import "common/enums/v1/login_realm.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
+
+// AdminRbacAPIService 提供管理 BFF API 目录查询。
+service AdminRbacAPIService {
+  // 查询 BFF 注册的 API 目录。
+  rpc PageAPIs(PageAPIs.Req) returns (PageAPIs.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/apis/page"
+      body: "*"
+    };
+  }
+  // 删除停用的 API 目录项。
+  rpc DeleteAPIs(DeleteAPIs.Req) returns (DeleteAPIs.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/apis/delete"
+      body: "*"
+    };
+  }
+}
+
+// Api 表示 BFF API 目录项。
+message Api {
+  // API ID。
+  int64 id = 1;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 3;
+  // 稳定 operation 编码。
+  string operation_code = 2;
+  // API 名称。
+  string name = 5;
+  // 是否需要角色权限授权。
+  bool authorization_required = 6;
+  // 是否启用。
+  bool active = 7;
+}
+
+// PageAPIs 表示 API 目录分页查询。
+message PageAPIs {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // API 名称；未设置时不过滤。
+    optional string name = 5;
+    // operation 编码；未设置时不过滤。
+    optional string operation_code = 6;
+    // 是否需要角色权限；未设置时不过滤。
+    optional bool authorization_required = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool active = 4;
+  }
+  // 查询响应。
+  message Resp {
+    // API 目录项。
+    repeated Api rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// DeleteAPIs 表示批量删除停用的 API 目录项。
+message DeleteAPIs {
+  // 删除请求。
+  message Req {
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 1;
+    // API 目录 ID。
+    repeated int64 ids = 2;
+  }
+  // 删除结果。
+  message Resp {}
+}

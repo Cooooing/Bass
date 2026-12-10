@@ -7,7 +7,7 @@ import (
 	"common/pkg/constant"
 	commonmodel "common/pkg/model"
 	"common/pkg/util"
-	adminv1 "common/proto/gen/bff_bbs_admin/v1"
+	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 
 	"bff_bbs_admin/internal/biz/usecase"
@@ -17,7 +17,10 @@ import (
 )
 
 type AdminRbacService struct {
-	adminv1.UnimplementedAdminRbacServiceServer
+	adminuserv1.UnimplementedAdminRbacAccountServiceServer
+	adminuserv1.UnimplementedAdminRbacAPIServiceServer
+	adminuserv1.UnimplementedAdminRbacPermissionServiceServer
+	adminuserv1.UnimplementedAdminRbacRoleServiceServer
 	accountUsecase    *usecase.RbacAccountUsecase
 	apiUsecase        *usecase.RbacAPIUsecase
 	roleUsecase       *usecase.RbacRoleUsecase
@@ -31,7 +34,10 @@ func NewAdminRbacService(accountUsecase *usecase.RbacAccountUsecase, apiUsecase 
 func (s *AdminRbacService) RegisterGrpc(gs *grpc.Server) {}
 
 func (s *AdminRbacService) RegisterHTTP(hs *http.Server) {
-	adminv1.RegisterAdminRbacServiceHTTPServer(hs, s)
+	adminuserv1.RegisterAdminRbacAccountServiceHTTPServer(hs, s)
+	adminuserv1.RegisterAdminRbacAPIServiceHTTPServer(hs, s)
+	adminuserv1.RegisterAdminRbacPermissionServiceHTTPServer(hs, s)
+	adminuserv1.RegisterAdminRbacRoleServiceHTTPServer(hs, s)
 }
 
 func (s *AdminRbacService) operator(ctx context.Context) (int64, error) {

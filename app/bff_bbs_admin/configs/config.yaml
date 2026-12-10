@@ -24,9 +24,21 @@ trace:
   sampler: ${OTEL_SAMPLER:0.1}
 observability:
   enable_metrics: ${ENABLE_METRICS:true}
+redis:
+  addr: ${REDIS_HOST:127.0.0.1}:${REDIS_PORT:6379}
+  password: ${REDIS_PASSWORD:}
+  dial_timeout: 5s
+  db: 0
+  read_timeout: 5s
+  write_timeout: 5s
+  pool_size: 10
+  min_idle_conns: 1
+  pool_timeout: 2s
+  conn_max_idle_time: 300s
+  conn_max_life_time: 900s
 business:
   authorization:
-    permission_cache_ttl: 30s
+    permission_cache_ttl: 1800s
     root_account:
       username: admin
       password: "Admin@123"

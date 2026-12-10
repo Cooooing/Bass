@@ -17,8 +17,12 @@ type RbacAccountUsecase struct {
 
 // PageRbacAccountsReq 定义后台账号目录查询条件。
 type PageRbacAccountsReq struct {
-	Keyword string
-	Status  *string
+	ID       *int64
+	Name     *string
+	Nickname *string
+	Email    *string
+	Phone    *string
+	Status   *string
 }
 
 type GetAccountReq struct{ UserID int64 }
@@ -28,7 +32,11 @@ func NewRbacAccountUsecase(repo contractrpc.RbacAccountRepo) *RbacAccountUsecase
 }
 
 func (u *RbacAccountUsecase) PageAccounts(ctx context.Context, page *commonmodel.PageReq, req *PageRbacAccountsReq) (*model.RbacAccountPage, error) {
-	return u.repo.PageAccounts(ctx, page, &contractrpc.PageAccountsReq{Keyword: req.Keyword, Status: req.Status})
+	return u.repo.PageAccounts(ctx, page, &contractrpc.PageAccountsReq{ID: req.ID, Name: req.Name, Nickname: req.Nickname, Email: req.Email, Phone: req.Phone, Status: req.Status})
+}
+
+func (u *RbacAccountUsecase) MapAccounts(ctx context.Context, ids []int64) (map[int64]*model.RbacAccount, error) {
+	return u.repo.MapAccounts(ctx, &contractrpc.MapAccountsReq{UserIDs: ids})
 }
 
 func (u *RbacAccountUsecase) GetAccount(ctx context.Context, req *GetAccountReq) (*model.RbacAccount, error) {

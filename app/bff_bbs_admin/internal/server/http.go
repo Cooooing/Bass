@@ -13,6 +13,7 @@ import (
 	servermiddleware "common/pkg/server/middleware"
 	cerrors "common/proto/gen/common/errors/v1"
 
+	"bff_bbs_admin/internal/biz/usecase"
 	"bff_bbs_admin/internal/config"
 
 	"github.com/go-kratos/kratos/contrib/middleware/validate/v3"
@@ -21,8 +22,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.Observer, services []commonserver.Service, userClient *rpc.UserClient) *kratoshttp.Server {
-	authorizationMiddlewares := NewHTTPAuthorizationMiddlewares(c, userClient)
+func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.Observer, services []commonserver.Service, userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) *kratoshttp.Server {
+	authorizationMiddlewares := NewHTTPAuthorizationMiddlewares(userClient, authorizationUsecase)
 	middlewares := []kratoshttp.ServerOption{
 		kratoshttp.Filter(servermiddleware.HTTPTraceMiddleware(), servermiddleware.HTTPAccessLogMiddleware(logger)),
 		kratoshttp.Middleware(
@@ -30,7 +31,6 @@ func NewHTTPServer(c *config.Bootstrap, logger *slog.Logger, obs *commonclient.O
 			obs.ServerMiddleware(),
 			recovery.Recovery(),
 			authorizationMiddlewares[0],
-			authorizationMiddlewares[1],
 			validate.ProtoValidate(),
 		),
 		kratoshttp.RequestDecoder(commonserver.ProtoJSONRequestDecoder),

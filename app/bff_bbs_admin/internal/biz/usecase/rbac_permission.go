@@ -15,25 +15,28 @@ type RbacPermissionUsecase struct {
 }
 
 type UpsertPermissionReq struct {
-	ID         int64
-	Code       string
-	Name       string
-	Type       string
-	ParentID   *int64
-	Route      *string
-	Icon       *string
-	Sort       int32
-	Enabled    bool
-	APIIDs     []int64
-	OperatorID int64
+	ID          int64
+	Realm       string
+	Description *string
+	Type        string
+	ParentID    *int64
+	Route       string
+	Icon        *string
+	Sort        int32
+	Enabled     *bool
+	APIIDs      []int64
+	OperatorID  int64
 }
 
 type PagePermissionsReq struct {
-	Keyword string
+	Realm   string
+	Route   *string
 	Type    *string
+	Enabled *bool
 }
 type DeletePermissionReq struct {
 	ID         int64
+	Realm      string
 	OperatorID int64
 }
 
@@ -42,13 +45,13 @@ func NewRbacPermissionUsecase(repo contractrpc.RbacPermissionRepo) *RbacPermissi
 }
 
 func (u *RbacPermissionUsecase) PagePermissions(ctx context.Context, page *commonmodel.PageReq, req *PagePermissionsReq) (*model.RbacPermissionPage, error) {
-	return u.repo.PagePermissions(ctx, page, &contractrpc.PagePermissionsReq{Keyword: req.Keyword, Type: req.Type})
+	return u.repo.PagePermissions(ctx, page, &contractrpc.PagePermissionsReq{Realm: req.Realm, Route: req.Route, Type: req.Type, Enabled: req.Enabled})
 }
 
 func (u *RbacPermissionUsecase) UpsertPermission(ctx context.Context, req *UpsertPermissionReq) (*model.RbacPermission, error) {
-	return u.repo.UpsertPermission(ctx, &contractrpc.UpsertPermissionReq{ID: req.ID, Code: req.Code, Name: req.Name, Type: req.Type, ParentID: req.ParentID, Route: req.Route, Icon: req.Icon, Sort: req.Sort, Enabled: req.Enabled, APIIDs: req.APIIDs, OperatorID: req.OperatorID})
+	return u.repo.UpsertPermission(ctx, &contractrpc.UpsertPermissionReq{ID: req.ID, Realm: req.Realm, Description: req.Description, Type: req.Type, ParentID: req.ParentID, Route: req.Route, Icon: req.Icon, Sort: req.Sort, Enabled: req.Enabled, APIIDs: req.APIIDs, OperatorID: req.OperatorID})
 }
 
 func (u *RbacPermissionUsecase) DeletePermission(ctx context.Context, req *DeletePermissionReq) error {
-	return u.repo.DeletePermission(ctx, &contractrpc.DeletePermissionReq{ID: req.ID, OperatorID: req.OperatorID})
+	return u.repo.DeletePermission(ctx, &contractrpc.DeletePermissionReq{ID: req.ID, Realm: req.Realm, OperatorID: req.OperatorID})
 }

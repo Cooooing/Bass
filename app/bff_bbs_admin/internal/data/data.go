@@ -7,6 +7,7 @@ import (
 	userv1 "common/proto/gen/user/v1"
 
 	"bff_bbs_admin/internal/config"
+	"bff_bbs_admin/internal/data/cache"
 	datarpc "bff_bbs_admin/internal/data/rpc"
 
 	"github.com/google/wire"
@@ -16,7 +17,9 @@ import (
 var DataProviderSet = wire.NewSet(
 	ModuleProviderSet,
 	commonclient.NewObservability,
+	commonclient.NewRedisClient,
 	ProvideConsul,
+	ProvideRedis,
 	commonclient.NewConsulClient,
 	rpc.ProvideUserClient,
 )
@@ -24,11 +27,16 @@ var DataProviderSet = wire.NewSet(
 // ModuleProviderSet 提供不依赖服务发现的管理端数据层依赖。
 var ModuleProviderSet = wire.NewSet(
 	datarpc.ProviderSet,
+	cache.ProviderSet,
 	ProvideUserAuthClient,
 )
 
 func ProvideConsul(c *config.Bootstrap) *commonv1.Consul {
 	return c.GetConsul()
+}
+
+func ProvideRedis(c *config.Bootstrap) *commonv1.Redis {
+	return c.GetRedis()
 }
 
 func ProvideUserAuthClient(userClient *rpc.UserClient) userv1.AuthServiceClient {

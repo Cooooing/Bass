@@ -1,18 +1,21 @@
 package module
 
 import (
+	"context"
+
 	"common/pkg/client/rpc"
 	commonmodule "common/pkg/module"
 	commonserver "common/pkg/server"
 
+	"bff_bbs_admin/internal/server"
+
 	"bff_bbs_admin/internal/biz"
+	"bff_bbs_admin/internal/biz/usecase"
 	"bff_bbs_admin/internal/config"
 	"bff_bbs_admin/internal/data"
-	bbsadminserver "bff_bbs_admin/internal/server"
 	"bff_bbs_admin/internal/service"
 
 	"github.com/go-kratos/kratos/v3/middleware"
-	"github.com/go-kratos/kratos/v3/transport"
 	"github.com/google/wire"
 )
 
@@ -24,26 +27,25 @@ var ProviderSet = wire.NewSet(
 	data.ModuleProviderSet,
 	biz.BizProviderSet,
 	service.ServiceProviderSet,
-	bbsadminserver.NewAdminRbacInitializationServer,
 	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]
 
 type Module struct {
-	Name       string
-	Services   []commonserver.Service
-	Servers    []transport.Server
-	Bootstrap  *config.Bootstrap
-	UserClient *rpc.UserClient
+	Name                  string
+	Services              []commonserver.Service
+	UserClient            *rpc.UserClient
+	AuthorizationUsecase  *usecase.AuthorizationUsecase
+	InitializationUsecase *usecase.AdminRbacInitializationUsecase
 }
 
-func newModule(config *Config, bootstrapConfig *config.Bootstrap, services []commonserver.Service, initializationServer *bbsadminserver.AdminRbacInitializationServer, userClient *rpc.UserClient) *Module {
-	return &Module{Name: config.Server().GetName(), Bootstrap: bootstrapConfig, Services: services, Servers: []transport.Server{initializationServer}, UserClient: userClient}
+func newModule(config *Config, services []commonserver.Service, initializationUsecase *usecase.AdminRbacInitializationUsecase, userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) *Module {
+	return &Module{Name: config.Server().GetName(), Services: services, UserClient: userClient, AuthorizationUsecase: authorizationUsecase, InitializationUsecase: initializationUsecase}
 }
 
 func (m *Module) HTTPMiddlewares() []middleware.Middleware {
-	return bbsadminserver.NewHTTPAuthorizationMiddlewares(m.Bootstrap, m.UserClient)
+	return server.NewHTTPAuthorizationMiddlewares(m.UserClient, m.AuthorizationUsecase)
 }
 
 func ProvideBootstrap(c *Config) *config.Bootstrap { return c.Bootstrap() }
@@ -62,7 +64,7 @@ func Build(runtime *commonmodule.Runtime, name string) (commonmodule.Mounted, fu
 	if err != nil {
 		return commonmodule.Mounted{}, func() {}, err
 	}
-	return commonmodule.Mounted{Module: module, Services: module.Services, Servers: module.Servers, HTTPMiddlewares: module.HTTPMiddlewares()}, func() {}, nil
+	return commonmodule.Mounted{Module: module, Services: module.Services, BeforeStart: []func(context.Context) error{module.InitializationUsecase.Start}, HTTPMiddlewares: module.HTTPMiddlewares()}, func() {}, nil
 }
 
 func Descriptor() commonmodule.Descriptor {

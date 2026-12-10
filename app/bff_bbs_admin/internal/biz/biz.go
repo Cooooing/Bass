@@ -13,5 +13,6 @@ var BizProviderSet = wire.NewSet(
 	usecase.NewRbacRoleUsecase,
 	usecase.NewRbacPermissionUsecase,
 	usecase.NewRbacAuthorizationUsecase,
+	usecase.NewAuthorizationUsecase,
 	usecase.NewAdminRbacInitializationUsecase,
 )

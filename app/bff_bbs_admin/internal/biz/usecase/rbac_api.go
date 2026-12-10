@@ -19,11 +19,22 @@ func NewRbacAPIUsecase(repo contractrpc.RbacAPIRepo) *RbacAPIUsecase {
 }
 
 type PageAPIsReq struct {
-	Keyword               string
+	Realm                 string
+	Name                  *string
+	OperationCode         *string
 	AuthorizationRequired *bool
 	Active                *bool
 }
 
+type DeleteAPIsReq struct {
+	Realm string
+	IDs   []int64
+}
+
 func (u *RbacAPIUsecase) PageAPIs(ctx context.Context, page *commonmodel.PageReq, req *PageAPIsReq) (*model.RbacAPIPage, error) {
-	return u.repo.PageAPIs(ctx, page, &contractrpc.PageAPIsReq{Keyword: req.Keyword, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
+	return u.repo.PageAPIs(ctx, page, &contractrpc.PageAPIsReq{Realm: req.Realm, Name: req.Name, OperationCode: req.OperationCode, AuthorizationRequired: req.AuthorizationRequired, Active: req.Active})
+}
+
+func (u *RbacAPIUsecase) DeleteAPIs(ctx context.Context, req *DeleteAPIsReq) error {
+	return u.repo.DeleteAPIs(ctx, &contractrpc.DeleteAPIsReq{Realm: req.Realm, IDs: req.IDs})
 }

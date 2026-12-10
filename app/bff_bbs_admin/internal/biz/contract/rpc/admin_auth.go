@@ -19,6 +19,8 @@ type LoginReq struct {
 	Code     string
 }
 
-type RefreshTokenReq struct{ RefreshToken string }
+type RefreshTokenReq struct {
+	RefreshToken string
+}
 type LogoutReq struct{ AccessToken string }
 type GetAvatarReq struct{ AccountName string }

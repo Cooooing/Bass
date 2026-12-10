@@ -14,7 +14,6 @@ BFF_GEN_JAVA_DIR := $(COMMON_DIR)/proto/gen-sdk/java/$(BFF_SERVER)
 BFF_GEN_RUST_DIR := $(COMMON_DIR)/proto/gen-sdk/rust/$(BFF_SERVER)
 OPENAPI_GENERATOR_CLI_VERSION ?= 2.41.0
 OPENAPI_GENERATOR ?= cd $(ROOT_DIR)/common/proto/sdk && npx --yes @openapitools/openapi-generator-cli@$(OPENAPI_GENERATOR_CLI_VERSION)
-SDK_SHORT_NAME_OPTS := --remove-operation-id-prefix --additional-properties=apiNameSuffix=
 SDK_LANGUAGES ?= typescript-axios typescript-fetch go java rust
 
 # CI uses the same SDK language list as the local generation target.
@@ -51,11 +50,11 @@ sdk: sdk-clean doc
 	@command -v java >/dev/null 2>&1 || { echo "[ERROR] [sdk] OpenAPI Generator CLI requires Java" >&2; exit 1; }
 	@for language in $(SDK_LANGUAGES); do \
 		case "$$language" in \
-			typescript-axios) output="$(BFF_GEN_TYPESCRIPT_AXIOS_DIR)" ;; \
-			typescript-fetch) output="$(BFF_GEN_TYPESCRIPT_FETCH_DIR)" ;; \
-			go) output="$(BFF_GEN_GO_DIR)" ;; \
-			java) output="$(BFF_GEN_JAVA_DIR)" ;; \
-			rust) output="$(BFF_GEN_RUST_DIR)" ;; \
+			typescript-axios) output="$(BFF_GEN_TYPESCRIPT_AXIOS_DIR)"; additional_properties="apiNameSuffix=,npmName=@bass/$(BFF_SERVER)-sdk-axios" ;; \
+			typescript-fetch) output="$(BFF_GEN_TYPESCRIPT_FETCH_DIR)"; additional_properties="apiNameSuffix=,npmName=@bass/$(BFF_SERVER)-sdk-fetch" ;; \
+			go) output="$(BFF_GEN_GO_DIR)"; additional_properties="apiNameSuffix=" ;; \
+			java) output="$(BFF_GEN_JAVA_DIR)"; additional_properties="apiNameSuffix=" ;; \
+			rust) output="$(BFF_GEN_RUST_DIR)"; additional_properties="apiNameSuffix=" ;; \
 			*) echo "[ERROR] unsupported SDK language: $$language" >&2; exit 1 ;; \
 		esac; \
 		echo "[sdk] openapi-generator $$language..."; \
@@ -65,7 +64,8 @@ sdk: sdk-clean doc
 			-g "$$language" \
 			-o "$$output" \
 			-c $(ROOT_DIR)/common/proto/sdk/openapi-generator/$$language.json \
-			$(SDK_SHORT_NAME_OPTS) || exit 1; \
+			--remove-operation-id-prefix \
+			--additional-properties="$$additional_properties" || exit 1; \
 	done
 
 endif

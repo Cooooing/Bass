@@ -1,0 +1,139 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.user.v1;
+
+import "bff_bbs_admin/user/v1/rbac_model.proto";
+import "common/enums/v1/login_realm.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
+
+// AdminRbacPermissionService 提供管理端菜单、子菜单和按钮权限操作。
+service AdminRbacPermissionService {
+  // 查询权限树。
+  rpc PagePermissions(PagePermissions.Req) returns (PagePermissions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/permissions/page"
+      body: "*"
+    };
+  }
+  // 保存自定义 UI 权限与其 API 关联。
+  rpc UpsertPermission(UpsertPermission.Req) returns (UpsertPermission.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/permissions"
+      body: "*"
+    };
+  }
+  // 删除自定义 UI 权限。
+  rpc DeletePermission(DeletePermission.Req) returns (DeletePermission.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/permissions/delete"
+      body: "*"
+    };
+  }
+}
+
+// Permission 表示管理端 UI 权限节点。
+message Permission {
+  // 权限 ID。
+  int64 id = 1;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 15;
+  // 管理员可读说明。
+  optional string description = 11;
+  // 节点类型，取值为 root_menu、menu 或 button。
+  string type = 4;
+  // 父节点 ID；根菜单不设置。
+  optional int64 parent_id = 5;
+  // realm 内唯一的前端路由或按钮权限标识。
+  string route = 6;
+  // 前端图标标识。
+  optional string icon = 7;
+  // 同级排序值。
+  int32 sort = 8;
+  // 是否启用。
+  bool enabled = 9;
+  // 关联 API 目录 ID。
+  repeated int64 api_ids = 10;
+  // 创建人账号。
+  optional AccountReference created_by = 13;
+  // 最后更新人账号。
+  optional AccountReference updated_by = 14;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+  // 子权限节点，按同级排序值升序排列。
+  repeated Permission children = 16;
+}
+
+// PagePermissions 表示权限分页查询。
+message PagePermissions {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 路由模糊查询文本；按忽略大小写的包含关系匹配，命中子节点时保留其祖先。
+    optional string route = 6;
+    // 节点类型；未设置时不过滤。
+    optional string type = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool enabled = 8;
+  }
+  // 查询响应。
+  message Resp {
+    // 根菜单分页结果；每个根菜单包含匹配节点及其必要祖先路径。
+    repeated Permission rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpsertPermission 表示 UI 权限保存。
+message UpsertPermission {
+  // 保存请求。
+  message Req {
+    // 权限 ID；零表示新增。
+    int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 11;
+    // 管理员可读说明。
+    optional string description = 12;
+    // 节点类型，取值为 root_menu、menu 或 button。
+    string type = 4;
+    // 父节点 ID；根菜单不设置。
+    optional int64 parent_id = 5;
+    // realm 内唯一的前端路由或按钮权限标识。
+    string route = 6;
+    // 前端图标标识。
+    optional string icon = 7;
+    // 同级排序值。
+    int32 sort = 8;
+    // 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+    optional bool enabled = 9;
+    // 关联 API 目录 ID。
+    repeated int64 api_ids = 10;
+  }
+  // 保存响应。
+  message Resp {
+    // 已保存权限。
+    Permission row = 1;
+  }
+}
+
+// DeletePermission 表示 UI 权限删除。
+message DeletePermission {
+  // 删除请求。
+  message Req {
+    // 权限 ID。
+    int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+  }
+  // 删除响应。
+  message Resp {}
+}

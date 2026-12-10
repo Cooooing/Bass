@@ -17,9 +17,7 @@ func NewCommonSystemService() *CommonSystemService {
 	return &CommonSystemService{}
 }
 
-func (s *CommonSystemService) RegisterGrpc(gs *grpc.Server) {
-	commonv1.RegisterCommonSystemServiceServer(gs, s)
-}
+func (s *CommonSystemService) RegisterGrpc(gs *grpc.Server) {}
 
 func (s *CommonSystemService) RegisterHTTP(hs *http.Server) {
 	commonv1.RegisterCommonSystemServiceHTTPServer(hs, s)

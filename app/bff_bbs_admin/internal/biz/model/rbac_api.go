@@ -1,7 +1,10 @@
 package model
 
+import commonenum "common/pkg/enum"
+
 type RbacAPI struct {
 	ID                    int64
+	Realm                 commonenum.LoginRealm
 	OperationCode         string
 	Name                  string
 	AuthorizationRequired bool

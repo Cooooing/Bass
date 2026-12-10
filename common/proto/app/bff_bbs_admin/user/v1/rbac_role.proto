@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.user.v1;
+
+import "bff_bbs_admin/user/v1/rbac_model.proto";
+import "common/enums/v1/login_realm.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
+
+// AdminRbacRoleService 提供管理端角色和角色权限操作。
+service AdminRbacRoleService {
+  // 查询角色。
+  rpc PageRoles(PageRoles.Req) returns (PageRoles.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/roles/page"
+      body: "*"
+    };
+  }
+  // 保存自定义角色。
+  rpc UpsertRole(UpsertRole.Req) returns (UpsertRole.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/roles"
+      body: "*"
+    };
+  }
+  // 删除自定义角色。
+  rpc DeleteRole(DeleteRole.Req) returns (DeleteRole.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/roles/delete"
+      body: "*"
+    };
+  }
+  // 替换角色的 UI 权限集合。
+  rpc SetRolePermissions(SetRolePermissions.Req) returns (SetRolePermissions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/user/rbac/roles/permissions"
+      body: "*"
+    };
+  }
+}
+
+// Role 表示管理端角色。
+message Role {
+  // 角色 ID。
+  int64 id = 1;
+  // 登录域。
+  .common.api.app.common.enums.v1.LoginRealm realm = 3;
+  // 角色名称。
+  string name = 2;
+  // 角色说明。
+  string description = 4;
+  // 是否启用。
+  bool enabled = 6;
+  // 已绑定的 UI 权限 ID。
+  repeated int64 permission_ids = 7;
+  // 创建人账号。
+  optional AccountReference created_by = 8;
+  // 最后更新人账号。
+  optional AccountReference updated_by = 9;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// AccountRole 表示账号当前拥有的角色授权。
+message AccountRole {
+  // 角色。
+  Role role = 1;
+  // 授权人账号。
+  optional AccountReference granted_by = 2;
+  // 授权过期时间；未设置表示永久。
+  optional google.protobuf.Timestamp expires_at = 3;
+  // 授权时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 最后更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// AccountRoleAssignment 表示一次账号角色授权配置。
+message AccountRoleAssignment {
+  // 角色 ID。
+  int64 role_id = 1;
+  // 授权过期时间；未设置表示永久。
+  optional google.protobuf.Timestamp expires_at = 2;
+}
+
+// PageRoles 表示角色分页查询。
+message PageRoles {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+    // 角色名称；未设置时不过滤。
+    optional string name = 3;
+    // 是否启用；未设置时不过滤。
+    optional bool enabled = 4;
+  }
+  // 查询响应。
+  message Resp {
+    // 角色列表。
+    repeated Role rows = 1;
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpsertRole 表示角色保存。
+message UpsertRole {
+  // 保存请求。
+  message Req {
+    // 角色 ID；零表示新增。
+    int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 3;
+    // 角色名称。
+    string name = 2;
+    // 角色说明。
+    string description = 4;
+    // 是否启用；新增时未设置默认启用，修改时未设置保持现状。
+    optional bool enabled = 5;
+  }
+  // 保存响应。
+  message Resp {
+    // 已保存角色。
+    Role row = 1;
+  }
+}
+
+// DeleteRole 表示角色删除。
+message DeleteRole {
+  // 删除请求。
+  message Req {
+    // 角色 ID。
+    int64 id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 2;
+  }
+  // 删除响应。
+  message Resp {}
+}
+
+// SetRolePermissions 表示角色权限集合替换。
+message SetRolePermissions {
+  // 替换请求。
+  message Req {
+    // 角色 ID。
+    int64 role_id = 1;
+    // 登录域。
+    .common.api.app.common.enums.v1.LoginRealm realm = 3;
+    // 完整权限 ID 集合。
+    repeated int64 permission_ids = 2;
+  }
+  // 替换响应。
+  message Resp {}
+}

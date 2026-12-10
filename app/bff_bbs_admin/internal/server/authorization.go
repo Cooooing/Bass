@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"strings"
 
 	"common/pkg/apperror"
 	"common/pkg/client/rpc"
@@ -10,92 +11,83 @@ import (
 	commonmodel "common/pkg/model"
 	servermiddleware "common/pkg/server/middleware"
 	"common/pkg/util"
-	adminv1 "common/proto/gen/bff_bbs_admin/v1"
 	cerrors "common/proto/gen/common/errors/v1"
-	commonv1 "common/proto/gen/common/v1"
-	userv1 "common/proto/gen/user/v1"
 
-	"bff_bbs_admin/internal/config"
+	"bff_bbs_admin/internal/biz/usecase"
+
+	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
+	commonv1 "common/proto/gen/common/v1"
 
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/middleware/selector"
 	"github.com/go-kratos/kratos/v3/transport"
+	kratoshttp "github.com/go-kratos/kratos/v3/transport/http"
 )
 
-func NewHTTPAuthorizationMiddlewares(c *config.Bootstrap, userClient *rpc.UserClient) []middleware.Middleware {
-	publicOperations := map[string]struct{}{
-		adminv1.OperationAdminAuthServiceLogin:            {},
-		adminv1.OperationAdminAuthServiceRefreshToken:     {},
-		commonv1.OperationCommonSystemServiceHealthSystem: {},
-	}
-	rootOperations := map[string]struct{}{
-		adminv1.OperationAdminRbacServicePageAccounts:       {},
-		adminv1.OperationAdminRbacServicePageAccountRoles:   {},
-		adminv1.OperationAdminRbacServicePageAPIs:           {},
-		adminv1.OperationAdminRbacServicePageRoles:          {},
-		adminv1.OperationAdminRbacServiceUpsertRole:         {},
-		adminv1.OperationAdminRbacServiceDeleteRole:         {},
-		adminv1.OperationAdminRbacServiceSetRolePermissions: {},
-		adminv1.OperationAdminRbacServicePagePermissions:    {},
-		adminv1.OperationAdminRbacServiceUpsertPermission:   {},
-		adminv1.OperationAdminRbacServiceDeletePermission:   {},
-		adminv1.OperationAdminRbacServiceGrantRole:          {},
-		adminv1.OperationAdminRbacServiceRevokeRole:         {},
-	}
-	requiresAuthentication := func(_ context.Context, operation string) bool {
-		_, isPublic := publicOperations[operation]
-		return !isPublic
-	}
-	requiresCatalogCheck := func(_ context.Context, operation string) bool {
-		return operation != commonv1.OperationCommonSystemServiceHealthSystem
-	}
-	return []middleware.Middleware{
-		selector.Server(servermiddleware.UserAuthMiddleware(userClient.Auth, commonenum.LoginRealmBBSAdmin)).Match(requiresAuthentication).Build(),
-		selector.Server(adminAuthorizationMiddleware(c, userClient, rootOperations)).Match(requiresCatalogCheck).Build(),
-	}
+func NewHTTPAuthorizationMiddlewares(userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) []middleware.Middleware {
+	userAuth := servermiddleware.UserAuthMiddleware(userClient.Auth, commonenum.LoginRealmBBSAdmin)
+	adminAuthorization := &adminAuthorizationMiddleware{userAuth: userAuth, usecase: authorizationUsecase}
+	return []middleware.Middleware{selector.Server(adminAuthorization.Middleware()).Match(isAdminOperation).Build()}
 }
 
-func adminAuthorizationMiddleware(c *config.Bootstrap, userClient *rpc.UserClient, rootOperations map[string]struct{}) middleware.Middleware {
+func isAdminOperation(_ context.Context, operation string) bool {
+	return strings.HasPrefix(operation, "/common.api.app.bff_bbs_admin.") || operation == commonv1.OperationCommonSystemServiceHealthSystem
+}
+
+type adminAuthorizationMiddleware struct {
+	userAuth middleware.Middleware
+	usecase  *usecase.AuthorizationUsecase
+}
+
+func (m *adminAuthorizationMiddleware) Middleware() middleware.Middleware {
 	return func(handler middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req any) (any, error) {
-			requestTransport, ok := transport.FromServerContext(ctx)
-			if !ok || requestTransport.Operation() == "" {
-				return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
-			}
-			user, _ := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
-			userID := int64(0)
-			if user != nil {
-				userID = user.ID
-			}
-			resp, err := userClient.RbacAuthorization.CheckAPIAccess(ctx, &userv1.CheckAPIAccess_Req{UserId: userID, OperationCode: requestTransport.Operation(), CacheTtl: c.GetBusiness().GetAuthorization().GetPermissionCacheTtl(), RootRoleName: c.GetBusiness().GetAuthorization().GetRootRole().GetName()})
-			if err != nil {
-				return nil, err
-			}
-			if !resp.GetAllowed() {
-				return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
-			}
-			if _, requiresRoot := rootOperations[requestTransport.Operation()]; requiresRoot {
-				if userID == 0 {
-					return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
-				}
-				principal, err := userClient.RbacAuthorization.GetPrincipal(ctx, &userv1.GetPrincipal_Req{UserId: userID, CacheTtl: c.GetBusiness().GetAuthorization().GetPermissionCacheTtl(), RootRoleName: c.GetBusiness().GetAuthorization().GetRootRole().GetName()})
-				if err != nil {
-					return nil, err
-				}
-				if !hasRootRole(principal.GetRoles(), c.GetBusiness().GetAuthorization().GetRootRole().GetName()) {
-					return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
-				}
-			}
-			return handler(ctx, req)
-		}
+		return func(ctx context.Context, req any) (any, error) { return m.handle(ctx, req, handler) }
 	}
 }
 
-func hasRootRole(roles []*userv1.RbacRole, rootRoleName string) bool {
-	for _, role := range roles {
-		if role.GetName() == rootRoleName {
-			return true
-		}
+func (m *adminAuthorizationMiddleware) handle(ctx context.Context, req any, handler middleware.Handler) (any, error) {
+	if response, ok := kratoshttp.ResponseWriterFromServerContext(ctx); ok {
+		response.Header().Set("Cache-Control", "no-store")
 	}
-	return false
+	requestTransport, ok := transport.FromServerContext(ctx)
+	if !ok || requestTransport.Operation() == "" {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
+	}
+	if requestTransport.Operation() == commonv1.OperationCommonSystemServiceHealthSystem {
+		return handler(ctx, req)
+	}
+	operation, err := m.usecase.GetOperation(ctx, requestTransport.Operation())
+	if err != nil {
+		return nil, err
+	}
+	if operation == nil || !operation.Exists || !operation.Active {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
+	}
+	authorizedHandler := m.accessHandler(handler, operation.OperationCode, operation.AuthorizationRequired)
+	if m.isAnonymousOperation(operation) {
+		return authorizedHandler(ctx, req)
+	}
+	return m.userAuth(authorizedHandler)(ctx, req)
+}
+
+func (m *adminAuthorizationMiddleware) accessHandler(handler middleware.Handler, operationCode string, authorizationRequired bool) middleware.Handler {
+	return func(ctx context.Context, req any) (any, error) {
+		user, _ := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
+		userID := int64(0)
+		if user != nil {
+			userID = user.ID
+		}
+		allowed, err := m.usecase.CheckAPIAccess(ctx, &usecase.CheckAPIAccessReq{OperationCode: operationCode, AuthorizationRequired: authorizationRequired, UserID: userID})
+		if err != nil {
+			return nil, err
+		}
+		if !allowed {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_RBAC_PERMISSION_DENIED)
+		}
+		return handler(ctx, req)
+	}
+}
+
+func (m *adminAuthorizationMiddleware) isAnonymousOperation(operation *usecase.AdminOperation) bool {
+	return operation.OperationCode == adminuserv1.OperationAdminAuthServiceLogin || operation.OperationCode == adminuserv1.OperationAdminAuthServiceRefreshToken
 }

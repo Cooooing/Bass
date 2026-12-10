@@ -2,11 +2,10 @@ package service
 
 import (
 	"context"
-	"strings"
 
 	"common/pkg/apperror"
 	commonmodel "common/pkg/model"
-	adminv1 "common/proto/gen/bff_bbs_admin/v1"
+	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	commonv1 "common/proto/gen/common/v1"
 	userenumv1 "common/proto/gen/user/enum/v1"
@@ -17,7 +16,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func (s *AdminRbacService) PageAccounts(ctx context.Context, req *adminv1.PageAccounts_Req) (*adminv1.PageAccounts_Resp, error) {
+func (s *AdminRbacService) PageAccounts(ctx context.Context, req *adminuserv1.PageAccounts_Req) (*adminuserv1.PageAccounts_Resp, error) {
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
@@ -36,22 +35,22 @@ func (s *AdminRbacService) PageAccounts(ctx context.Context, req *adminv1.PageAc
 		}
 		status = &value
 	}
-	result, err := s.accountUsecase.PageAccounts(ctx, commonmodel.PageReqFromProto(req.GetPage()), &usecase.PageRbacAccountsReq{Keyword: strings.TrimSpace(req.GetKeyword()), Status: status})
+	result, err := s.accountUsecase.PageAccounts(ctx, commonmodel.PageReqFromProto(req.GetPage()), &usecase.PageRbacAccountsReq{ID: req.Id, Name: req.Name, Nickname: req.Nickname, Email: req.Email, Phone: req.Phone, Status: status})
 	if err != nil {
 		return nil, err
 	}
-	resp := &adminv1.PageAccounts_Resp{Rows: make([]*adminv1.RbacAccount, 0, len(result.Rows)), Page: &commonv1.PageResp{Total: result.Total, Page: result.Page, Size: result.Size}}
+	resp := &adminuserv1.PageAccounts_Resp{Rows: make([]*adminuserv1.RbacAccount, 0, len(result.Rows)), Page: &commonv1.PageResp{Total: result.Total, Page: result.Page, Size: result.Size}}
 	for _, row := range result.Rows {
 		resp.Rows = append(resp.Rows, s.accountToProto(row))
 	}
 	return resp, nil
 }
 
-func (s *AdminRbacService) accountToProto(row *model.RbacAccount) *adminv1.RbacAccount {
+func (s *AdminRbacService) accountToProto(row *model.RbacAccount) *adminuserv1.RbacAccount {
 	if row == nil {
 		return nil
 	}
-	resp := &adminv1.RbacAccount{Id: row.ID, Name: row.Name, Nickname: row.Nickname}
+	resp := &adminuserv1.RbacAccount{Id: row.ID, Name: row.Name, Nickname: row.Nickname, Email: row.Email, Phone: row.Phone, AvatarAssetId: row.AvatarAssetID}
 	switch row.Status {
 	case "normal":
 		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL

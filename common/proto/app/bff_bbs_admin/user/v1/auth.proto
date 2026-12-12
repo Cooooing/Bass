@@ -2,11 +2,11 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs_admin.user.v1;
 
+import "bff_bbs_admin/user/enum/v1/login_type.proto";
 import "common/v1/common.proto";
 import "common/v1/options.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
-import "user/enum/v1/login_type.proto";
 
 option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
 
@@ -56,7 +56,7 @@ message Login {
   // 登录请求。
   message Req {
     // 登录方式；首期支持账号密码。
-    .common.api.app.user.enum.v1.LoginType type = 1;
+    .common.api.app.bff_bbs_admin.user.enum.v1.LoginType type = 1;
     // 账号密码凭据。
     message PasswordCredential {
       // 账号名、邮箱或手机号。

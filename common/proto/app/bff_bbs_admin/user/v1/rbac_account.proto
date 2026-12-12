@@ -2,12 +2,12 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs_admin.user.v1;
 
+import "bff_bbs_admin/user/enum/v1/account_status.proto";
 import "bff_bbs_admin/user/v1/rbac_role.proto";
 import "common/enums/v1/login_realm.proto";
 import "common/v1/common.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
-import "user/enum/v1/account_status.proto";
 
 option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
 
@@ -51,7 +51,7 @@ message RbacAccount {
   // 头像资源 ID。
   optional int64 avatar_asset_id = 7;
   // 账号状态。
-  .common.api.app.user.enum.v1.AccountStatus status = 4;
+  .common.api.app.bff_bbs_admin.user.enum.v1.AccountStatus status = 4;
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
 }
@@ -71,7 +71,7 @@ message PageAccounts {
     // 手机号；未设置时不过滤。
     optional string phone = 5;
     // 账号状态；未设置时不过滤。
-    optional .common.api.app.user.enum.v1.AccountStatus status = 6;
+    optional .common.api.app.bff_bbs_admin.user.enum.v1.AccountStatus status = 6;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 7;
   }

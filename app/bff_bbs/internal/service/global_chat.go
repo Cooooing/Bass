@@ -4,6 +4,7 @@ import (
 	"context"
 
 	bffbbsv1 "common/proto/gen/bff_bbs/im/v1"
+	commonenums "common/proto/gen/common/enums/v1"
 	imv1 "common/proto/gen/im/v1"
 
 	"bff_bbs/internal/biz/model"
@@ -167,7 +168,7 @@ func (*GlobalChatService) globalChatMessage(row *imv1.GlobalChatMessage, profile
 	if row == nil {
 		return nil
 	}
-	message := &bffbbsv1.GlobalChatMessage{Id: row.GetId(), SenderId: row.GetSenderId(), Content: row.GetContent(), MessageType: row.GetMessageType(), Revoked: row.GetRevoked(), CreatedAt: row.GetCreatedAt(), RevokedAt: row.GetRevokedAt()}
+	message := &bffbbsv1.GlobalChatMessage{Id: row.GetId(), SenderId: row.GetSenderId(), Content: row.GetContent(), MessageType: commonenums.IMMessageType(row.GetMessageType()), Revoked: row.GetRevoked(), CreatedAt: row.GetCreatedAt(), RevokedAt: row.GetRevokedAt()}
 	if profile != nil {
 		message.Sender = &bffbbsv1.GlobalChatMember{UserId: profile.ID, Name: profile.Name, Nickname: profile.Nickname, AvatarUrl: profile.AvatarURL}
 	}

@@ -2,9 +2,9 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs.user.v1;
 
+import "bff_bbs/economy/enum/v1/economy.proto";
 import "bff_bbs/user/enum/v1/account.proto";
 import "common/v1/common.proto";
-import "economy/enum/v1/economy.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
@@ -277,7 +277,7 @@ message ListPointRecords {
       // 流水类型展示文案
       string type_label = 2;
       // 收入或支出方向
-      .common.api.app.economy.enum.v1.EconomyRecordDirection direction = 3;
+      .common.api.app.bff_bbs.economy.enum.v1.EconomyRecordDirection direction = 3;
       // 绝对变动积分
       int64 amount = 4;
       // 变动后的积分余额
@@ -526,9 +526,9 @@ message ListAccountEconomyRecords {
     // 分页参数
     .common.api.app.common.v1.PageReq page = 1;
     // 流水方向
-    optional .common.api.app.economy.enum.v1.EconomyRecordDirection direction = 2;
+    optional .common.api.app.bff_bbs.economy.enum.v1.EconomyRecordDirection direction = 2;
     // 流水类型
-    optional .common.api.app.economy.enum.v1.EconomyRecordType record_type = 3;
+    optional .common.api.app.bff_bbs.economy.enum.v1.EconomyRecordType record_type = 3;
   }
   // 查询账号积分Records 的响应数据。
   message Resp {
@@ -539,9 +539,9 @@ message ListAccountEconomyRecords {
       // 交易号
       string transaction_no = 2;
       // 流水类型
-      .common.api.app.economy.enum.v1.EconomyRecordType record_type = 3;
+      .common.api.app.bff_bbs.economy.enum.v1.EconomyRecordType record_type = 3;
       // 流水方向
-      .common.api.app.economy.enum.v1.EconomyRecordDirection direction = 4;
+      .common.api.app.bff_bbs.economy.enum.v1.EconomyRecordDirection direction = 4;
       // 积分数量
       int64 amount = 5;
       // 变动前积分

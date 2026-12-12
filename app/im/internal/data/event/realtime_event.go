@@ -9,6 +9,7 @@ import (
 	nats "common/pkg/client/nats"
 	commonenum "common/pkg/enum"
 	commonevent "common/proto/gen/common/enums/event/v1"
+	commontype "common/proto/gen/common/enums/v1"
 
 	"im/internal/biz/model"
 	"im/internal/enum"
@@ -49,7 +50,7 @@ func (p *RealtimeEventPublisher) PublishPrivateChatMessageCreated(ctx context.Co
 	if message.CreatedAt == nil {
 		return fmt.Errorf("private chat message created at is required")
 	}
-	event := &commonevent.Event{EventId: uuid.NewString(), Subject: commonevent.EventSubject_EVENT_SUBJECT_IM_PRIVATE_CHAT_MESSAGE_CREATED, Timestamp: timestamppb.Now(), Payload: &commonevent.Event_ImPrivateChatMessageCreated{ImPrivateChatMessageCreated: &commonevent.IMPrivateChatMessageCreatedPayload{MessageId: message.ID, SenderId: message.SenderID, ReceiverId: message.ReceiverID, MessageType: messageType, Content: message.Content, CreatedAt: timestamppb.New(*message.CreatedAt)}}}
+	event := &commonevent.Event{EventId: uuid.NewString(), Subject: commonevent.EventSubject_EVENT_SUBJECT_IM_PRIVATE_CHAT_MESSAGE_CREATED, Timestamp: timestamppb.Now(), Payload: &commonevent.Event_ImPrivateChatMessageCreated{ImPrivateChatMessageCreated: &commonevent.IMPrivateChatMessageCreatedPayload{MessageId: message.ID, SenderId: message.SenderID, ReceiverId: message.ReceiverID, MessageType: commontype.IMMessageType(messageType), Content: message.Content, CreatedAt: timestamppb.New(*message.CreatedAt)}}}
 	return p.publish(ctx, commonenum.EventSubjectIMPrivateChatMessageCreated, event)
 }
 
@@ -64,7 +65,7 @@ func (p *RealtimeEventPublisher) PublishGlobalChatMessageCreated(ctx context.Con
 	if message.CreatedAt == nil {
 		return fmt.Errorf("global chat message created at is required")
 	}
-	event := &commonevent.Event{EventId: uuid.NewString(), Subject: commonevent.EventSubject_EVENT_SUBJECT_IM_GLOBAL_CHAT_MESSAGE_CREATED, Timestamp: timestamppb.Now(), Payload: &commonevent.Event_ImGlobalChatMessageCreated{ImGlobalChatMessageCreated: &commonevent.IMGlobalChatMessageCreatedPayload{MessageId: message.ID, SenderId: message.SenderID, MessageType: messageType, Content: message.Content, CreatedAt: timestamppb.New(*message.CreatedAt)}}}
+	event := &commonevent.Event{EventId: uuid.NewString(), Subject: commonevent.EventSubject_EVENT_SUBJECT_IM_GLOBAL_CHAT_MESSAGE_CREATED, Timestamp: timestamppb.Now(), Payload: &commonevent.Event_ImGlobalChatMessageCreated{ImGlobalChatMessageCreated: &commonevent.IMGlobalChatMessageCreatedPayload{MessageId: message.ID, SenderId: message.SenderID, MessageType: commontype.IMMessageType(messageType), Content: message.Content, CreatedAt: timestamppb.New(*message.CreatedAt)}}}
 	payload, err := protojson.Marshal(event)
 	if err != nil {
 		return fmt.Errorf("marshal global chat event: %w", err)

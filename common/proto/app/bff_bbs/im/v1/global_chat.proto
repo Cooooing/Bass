@@ -2,10 +2,10 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs.im.v1;
 
+import "common/enums/v1/im_message_type.proto";
 import "common/v1/common.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
-import "im/enum/v1/im_message_type.proto";
 
 option go_package = "common/proto/gen/bff_bbs/im/v1;im";
 
@@ -102,7 +102,7 @@ message GlobalChatMessage {
   // 原始 Markdown 内容。
   string content = 3;
   // 消息类型。
-  .common.api.app.im.enum.v1.IMMessageType message_type = 4;
+  .common.api.app.common.enums.v1.IMMessageType message_type = 4;
   // 是否已撤回。
   bool revoked = 5;
   // 发送者展示资料。

@@ -5,6 +5,7 @@ import (
 	"common/pkg/constant"
 	commonmodel "common/pkg/model"
 	"common/pkg/util"
+	bbsuserenumv1 "common/proto/gen/bff_bbs/user/enum/v1"
 	bbsuserv1 "common/proto/gen/bff_bbs/user/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	userenumv1 "common/proto/gen/user/enum/v1"
@@ -132,7 +133,7 @@ func (s *OtpService) SendEmailOtp(ctx context.Context, req *bbsuserv1.SendEmailO
 	if user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo); ok && user != nil {
 		userID = new(user.ID)
 	}
-	if req.GetPurpose() == userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_EMAIL && userID == nil {
+	if req.GetPurpose() == bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_EMAIL && userID == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
 	if !s.validEmailOtpPurpose(req.GetPurpose(), userID) {
@@ -141,7 +142,7 @@ func (s *OtpService) SendEmailOtp(ctx context.Context, req *bbsuserv1.SendEmailO
 	resp, err := s.otpUsecase.SendEmailOtp(ctx, &usecase.SendEmailOtpReq{
 		UserID:  userID,
 		Email:   email,
-		Purpose: req.GetPurpose(),
+		Purpose: userenumv1.VerificationPurpose(req.GetPurpose()),
 	})
 	if err != nil {
 		return nil, err
@@ -165,7 +166,7 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *bbsuserv1.SendPhoneO
 	if user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo); ok && user != nil {
 		userID = new(user.ID)
 	}
-	if req.GetPurpose() == userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_PHONE && userID == nil {
+	if req.GetPurpose() == bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_PHONE && userID == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
 	if !s.validPhoneOtpPurpose(req.GetPurpose(), userID) {
@@ -174,7 +175,7 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *bbsuserv1.SendPhoneO
 	resp, err := s.otpUsecase.SendPhoneOtp(ctx, &usecase.SendPhoneOtpReq{
 		UserID:  userID,
 		Phone:   phone,
-		Purpose: req.GetPurpose(),
+		Purpose: userenumv1.VerificationPurpose(req.GetPurpose()),
 	})
 	if err != nil {
 		return nil, err
@@ -186,24 +187,24 @@ func (s *OtpService) SendPhoneOtp(ctx context.Context, req *bbsuserv1.SendPhoneO
 	return reply, nil
 }
 
-func (*OtpService) validEmailOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
+func (*OtpService) validEmailOtpPurpose(purpose bbsuserenumv1.VerificationPurpose, userID *int64) bool {
 	switch purpose {
-	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
-		userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:
+	case bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
+		bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:
 		return userID == nil
-	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_EMAIL:
+	case bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_EMAIL:
 		return userID != nil
 	default:
 		return false
 	}
 }
 
-func (*OtpService) validPhoneOtpPurpose(purpose userenumv1.VerificationPurpose, userID *int64) bool {
+func (*OtpService) validPhoneOtpPurpose(purpose bbsuserenumv1.VerificationPurpose, userID *int64) bool {
 	switch purpose {
-	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
-		userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:
+	case bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_REGISTRATION,
+		bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_LOGIN:
 		return userID == nil
-	case userenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_PHONE:
+	case bbsuserenumv1.VerificationPurpose_VERIFICATION_PURPOSE_UPDATE_PHONE:
 		return userID != nil
 	default:
 		return false

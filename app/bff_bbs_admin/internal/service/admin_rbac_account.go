@@ -5,10 +5,10 @@ import (
 
 	"common/pkg/apperror"
 	commonmodel "common/pkg/model"
+	adminuserenumv1 "common/proto/gen/bff_bbs_admin/user/enum/v1"
 	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	commonv1 "common/proto/gen/common/v1"
-	userenumv1 "common/proto/gen/user/enum/v1"
 
 	"bff_bbs_admin/internal/biz/model"
 	"bff_bbs_admin/internal/biz/usecase"
@@ -24,11 +24,11 @@ func (s *AdminRbacService) PageAccounts(ctx context.Context, req *adminuserv1.Pa
 	if req.Status != nil {
 		var value string
 		switch req.GetStatus() {
-		case userenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL:
+		case adminuserenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL:
 			value = "normal"
-		case userenumv1.AccountStatus_ACCOUNT_STATUS_BANNED:
+		case adminuserenumv1.AccountStatus_ACCOUNT_STATUS_BANNED:
 			value = "banned"
-		case userenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED:
+		case adminuserenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED:
 			value = "cancelled"
 		default:
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
@@ -53,13 +53,13 @@ func (s *AdminRbacService) accountToProto(row *model.RbacAccount) *adminuserv1.R
 	resp := &adminuserv1.RbacAccount{Id: row.ID, Name: row.Name, Nickname: row.Nickname, Email: row.Email, Phone: row.Phone, AvatarAssetId: row.AvatarAssetID}
 	switch row.Status {
 	case "normal":
-		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL
+		resp.Status = adminuserenumv1.AccountStatus_ACCOUNT_STATUS_NORMAL
 	case "banned":
-		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_BANNED
+		resp.Status = adminuserenumv1.AccountStatus_ACCOUNT_STATUS_BANNED
 	case "cancelled":
-		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED
+		resp.Status = adminuserenumv1.AccountStatus_ACCOUNT_STATUS_CANCELLED
 	default:
-		resp.Status = userenumv1.AccountStatus_ACCOUNT_STATUS_UNSPECIFIED
+		resp.Status = adminuserenumv1.AccountStatus_ACCOUNT_STATUS_UNSPECIFIED
 	}
 	if row.CreatedAt != nil {
 		resp.CreatedAt = timestamppb.New(*row.CreatedAt)

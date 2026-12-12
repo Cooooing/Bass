@@ -9,7 +9,7 @@ import (
 
 	contractrpc "realtime_node/internal/biz/contract/rpc"
 
-	imv1enum "common/proto/gen/im/enum/v1"
+	commonenumsv1 "common/proto/gen/common/enums/v1"
 	realtimehubv1enum "common/proto/gen/realtime_hub/enum/v1"
 	realtimehubv1 "common/proto/gen/realtime_hub/v1"
 
@@ -314,7 +314,7 @@ func (*RealtimeUsecase) ClientEvent(_ context.Context, delivery *realtimehubv1.D
 		if message == nil || message.GetMessageId() <= 0 || message.GetSenderId() <= 0 || message.GetReceiverId() <= 0 {
 			return nil, false
 		}
-		if message.GetMessageType() == imv1enum.IMMessageType_IM_MESSAGE_TYPE_UNSPECIFIED {
+		if message.GetMessageType() == commonenumsv1.IMMessageType_IM_MESSAGE_TYPE_UNSPECIFIED {
 			return nil, false
 		}
 		createdAt := ""
@@ -327,7 +327,7 @@ func (*RealtimeUsecase) ClientEvent(_ context.Context, delivery *realtimehubv1.D
 		if message == nil || message.GetMessageId() <= 0 {
 			return nil, false
 		}
-		if message.GetMessageType() == imv1enum.IMMessageType_IM_MESSAGE_TYPE_UNSPECIFIED || message.GetSenderId() <= 0 {
+		if message.GetMessageType() == commonenumsv1.IMMessageType_IM_MESSAGE_TYPE_UNSPECIFIED || message.GetSenderId() <= 0 {
 			return nil, false
 		}
 		createdAt := ""

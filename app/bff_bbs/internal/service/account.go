@@ -5,10 +5,12 @@ import (
 	"common/pkg/constant"
 	commonmodel "common/pkg/model"
 	"common/pkg/util"
+	bbseconomyenumv1 "common/proto/gen/bff_bbs/economy/enum/v1"
 	bbsuserv1 "common/proto/gen/bff_bbs/user/v1"
 	commonenums "common/proto/gen/common/enums/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	"common/proto/gen/common/v1"
+	economyv1enum "common/proto/gen/economy/enum/v1"
 	"context"
 	"net/mail"
 	"net/url"
@@ -84,7 +86,7 @@ func (s *AccountService) ListPointRecords(ctx context.Context, req *bbsuserv1.Li
 	}
 	rows := make([]*bbsuserv1.ListPointRecords_Resp_PointRecord, 0, len(result.Rows))
 	for _, row := range result.Rows {
-		item := &bbsuserv1.ListPointRecords_Resp_PointRecord{TypeLabel: row.TypeLabel, Direction: row.Direction, Amount: row.Amount, BalanceAfter: row.BalanceAfter}
+		item := &bbsuserv1.ListPointRecords_Resp_PointRecord{TypeLabel: row.TypeLabel, Direction: bbseconomyenumv1.EconomyRecordDirection(row.Direction), Amount: row.Amount, BalanceAfter: row.BalanceAfter}
 		if row.CreatedAt != nil {
 			item.CreatedAt = timestamppb.New(*row.CreatedAt)
 		}
@@ -343,13 +345,23 @@ func (s *AccountService) ListAccountEconomyRecords(ctx context.Context, req *bbs
 	if req == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_ECONOMY_RECORD_QUERY_INVALID)
 	}
-	resp, err := s.accountUsecase.ListEconomyRecords(ctx, &usecase.ListAccountEconomyRecordsReq{UserID: user.ID, Page: commonmodel.PageReqFromProto(req.GetPage()), Direction: req.Direction, RecordType: req.RecordType})
+	var direction *economyv1enum.EconomyRecordDirection
+	if req.Direction != nil {
+		value := economyv1enum.EconomyRecordDirection(req.GetDirection())
+		direction = &value
+	}
+	var recordType *economyv1enum.EconomyRecordType
+	if req.RecordType != nil {
+		value := economyv1enum.EconomyRecordType(req.GetRecordType())
+		recordType = &value
+	}
+	resp, err := s.accountUsecase.ListEconomyRecords(ctx, &usecase.ListAccountEconomyRecordsReq{UserID: user.ID, Page: commonmodel.PageReqFromProto(req.GetPage()), Direction: direction, RecordType: recordType})
 	if err != nil {
 		return nil, err
 	}
 	rows := make([]*bbsuserv1.ListAccountEconomyRecords_Resp_Record, 0, len(resp.Rows))
 	for _, row := range resp.Rows {
-		item := &bbsuserv1.ListAccountEconomyRecords_Resp_Record{Id: row.ID, TransactionNo: row.TransactionNo, RecordType: row.RecordType, Direction: row.Direction, Amount: row.Amount, BalanceBefore: row.BalanceBefore, BalanceAfter: row.BalanceAfter, Remark: row.Remark}
+		item := &bbsuserv1.ListAccountEconomyRecords_Resp_Record{Id: row.ID, TransactionNo: row.TransactionNo, RecordType: bbseconomyenumv1.EconomyRecordType(row.RecordType), Direction: bbseconomyenumv1.EconomyRecordDirection(row.Direction), Amount: row.Amount, BalanceBefore: row.BalanceBefore, BalanceAfter: row.BalanceAfter, Remark: row.Remark}
 		if row.CreatedAt != nil {
 			item.CreatedAt = timestamppb.New(*row.CreatedAt)
 		}

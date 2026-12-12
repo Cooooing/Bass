@@ -5,6 +5,7 @@ import (
 	"common/pkg/constant"
 	commonmodel "common/pkg/model"
 	"common/pkg/util"
+	bffgameidleenum "common/proto/gen/bff_game_idle/enum/v1"
 	v1 "common/proto/gen/bff_game_idle/v1"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
@@ -51,7 +52,7 @@ func (s *CharacterService) CreateCharacter(ctx context.Context, req *v1.CreateCh
 	character := &v1.Character{
 		Id:                  row.ID,
 		Name:                row.Name,
-		Status:              row.Status,
+		Status:              bffgameidleenum.CharacterStatus(row.Status),
 		Slot:                row.Slot,
 		ActionQueueCapacity: row.ActionQueueCapacity,
 		MaxOfflineSeconds:   row.MaxOfflineSeconds,
@@ -84,7 +85,7 @@ func (s *CharacterService) ListCharacter(ctx context.Context, req *v1.ListCharac
 		character := &v1.Character{
 			Id:                  row.ID,
 			Name:                row.Name,
-			Status:              row.Status,
+			Status:              bffgameidleenum.CharacterStatus(row.Status),
 			Slot:                row.Slot,
 			ActionQueueCapacity: row.ActionQueueCapacity,
 			MaxOfflineSeconds:   row.MaxOfflineSeconds,

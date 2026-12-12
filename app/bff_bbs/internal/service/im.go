@@ -4,6 +4,7 @@ import (
 	"context"
 
 	bffbbsv1 "common/proto/gen/bff_bbs/im/v1"
+	commonenums "common/proto/gen/common/enums/v1"
 	imv1 "common/proto/gen/im/v1"
 
 	"bff_bbs/internal/biz/model"
@@ -141,7 +142,7 @@ func (*PrivateChatService) privateChatMessage(row *imv1.PrivateChatMessage) *bff
 	if row == nil {
 		return nil
 	}
-	return &bffbbsv1.PrivateChatMessage{Id: row.GetId(), SenderId: row.GetSenderId(), ReceiverId: row.GetReceiverId(), Content: row.GetContent(), MessageType: row.GetMessageType(), Revoked: row.GetRevoked(), CreatedAt: row.GetCreatedAt(), RevokedAt: row.GetRevokedAt()}
+	return &bffbbsv1.PrivateChatMessage{Id: row.GetId(), SenderId: row.GetSenderId(), ReceiverId: row.GetReceiverId(), Content: row.GetContent(), MessageType: commonenums.IMMessageType(row.GetMessageType()), Revoked: row.GetRevoked(), CreatedAt: row.GetCreatedAt(), RevokedAt: row.GetRevokedAt()}
 }
 
 func (s *PrivateChatService) privateChatSession(row *imv1.PrivateChatSession, profile *model.AccountProfile, online bool) *bffbbsv1.PrivateChatSession {

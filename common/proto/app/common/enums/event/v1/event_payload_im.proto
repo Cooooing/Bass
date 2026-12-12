@@ -2,8 +2,8 @@ syntax = "proto3";
 
 package common.api.app.common.enums.event.v1;
 
+import "common/enums/v1/im_message_type.proto";
 import "google/protobuf/timestamp.proto";
-import "im/enum/v1/im_message_type.proto";
 
 option go_package = "common/proto/gen/common/enums/event/v1;event";
 
@@ -16,7 +16,7 @@ message IMPrivateChatMessageCreatedPayload {
   // 接收账号 ID。
   int64 receiver_id = 3;
   // 消息类型。
-  .common.api.app.im.enum.v1.IMMessageType message_type = 4;
+  .common.api.app.common.enums.v1.IMMessageType message_type = 4;
   // 原始 Markdown 内容。
   string content = 5;
   // 创建时间。
@@ -30,7 +30,7 @@ message IMGlobalChatMessageCreatedPayload {
   // 发送账号 ID。
   int64 sender_id = 2;
   // 消息类型。
-  .common.api.app.im.enum.v1.IMMessageType message_type = 3;
+  .common.api.app.common.enums.v1.IMMessageType message_type = 3;
   // 原始 Markdown 内容。
   string content = 4;
   // 创建时间。

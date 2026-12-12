@@ -2,11 +2,11 @@ syntax = "proto3";
 
 package common.api.app.bff_bbs.notify.v1;
 
+import "bff_bbs/notify/enum/v1/notification_type.proto";
 import "common/v1/common.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
-import "notify/enum/v1/notification_type.proto";
 
 option go_package = "common/proto/gen/bff_bbs/notify/v1;notify";
 
@@ -55,7 +55,7 @@ message ListNotifications {
       // 接收账号 ID
       int64 receiver_id = 3;
       // 通知类型
-      .common.api.app.notify.enum.v1.NotificationType notification_type = 4;
+      .common.api.app.bff_bbs.notify.enum.v1.NotificationType notification_type = 4;
       // 通知标题
       string title = 5;
       // 通知内容

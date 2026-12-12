@@ -2,8 +2,8 @@ package usecase
 
 import (
 	commonmodel "common/pkg/model"
+	bbsnotifyv1enum "common/proto/gen/bff_bbs/notify/enum/v1"
 	bbsnotifyv1 "common/proto/gen/bff_bbs/notify/v1"
-	notifyv1enum "common/proto/gen/notify/enum/v1"
 	"context"
 
 	contractrpc "bff_bbs/internal/biz/contract/rpc"
@@ -65,7 +65,7 @@ func (u *NotificationUsecase) ListNotifications(ctx context.Context, req *ListNo
 			Id:               item.ID,
 			EventId:          item.EventID,
 			ReceiverId:       item.ReceiverID,
-			NotificationType: notifyv1enum.NotificationType(item.NotificationType),
+			NotificationType: bbsnotifyv1enum.NotificationType(item.NotificationType),
 			Title:            item.Title,
 			Content:          item.Content,
 		}

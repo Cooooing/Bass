@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package common.api.app.common.enums.v1;
+
+option go_package = "common/proto/gen/common/enums/v1;enums";
+
+// IMMessageType 表示跨服务传递的即时消息类型。
+enum IMMessageType {
+  // 未指定消息类型。
+  IM_MESSAGE_TYPE_UNSPECIFIED = 0;
+  // 普通 Markdown 文本消息。
+  IM_MESSAGE_TYPE_TEXT = 1;
+  // 红包消息。
+  IM_MESSAGE_TYPE_RED_PACKET = 2;
+}

@@ -113,7 +113,8 @@ func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*
 			SetNillableStaleAfterSeconds(staleAfterSeconds).
 			SetMaxAttempts(row.MaxAttempts).
 			SetMisfirePolicy(delayedtask.MisfirePolicy(row.MisfirePolicy)).
-			SetVersion(current.Version + 1).
+			SetUpdatedByID(row.UpdatedByID).
+			SetVersion(max(current.Version, int64(1)) + 1).
 			Save(ctx)
 		if err != nil {
 			return nil, err
@@ -129,6 +130,8 @@ func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*
 		SetNillableStaleAfterSeconds(staleAfterSeconds).
 		SetMaxAttempts(row.MaxAttempts).
 		SetMisfirePolicy(delayedtask.MisfirePolicy(row.MisfirePolicy)).
+		SetUpdatedByID(row.UpdatedByID).
+		SetVersion(max(row.Version, int64(1))).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -192,7 +195,8 @@ func (r *DelayedTaskRepo) model(row *gen.DelayedTask) *model.DelayedTask {
 		StaleAfter:    staleAfter,
 		MaxAttempts:   row.MaxAttempts,
 		MisfirePolicy: schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
-		Version:       row.Version,
+		Version:       max(row.Version, int64(1)),
+		UpdatedByID:   row.UpdatedByID,
 		CreatedAt:     row.CreatedAt,
 		UpdatedAt:     row.UpdatedAt,
 	}

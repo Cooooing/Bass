@@ -37,6 +37,7 @@ func (DelayedTask) Fields() []ent.Field {
 		field.Int32("max_attempts").Comment("最大尝试次数").Default(3).Positive(),
 		field.Enum("misfire_policy").Values(schedulerenum.TaskMisfirePolicyMap.EnumValues()...).Default(schedulerenum.TaskMisfirePolicyExecuteAll.String()).Comment("错过计划时间后的处理策略"),
 		field.Int64("version").Comment("配置版本").Default(1),
+		field.Int64("updated_by_id").Comment("最近修改操作人 ID").Default(0).NonNegative(),
 	}
 }
 

@@ -67,6 +67,7 @@ func (s *SchedulerDelayedTaskService) UpsertSchedulerDelayedTask(ctx context.Con
 		StaleAfter:    staleAfter,
 		MaxAttempts:   req.GetMaxAttempts(),
 		MisfirePolicy: misfirePolicy,
+		UpdatedByID:   req.GetOperatorId(),
 	})
 	if err != nil {
 		return nil, err
@@ -80,6 +81,7 @@ func (s *SchedulerDelayedTaskService) UpsertSchedulerDelayedTask(ctx context.Con
 		TimeoutSeconds: row.TimeoutSeconds(),
 		MaxAttempts:    row.MaxAttempts,
 		MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+		UpdatedById:    row.UpdatedByID,
 		Version:        row.Version,
 	}
 	if row.CreatedAt != nil {
@@ -118,6 +120,7 @@ func (s *SchedulerDelayedTaskService) GetSchedulerDelayedTask(ctx context.Contex
 		TimeoutSeconds: row.TimeoutSeconds(),
 		MaxAttempts:    row.MaxAttempts,
 		MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+		UpdatedById:    row.UpdatedByID,
 		Version:        row.Version,
 	}
 	if row.CreatedAt != nil {
@@ -163,6 +166,7 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTasks(ctx context.Cont
 			TimeoutSeconds: row.TimeoutSeconds(),
 			MaxAttempts:    row.MaxAttempts,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+			UpdatedById:    row.UpdatedByID,
 			Version:        row.Version,
 		}
 		if row.CreatedAt != nil {
@@ -177,6 +181,31 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTasks(ctx context.Cont
 		Page: resp.Page.ToProto(),
 		Rows: rows,
 	}, nil
+}
+
+func (s *SchedulerDelayedTaskService) ListSchedulerDelayedTaskVersions(ctx context.Context, req *schedulerv1.ListSchedulerDelayedTaskVersions_Req) (*schedulerv1.ListSchedulerDelayedTaskVersions_Resp, error) {
+	if req == nil || req.GetDelayedTaskId() <= 0 {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	page, err := s.usecase.PageVersions(ctx, req.GetDelayedTaskId(), commonmodel.PageReqFromProto(req.GetPage()))
+	if err != nil {
+		return nil, err
+	}
+	resp := &schedulerv1.ListSchedulerDelayedTaskVersions_Resp{Page: page.Page.ToProto(), Rows: make([]*schedulerv1.DelayedTaskVersion, 0, len(page.Rows))}
+	for _, row := range page.Rows {
+		item := &schedulerv1.DelayedTaskVersion{Id: row.ID, DelayedTaskId: row.DelayedTaskID, Version: row.Version, HandlerName: schedulerenum.TaskHandlerNameMap.MustToProto(row.HandlerName), Title: row.Title, Description: row.Description, Enabled: row.Enabled, TimeoutSeconds: row.TimeoutSeconds(), MaxAttempts: row.MaxAttempts, MisfirePolicy: schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy)}
+		if stale := row.StaleAfterSeconds(); stale != nil {
+			item.StaleAfterSeconds = stale
+		}
+		if row.CreatedAt != nil {
+			item.CreatedAt = timestamppb.New(*row.CreatedAt)
+		}
+		if row.UpdatedAt != nil {
+			item.UpdatedAt = timestamppb.New(*row.UpdatedAt)
+		}
+		resp.Rows = append(resp.Rows, item)
+	}
+	return resp, nil
 }
 
 func (s *SchedulerDelayedTaskService) ListSchedulerAvailableDelayedTasks(
@@ -221,6 +250,7 @@ func (s *SchedulerDelayedTaskService) ScheduleSchedulerDelayedTask(ctx context.C
 		ScheduledAt:    req.GetScheduledAt().AsTime(),
 		IdempotencyKey: req.GetIdempotencyKey(),
 		BusinessKey:    req.GetBusinessKey(),
+		OperatorID:     req.GetOperatorId(),
 	})
 	if err != nil {
 		return nil, err
@@ -241,6 +271,8 @@ func (s *SchedulerDelayedTaskService) ScheduleSchedulerDelayedTask(ctx context.C
 		Payload:            row.Payload,
 		LastError:          row.LastError,
 		TraceId:            row.TraceID,
+		OperatorId:         row.OperatorID,
+		CanceledById:       row.CanceledByID,
 	}
 	if row.CreatedAt != nil {
 		item.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -261,7 +293,12 @@ func (s *SchedulerDelayedTaskService) TriggerSchedulerDelayedTask(ctx context.Co
 	if req.GetHandlerName() == schedulerv1enum.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED || !ok {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	row, err := s.usecase.Trigger(ctx, handlerName, req.GetPayload())
+	row, err := s.usecase.Trigger(ctx, &usecase.DelayedTaskScheduleReq{
+		HandlerName: handlerName,
+		Payload:     req.GetPayload(),
+		BusinessKey: req.GetBusinessKey(),
+		OperatorID:  req.GetOperatorId(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -281,6 +318,8 @@ func (s *SchedulerDelayedTaskService) TriggerSchedulerDelayedTask(ctx context.Co
 		Payload:            row.Payload,
 		LastError:          row.LastError,
 		TraceId:            row.TraceID,
+		OperatorId:         row.OperatorID,
+		CanceledById:       row.CanceledByID,
 	}
 	return &schedulerv1.TriggerSchedulerDelayedTask_Resp{
 		Row: item,
@@ -294,7 +333,12 @@ func (s *SchedulerDelayedTaskService) CancelSchedulerDelayedTaskExecution(
 	if req == nil || req.GetId() == 0 && req.GetIdempotencyKey() == "" && req.GetBusinessKey() == "" {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	row, err := s.usecase.CancelExecution(ctx, req.GetId(), req.GetIdempotencyKey(), req.GetBusinessKey())
+	row, err := s.usecase.CancelExecution(ctx, &usecase.DelayedTaskCancelExecutionReq{
+		ID:             req.GetId(),
+		IdempotencyKey: req.GetIdempotencyKey(),
+		BusinessKey:    req.GetBusinessKey(),
+		OperatorID:     req.GetOperatorId(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -317,6 +361,8 @@ func (s *SchedulerDelayedTaskService) CancelSchedulerDelayedTaskExecution(
 		Payload:            row.Payload,
 		LastError:          row.LastError,
 		TraceId:            row.TraceID,
+		OperatorId:         row.OperatorID,
+		CanceledById:       row.CanceledByID,
 	}
 	return &schedulerv1.CancelSchedulerDelayedTaskExecution_Resp{
 		Row: item,
@@ -327,27 +373,9 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTaskExecutionRecords(
 	ctx context.Context,
 	req *schedulerv1.PageSchedulerDelayedTaskExecutionRecords_Req,
 ) (*schedulerv1.PageSchedulerDelayedTaskExecutionRecords_Resp, error) {
-	query := &usecase.DelayedTaskExecutionRecordPageReq{}
-	if req != nil {
-		query.Page = commonmodel.PageReqFromProto(req.GetPage())
-		if req.GetQuery() != nil {
-			query.DelayedTaskID = req.GetQuery().DelayedTaskId
-			query.IdempotencyKey = req.GetQuery().IdempotencyKey
-			if req.GetQuery().Status != nil && req.GetQuery().GetStatus() != schedulerv1enum.SchedulerTaskExecutionStatus_SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED {
-				value, ok := schedulerenum.TaskExecutionStatusMap.ToEnum(req.GetQuery().GetStatus())
-				if !ok {
-					return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-				}
-				query.Status = &value
-			}
-			if req.GetQuery().TriggerType != nil && req.GetQuery().GetTriggerType() != schedulerv1enum.SchedulerTaskTriggerType_SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED {
-				value, ok := schedulerenum.TaskTriggerTypeMap.ToEnum(req.GetQuery().GetTriggerType())
-				if !ok {
-					return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-				}
-				query.TriggerType = &value
-			}
-		}
+	query, err := delayedExecutionRecordPageQuery(req)
+	if err != nil {
+		return nil, err
 	}
 	resp, err := s.usecase.PageExecutionRecords(ctx, query)
 	if err != nil {
@@ -371,6 +399,8 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTaskExecutionRecords(
 			Payload:            row.Payload,
 			LastError:          row.LastError,
 			TraceId:            row.TraceID,
+			OperatorId:         row.OperatorID,
+			CanceledById:       row.CanceledByID,
 		}
 		if row.Duration != nil {
 			item.DurationMs = new(row.Duration.Milliseconds())

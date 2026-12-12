@@ -46,6 +46,8 @@ func (ScheduledTaskExecutionRecord) Fields() []ent.Field {
 		field.Text("payload").Comment("JSON 编码后的执行参数快照"),
 		field.Text("last_error").Comment("最近错误摘要").Default(""),
 		field.String("trace_id").Comment("链路追踪 ID").MaxLen(64).Default(""),
+		field.Int64("operator_id").Comment("创建或触发操作人 ID").Default(0).NonNegative(),
+		field.Int64("canceled_by_id").Comment("取消操作人 ID").Default(0).NonNegative(),
 	}
 }
 

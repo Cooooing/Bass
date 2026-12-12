@@ -144,6 +144,8 @@ func (r *ScheduledTaskExecutionRecordRepo) Create(
 		SetPayload(record.Payload).
 		SetLastError(record.LastError).
 		SetTraceID(record.TraceID).
+		SetOperatorID(record.OperatorID).
+		SetCanceledByID(record.CanceledByID).
 		Save(ctx)
 	if err != nil {
 		if !gen.IsConstraintError(err) {
@@ -219,11 +221,12 @@ func (r *ScheduledTaskExecutionRecordRepo) MarkFinished(
 	return &contractrepository.ScheduledTaskExecutionRecordMarkFinishedResp{Row: r.model(row), Updated: true}, nil
 }
 
-func (r *ScheduledTaskExecutionRecordRepo) MarkCanceled(ctx context.Context, id int64, finishedAt time.Time) (*model.ScheduledTaskExecutionRecord, error) {
+func (r *ScheduledTaskExecutionRecordRepo) MarkCanceled(ctx context.Context, id int64, finishedAt time.Time, operatorID int64) (*model.ScheduledTaskExecutionRecord, error) {
 	row, err := r.getClient(ctx).ScheduledTaskExecutionRecord.UpdateOneID(id).
 		Where(scheduledtaskexecutionrecord.StatusEQ(scheduledtaskexecutionrecord.StatusRunning)).
 		SetStatus(scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusCanceled)).
 		SetFinishedAt(finishedAt).
+		SetCanceledByID(operatorID).
 		SetLastError("scheduler execution canceled").
 		Save(ctx)
 	if err != nil {
@@ -267,6 +270,30 @@ func (r *ScheduledTaskExecutionRecordRepo) getQuery(
 	if req.TriggerType != nil {
 		query = query.Where(scheduledtaskexecutionrecord.TriggerTypeEQ(scheduledtaskexecutionrecord.TriggerType(*req.TriggerType)))
 	}
+	if req.ScheduledAtFrom != nil {
+		query = query.Where(scheduledtaskexecutionrecord.ScheduledAtGTE(*req.ScheduledAtFrom))
+	}
+	if req.ScheduledAtTo != nil {
+		query = query.Where(scheduledtaskexecutionrecord.ScheduledAtLTE(*req.ScheduledAtTo))
+	}
+	if req.StartedAtFrom != nil {
+		query = query.Where(scheduledtaskexecutionrecord.StartedAtGTE(*req.StartedAtFrom))
+	}
+	if req.StartedAtTo != nil {
+		query = query.Where(scheduledtaskexecutionrecord.StartedAtLTE(*req.StartedAtTo))
+	}
+	if req.FinishedAtFrom != nil {
+		query = query.Where(scheduledtaskexecutionrecord.FinishedAtGTE(*req.FinishedAtFrom))
+	}
+	if req.FinishedAtTo != nil {
+		query = query.Where(scheduledtaskexecutionrecord.FinishedAtLTE(*req.FinishedAtTo))
+	}
+	if req.DurationMsFrom != nil {
+		query = query.Where(scheduledtaskexecutionrecord.DurationMsGTE(*req.DurationMsFrom))
+	}
+	if req.DurationMsTo != nil {
+		query = query.Where(scheduledtaskexecutionrecord.DurationMsLTE(*req.DurationMsTo))
+	}
 	return query
 }
 
@@ -299,6 +326,8 @@ func (r *ScheduledTaskExecutionRecordRepo) model(row *gen.ScheduledTaskExecution
 		Payload:              row.Payload,
 		LastError:            row.LastError,
 		TraceID:              row.TraceID,
+		OperatorID:           row.OperatorID,
+		CanceledByID:         row.CanceledByID,
 		CreatedAt:            row.CreatedAt,
 		UpdatedAt:            row.UpdatedAt,
 	}

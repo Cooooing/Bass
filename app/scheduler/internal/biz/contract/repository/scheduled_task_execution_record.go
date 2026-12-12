@@ -20,7 +20,7 @@ type ScheduledTaskExecutionRecordRepo interface {
 	Create(ctx context.Context, req *ScheduledTaskExecutionRecordCreateReq) (*ScheduledTaskExecutionRecordCreateResp, error)
 	Claim(ctx context.Context, req *ScheduledTaskExecutionRecordClaimReq) (*ScheduledTaskExecutionRecordClaimResp, error)
 	MarkFinished(ctx context.Context, req *ScheduledTaskExecutionRecordMarkFinishedReq) (*ScheduledTaskExecutionRecordMarkFinishedResp, error)
-	MarkCanceled(ctx context.Context, id int64, finishedAt time.Time) (*model.ScheduledTaskExecutionRecord, error)
+	MarkCanceled(ctx context.Context, id int64, finishedAt time.Time, operatorID int64) (*model.ScheduledTaskExecutionRecord, error)
 }
 type ScheduledTaskExecutionRecordGetReq struct {
 	ID              *int64
@@ -30,6 +30,14 @@ type ScheduledTaskExecutionRecordGetReq struct {
 	ScheduleKey     *string
 	Status          *schedulerenum.TaskExecutionStatus
 	TriggerType     *schedulerenum.TaskTriggerType
+	ScheduledAtFrom *time.Time
+	ScheduledAtTo   *time.Time
+	StartedAtFrom   *time.Time
+	StartedAtTo     *time.Time
+	FinishedAtFrom  *time.Time
+	FinishedAtTo    *time.Time
+	DurationMsFrom  *int64
+	DurationMsTo    *int64
 }
 
 type ScheduledTaskExecutionRecordPageResp struct {

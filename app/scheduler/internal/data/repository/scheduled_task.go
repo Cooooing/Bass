@@ -116,7 +116,8 @@ func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask
 			SetMaxAttempts(row.MaxAttempts).
 			SetMisfirePolicy(scheduledtask.MisfirePolicy(row.MisfirePolicy)).
 			SetAllowOverlap(row.AllowOverlap).
-			SetVersion(current.Version + 1).
+			SetUpdatedByID(row.UpdatedByID).
+			SetVersion(max(current.Version, int64(1)) + 1).
 			Save(ctx)
 		if err != nil {
 			return nil, err
@@ -135,6 +136,8 @@ func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask
 		SetMaxAttempts(row.MaxAttempts).
 		SetMisfirePolicy(scheduledtask.MisfirePolicy(row.MisfirePolicy)).
 		SetAllowOverlap(row.AllowOverlap).
+		SetUpdatedByID(row.UpdatedByID).
+		SetVersion(max(row.Version, int64(1))).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -201,7 +204,8 @@ func (r *ScheduledTaskRepo) model(row *gen.ScheduledTask) *model.ScheduledTask {
 		MaxAttempts:   row.MaxAttempts,
 		MisfirePolicy: schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
 		AllowOverlap:  row.AllowOverlap,
-		Version:       row.Version,
+		Version:       max(row.Version, int64(1)),
+		UpdatedByID:   row.UpdatedByID,
 		CreatedAt:     row.CreatedAt,
 		UpdatedAt:     row.UpdatedAt,
 	}

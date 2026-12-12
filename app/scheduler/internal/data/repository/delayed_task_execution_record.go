@@ -106,6 +106,8 @@ func (r *DelayedTaskExecutionRecordRepo) CreatePending(ctx context.Context, reco
 		SetPayload(record.Payload).
 		SetLastError(record.LastError).
 		SetTraceID(record.TraceID).
+		SetOperatorID(record.OperatorID).
+		SetCanceledByID(record.CanceledByID).
 		Save(ctx)
 	if gen.IsConstraintError(err) && strings.Contains(err.Error(), "scheduler_delayed_task_execution_records_idempotency_unique") {
 		existing, getErr := r.Get(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{IdempotencyKey: &record.IdempotencyKey})
@@ -170,6 +172,7 @@ func (r *DelayedTaskExecutionRecordRepo) MarkCanceled(
 	ctx context.Context,
 	req *contractrepository.DelayedTaskExecutionRecordGetReq,
 	finishedAt time.Time,
+	operatorID int64,
 ) (*model.DelayedTaskExecutionRecord, error) {
 	row, err := r.Get(ctx, req)
 	if err != nil || row == nil {
@@ -183,6 +186,7 @@ func (r *DelayedTaskExecutionRecordRepo) MarkCanceled(
 		)).
 		SetStatus(delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusCanceled)).
 		SetFinishedAt(finishedAt).
+		SetCanceledByID(operatorID).
 		SetLastError("scheduler delayed execution canceled").
 		Save(ctx)
 	if gen.IsNotFound(err) {
@@ -194,7 +198,7 @@ func (r *DelayedTaskExecutionRecordRepo) MarkCanceled(
 	return r.model(updated), nil
 }
 
-func (r *DelayedTaskExecutionRecordRepo) CancelByBusinessKey(ctx context.Context, businessKey string, finishedAt time.Time) ([]*model.DelayedTaskExecutionRecord, error) {
+func (r *DelayedTaskExecutionRecordRepo) CancelByBusinessKey(ctx context.Context, businessKey string, finishedAt time.Time, operatorID int64) ([]*model.DelayedTaskExecutionRecord, error) {
 	if strings.TrimSpace(businessKey) == "" {
 		return nil, nil
 	}
@@ -207,7 +211,7 @@ func (r *DelayedTaskExecutionRecordRepo) CancelByBusinessKey(ctx context.Context
 		if row.Status != schedulerenum.TaskExecutionStatusPending && row.Status != schedulerenum.TaskExecutionStatusRetryPending && row.Status != schedulerenum.TaskExecutionStatusRunning {
 			continue
 		}
-		canceled, err := r.MarkCanceled(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: new(row.ID)}, finishedAt)
+		canceled, err := r.MarkCanceled(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: new(row.ID)}, finishedAt, operatorID)
 		if err != nil {
 			return nil, err
 		}
@@ -250,6 +254,30 @@ func (r *DelayedTaskExecutionRecordRepo) getQuery(query *gen.DelayedTaskExecutio
 	if req.TriggerType != nil {
 		query = query.Where(delayedtaskexecutionrecord.TriggerTypeEQ(delayedtaskexecutionrecord.TriggerType(*req.TriggerType)))
 	}
+	if req.ScheduledAtFrom != nil {
+		query = query.Where(delayedtaskexecutionrecord.ScheduledAtGTE(*req.ScheduledAtFrom))
+	}
+	if req.ScheduledAtTo != nil {
+		query = query.Where(delayedtaskexecutionrecord.ScheduledAtLTE(*req.ScheduledAtTo))
+	}
+	if req.StartedAtFrom != nil {
+		query = query.Where(delayedtaskexecutionrecord.StartedAtGTE(*req.StartedAtFrom))
+	}
+	if req.StartedAtTo != nil {
+		query = query.Where(delayedtaskexecutionrecord.StartedAtLTE(*req.StartedAtTo))
+	}
+	if req.FinishedAtFrom != nil {
+		query = query.Where(delayedtaskexecutionrecord.FinishedAtGTE(*req.FinishedAtFrom))
+	}
+	if req.FinishedAtTo != nil {
+		query = query.Where(delayedtaskexecutionrecord.FinishedAtLTE(*req.FinishedAtTo))
+	}
+	if req.DurationMsFrom != nil {
+		query = query.Where(delayedtaskexecutionrecord.DurationMsGTE(*req.DurationMsFrom))
+	}
+	if req.DurationMsTo != nil {
+		query = query.Where(delayedtaskexecutionrecord.DurationMsLTE(*req.DurationMsTo))
+	}
 	return query
 }
 
@@ -284,6 +312,8 @@ func (r *DelayedTaskExecutionRecordRepo) model(row *gen.DelayedTaskExecutionReco
 		Payload:            row.Payload,
 		LastError:          row.LastError,
 		TraceID:            row.TraceID,
+		OperatorID:         row.OperatorID,
+		CanceledByID:       row.CanceledByID,
 		CreatedAt:          row.CreatedAt,
 		UpdatedAt:          row.UpdatedAt,
 	}

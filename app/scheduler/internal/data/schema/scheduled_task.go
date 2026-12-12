@@ -40,6 +40,7 @@ func (ScheduledTask) Fields() []ent.Field {
 		field.Enum("misfire_policy").Values(schedulerenum.TaskMisfirePolicyMap.EnumValues()...).Default(schedulerenum.TaskMisfirePolicyExecuteLatest.String()).Comment("错过计划时间后的处理策略"),
 		field.Bool("allow_overlap").Comment("是否允许重叠执行").Default(false),
 		field.Int64("version").Comment("配置版本").Default(1),
+		field.Int64("updated_by_id").Comment("最近修改操作人 ID").Default(0).NonNegative(),
 	}
 }
 

@@ -178,6 +178,10 @@ func (u *DelayedTaskUsecase) Get(ctx context.Context, req *DelayedTaskGetReq) (*
 	if req.HandlerName != "" {
 		row, err := u.delayedTaskCacheRepo.GetDelayedTask(ctx, req.HandlerName.String())
 		if err != nil || row != nil {
+			if row != nil && row.Version < 1 {
+				row.Version = 1
+				_ = u.delayedTaskCacheRepo.SetDelayedTask(ctx, row)
+			}
 			return row, err
 		}
 		row, err = u.repo.Get(ctx, &contractrepository.DelayedTaskGetReq{HandlerName: &req.HandlerName})
@@ -225,6 +229,10 @@ func (u *DelayedTaskUsecase) Page(ctx context.Context, req *DelayedTaskPageReq) 
 	return &DelayedTaskPageResp{Rows: resp.Rows, Page: resp.Page}, nil
 }
 
+func (u *DelayedTaskUsecase) PageVersions(ctx context.Context, taskID int64, page *commonmodel.PageReq) (*contractrepository.DelayedTaskVersionPageResp, error) {
+	return u.versionRepo.Page(ctx, &contractrepository.DelayedTaskVersionGetReq{DelayedTaskID: &taskID}, page)
+}
+
 func (u *DelayedTaskUsecase) ListAvailableTasks(_ context.Context, keyword string) ([]*model.AvailableTask, error) {
 	keyword = strings.ToLower(strings.TrimSpace(keyword))
 	rows := make([]*model.AvailableTask, 0, len(u.tasks))
@@ -252,6 +260,7 @@ type DelayedTaskScheduleReq struct {
 	IdempotencyKey string
 	BusinessKey    string
 	TriggerType    schedulerenum.TaskTriggerType
+	OperatorID     int64
 }
 
 func (u *DelayedTaskUsecase) Schedule(ctx context.Context, req *DelayedTaskScheduleReq) (*model.DelayedTaskExecutionRecord, error) {
@@ -299,13 +308,14 @@ func (u *DelayedTaskUsecase) Schedule(ctx context.Context, req *DelayedTaskSched
 		StaleAfter:         task.StaleAfter,
 		MisfirePolicy:      task.MisfirePolicy,
 		Payload:            payload,
+		OperatorID:         req.OperatorID,
 	}
 	var created *contractrepository.DelayedTaskExecutionRecordCreateResp
 	var canceled []*model.DelayedTaskExecutionRecord
 	err = u.tx(ctx, func(txCtx context.Context) error {
 		var err error
 		if record.BusinessKey != "" {
-			canceled, err = u.executionRepo.CancelByBusinessKey(txCtx, record.BusinessKey, time.Now())
+			canceled, err = u.executionRepo.CancelByBusinessKey(txCtx, record.BusinessKey, time.Now(), req.OperatorID)
 			if err != nil {
 				return err
 			}
@@ -349,18 +359,28 @@ func (u *DelayedTaskUsecase) Schedule(ctx context.Context, req *DelayedTaskSched
 	}
 	return created.Row, nil
 }
-func (u *DelayedTaskUsecase) Trigger(ctx context.Context, handlerName schedulerenum.TaskHandlerName, payload string) (*model.DelayedTaskExecutionRecord, error) {
-	return u.Schedule(ctx, &DelayedTaskScheduleReq{
-		HandlerName: handlerName,
-		Payload:     payload,
-		ScheduledAt: time.Now().Truncate(time.Second),
-		TriggerType: schedulerenum.TaskTriggerTypeManual,
-	})
+func (u *DelayedTaskUsecase) Trigger(ctx context.Context, req *DelayedTaskScheduleReq) (*model.DelayedTaskExecutionRecord, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	req.ScheduledAt = time.Now().Truncate(time.Second)
+	req.TriggerType = schedulerenum.TaskTriggerTypeManual
+	return u.Schedule(ctx, req)
 }
 
-func (u *DelayedTaskUsecase) CancelExecution(ctx context.Context, id int64, idempotencyKey string, businessKey string) (*model.DelayedTaskExecutionRecord, error) {
-	if strings.TrimSpace(businessKey) != "" {
-		rows, err := u.executionRepo.CancelByBusinessKey(ctx, businessKey, time.Now())
+type DelayedTaskCancelExecutionReq struct {
+	ID             int64
+	IdempotencyKey string
+	BusinessKey    string
+	OperatorID     int64
+}
+
+func (u *DelayedTaskUsecase) CancelExecution(ctx context.Context, req *DelayedTaskCancelExecutionReq) (*model.DelayedTaskExecutionRecord, error) {
+	if req == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	if strings.TrimSpace(req.BusinessKey) != "" {
+		rows, err := u.executionRepo.CancelByBusinessKey(ctx, req.BusinessKey, time.Now(), req.OperatorID)
 		if err != nil || len(rows) == 0 {
 			return nil, err
 		}
@@ -371,12 +391,12 @@ func (u *DelayedTaskUsecase) CancelExecution(ctx context.Context, id int64, idem
 		return rows[0], nil
 	}
 	var query contractrepository.DelayedTaskExecutionRecordGetReq
-	if id > 0 {
-		query.ID = &id
+	if req.ID > 0 {
+		query.ID = &req.ID
 	} else {
-		query.IdempotencyKey = new(strings.TrimSpace(idempotencyKey))
+		query.IdempotencyKey = new(strings.TrimSpace(req.IdempotencyKey))
 	}
-	row, err := u.executionRepo.MarkCanceled(ctx, &query, time.Now())
+	row, err := u.executionRepo.MarkCanceled(ctx, &query, time.Now(), req.OperatorID)
 	if err != nil || row == nil {
 		return row, err
 	}
@@ -571,11 +591,19 @@ func (u *DelayedTaskUsecase) executeDelayedRecord(ctx context.Context, record *m
 }
 
 type DelayedTaskExecutionRecordPageReq struct {
-	Page           *commonmodel.PageReq
-	DelayedTaskID  *int64
-	IdempotencyKey *string
-	Status         *schedulerenum.TaskExecutionStatus
-	TriggerType    *schedulerenum.TaskTriggerType
+	Page            *commonmodel.PageReq
+	DelayedTaskID   *int64
+	IdempotencyKey  *string
+	Status          *schedulerenum.TaskExecutionStatus
+	TriggerType     *schedulerenum.TaskTriggerType
+	ScheduledAtFrom *time.Time
+	ScheduledAtTo   *time.Time
+	StartedAtFrom   *time.Time
+	StartedAtTo     *time.Time
+	FinishedAtFrom  *time.Time
+	FinishedAtTo    *time.Time
+	DurationMsFrom  *int64
+	DurationMsTo    *int64
 }
 
 type DelayedTaskExecutionRecordPageResp struct {
@@ -588,10 +616,18 @@ func (u *DelayedTaskUsecase) PageExecutionRecords(ctx context.Context, req *Dela
 		req = &DelayedTaskExecutionRecordPageReq{}
 	}
 	resp, err := u.executionRepo.Page(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{
-		DelayedTaskID:  req.DelayedTaskID,
-		IdempotencyKey: req.IdempotencyKey,
-		Status:         req.Status,
-		TriggerType:    req.TriggerType,
+		DelayedTaskID:   req.DelayedTaskID,
+		IdempotencyKey:  req.IdempotencyKey,
+		Status:          req.Status,
+		TriggerType:     req.TriggerType,
+		ScheduledAtFrom: req.ScheduledAtFrom,
+		ScheduledAtTo:   req.ScheduledAtTo,
+		StartedAtFrom:   req.StartedAtFrom,
+		StartedAtTo:     req.StartedAtTo,
+		FinishedAtFrom:  req.FinishedAtFrom,
+		FinishedAtTo:    req.FinishedAtTo,
+		DurationMsFrom:  req.DurationMsFrom,
+		DurationMsTo:    req.DurationMsTo,
 	}, req.Page)
 	if err != nil {
 		return nil, err

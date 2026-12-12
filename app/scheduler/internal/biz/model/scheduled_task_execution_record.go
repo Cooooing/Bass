@@ -27,6 +27,8 @@ type ScheduledTaskExecutionRecord struct {
 	Payload              string
 	LastError            string
 	TraceID              string
+	OperatorID           int64
+	CanceledByID         int64
 	CreatedAt            *time.Time
 	UpdatedAt            *time.Time
 }

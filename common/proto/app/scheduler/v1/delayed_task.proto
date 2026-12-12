@@ -19,6 +19,8 @@ service SchedulerDelayedTaskService {
   rpc GetSchedulerDelayedTask(GetSchedulerDelayedTask.Req) returns (GetSchedulerDelayedTask.Resp) {}
   // 分页查询延迟任务配置。
   rpc PageSchedulerDelayedTasks(PageSchedulerDelayedTasks.Req) returns (PageSchedulerDelayedTasks.Resp) {}
+  // 查询延迟任务配置历史版本。
+  rpc ListSchedulerDelayedTaskVersions(ListSchedulerDelayedTaskVersions.Req) returns (ListSchedulerDelayedTaskVersions.Resp) {}
   // 查询代码中可用任务。
   rpc ListSchedulerAvailableDelayedTasks(ListSchedulerAvailableDelayedTasks.Req) returns (ListSchedulerAvailableDelayedTasks.Resp) {}
   // 注册一次延迟执行。
@@ -53,6 +55,8 @@ message UpsertSchedulerDelayedTask {
     .common.api.app.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 8;
     // 过期判断秒数；空值表示不过期。
     optional int32 stale_after_seconds = 9;
+    // 管理操作人 ID，由管理端 BFF 填充。
+    int64 operator_id = 10;
   }
   // 新增或更新SchedulerDelayed任务 的响应数据。
   message Resp {
@@ -106,6 +110,54 @@ message PageSchedulerDelayedTasks {
   }
 }
 
+// 查询延迟任务配置历史版本。
+message ListSchedulerDelayedTaskVersions {
+  // 查询指定延迟任务版本的请求。
+  message Req {
+    // 延迟任务 ID。
+    int64 delayed_task_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 延迟任务历史版本列表。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 配置快照，按版本号倒序排列。
+    repeated DelayedTaskVersion rows = 2;
+  }
+}
+
+// 延迟任务配置历史快照。
+message DelayedTaskVersion {
+  // 历史快照 ID。
+  int64 id = 1;
+  // 延迟任务 ID。
+  int64 delayed_task_id = 2;
+  // 配置版本号。
+  int64 version = 3;
+  // 代码内任务处理器快照。
+  .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 4;
+  // 展示标题快照。
+  string title = 5;
+  // 任务说明快照。
+  string description = 6;
+  // 是否启用快照。
+  bool enabled = 7;
+  // 超时秒数快照。
+  int32 timeout_seconds = 8;
+  // 过期窗口秒数快照；为空表示不过期。
+  optional int32 stale_after_seconds = 9;
+  // 最大尝试次数快照。
+  int32 max_attempts = 10;
+  // 错过计划时间的处理策略快照。
+  .common.api.app.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 11;
+  // 快照创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 快照更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
 // 查询SchedulerAvailableDelayedTasks 的数据结构。
 message ListSchedulerAvailableDelayedTasks {
   // 查询SchedulerAvailableDelayedTasks 的请求参数。
@@ -148,6 +200,8 @@ message ScheduleSchedulerDelayedTask {
     string idempotency_key = 4;
     // 业务对象关联键，用于替换未完成执行
     string business_key = 5;
+    // 管理操作人 ID，由管理端 BFF 填充。
+    int64 operator_id = 6;
   }
   // 调度SchedulerDelayed任务 的响应数据。
   message Resp {
@@ -164,6 +218,10 @@ message TriggerSchedulerDelayedTask {
     .common.api.app.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
     // 手动触发参数，空值使用空对象。
     string payload = 2;
+    // 管理操作人 ID，由管理端 BFF 填充。
+    int64 operator_id = 3;
+    // 业务对象关联键；传入时会替换尚未完成的同业务执行。
+    string business_key = 4;
   }
   // TriggerSchedulerDelayed任务 的响应数据。
   message Resp {
@@ -182,6 +240,8 @@ message CancelSchedulerDelayedTaskExecution {
     string idempotency_key = 2;
     // 业务对象关联键，取消其未完成执行。
     string business_key = 3;
+    // 管理操作人 ID，由管理端 BFF 填充。
+    int64 operator_id = 4;
   }
   // 取消SchedulerDelayed任务Execution 的响应数据。
   message Resp {
@@ -204,6 +264,14 @@ message PageSchedulerDelayedTaskExecutionRecords {
       optional .common.api.app.scheduler.enum.v1.SchedulerTaskExecutionStatus status = 3;
       // 触发类型。
       optional .common.api.app.scheduler.enum.v1.SchedulerTaskTriggerType trigger_type = 4;
+      // 计划执行时间范围。
+      .common.api.app.common.v1.TimeRange scheduled_at_range = 5;
+      // 实际开始时间范围。
+      .common.api.app.common.v1.TimeRange started_at_range = 6;
+      // 实际结束时间范围。
+      .common.api.app.common.v1.TimeRange finished_at_range = 7;
+      // 执行耗时毫秒范围。
+      .common.api.app.common.v1.Int64Range duration_ms_range = 8;
     }
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 1;
@@ -245,6 +313,8 @@ message DelayedTask {
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间。
   google.protobuf.Timestamp updated_at = 1001;
+  // 最近修改操作人 ID。
+  int64 updated_by_id = 1002;
 }
 
 // Delayed任务Execution记录 的数据结构。
@@ -291,6 +361,10 @@ message DelayedTaskExecutionRecord {
   .common.api.app.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 19;
   // 过期判断秒数；空值表示不过期。
   optional int32 stale_after_seconds = 20;
+  // 创建或注册操作人 ID；自动调度为 0。
+  int64 operator_id = 22;
+  // 取消操作人 ID；未取消为 0。
+  int64 canceled_by_id = 23;
   // 创建时间。
   google.protobuf.Timestamp created_at = 1000;
   // 更新时间。

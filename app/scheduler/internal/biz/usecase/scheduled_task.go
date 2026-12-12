@@ -232,6 +232,10 @@ func (u *ScheduledTaskUsecase) Get(ctx context.Context, req *ScheduledTaskGetReq
 	if req.HandlerName != "" {
 		row, err := u.scheduledTaskCacheRepo.GetScheduledTask(ctx, req.HandlerName.String())
 		if err != nil || row != nil {
+			if row != nil && row.Version < 1 {
+				row.Version = 1
+				_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
+			}
 			return row, err
 		}
 		row, err = u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{HandlerName: &req.HandlerName})
@@ -279,6 +283,10 @@ func (u *ScheduledTaskUsecase) Page(ctx context.Context, req *ScheduledTaskPageR
 	return &ScheduledTaskPageResp{Rows: pageResp.Rows, Page: pageResp.Page}, nil
 }
 
+func (u *ScheduledTaskUsecase) PageVersions(ctx context.Context, taskID int64, page *commonmodel.PageReq) (*contractrepository.ScheduledTaskVersionPageResp, error) {
+	return u.scheduledTaskVersionRepo.Page(ctx, &contractrepository.ScheduledTaskVersionGetReq{ScheduledTaskID: &taskID}, page)
+}
+
 func (u *ScheduledTaskUsecase) ListAvailableTasks(_ context.Context, keyword string) ([]*model.AvailableTask, error) {
 	keyword = strings.ToLower(strings.TrimSpace(keyword))
 	rows := make([]*model.AvailableTask, 0, len(u.tasks))
@@ -305,6 +313,14 @@ type ScheduledTaskExecutionRecordPageReq struct {
 	ScheduledTaskID *int64
 	Status          *schedulerenum.TaskExecutionStatus
 	TriggerType     *schedulerenum.TaskTriggerType
+	ScheduledAtFrom *time.Time
+	ScheduledAtTo   *time.Time
+	StartedAtFrom   *time.Time
+	StartedAtTo     *time.Time
+	FinishedAtFrom  *time.Time
+	FinishedAtTo    *time.Time
+	DurationMsFrom  *int64
+	DurationMsTo    *int64
 }
 
 type ScheduledTaskExecutionRecordPageResp struct {
@@ -321,6 +337,14 @@ func (u *ScheduledTaskUsecase) PageExecutionRecords(ctx context.Context, req *Sc
 		ScheduledTaskID: req.ScheduledTaskID,
 		Status:          req.Status,
 		TriggerType:     req.TriggerType,
+		ScheduledAtFrom: req.ScheduledAtFrom,
+		ScheduledAtTo:   req.ScheduledAtTo,
+		StartedAtFrom:   req.StartedAtFrom,
+		StartedAtTo:     req.StartedAtTo,
+		FinishedAtFrom:  req.FinishedAtFrom,
+		FinishedAtTo:    req.FinishedAtTo,
+		DurationMsFrom:  req.DurationMsFrom,
+		DurationMsTo:    req.DurationMsTo,
 	}, req.Page)
 	if err != nil {
 		return nil, err
@@ -331,6 +355,7 @@ func (u *ScheduledTaskUsecase) PageExecutionRecords(ctx context.Context, req *Sc
 type TaskTriggerReq struct {
 	HandlerName schedulerenum.TaskHandlerName
 	Payload     string
+	OperatorID  int64
 }
 
 func (u *ScheduledTaskUsecase) Trigger(ctx context.Context, req *TaskTriggerReq) (*model.ScheduledTaskExecutionRecord, error) {
@@ -353,6 +378,7 @@ func (u *ScheduledTaskUsecase) Trigger(ctx context.Context, req *TaskTriggerReq)
 		time.Now().Truncate(time.Second),
 		schedulerenum.TaskTriggerTypeManual,
 		uuid.NewString(),
+		req.OperatorID,
 	)
 	if err != nil || record == nil {
 		return record, err
@@ -363,7 +389,7 @@ func (u *ScheduledTaskUsecase) Trigger(ctx context.Context, req *TaskTriggerReq)
 	return record, nil
 }
 
-func (u *ScheduledTaskUsecase) CancelExecution(ctx context.Context, id int64) (*model.ScheduledTaskExecutionRecord, error) {
+func (u *ScheduledTaskUsecase) CancelExecution(ctx context.Context, id int64, operatorID int64) (*model.ScheduledTaskExecutionRecord, error) {
 	record, err := u.scheduledTaskExecutionRecordRepo.Get(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{ID: &id})
 	if err != nil {
 		return nil, err
@@ -377,8 +403,12 @@ func (u *ScheduledTaskUsecase) CancelExecution(ctx context.Context, id int64) (*
 	if cancel != nil {
 		cancel()
 	}
-	if _, err = u.scheduledTaskExecutionRecordRepo.MarkCanceled(context.WithoutCancel(ctx), id, time.Now()); err != nil {
+	updated, err := u.scheduledTaskExecutionRecordRepo.MarkCanceled(context.WithoutCancel(ctx), id, time.Now(), operatorID)
+	if err != nil {
 		return nil, err
+	}
+	if updated != nil {
+		return updated, nil
 	}
 	return record, nil
 }
@@ -389,6 +419,7 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 	scheduledAt time.Time,
 	triggerType schedulerenum.TaskTriggerType,
 	scheduleKey string,
+	operatorID int64,
 ) (*model.ScheduledTaskExecutionRecord, error) {
 	scheduledAt = scheduledAt.Truncate(time.Second)
 	if task == nil || !task.Enabled && triggerType == schedulerenum.TaskTriggerTypeSchedule {
@@ -421,6 +452,7 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 					WorkerID:             u.workerID,
 					Payload:              task.Payload,
 					LastError:            "scheduler task has another running execution",
+					OperatorID:           operatorID,
 				},
 			})
 			if err != nil || resp == nil || resp.Conflict {
@@ -447,6 +479,7 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 			MisfirePolicy:        task.MisfirePolicy,
 			WorkerID:             u.workerID,
 			Payload:              task.Payload,
+			OperatorID:           operatorID,
 		},
 	})
 	if err != nil || resp == nil {
@@ -551,7 +584,7 @@ func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, m
 	if handled, err := u.handleStaleScheduledMessage(ctx, task, message); err != nil || handled {
 		return u.completeMessage(), err
 	}
-	record, err := u.createScheduledExecution(ctx, task, message.ScheduledAt, schedulerenum.TaskTriggerTypeSchedule, message.ScheduleKey)
+	record, err := u.createScheduledExecution(ctx, task, message.ScheduledAt, schedulerenum.TaskTriggerTypeSchedule, message.ScheduleKey, 0)
 	if err != nil {
 		return nil, err
 	}

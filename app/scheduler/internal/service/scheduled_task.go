@@ -68,6 +68,7 @@ func (s *SchedulerScheduledTaskService) UpsertSchedulerScheduledTask(ctx context
 		MaxAttempts:   req.GetMaxAttempts(),
 		MisfirePolicy: misfirePolicy,
 		AllowOverlap:  req.GetAllowOverlap(),
+		UpdatedByID:   req.GetOperatorId(),
 	})
 	if err != nil {
 		return nil, err
@@ -86,6 +87,7 @@ func (s *SchedulerScheduledTaskService) UpsertSchedulerScheduledTask(ctx context
 			AllowOverlap:   row.AllowOverlap,
 			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+			UpdatedById:    row.UpdatedByID,
 		},
 	}
 	if row.CreatedAt != nil {
@@ -127,6 +129,7 @@ func (s *SchedulerScheduledTaskService) GetSchedulerScheduledTask(ctx context.Co
 			AllowOverlap:   row.AllowOverlap,
 			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+			UpdatedById:    row.UpdatedByID,
 		},
 	}
 	if row.CreatedAt != nil {
@@ -172,6 +175,7 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTasks(ctx context.
 			AllowOverlap:   row.AllowOverlap,
 			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
+			UpdatedById:    row.UpdatedByID,
 		}
 		if row.CreatedAt != nil {
 			item.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -185,6 +189,31 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTasks(ctx context.
 		Page: pageResp.Page.ToProto(),
 		Rows: rows,
 	}, nil
+}
+
+func (s *SchedulerScheduledTaskService) ListSchedulerScheduledTaskVersions(ctx context.Context, req *schedulerv1.ListSchedulerScheduledTaskVersions_Req) (*schedulerv1.ListSchedulerScheduledTaskVersions_Resp, error) {
+	if req == nil || req.GetScheduledTaskId() <= 0 {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	page, err := s.scheduledTaskUsecase.PageVersions(ctx, req.GetScheduledTaskId(), commonmodel.PageReqFromProto(req.GetPage()))
+	if err != nil {
+		return nil, err
+	}
+	resp := &schedulerv1.ListSchedulerScheduledTaskVersions_Resp{Page: page.Page.ToProto(), Rows: make([]*schedulerv1.ScheduledTaskVersion, 0, len(page.Rows))}
+	for _, row := range page.Rows {
+		item := &schedulerv1.ScheduledTaskVersion{Id: row.ID, ScheduledTaskId: row.ScheduledTaskID, Version: row.Version, HandlerName: schedulerenum.TaskHandlerNameMap.MustToProto(row.HandlerName), Title: row.Title, Description: row.Description, Enabled: row.Enabled, CronSpec: row.CronSpec, Payload: row.Payload, TimeoutSeconds: row.TimeoutSeconds(), MaxAttempts: row.MaxAttempts, MisfirePolicy: schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy), AllowOverlap: row.AllowOverlap}
+		if stale := row.StaleAfterSeconds(); stale != nil {
+			item.StaleAfterSeconds = stale
+		}
+		if row.CreatedAt != nil {
+			item.CreatedAt = timestamppb.New(*row.CreatedAt)
+		}
+		if row.UpdatedAt != nil {
+			item.UpdatedAt = timestamppb.New(*row.UpdatedAt)
+		}
+		resp.Rows = append(resp.Rows, item)
+	}
+	return resp, nil
 }
 
 func (s *SchedulerScheduledTaskService) ListSchedulerAvailableScheduledTasks(
@@ -216,26 +245,10 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTaskExecutionRecor
 	ctx context.Context,
 	req *schedulerv1.PageSchedulerScheduledTaskExecutionRecords_Req,
 ) (*schedulerv1.PageSchedulerScheduledTaskExecutionRecords_Resp, error) {
-	query := &usecase.ScheduledTaskExecutionRecordPageReq{}
-	if req.GetQuery() != nil {
-		query.IDs = req.GetQuery().GetIds()
-		query.ScheduledTaskID = req.GetQuery().ScheduledTaskId
-		if req.GetQuery().Status != nil && req.GetQuery().GetStatus() != schedulerv1enum.SchedulerTaskExecutionStatus_SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED {
-			statusValue, ok := schedulerenum.TaskExecutionStatusMap.ToEnum(req.GetQuery().GetStatus())
-			if !ok {
-				return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-			}
-			query.Status = &statusValue
-		}
-		if req.GetQuery().TriggerType != nil && req.GetQuery().GetTriggerType() != schedulerv1enum.SchedulerTaskTriggerType_SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED {
-			triggerType, ok := schedulerenum.TaskTriggerTypeMap.ToEnum(req.GetQuery().GetTriggerType())
-			if !ok {
-				return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-			}
-			query.TriggerType = &triggerType
-		}
+	query, err := scheduledExecutionRecordPageQuery(req)
+	if err != nil {
+		return nil, err
 	}
-	query.Page = commonmodel.PageReqFromProto(req.GetPage())
 	pageResp, err := s.scheduledTaskUsecase.PageExecutionRecords(ctx, query)
 	if err != nil {
 		return nil, err
@@ -257,6 +270,8 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTaskExecutionRecor
 			Payload:              row.Payload,
 			LastError:            row.LastError,
 			TraceId:              row.TraceID,
+			OperatorId:           row.OperatorID,
+			CanceledById:         row.CanceledByID,
 		}
 		if row.StartedAt != nil {
 			item.StartedAt = timestamppb.New(*row.StartedAt)
@@ -292,6 +307,7 @@ func (s *SchedulerScheduledTaskService) TriggerSchedulerScheduledTask(ctx contex
 	row, err := s.scheduledTaskUsecase.Trigger(ctx, &usecase.TaskTriggerReq{
 		HandlerName: handlerName,
 		Payload:     req.GetPayload(),
+		OperatorID:  req.GetOperatorId(),
 	})
 	if err != nil {
 		return nil, err
@@ -311,6 +327,8 @@ func (s *SchedulerScheduledTaskService) TriggerSchedulerScheduledTask(ctx contex
 		Payload:              row.Payload,
 		LastError:            row.LastError,
 		TraceId:              row.TraceID,
+		OperatorId:           row.OperatorID,
+		CanceledById:         row.CanceledByID,
 	}
 	if row.StartedAt != nil {
 		item.StartedAt = timestamppb.New(*row.StartedAt)
@@ -336,7 +354,7 @@ func (s *SchedulerScheduledTaskService) CancelSchedulerScheduledTaskExecution(
 	ctx context.Context,
 	req *schedulerv1.CancelSchedulerScheduledTaskExecution_Req,
 ) (*schedulerv1.CancelSchedulerScheduledTaskExecution_Resp, error) {
-	row, err := s.scheduledTaskUsecase.CancelExecution(ctx, req.GetId())
+	row, err := s.scheduledTaskUsecase.CancelExecution(ctx, req.GetId(), req.GetOperatorId())
 	if err != nil {
 		return nil, err
 	}
@@ -355,6 +373,8 @@ func (s *SchedulerScheduledTaskService) CancelSchedulerScheduledTaskExecution(
 		Payload:              row.Payload,
 		LastError:            row.LastError,
 		TraceId:              row.TraceID,
+		OperatorId:           row.OperatorID,
+		CanceledById:         row.CanceledByID,
 	}
 	return &schedulerv1.CancelSchedulerScheduledTaskExecution_Resp{
 		Row: item,

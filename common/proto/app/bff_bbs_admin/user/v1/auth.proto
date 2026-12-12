@@ -10,6 +10,18 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
 
+// 管理端登录方式。
+enum LoginType {
+  // 未指定登录方式。
+  LOGIN_TYPE_UNSPECIFIED = 0;
+  // 使用账号密码登录。
+  LOGIN_TYPE_PASSWORD = 1;
+  // 使用邮箱验证码登录。
+  LOGIN_TYPE_EMAIL = 2;
+  // 使用手机验证码登录。
+  LOGIN_TYPE_PHONE = 3;
+}
+
 // AdminAuthService 提供管理端独立登录域的认证入口。
 service AdminAuthService {
   // 使用管理端登录域验证账号并签发双 token。

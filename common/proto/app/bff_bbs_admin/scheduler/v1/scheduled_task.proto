@@ -1,0 +1,399 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.scheduler.v1;
+
+import "bff_bbs_admin/scheduler/enum/v1/task_execution_status.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_handler_name.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_misfire_policy.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_trigger_type.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/scheduler/v1;scheduler";
+
+// 管理端定时任务 HTTP 服务提供配置和执行审计视图。
+service SchedulerScheduledTaskAdminService {
+  // 创建或更新定时任务配置。
+  rpc UpsertScheduledTask(UpsertScheduledTask.Req) returns (UpsertScheduledTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks"
+      body: "*"
+    };
+  }
+  // 查询指定定时任务配置。
+  rpc GetScheduledTask(GetScheduledTask.Req) returns (GetScheduledTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks/get"
+      body: "*"
+    };
+  }
+  // 分页查询定时任务配置。
+  rpc PageScheduledTasks(PageScheduledTasks.Req) returns (PageScheduledTasks.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks/page"
+      body: "*"
+    };
+  }
+  // 分页查询定时任务历史版本。
+  rpc ListScheduledTaskVersions(ListScheduledTaskVersions.Req) returns (ListScheduledTaskVersions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks/versions"
+      body: "*"
+    };
+  }
+  // 查询代码中已注册的定时任务处理器。
+  rpc ListAvailableScheduledTasks(ListAvailableScheduledTasks.Req) returns (ListAvailableScheduledTasks.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks/available"
+      body: "*"
+    };
+  }
+  // 分页查询定时任务执行记录。
+  rpc PageScheduledTaskExecutionRecords(PageScheduledTaskExecutionRecords.Req) returns (PageScheduledTaskExecutionRecords.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-task-records/page"
+      body: "*"
+    };
+  }
+  // 按指定参数手动触发一次定时任务。
+  rpc TriggerScheduledTask(TriggerScheduledTask.Req) returns (TriggerScheduledTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-tasks/trigger"
+      body: "*"
+    };
+  }
+  // 取消尚可取消的定时任务执行记录。
+  rpc CancelScheduledTaskExecution(CancelScheduledTaskExecution.Req) returns (CancelScheduledTaskExecution.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/scheduled-task-records/cancel"
+      body: "*"
+    };
+  }
+}
+
+// 新增或更新SchedulerScheduled任务 的数据结构。
+message UpsertScheduledTask {
+  // 新增或更新SchedulerScheduled任务 的请求参数。
+  message Req {
+    // 定时任务 ID，创建时为空。
+    int64 id = 1;
+    // 代码内任务处理器。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+    // 展示标题。
+    string title = 3;
+    // 任务说明。
+    string description = 4;
+    // 是否启用调度。
+    bool enabled = 5;
+    // cron 表达式。
+    string cron_spec = 6;
+    // 默认执行参数，JSON 字符串。
+    string payload = 7;
+    // 单次执行超时秒数。
+    int32 timeout_seconds = 8;
+    // 是否允许重叠执行。
+    bool allow_overlap = 9;
+    // 最大尝试次数，默认 1。
+    int32 max_attempts = 10;
+    // 错过计划时间后的处理策略。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 11;
+    // 过期判断秒数；空值表示不过期。
+    optional int32 stale_after_seconds = 12;
+  }
+  // 新增或更新SchedulerScheduled任务 的响应数据。
+  message Resp {
+    // 定时任务配置。
+    ScheduledTask row = 1;
+  }
+}
+
+// 获取SchedulerScheduled任务 的数据结构。
+message GetScheduledTask {
+  // 获取SchedulerScheduled任务 的请求参数。
+  message Req {
+    // 定时任务 ID。
+    int64 id = 1;
+    // 代码内任务处理器，未传 ID 时使用。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+  }
+  // 获取SchedulerScheduled任务 的响应数据。
+  message Resp {
+    // 定时任务配置。
+    ScheduledTask row = 1;
+  }
+}
+
+// 分页查询SchedulerScheduledTasks 的数据结构。
+message PageScheduledTasks {
+  // 分页查询SchedulerScheduledTasks 的请求参数。
+  message Req {
+    // 分页查询SchedulerScheduledTasks 操作使用的 查询 数据。
+    message ScheduledTasksQuery {
+      // 定时任务 ID 列表。
+      repeated int64 ids = 1;
+      // 代码内任务处理器。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+      // 展示标题。
+      optional string title = 3;
+      // 是否启用调度。
+      optional bool enabled = 4;
+    }
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 查询条件。
+    ScheduledTasksQuery query = 2;
+  }
+  // 分页查询SchedulerScheduledTasks 的响应数据。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 定时任务列表。
+    repeated ScheduledTask rows = 2;
+  }
+}
+
+// 查询定时任务配置历史版本。
+message ListScheduledTaskVersions {
+  // 查询指定定时任务版本的请求。
+  message Req {
+    // 定时任务 ID。
+    int64 scheduled_task_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 定时任务历史版本列表。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 配置快照，按版本号倒序排列。
+    repeated ScheduledTaskVersion rows = 2;
+  }
+}
+
+// 定时任务配置历史快照。
+message ScheduledTaskVersion {
+  // 历史快照 ID。
+  int64 id = 1;
+  // 定时任务 ID。
+  int64 scheduled_task_id = 2;
+  // 配置版本号。
+  int64 version = 3;
+  // 代码内任务处理器快照。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 4;
+  // 展示标题快照。
+  string title = 5;
+  // 任务说明快照。
+  string description = 6;
+  // 是否启用快照。
+  bool enabled = 7;
+  // Cron 表达式快照。
+  string cron_spec = 8;
+  // 默认 JSON 参数快照。
+  string payload = 9;
+  // 超时秒数快照。
+  int32 timeout_seconds = 10;
+  // 过期窗口秒数快照；为空表示不过期。
+  optional int32 stale_after_seconds = 11;
+  // 最大尝试次数快照。
+  int32 max_attempts = 12;
+  // 错过计划时间的处理策略快照。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 13;
+  // 是否允许重叠执行快照。
+  bool allow_overlap = 14;
+  // 快照创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 快照更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// 查询SchedulerAvailableScheduledTasks 的数据结构。
+message ListAvailableScheduledTasks {
+  // 查询SchedulerAvailableScheduledTasks 的请求参数。
+  message Req {
+    // 查询SchedulerAvailableScheduledTasks 操作使用的 查询 数据。
+    message Query {
+      // 搜索关键字。
+      optional string keyword = 1;
+    }
+    // 查询条件。
+    Query query = 1;
+  }
+  // 查询SchedulerAvailableScheduledTasks 的响应数据。
+  message Resp {
+    // 查询SchedulerAvailableScheduledTasks 操作使用的 Available任务 数据。
+    message AvailableTask {
+      // 代码内任务处理器。
+      .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
+      // 展示标题。
+      string title = 2;
+      // 任务说明。
+      string description = 3;
+    }
+    // 可用任务列表。
+    repeated AvailableTask rows = 1;
+  }
+}
+
+// 分页查询SchedulerScheduled任务ExecutionRecords 的数据结构。
+message PageScheduledTaskExecutionRecords {
+  // 分页查询SchedulerScheduled任务ExecutionRecords 的请求参数。
+  message Req {
+    // 分页查询SchedulerScheduled任务ExecutionRecords 操作使用的 查询 数据。
+    message ScheduledTaskExecutionRecordsQuery {
+      // 执行记录 ID 列表。
+      repeated int64 ids = 1;
+      // 定时任务 ID。
+      optional int64 scheduled_task_id = 2;
+      // 执行状态。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskExecutionStatus status = 3;
+      // 触发类型。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskTriggerType trigger_type = 4;
+      // 计划执行时间范围。
+      .common.api.app.common.v1.TimeRange scheduled_at_range = 5;
+      // 实际开始时间范围。
+      .common.api.app.common.v1.TimeRange started_at_range = 6;
+      // 实际结束时间范围。
+      .common.api.app.common.v1.TimeRange finished_at_range = 7;
+      // 执行耗时毫秒范围。
+      .common.api.app.common.v1.Int64Range duration_ms_range = 8;
+    }
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 查询条件。
+    ScheduledTaskExecutionRecordsQuery query = 2;
+  }
+  // 分页查询SchedulerScheduled任务ExecutionRecords 的响应数据。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 执行记录列表。
+    repeated ScheduledTaskExecutionRecord rows = 2;
+  }
+}
+
+// TriggerSchedulerScheduled任务 的数据结构。
+message TriggerScheduledTask {
+  // TriggerSchedulerScheduled任务 的请求参数。
+  message Req {
+    // 代码内任务处理器。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
+    // 手动触发参数，空值使用默认参数。
+    string payload = 2;
+  }
+  // TriggerSchedulerScheduled任务 的响应数据。
+  message Resp {
+    // 执行记录。
+    ScheduledTaskExecutionRecord row = 1;
+  }
+}
+
+// 取消SchedulerScheduled任务Execution 的数据结构。
+message CancelScheduledTaskExecution {
+  // 取消SchedulerScheduled任务Execution 的请求参数。
+  message Req {
+    // 执行记录 ID。
+    int64 id = 1;
+  }
+  // 取消SchedulerScheduled任务Execution 的响应数据。
+  message Resp {
+    // 执行记录。
+    ScheduledTaskExecutionRecord row = 1;
+  }
+}
+
+// Scheduled任务 的数据结构。
+message ScheduledTask {
+  // 定时任务 ID。
+  int64 id = 1;
+  // 代码内任务处理器。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+  // 展示标题。
+  string title = 3;
+  // 任务说明。
+  string description = 4;
+  // 是否启用调度。
+  bool enabled = 5;
+  // cron 表达式。
+  string cron_spec = 6;
+  // 默认执行参数，JSON 字符串。
+  string payload = 7;
+  // 单次执行超时秒数。
+  int32 timeout_seconds = 8;
+  // 是否允许重叠执行。
+  bool allow_overlap = 9;
+  // 最大尝试次数。
+  int32 max_attempts = 10;
+  // 配置版本。
+  int64 version = 11;
+  // 错过计划时间后的处理策略。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 12;
+  // 过期判断秒数；空值表示不过期。
+  optional int32 stale_after_seconds = 13;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+  // 最近修改操作人 ID。
+  int64 updated_by_id = 1002;
+  // 最近修改操作人用户名。
+  string updated_by_name = 1003;
+}
+
+// Scheduled任务Execution记录 的数据结构。
+message ScheduledTaskExecutionRecord {
+  // 执行记录 ID。
+  int64 id = 1;
+  // 定时任务 ID。
+  int64 scheduled_task_id = 2;
+  // 定时任务配置版本。
+  int64 scheduled_task_version = 3;
+  // 触发类型。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskTriggerType trigger_type = 4;
+  // 调度消息唯一键。
+  string schedule_key = 5;
+  // 计划执行时间。
+  google.protobuf.Timestamp scheduled_at = 6;
+  // 开始时间。
+  optional google.protobuf.Timestamp started_at = 7;
+  // 结束时间。
+  optional google.protobuf.Timestamp finished_at = 8;
+  // 执行耗时毫秒。
+  optional int64 duration_ms = 9;
+  // 执行状态。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskExecutionStatus status = 10;
+  // 当前尝试次数。
+  int32 attempt = 11;
+  // 最大尝试次数。
+  int32 max_attempts = 12;
+  // 执行超时秒数。
+  int32 timeout_seconds = 13;
+  // 执行节点标识。
+  string worker_id = 14;
+  // 执行参数快照。
+  string payload = 15;
+  // 最近错误摘要。
+  string last_error = 16;
+  // 链路追踪标识。
+  string trace_id = 17;
+  // 错过计划时间后的处理策略。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 18;
+  // 过期判断秒数；空值表示不过期。
+  optional int32 stale_after_seconds = 19;
+  // 手动触发操作人 ID；自动调度为 0。
+  int64 operator_id = 20;
+  // 取消操作人 ID；未取消为 0。
+  int64 canceled_by_id = 21;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+  // 关联定时任务的名称。
+  string task_title = 1002;
+  // 发起人的用户名。
+  string operator_name = 1003;
+  // 取消人的用户名。
+  string canceled_by_name = 1004;
+  // 关联任务的处理器，用于按原处理器重新触发。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName task_handler_name = 1005;
+}

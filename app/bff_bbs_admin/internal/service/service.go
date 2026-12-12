@@ -12,9 +12,10 @@ var ServiceProviderSet = wire.NewSet(
 	NewSystemConfigurationService,
 	NewAdminAuthService,
 	NewAdminRbacService,
+	NewSchedulerAdminService,
 	ProvideServices,
 )
 
-func ProvideServices(system *CommonSystemService, configuration *SystemConfigurationService, auth *AdminAuthService, rbac *AdminRbacService) []server.Service {
-	return []server.Service{system, configuration, auth, rbac}
+func ProvideServices(system *CommonSystemService, configuration *SystemConfigurationService, auth *AdminAuthService, rbac *AdminRbacService, scheduler *SchedulerAdminService) []server.Service {
+	return []server.Service{system, configuration, auth, rbac, scheduler}
 }

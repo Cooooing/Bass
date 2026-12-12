@@ -22,6 +22,7 @@ var DataProviderSet = wire.NewSet(
 	ProvideRedis,
 	commonclient.NewConsulClient,
 	rpc.ProvideUserClient,
+	rpc.ProvideSchedulerClient,
 )
 
 // ModuleProviderSet 提供不依赖服务发现的管理端数据层依赖。

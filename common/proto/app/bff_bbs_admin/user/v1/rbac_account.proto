@@ -11,6 +11,18 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "common/proto/gen/bff_bbs_admin/user/v1;user";
 
+// 管理账号的生命周期状态。
+enum AccountStatus {
+  // 状态未指定。
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  // 账号正常。
+  ACCOUNT_STATUS_NORMAL = 1;
+  // 账号已封禁。
+  ACCOUNT_STATUS_BANNED = 2;
+  // 账号已注销。
+  ACCOUNT_STATUS_CANCELLED = 3;
+}
+
 // AdminRbacAccountService 提供管理端账号目录与角色授权操作。
 service AdminRbacAccountService {
   // 分页查询可授予后台角色的账号目录。

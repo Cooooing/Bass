@@ -1,0 +1,420 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.scheduler.v1;
+
+import "bff_bbs_admin/scheduler/enum/v1/task_execution_status.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_handler_name.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_misfire_policy.proto";
+import "bff_bbs_admin/scheduler/enum/v1/task_trigger_type.proto";
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/scheduler/v1;scheduler";
+
+// 管理端延迟任务 HTTP 服务提供配置和执行审计视图。
+service SchedulerDelayedTaskAdminService {
+  // 创建或更新延迟任务配置。
+  rpc UpsertDelayedTask(UpsertDelayedTask.Req) returns (UpsertDelayedTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks"
+      body: "*"
+    };
+  }
+  // 查询指定延迟任务配置。
+  rpc GetDelayedTask(GetDelayedTask.Req) returns (GetDelayedTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/get"
+      body: "*"
+    };
+  }
+  // 分页查询延迟任务配置。
+  rpc PageDelayedTasks(PageDelayedTasks.Req) returns (PageDelayedTasks.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/page"
+      body: "*"
+    };
+  }
+  // 分页查询延迟任务历史版本。
+  rpc ListDelayedTaskVersions(ListDelayedTaskVersions.Req) returns (ListDelayedTaskVersions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/versions"
+      body: "*"
+    };
+  }
+  // 查询代码中已注册的延迟任务处理器。
+  rpc ListAvailableDelayedTasks(ListAvailableDelayedTasks.Req) returns (ListAvailableDelayedTasks.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/available"
+      body: "*"
+    };
+  }
+  // 注册一次延迟任务执行。
+  rpc ScheduleDelayedTask(ScheduleDelayedTask.Req) returns (ScheduleDelayedTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/schedule"
+      body: "*"
+    };
+  }
+  // 按指定参数立即触发一次延迟任务。
+  rpc TriggerDelayedTask(TriggerDelayedTask.Req) returns (TriggerDelayedTask.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-tasks/trigger"
+      body: "*"
+    };
+  }
+  // 取消尚可取消的延迟任务执行记录。
+  rpc CancelDelayedTaskExecution(CancelDelayedTaskExecution.Req) returns (CancelDelayedTaskExecution.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-task-records/cancel"
+      body: "*"
+    };
+  }
+  // 分页查询延迟任务执行记录。
+  rpc PageDelayedTaskExecutionRecords(PageDelayedTaskExecutionRecords.Req) returns (PageDelayedTaskExecutionRecords.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/scheduler/delayed-task-records/page"
+      body: "*"
+    };
+  }
+}
+
+// 新增或更新SchedulerDelayed任务 的数据结构。
+message UpsertDelayedTask {
+  // 新增或更新SchedulerDelayed任务 的请求参数。
+  message Req {
+    // 延迟任务 ID，创建时为空。
+    int64 id = 1;
+    // 代码内任务处理器。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+    // 展示标题。
+    string title = 3;
+    // 任务说明。
+    string description = 4;
+    // 是否启用。
+    bool enabled = 5;
+    // 单次执行超时秒数。
+    int32 timeout_seconds = 6;
+    // 最大尝试次数，默认 3。
+    int32 max_attempts = 7;
+    // 错过计划时间后的处理策略。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 8;
+    // 过期判断秒数；空值表示不过期。
+    optional int32 stale_after_seconds = 9;
+  }
+  // 新增或更新SchedulerDelayed任务 的响应数据。
+  message Resp {
+    // 延迟任务配置。
+    DelayedTask row = 1;
+  }
+}
+
+// 获取SchedulerDelayed任务 的数据结构。
+message GetDelayedTask {
+  // 获取SchedulerDelayed任务 的请求参数。
+  message Req {
+    // 延迟任务 ID。
+    int64 id = 1;
+    // 代码内任务处理器，未传 ID 时使用。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+  }
+  // 获取SchedulerDelayed任务 的响应数据。
+  message Resp {
+    // 延迟任务配置。
+    DelayedTask row = 1;
+  }
+}
+
+// 分页查询SchedulerDelayedTasks 的数据结构。
+message PageDelayedTasks {
+  // 分页查询SchedulerDelayedTasks 的请求参数。
+  message Req {
+    // 分页查询SchedulerDelayedTasks 操作使用的 查询 数据。
+    message DelayedTasksQuery {
+      // 延迟任务 ID 列表。
+      repeated int64 ids = 1;
+      // 代码内任务处理器。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+      // 展示标题。
+      optional string title = 3;
+      // 是否启用。
+      optional bool enabled = 4;
+    }
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 查询条件。
+    DelayedTasksQuery query = 2;
+  }
+  // 分页查询SchedulerDelayedTasks 的响应数据。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 延迟任务配置列表。
+    repeated DelayedTask rows = 2;
+  }
+}
+
+// 查询延迟任务配置历史版本。
+message ListDelayedTaskVersions {
+  // 查询指定延迟任务版本的请求。
+  message Req {
+    // 延迟任务 ID。
+    int64 delayed_task_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 延迟任务历史版本列表。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 配置快照，按版本号倒序排列。
+    repeated DelayedTaskVersion rows = 2;
+  }
+}
+
+// 延迟任务配置历史快照。
+message DelayedTaskVersion {
+  // 历史快照 ID。
+  int64 id = 1;
+  // 延迟任务 ID。
+  int64 delayed_task_id = 2;
+  // 配置版本号。
+  int64 version = 3;
+  // 代码内任务处理器快照。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 4;
+  // 展示标题快照。
+  string title = 5;
+  // 任务说明快照。
+  string description = 6;
+  // 是否启用快照。
+  bool enabled = 7;
+  // 超时秒数快照。
+  int32 timeout_seconds = 8;
+  // 过期窗口秒数快照；为空表示不过期。
+  optional int32 stale_after_seconds = 9;
+  // 最大尝试次数快照。
+  int32 max_attempts = 10;
+  // 错过计划时间的处理策略快照。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 11;
+  // 快照创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 快照更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+}
+
+// 查询SchedulerAvailableDelayedTasks 的数据结构。
+message ListAvailableDelayedTasks {
+  // 查询SchedulerAvailableDelayedTasks 的请求参数。
+  message Req {
+    // 查询SchedulerAvailableDelayedTasks 操作使用的 查询 数据。
+    message Query {
+      // 搜索关键字。
+      optional string keyword = 1;
+    }
+    // 查询条件。
+    Query query = 1;
+  }
+  // 查询SchedulerAvailableDelayedTasks 的响应数据。
+  message Resp {
+    // 查询SchedulerAvailableDelayedTasks 操作使用的 Available任务 数据。
+    message AvailableTask {
+      // 代码内任务处理器。
+      .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
+      // 展示标题。
+      string title = 2;
+      // 任务说明。
+      string description = 3;
+    }
+    // 可用任务列表。
+    repeated AvailableTask rows = 1;
+  }
+}
+
+// 调度SchedulerDelayed任务 的数据结构。
+message ScheduleDelayedTask {
+  // 调度SchedulerDelayed任务 的请求参数。
+  message Req {
+    // 代码内任务处理器。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
+    // 本次执行参数，JSON 字符串。
+    string payload = 2;
+    // 计划执行时间
+    google.protobuf.Timestamp scheduled_at = 3;
+    // 本次延迟执行幂等键
+    string idempotency_key = 4;
+    // 业务对象关联键，用于替换未完成执行
+    string business_key = 5;
+  }
+  // 调度SchedulerDelayed任务 的响应数据。
+  message Resp {
+    // 执行记录。
+    DelayedTaskExecutionRecord row = 1;
+  }
+}
+
+// TriggerSchedulerDelayed任务 的数据结构。
+message TriggerDelayedTask {
+  // TriggerSchedulerDelayed任务 的请求参数。
+  message Req {
+    // 代码内任务处理器。
+    .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 1;
+    // 手动触发参数，空值使用空对象。
+    string payload = 2;
+    // 业务对象关联键；传入时会替换尚未完成的同业务执行。
+    string business_key = 4;
+  }
+  // TriggerSchedulerDelayed任务 的响应数据。
+  message Resp {
+    // 执行记录。
+    DelayedTaskExecutionRecord row = 1;
+  }
+}
+
+// 取消SchedulerDelayed任务Execution 的数据结构。
+message CancelDelayedTaskExecution {
+  // 取消SchedulerDelayed任务Execution 的请求参数。
+  message Req {
+    // 执行记录 ID。
+    int64 id = 1;
+    // 本次延迟执行幂等键。
+    string idempotency_key = 2;
+    // 业务对象关联键，取消其未完成执行。
+    string business_key = 3;
+  }
+  // 取消SchedulerDelayed任务Execution 的响应数据。
+  message Resp {
+    // 执行记录。
+    DelayedTaskExecutionRecord row = 1;
+  }
+}
+
+// 分页查询SchedulerDelayed任务ExecutionRecords 的数据结构。
+message PageDelayedTaskExecutionRecords {
+  // 分页查询SchedulerDelayed任务ExecutionRecords 的请求参数。
+  message Req {
+    // 分页查询SchedulerDelayed任务ExecutionRecords 操作使用的 查询 数据。
+    message DelayedTaskExecutionRecordsQuery {
+      // 延迟任务 ID。
+      optional int64 delayed_task_id = 1;
+      // 本次延迟执行幂等键。
+      optional string idempotency_key = 2;
+      // 执行状态。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskExecutionStatus status = 3;
+      // 触发类型。
+      optional .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskTriggerType trigger_type = 4;
+      // 计划执行时间范围。
+      .common.api.app.common.v1.TimeRange scheduled_at_range = 5;
+      // 实际开始时间范围。
+      .common.api.app.common.v1.TimeRange started_at_range = 6;
+      // 实际结束时间范围。
+      .common.api.app.common.v1.TimeRange finished_at_range = 7;
+      // 执行耗时毫秒范围。
+      .common.api.app.common.v1.Int64Range duration_ms_range = 8;
+    }
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 查询条件。
+    DelayedTaskExecutionRecordsQuery query = 2;
+  }
+  // 分页查询SchedulerDelayed任务ExecutionRecords 的响应数据。
+  message Resp {
+    // 分页结果。
+    .common.api.app.common.v1.PageResp page = 1;
+    // 执行记录列表。
+    repeated DelayedTaskExecutionRecord rows = 2;
+  }
+}
+
+// Delayed任务 的数据结构。
+message DelayedTask {
+  // 延迟任务 ID。
+  int64 id = 1;
+  // 代码内任务处理器。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName handler_name = 2;
+  // 展示标题。
+  string title = 3;
+  // 任务说明。
+  string description = 4;
+  // 是否启用。
+  bool enabled = 5;
+  // 单次执行超时秒数。
+  int32 timeout_seconds = 6;
+  // 最大尝试次数。
+  int32 max_attempts = 7;
+  // 配置版本。
+  int64 version = 8;
+  // 错过计划时间后的处理策略。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 9;
+  // 过期判断秒数；空值表示不过期。
+  optional int32 stale_after_seconds = 10;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+  // 最近修改操作人 ID。
+  int64 updated_by_id = 1002;
+  // 最近修改操作人用户名。
+  string updated_by_name = 1003;
+}
+
+// Delayed任务Execution记录 的数据结构。
+message DelayedTaskExecutionRecord {
+  // 执行记录 ID。
+  int64 id = 1;
+  // 延迟任务 ID。
+  int64 delayed_task_id = 2;
+  // 延迟任务配置版本。
+  int64 delayed_task_version = 3;
+  // 本次延迟执行幂等键。
+  string idempotency_key = 4;
+  // 触发类型。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskTriggerType trigger_type = 5;
+  // 调度消息唯一键。
+  string schedule_key = 6;
+  // 计划执行时间。
+  google.protobuf.Timestamp scheduled_at = 7;
+  // 开始时间。
+  optional google.protobuf.Timestamp started_at = 8;
+  // 结束时间。
+  optional google.protobuf.Timestamp finished_at = 9;
+  // 执行耗时毫秒。
+  optional int64 duration_ms = 10;
+  // 执行状态。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskExecutionStatus status = 11;
+  // 当前尝试次数。
+  int32 attempt = 12;
+  // 最大尝试次数。
+  int32 max_attempts = 13;
+  // 执行超时秒数。
+  int32 timeout_seconds = 14;
+  // 执行节点标识。
+  string worker_id = 15;
+  // 执行参数快照。
+  string payload = 16;
+  // 最近错误摘要。
+  string last_error = 17;
+  // 链路追踪标识。
+  string trace_id = 18;
+  // 业务对象关联键。
+  string business_key = 21;
+  // 错过计划时间后的处理策略。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 19;
+  // 过期判断秒数；空值表示不过期。
+  optional int32 stale_after_seconds = 20;
+  // 创建或注册操作人 ID；自动调度为 0。
+  int64 operator_id = 22;
+  // 取消操作人 ID；未取消为 0。
+  int64 canceled_by_id = 23;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 1000;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 1001;
+  // 关联延迟任务的名称。
+  string task_title = 1002;
+  // 发起人的用户名。
+  string operator_name = 1003;
+  // 取消人的用户名。
+  string canceled_by_name = 1004;
+  // 关联任务的处理器，用于按原处理器重新触发。
+  .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskHandlerName task_handler_name = 1005;
+}

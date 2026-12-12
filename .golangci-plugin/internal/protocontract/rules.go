@@ -15,7 +15,8 @@ const (
 
 // 所有 Proto 合约规则的编号和提示模板均在此处声明。
 var (
-	ruleServiceCount = lintRule{"SERVICE_COUNT", "每个 Proto 文件只能定义一个 service，当前定义 %d 个"}
+	ruleServiceCount     = lintRule{"SERVICE_COUNT", "每个 Proto 文件只能定义一个 service，当前定义 %d 个"}
+	ruleModuleDependency = lintRule{"MODULE_DEPENDENCY", "Proto 模块 %s 不得依赖模块 %s（import %s）；只允许依赖自身、common 和 errors"}
 
 	ruleTCCFileService = lintRule{"TCC_SERVICE", "tcc_xxx.proto 只能定义 TCCXxxService，当前为 %s"}
 	ruleTCCFileName    = lintRule{"TCC_FILE", "TCC service %s 必须定义在 tcc_xxx.proto 文件中"}

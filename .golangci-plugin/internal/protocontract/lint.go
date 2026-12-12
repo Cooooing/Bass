@@ -27,7 +27,17 @@ type Violation struct {
 // Check 校验 root 下的全部 .proto 文件，并返回排序后的违规项。
 func Check(root string) ([]Violation, error) {
 	var violations []Violation
-	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return nil, err
+	}
+	modules := make(map[string]bool, len(entries))
+	for _, entry := range entries {
+		if entry.IsDir() {
+			modules[entry.Name()] = true
+		}
+	}
+	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -47,6 +57,7 @@ func Check(root string) ([]Violation, error) {
 			root:     root,
 			path:     path,
 			file:     file,
+			modules:  modules,
 			messages: map[string]*ast.MessageNode{},
 		}
 		checker.check()
@@ -72,14 +83,31 @@ type fileChecker struct {
 	root       string
 	path       string
 	file       *ast.FileNode
+	modules    map[string]bool
 	messages   map[string]*ast.MessageNode
 	services   []*ast.ServiceNode
 	violations []Violation
 }
 
 func (c *fileChecker) check() {
+	path, err := filepath.Rel(c.root, c.path)
+	if err != nil {
+		path = c.path
+	}
+	pathParts := strings.Split(filepath.ToSlash(path), "/")
+	sourceModule := pathParts[0]
 	for _, decl := range c.file.Decls {
 		switch value := decl.(type) {
+		case *ast.ImportNode:
+			importParts := strings.Split(value.Name.AsString(), "/")
+			if len(importParts) == 0 {
+				continue
+			}
+			targetModule := importParts[0]
+			if !c.modules[targetModule] || targetModule == sourceModule || targetModule == "common" || targetModule == "errors" {
+				continue
+			}
+			c.add(value, ruleModuleDependency, sourceModule, targetModule, value.Name.AsString())
 		case *ast.MessageNode:
 			c.messages[value.Name.Val] = value
 		case *ast.ServiceNode:

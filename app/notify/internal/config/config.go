@@ -12,7 +12,7 @@ func NewConfig(bootstrapPath string, path string) (*Bootstrap, *common.Bootstrap
 	}
 
 	if err := hot.BindProtoHotFields(
-		&c.Business.NotificationRateLimit,
+		&c.Business,
 		&c.Alert.LarkWebhook,
 		&c.Event.Inbox,
 		&c.Event.DeadLetter,

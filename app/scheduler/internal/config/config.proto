@@ -26,14 +26,18 @@ message Bootstrap {
   common.api.app.common.v1.Trace trace = 8;
   // 可观测性配置。
   common.api.app.common.v1.Observability observability = 9;
+  // 事件配置。
+  common.api.app.common.v1.Event event = 10;
   // 业务运行配置。
   Business business = 21;
 }
 
 // 业务运行配置。
 message Business {
-  // 未指定任务超时时使用的执行上限
+  // 未指定任务超时时使用的执行上限。
   google.protobuf.Duration default_execution_timeout = 1;
-  // 调度定义在 JetStream 中的最长保留时间
+  // 调度定义在 JetStream 中的最长保留时间。
   google.protobuf.Duration schedule_ttl = 2;
+  // 任务未设置最大尝试次数时使用的兜底值。
+  int32 default_max_attempts = 3;
 }

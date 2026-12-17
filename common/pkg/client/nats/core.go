@@ -1,7 +1,6 @@
 package nats
 
 import (
-	"common/proto/gen/common/v1"
 	"context"
 	"errors"
 	"fmt"
@@ -111,21 +110,20 @@ func (c *Client) coreSubscription(sub *gonats.Subscription, err error) (*Subscri
 	if err != nil {
 		return nil, err
 	}
-	if err = configureCoreSubscription(sub, c.conf.GetCoreSubscription()); err != nil {
+	config := c.conf.GetCoreSubscription()
+	if config == nil || config.GetMaxPendingMessages() <= 0 || config.GetMaxPendingBytes() <= 0 {
+		err = errors.New("core subscription pending limits are required")
+	} else {
+		err = sub.SetPendingLimits(int(config.GetMaxPendingMessages()), int(config.GetMaxPendingBytes()))
+	}
+	if err != nil {
 		_ = sub.Unsubscribe()
 		return nil, err
 	}
 	result := &Subscription{core: sub}
-	c.track(result)
+	c.mu.Lock()
+	result.client = c
+	c.subs = append(c.subs, result)
+	c.mu.Unlock()
 	return result, nil
-}
-
-func configureCoreSubscription(sub *gonats.Subscription, config *common.NatsCoreSubscription) error {
-	if config == nil {
-		return errors.New("core subscription pending limits are required")
-	}
-	if config.GetMaxPendingMessages() <= 0 || config.GetMaxPendingBytes() <= 0 {
-		return errors.New("core subscription pending limits are required")
-	}
-	return sub.SetPendingLimits(int(config.GetMaxPendingMessages()), int(config.GetMaxPendingBytes()))
 }

@@ -35,20 +35,16 @@ func (m *Message) Ack() error {
 	return m.raw.Ack()
 }
 
-func (m *Message) Nack() error {
+func (m *Message) NackForRetry() error {
 	if m.raw == nil {
 		return nil
 	}
-	m.settled = true
-	return m.raw.Nak()
-}
-
-func (m *Message) NackWithDelay(delay time.Duration) error {
-	if m.raw == nil {
-		return nil
+	delivered := uint64(1)
+	if m.Metadata != nil && m.Metadata.NumDelivered > 0 {
+		delivered = m.Metadata.NumDelivered
 	}
 	m.settled = true
-	return m.raw.NakWithDelay(delay)
+	return m.raw.NakWithDelay(RetryDelay(delivered))
 }
 
 func (m *Message) Term() error {

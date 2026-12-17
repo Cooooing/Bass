@@ -16,13 +16,12 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 )
 
-const defaultNackDelay = time.Second
-
 type StreamSpec struct {
 	Name              string
 	Subjects          []string
 	Retention         jetstream.RetentionPolicy
 	MaxBytes          int64
+	DuplicateWindow   time.Duration
 	AllowMsgSchedules bool
 	AllowMsgTTL       bool
 	AllowRollup       bool
@@ -84,13 +83,16 @@ func (c *Client) EnsureStream(ctx context.Context, spec StreamSpec) error {
 		return err
 	}
 	actual := info.Config
+	if spec.DuplicateWindow > 0 && actual.Duplicates < want.Duplicates {
+		actual.Duplicates = want.Duplicates
+	}
 	if err = verifyStreamSettings(actual, want); err != nil {
 		return err
 	}
-	if slices.Equal(actual.Subjects, want.Subjects) {
+	if slices.Equal(actual.Subjects, want.Subjects) && actual.Duplicates == info.Config.Duplicates {
 		return nil
 	}
-	if !subjectsCanExpand(actual.Subjects, want.Subjects) {
+	if !slices.Equal(actual.Subjects, want.Subjects) && !subjectsCanExpand(actual.Subjects, want.Subjects) {
 		return fmt.Errorf("stream %s subjects differ", want.Name)
 	}
 	actual.Subjects = slices.Clone(want.Subjects)
@@ -143,7 +145,11 @@ func (c *Client) Consume(ctx context.Context, spec ConsumerSpec, handler Message
 		if err != nil {
 			return nil, err
 		}
-		if err = c.verifyConsumerConfig(info.Config, want); err != nil {
+		if err = verifyConsumerSettings(info.Config, want); err != nil {
+			return nil, err
+		}
+		if !slices.Equal(info.Config.FilterSubjects, want.FilterSubjects) {
+			err = fmt.Errorf("consumer %s subject filters differ", want.Durable)
 			return nil, err
 		}
 	}
@@ -202,7 +208,7 @@ func (c *Client) Consume(ctx context.Context, spec ConsumerSpec, handler Message
 				close(finished)
 				heartbeat.Wait()
 				if handlerErr != nil && !message.settled {
-					handlerErr = errors.Join(handlerErr, message.NackWithDelay(defaultNackDelay))
+					handlerErr = errors.Join(handlerErr, message.NackForRetry())
 				}
 				finish(handlerErr)
 			}()
@@ -220,7 +226,10 @@ func (c *Client) Consume(ctx context.Context, spec ConsumerSpec, handler Message
 		return nil, err
 	}
 	result := &Subscription{pull: pull}
-	c.track(result)
+	c.mu.Lock()
+	result.client = c
+	c.subs = append(c.subs, result)
+	c.mu.Unlock()
 	return result, nil
 }
 
@@ -237,6 +246,7 @@ func (*Client) streamConfig(spec StreamSpec) (jetstream.StreamConfig, error) {
 		Subjects:          slices.Clone(spec.Subjects),
 		Retention:         spec.Retention,
 		MaxBytes:          maxBytes,
+		Duplicates:        spec.DuplicateWindow,
 		AllowMsgSchedules: spec.AllowMsgSchedules,
 		AllowMsgTTL:       spec.AllowMsgTTL,
 		AllowRollup:       spec.AllowRollup,
@@ -274,13 +284,15 @@ func verifyStreamSettings(actual, want jetstream.StreamConfig) error {
 		return fmt.Errorf("stream %s message TTL setting differs", want.Name)
 	case actual.AllowRollup != want.AllowRollup:
 		return fmt.Errorf("stream %s rollup setting differs", want.Name)
+	case want.Duplicates > 0 && actual.Duplicates < want.Duplicates:
+		return fmt.Errorf("stream %s duplicate window is shorter than required", want.Name)
 	}
 	return nil
 }
 
-// subjectsCanExpand 仅允许新增主题的迁移。
+// subjectsCanExpand 允许新增主题和相同主题集合的排序调整，不允许移除主题。
 func subjectsCanExpand(actual, want []string) bool {
-	if len(actual) >= len(want) {
+	if len(actual) > len(want) {
 		return false
 	}
 	wantSet := make(map[string]struct{}, len(want))
@@ -330,16 +342,6 @@ func (c *Client) consumerConfig(spec ConsumerSpec) (jetstream.ConsumerConfig, *c
 		MaxAckPending:  int(consumer.GetMaxAckPending()),
 		DeliverPolicy:  spec.DeliverPolicy,
 	}, consumer, nil
-}
-
-func (*Client) verifyConsumerConfig(actual, want jetstream.ConsumerConfig) error {
-	if err := verifyConsumerSettings(actual, want); err != nil {
-		return err
-	}
-	if !slices.Equal(actual.FilterSubjects, want.FilterSubjects) {
-		return fmt.Errorf("consumer %s subject filters differ", want.Durable)
-	}
-	return nil
 }
 
 func verifyConsumerSettings(actual, want jetstream.ConsumerConfig) error {

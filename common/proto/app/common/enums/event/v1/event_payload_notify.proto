@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package common.api.app.common.enums.event.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "common/proto/gen/common/enums/event/v1;event";
 
 // NotifyStationMessagesCreatedPayload 的数据结构。
@@ -10,4 +12,42 @@ message NotifyStationMessagesCreatedPayload {
   int64 notification_id = 1;
   // receiver_ids。
   repeated int64 receiver_ids = 2;
+}
+
+// NotifyStationAnnouncementDeliveryPayload 表示单个站内信公告投递事件。
+message NotifyStationAnnouncementDeliveryPayload {
+  // 站内信公告批次 ID。
+  int64 station_announcement_id = 1;
+  // 收件人用户 ID。
+  int64 receiver_id = 2;
+}
+
+// NotifyEmailAnnouncementDeliveryPayload 表示单个邮件公告投递事件。
+message NotifyEmailAnnouncementDeliveryPayload {
+  // 邮件公告批次 ID。
+  int64 email_announcement_id = 1;
+  // 收件人用户 ID。
+  int64 receiver_id = 2;
+  // 收件邮箱。
+  string receiver_email = 3;
+}
+
+// NotifyStationAnnouncementSchedulePayload 表示等待 Scheduler 登记的站内信公告批次。
+message NotifyStationAnnouncementSchedulePayload {
+  // 站内信公告批次 ID。
+  int64 station_announcement_id = 1;
+  // 任务创建人 ID。
+  int64 operator_id = 2;
+  // 计划执行时间；立即发送时为创建时间。
+  google.protobuf.Timestamp scheduled_at = 3;
+}
+
+// NotifyEmailAnnouncementSchedulePayload 表示等待 Scheduler 登记的邮件公告批次。
+message NotifyEmailAnnouncementSchedulePayload {
+  // 邮件公告批次 ID。
+  int64 email_announcement_id = 1;
+  // 任务创建人 ID。
+  int64 operator_id = 2;
+  // 计划执行时间；立即发送时为创建时间。
+  google.protobuf.Timestamp scheduled_at = 3;
 }

@@ -88,13 +88,6 @@ func (c *Client) Close() error {
 	return c.conn.Drain()
 }
 
-func (c *Client) track(sub *Subscription) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	sub.client = c
-	c.subs = append(c.subs, sub)
-}
-
 func (c *Client) untrack(sub *Subscription) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

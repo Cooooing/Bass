@@ -63,6 +63,11 @@ nats:
       max_ack_pending: 64
       pull_max_messages: 16
       pull_expiry: 2s
+    scheduler-notification-announcement:
+      ack_wait: 60s
+      max_ack_pending: 64
+      pull_max_messages: 16
+      pull_expiry: 2s
     platform-asset-upload-recorder:
       ack_wait: 60s
       max_ack_pending: 32
@@ -185,3 +190,4 @@ modules:
   scheduler:
     default_execution_timeout: 30s
     schedule_ttl: 315360000s
+    default_max_attempts: 1

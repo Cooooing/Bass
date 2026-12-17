@@ -117,6 +117,14 @@ enum EventSubject {
   // 通知事件（6000-6999）
   // 事件主题：notify.station_messages.created。
   EVENT_SUBJECT_NOTIFY_STATION_MESSAGES_CREATED = 6001;
+  // 事件主题：notify.station_announcement.deliver。
+  EVENT_SUBJECT_NOTIFY_STATION_ANNOUNCEMENT_DELIVER = 6002;
+  // 事件主题：notify.email_announcement.deliver。
+  EVENT_SUBJECT_NOTIFY_EMAIL_ANNOUNCEMENT_DELIVER = 6003;
+  // 事件主题：notify.station_announcement.schedule。
+  EVENT_SUBJECT_NOTIFY_STATION_ANNOUNCEMENT_SCHEDULE = 6004;
+  // 事件主题：notify.email_announcement.schedule。
+  EVENT_SUBJECT_NOTIFY_EMAIL_ANNOUNCEMENT_SCHEDULE = 6005;
 }
 
 // 事件消费组对应 JetStream durable 名称。
@@ -131,6 +139,8 @@ enum EventConsumer {
   EVENT_CONSUMER_SCHEDULER_DELAYED_TASK = 3;
   // 资产上传消费者
   EVENT_CONSUMER_PLATFORM_ASSET_UPLOAD = 4;
+  // Scheduler 公告批次消费者。
+  EVENT_CONSUMER_SCHEDULER_NOTIFICATION_ANNOUNCEMENT = 5;
 }
 
 // 事件流标识 JetStream 中受应用管理的消息边界。
@@ -147,6 +157,8 @@ enum EventStream {
   EVENT_STREAM_SCHEDULER_TASKS = 4;
   // 平台资产上传流
   EVENT_STREAM_PLATFORM_ASSET_UPLOADS = 5;
+  // 通知公告投递流
+  EVENT_STREAM_NOTIFY_DELIVERIES = 6;
 }
 
 // outbox 事件投递状态。
@@ -185,6 +197,8 @@ enum InboxEventStatus {
 message Event {
   // 幂等标识
   string event_id = 1;
+  // 业务操作的稳定幂等标识，可跨不同传输事件 ID 去重。
+  string business_idempotency_key = 2;
   // 事件主题
   EventSubject subject = 4;
   // 事件发生时间
@@ -277,5 +291,13 @@ message Event {
     GameIdleActionQueueUpdatedPayload game_idle_action_queue_updated = 5005;
     // notify_station_messages_created。
     NotifyStationMessagesCreatedPayload notify_station_messages_created = 6001;
+    // notify_station_announcement.deliver。
+    NotifyStationAnnouncementDeliveryPayload notify_station_announcement_delivery = 6002;
+    // notify_email_announcement.deliver。
+    NotifyEmailAnnouncementDeliveryPayload notify_email_announcement_delivery = 6003;
+    // notify_station_announcement.schedule。
+    NotifyStationAnnouncementSchedulePayload notify_station_announcement_schedule = 6004;
+    // notify_email_announcement.schedule。
+    NotifyEmailAnnouncementSchedulePayload notify_email_announcement_schedule = 6005;
   }
 }

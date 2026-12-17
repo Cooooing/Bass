@@ -3,6 +3,7 @@ package enum
 import (
 	event "common/proto/gen/common/enums/event/v1"
 	"slices"
+	"time"
 
 	"github.com/nats-io/nats.go/jetstream"
 )
@@ -16,6 +17,7 @@ const (
 	EventStreamIM                   EventStream = "im_events"              // 即时通信领域事件流
 	EventStreamSchedulerTasks       EventStream = "scheduler_tasks"        // 调度任务流
 	EventStreamPlatformAssetUploads EventStream = "platform_asset_uploads" // 平台资产上传流
+	EventStreamNotifyDeliveries     EventStream = "notify_deliveries"      // 通知投递流
 )
 
 var EventStreamMap = NewMapping[EventStream, event.EventStream](map[EventStream]Entry[EventStream, event.EventStream]{
@@ -24,6 +26,7 @@ var EventStreamMap = NewMapping[EventStream, event.EventStream](map[EventStream]
 	EventStreamIM:                   {Proto: event.EventStream_EVENT_STREAM_IM},
 	EventStreamSchedulerTasks:       {Proto: event.EventStream_EVENT_STREAM_SCHEDULER_TASKS},
 	EventStreamPlatformAssetUploads: {Proto: event.EventStream_EVENT_STREAM_PLATFORM_ASSET_UPLOADS},
+	EventStreamNotifyDeliveries:     {Proto: event.EventStream_EVENT_STREAM_NOTIFY_DELIVERIES},
 })
 
 type EventStreamConfig struct {
@@ -33,6 +36,7 @@ type EventStreamConfig struct {
 	AllowMsgSchedules bool
 	AllowMsgTTL       bool
 	AllowRollup       bool
+	DuplicateWindow   time.Duration
 }
 
 var eventStreams = map[EventStream]EventStreamConfig{
@@ -95,10 +99,21 @@ var eventStreams = map[EventStream]EventStreamConfig{
 		AllowMsgSchedules: true,
 		AllowMsgTTL:       true,
 		AllowRollup:       true,
+		DuplicateWindow:   3 * time.Hour,
 	},
 	EventStreamPlatformAssetUploads: {
 		Name:      EventStreamPlatformAssetUploads,
 		Subjects:  []string{PlatformAssetUploadSubject},
+		Retention: jetstream.WorkQueuePolicy,
+	},
+	EventStreamNotifyDeliveries: {
+		Name: EventStreamNotifyDeliveries,
+		Subjects: []string{
+			EventSubjectNotifyStationAnnouncementDeliver.String(),
+			EventSubjectNotifyEmailAnnouncementDeliver.String(),
+			EventSubjectNotifyStationAnnouncementSchedule.String(),
+			EventSubjectNotifyEmailAnnouncementSchedule.String(),
+		},
 		Retention: jetstream.WorkQueuePolicy,
 	},
 }

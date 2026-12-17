@@ -8964,6 +8964,7 @@ components:
           - NOTIFICATION_TYPE_COMMENT_THANKED
           - NOTIFICATION_TYPE_COMMENT_MENTIONED
           - NOTIFICATION_TYPE_IM_GLOBAL_CHAT_MENTIONED
+          - NOTIFICATION_TYPE_STATION_ANNOUNCEMENT
           format: enum
           type: string
         title:

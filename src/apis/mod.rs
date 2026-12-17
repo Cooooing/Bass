@@ -116,6 +116,19 @@ pub mod admin_rbac_api_service;
 pub mod admin_rbac_account_service;
 pub mod admin_rbac_permission_service;
 pub mod admin_rbac_role_service;
+pub mod notification_email_announcement_admin_service;
+pub mod notification_email_delivery_admin_service;
+pub mod notification_email_template_admin_service;
+pub mod notification_lark_webhook_delivery_admin_service;
+pub mod notification_lark_webhook_template_admin_service;
+pub mod notification_rule_admin_service;
+pub mod notification_station_announcement_admin_service;
+pub mod notification_station_delivery_admin_service;
+pub mod notification_station_template_admin_service;
+pub mod notification_tencent_sms_delivery_admin_service;
+pub mod notification_tencent_sms_template_admin_service;
+pub mod scheduler_delayed_task_admin_service;
+pub mod scheduler_scheduled_task_admin_service;
 pub mod system_configuration_service;
 
 pub mod configuration;
@@ -128,6 +141,19 @@ pub trait Api {
     fn admin_rbac_account_service(&self) -> &dyn admin_rbac_account_service::AdminRbacAccountService;
     fn admin_rbac_permission_service(&self) -> &dyn admin_rbac_permission_service::AdminRbacPermissionService;
     fn admin_rbac_role_service(&self) -> &dyn admin_rbac_role_service::AdminRbacRoleService;
+    fn notification_email_announcement_admin_service(&self) -> &dyn notification_email_announcement_admin_service::NotificationEmailAnnouncementAdminService;
+    fn notification_email_delivery_admin_service(&self) -> &dyn notification_email_delivery_admin_service::NotificationEmailDeliveryAdminService;
+    fn notification_email_template_admin_service(&self) -> &dyn notification_email_template_admin_service::NotificationEmailTemplateAdminService;
+    fn notification_lark_webhook_delivery_admin_service(&self) -> &dyn notification_lark_webhook_delivery_admin_service::NotificationLarkWebhookDeliveryAdminService;
+    fn notification_lark_webhook_template_admin_service(&self) -> &dyn notification_lark_webhook_template_admin_service::NotificationLarkWebhookTemplateAdminService;
+    fn notification_rule_admin_service(&self) -> &dyn notification_rule_admin_service::NotificationRuleAdminService;
+    fn notification_station_announcement_admin_service(&self) -> &dyn notification_station_announcement_admin_service::NotificationStationAnnouncementAdminService;
+    fn notification_station_delivery_admin_service(&self) -> &dyn notification_station_delivery_admin_service::NotificationStationDeliveryAdminService;
+    fn notification_station_template_admin_service(&self) -> &dyn notification_station_template_admin_service::NotificationStationTemplateAdminService;
+    fn notification_tencent_sms_delivery_admin_service(&self) -> &dyn notification_tencent_sms_delivery_admin_service::NotificationTencentSmsDeliveryAdminService;
+    fn notification_tencent_sms_template_admin_service(&self) -> &dyn notification_tencent_sms_template_admin_service::NotificationTencentSmsTemplateAdminService;
+    fn scheduler_delayed_task_admin_service(&self) -> &dyn scheduler_delayed_task_admin_service::SchedulerDelayedTaskAdminService;
+    fn scheduler_scheduled_task_admin_service(&self) -> &dyn scheduler_scheduled_task_admin_service::SchedulerScheduledTaskAdminService;
     fn system_configuration_service(&self) -> &dyn system_configuration_service::SystemConfigurationService;
 }
 
@@ -137,6 +163,19 @@ pub struct ApiClient {
     admin_rbac_account_service: Box<dyn admin_rbac_account_service::AdminRbacAccountService>,
     admin_rbac_permission_service: Box<dyn admin_rbac_permission_service::AdminRbacPermissionService>,
     admin_rbac_role_service: Box<dyn admin_rbac_role_service::AdminRbacRoleService>,
+    notification_email_announcement_admin_service: Box<dyn notification_email_announcement_admin_service::NotificationEmailAnnouncementAdminService>,
+    notification_email_delivery_admin_service: Box<dyn notification_email_delivery_admin_service::NotificationEmailDeliveryAdminService>,
+    notification_email_template_admin_service: Box<dyn notification_email_template_admin_service::NotificationEmailTemplateAdminService>,
+    notification_lark_webhook_delivery_admin_service: Box<dyn notification_lark_webhook_delivery_admin_service::NotificationLarkWebhookDeliveryAdminService>,
+    notification_lark_webhook_template_admin_service: Box<dyn notification_lark_webhook_template_admin_service::NotificationLarkWebhookTemplateAdminService>,
+    notification_rule_admin_service: Box<dyn notification_rule_admin_service::NotificationRuleAdminService>,
+    notification_station_announcement_admin_service: Box<dyn notification_station_announcement_admin_service::NotificationStationAnnouncementAdminService>,
+    notification_station_delivery_admin_service: Box<dyn notification_station_delivery_admin_service::NotificationStationDeliveryAdminService>,
+    notification_station_template_admin_service: Box<dyn notification_station_template_admin_service::NotificationStationTemplateAdminService>,
+    notification_tencent_sms_delivery_admin_service: Box<dyn notification_tencent_sms_delivery_admin_service::NotificationTencentSmsDeliveryAdminService>,
+    notification_tencent_sms_template_admin_service: Box<dyn notification_tencent_sms_template_admin_service::NotificationTencentSmsTemplateAdminService>,
+    scheduler_delayed_task_admin_service: Box<dyn scheduler_delayed_task_admin_service::SchedulerDelayedTaskAdminService>,
+    scheduler_scheduled_task_admin_service: Box<dyn scheduler_scheduled_task_admin_service::SchedulerScheduledTaskAdminService>,
     system_configuration_service: Box<dyn system_configuration_service::SystemConfigurationService>,
 }
 
@@ -148,6 +187,19 @@ impl ApiClient {
             admin_rbac_account_service: Box::new(admin_rbac_account_service::AdminRbacAccountServiceClient::new(configuration.clone())),
             admin_rbac_permission_service: Box::new(admin_rbac_permission_service::AdminRbacPermissionServiceClient::new(configuration.clone())),
             admin_rbac_role_service: Box::new(admin_rbac_role_service::AdminRbacRoleServiceClient::new(configuration.clone())),
+            notification_email_announcement_admin_service: Box::new(notification_email_announcement_admin_service::NotificationEmailAnnouncementAdminServiceClient::new(configuration.clone())),
+            notification_email_delivery_admin_service: Box::new(notification_email_delivery_admin_service::NotificationEmailDeliveryAdminServiceClient::new(configuration.clone())),
+            notification_email_template_admin_service: Box::new(notification_email_template_admin_service::NotificationEmailTemplateAdminServiceClient::new(configuration.clone())),
+            notification_lark_webhook_delivery_admin_service: Box::new(notification_lark_webhook_delivery_admin_service::NotificationLarkWebhookDeliveryAdminServiceClient::new(configuration.clone())),
+            notification_lark_webhook_template_admin_service: Box::new(notification_lark_webhook_template_admin_service::NotificationLarkWebhookTemplateAdminServiceClient::new(configuration.clone())),
+            notification_rule_admin_service: Box::new(notification_rule_admin_service::NotificationRuleAdminServiceClient::new(configuration.clone())),
+            notification_station_announcement_admin_service: Box::new(notification_station_announcement_admin_service::NotificationStationAnnouncementAdminServiceClient::new(configuration.clone())),
+            notification_station_delivery_admin_service: Box::new(notification_station_delivery_admin_service::NotificationStationDeliveryAdminServiceClient::new(configuration.clone())),
+            notification_station_template_admin_service: Box::new(notification_station_template_admin_service::NotificationStationTemplateAdminServiceClient::new(configuration.clone())),
+            notification_tencent_sms_delivery_admin_service: Box::new(notification_tencent_sms_delivery_admin_service::NotificationTencentSmsDeliveryAdminServiceClient::new(configuration.clone())),
+            notification_tencent_sms_template_admin_service: Box::new(notification_tencent_sms_template_admin_service::NotificationTencentSmsTemplateAdminServiceClient::new(configuration.clone())),
+            scheduler_delayed_task_admin_service: Box::new(scheduler_delayed_task_admin_service::SchedulerDelayedTaskAdminServiceClient::new(configuration.clone())),
+            scheduler_scheduled_task_admin_service: Box::new(scheduler_scheduled_task_admin_service::SchedulerScheduledTaskAdminServiceClient::new(configuration.clone())),
             system_configuration_service: Box::new(system_configuration_service::SystemConfigurationServiceClient::new(configuration.clone())),
         }
     }
@@ -168,6 +220,45 @@ impl Api for ApiClient {
     }
     fn admin_rbac_role_service(&self) -> &dyn admin_rbac_role_service::AdminRbacRoleService {
         self.admin_rbac_role_service.as_ref()
+    }
+    fn notification_email_announcement_admin_service(&self) -> &dyn notification_email_announcement_admin_service::NotificationEmailAnnouncementAdminService {
+        self.notification_email_announcement_admin_service.as_ref()
+    }
+    fn notification_email_delivery_admin_service(&self) -> &dyn notification_email_delivery_admin_service::NotificationEmailDeliveryAdminService {
+        self.notification_email_delivery_admin_service.as_ref()
+    }
+    fn notification_email_template_admin_service(&self) -> &dyn notification_email_template_admin_service::NotificationEmailTemplateAdminService {
+        self.notification_email_template_admin_service.as_ref()
+    }
+    fn notification_lark_webhook_delivery_admin_service(&self) -> &dyn notification_lark_webhook_delivery_admin_service::NotificationLarkWebhookDeliveryAdminService {
+        self.notification_lark_webhook_delivery_admin_service.as_ref()
+    }
+    fn notification_lark_webhook_template_admin_service(&self) -> &dyn notification_lark_webhook_template_admin_service::NotificationLarkWebhookTemplateAdminService {
+        self.notification_lark_webhook_template_admin_service.as_ref()
+    }
+    fn notification_rule_admin_service(&self) -> &dyn notification_rule_admin_service::NotificationRuleAdminService {
+        self.notification_rule_admin_service.as_ref()
+    }
+    fn notification_station_announcement_admin_service(&self) -> &dyn notification_station_announcement_admin_service::NotificationStationAnnouncementAdminService {
+        self.notification_station_announcement_admin_service.as_ref()
+    }
+    fn notification_station_delivery_admin_service(&self) -> &dyn notification_station_delivery_admin_service::NotificationStationDeliveryAdminService {
+        self.notification_station_delivery_admin_service.as_ref()
+    }
+    fn notification_station_template_admin_service(&self) -> &dyn notification_station_template_admin_service::NotificationStationTemplateAdminService {
+        self.notification_station_template_admin_service.as_ref()
+    }
+    fn notification_tencent_sms_delivery_admin_service(&self) -> &dyn notification_tencent_sms_delivery_admin_service::NotificationTencentSmsDeliveryAdminService {
+        self.notification_tencent_sms_delivery_admin_service.as_ref()
+    }
+    fn notification_tencent_sms_template_admin_service(&self) -> &dyn notification_tencent_sms_template_admin_service::NotificationTencentSmsTemplateAdminService {
+        self.notification_tencent_sms_template_admin_service.as_ref()
+    }
+    fn scheduler_delayed_task_admin_service(&self) -> &dyn scheduler_delayed_task_admin_service::SchedulerDelayedTaskAdminService {
+        self.scheduler_delayed_task_admin_service.as_ref()
+    }
+    fn scheduler_scheduled_task_admin_service(&self) -> &dyn scheduler_scheduled_task_admin_service::SchedulerScheduledTaskAdminService {
+        self.scheduler_scheduled_task_admin_service.as_ref()
     }
     fn system_configuration_service(&self) -> &dyn system_configuration_service::SystemConfigurationService {
         self.system_configuration_service.as_ref()

@@ -18,21 +18,23 @@ type InboxEventRepo interface {
 	Page(ctx context.Context, req *InboxEventReq, page *commonmodel.PageReq) (*InboxEventPageResp, error)
 	Exist(ctx context.Context, req *InboxEventReq) (bool, error)
 	ClaimRetry(ctx context.Context, req *InboxEventClaimRetryReq) (bool, error)
-	MarkProcessed(ctx context.Context, req *InboxEventMarkProcessedReq) error
-	MarkFailed(ctx context.Context, req *InboxEventMarkFailedReq) error
-	MarkDead(ctx context.Context, req *InboxEventMarkDeadReq) error
+	MarkProcessed(ctx context.Context, req *InboxEventMarkProcessedReq) (bool, error)
+	MarkFailed(ctx context.Context, req *InboxEventMarkFailedReq) (bool, error)
+	MarkDead(ctx context.Context, req *InboxEventMarkDeadReq) (bool, error)
 }
 
 type InboxEventSaveProcessingReq struct {
-	EventID string
-	Subject commonenum.EventSubject
-	Payload string
-	Now     time.Time
+	EventID                string
+	BusinessIdempotencyKey string
+	Subject                commonenum.EventSubject
+	Payload                string
+	Now                    time.Time
 }
 
 type InboxEventSaveProcessingResp struct {
-	Event   *model.InboxEvent
-	Claimed bool
+	Event     *model.InboxEvent
+	Claimed   bool
+	Duplicate bool
 }
 
 type InboxEventPageResp struct {
@@ -48,19 +50,22 @@ type InboxEventClaimRetryReq struct {
 }
 
 type InboxEventMarkProcessedReq struct {
-	EventID string
-	Now     time.Time
+	EventID      string
+	AttemptCount int32
+	Now          time.Time
 }
 
 type InboxEventMarkFailedReq struct {
-	EventID   string
-	LastError string
-	MaxRetry  int32
+	EventID      string
+	AttemptCount int32
+	LastError    string
+	MaxRetry     int32
 }
 
 type InboxEventMarkDeadReq struct {
-	EventID   string
-	LastError string
+	EventID      string
+	AttemptCount int32
+	LastError    string
 }
 
 type InboxEventReq struct {

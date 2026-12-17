@@ -11,6 +11,7 @@ import (
 	"notify/internal/biz/model"
 	"notify/internal/data/gen"
 	"notify/internal/data/gen/inboxevent"
+	"notify/internal/data/gen/predicate"
 
 	utilent "common/pkg/util/ent"
 )
@@ -48,14 +49,17 @@ func (r *InboxEventRepo) SaveProcessing(ctx context.Context, req *contractreposi
 	}
 
 	client := r.getClient(ctx)
-	save, err := client.InboxEvent.Create().
+	create := client.InboxEvent.Create().
 		SetEventID(req.EventID).
 		SetSubject(req.Subject.String()).
 		SetPayload(req.Payload).
 		SetStatus(inboxevent.Status(commonenum.InboxEventStatusProcessing)).
 		SetAttemptCount(1).
-		SetProcessingStartedAt(req.Now).
-		Save(ctx)
+		SetProcessingStartedAt(req.Now)
+	if req.BusinessIdempotencyKey != "" {
+		create.SetBusinessIdempotencyKey(req.BusinessIdempotencyKey)
+	}
+	save, err := create.Save(ctx)
 	if err == nil {
 		return &contractrepository.InboxEventSaveProcessingResp{
 			Event:   r.inboxEvent(save),
@@ -66,15 +70,21 @@ func (r *InboxEventRepo) SaveProcessing(ctx context.Context, req *contractreposi
 		return nil, err
 	}
 
-	exist, getErr := client.InboxEvent.Query().
-		Where(inboxevent.EventIDEQ(req.EventID)).
-		Only(ctx)
+	exist, getErr := client.InboxEvent.Query().Where(inboxevent.EventIDEQ(req.EventID)).Only(ctx)
+	duplicate := false
+	if gen.IsNotFound(getErr) && req.BusinessIdempotencyKey != "" {
+		exist, getErr = client.InboxEvent.Query().
+			Where(inboxevent.BusinessIdempotencyKeyEQ(req.BusinessIdempotencyKey)).
+			Only(ctx)
+		duplicate = getErr == nil
+	}
 	if getErr != nil {
 		return nil, getErr
 	}
 	return &contractrepository.InboxEventSaveProcessingResp{
-		Event:   r.inboxEvent(exist),
-		Claimed: false,
+		Event:     r.inboxEvent(exist),
+		Claimed:   false,
+		Duplicate: duplicate,
 	}, nil
 }
 
@@ -166,22 +176,21 @@ func (r *InboxEventRepo) ClaimRetry(ctx context.Context, req *contractrepository
 		return false, fmt.Errorf("inbox event claim retry request is nil")
 	}
 	maxRetry := req.MaxRetry
-	if maxRetry <= 0 {
-		maxRetry = 1
+	conditions := []predicate.InboxEvent{
+		inboxevent.Or(
+			inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusFailed)),
+			inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusReceived)),
+			inboxevent.And(
+				inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)),
+				inboxevent.ProcessingStartedAtLTE(req.Now.Add(-req.ProcessingTimeout)),
+			),
+		),
+	}
+	if maxRetry > 0 {
+		conditions = append(conditions, inboxevent.AttemptCountLT(maxRetry))
 	}
 	count, err := r.getClient(ctx).InboxEvent.Update().
-		Where(
-			inboxevent.EventIDEQ(req.EventID),
-			inboxevent.AttemptCountLT(maxRetry),
-			inboxevent.Or(
-				inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusFailed)),
-				inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusReceived)),
-				inboxevent.And(
-					inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)),
-					inboxevent.ProcessingStartedAtLTE(req.Now.Add(-req.ProcessingTimeout)),
-				),
-			),
-		).
+		Where(append([]predicate.InboxEvent{inboxevent.EventIDEQ(req.EventID)}, conditions...)...).
 		SetStatus(inboxevent.Status(commonenum.InboxEventStatusProcessing)).
 		SetProcessingStartedAt(req.Now).
 		AddAttemptCount(1).
@@ -191,86 +200,92 @@ func (r *InboxEventRepo) ClaimRetry(ctx context.Context, req *contractrepository
 	if err != nil || count > 0 {
 		return count > 0, err
 	}
-	_, err = r.getClient(ctx).InboxEvent.Update().
-		Where(
-			inboxevent.EventIDEQ(req.EventID),
-			inboxevent.AttemptCountGTE(maxRetry),
-			inboxevent.Or(
-				inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusFailed)),
-				inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusReceived)),
-				inboxevent.And(
-					inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)),
-					inboxevent.ProcessingStartedAtLTE(req.Now.Add(-req.ProcessingTimeout)),
+	if maxRetry > 0 {
+		_, err = r.getClient(ctx).InboxEvent.Update().
+			Where(
+				inboxevent.EventIDEQ(req.EventID),
+				inboxevent.AttemptCountGTE(maxRetry),
+				inboxevent.Or(
+					inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusFailed)),
+					inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusReceived)),
+					inboxevent.And(
+						inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)),
+						inboxevent.ProcessingStartedAtLTE(req.Now.Add(-req.ProcessingTimeout)),
+					),
 				),
-			),
-		).
-		SetStatus(inboxevent.Status(commonenum.InboxEventStatusDead)).
-		Save(ctx)
+			).
+			SetStatus(inboxevent.Status(commonenum.InboxEventStatusDead)).
+			Save(ctx)
+	}
 	return false, err
 }
 
-func (r *InboxEventRepo) MarkProcessed(ctx context.Context, req *contractrepository.InboxEventMarkProcessedReq) error {
+func (r *InboxEventRepo) MarkProcessed(ctx context.Context, req *contractrepository.InboxEventMarkProcessedReq) (bool, error) {
 	if req == nil {
-		return fmt.Errorf("inbox event mark processed request is nil")
+		return false, fmt.Errorf("inbox event mark processed request is nil")
 	}
-	err := r.getClient(ctx).InboxEvent.Update().
-		Where(inboxevent.EventIDEQ(req.EventID)).
+	if req.AttemptCount <= 0 {
+		return false, fmt.Errorf("inbox event attempt count is required")
+	}
+	count, err := r.getClient(ctx).InboxEvent.Update().
+		Where(inboxevent.EventIDEQ(req.EventID), inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)), inboxevent.AttemptCountEQ(req.AttemptCount)).
 		SetStatus(inboxevent.Status(commonenum.InboxEventStatusProcessed)).
 		SetProcessedAt(req.Now).
 		ClearLastError().
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
-	return nil
+		Save(ctx)
+	return count > 0, err
 }
 
-func (r *InboxEventRepo) MarkFailed(ctx context.Context, req *contractrepository.InboxEventMarkFailedReq) error {
+func (r *InboxEventRepo) MarkFailed(ctx context.Context, req *contractrepository.InboxEventMarkFailedReq) (bool, error) {
 	if req == nil {
-		return fmt.Errorf("inbox event mark failed request is nil")
+		return false, fmt.Errorf("inbox event mark failed request is nil")
+	}
+	if req.AttemptCount <= 0 {
+		return false, fmt.Errorf("inbox event attempt count is required")
 	}
 	maxRetry := req.MaxRetry
-	if maxRetry <= 0 {
-		maxRetry = 1
-	}
 	lastError := req.LastError
 	if len(lastError) > 255 {
 		lastError = lastError[:255]
 	}
 	event, err := r.getClient(ctx).InboxEvent.Query().
-		Where(inboxevent.EventIDEQ(req.EventID)).
+		Where(inboxevent.EventIDEQ(req.EventID), inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)), inboxevent.AttemptCountEQ(req.AttemptCount)).
 		Only(ctx)
+	if gen.IsNotFound(err) {
+		return false, nil
+	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	status := commonenum.InboxEventStatusFailed
-	if event.AttemptCount >= maxRetry {
+	if maxRetry > 0 && event.AttemptCount >= maxRetry {
 		status = commonenum.InboxEventStatusDead
 	}
-	err = r.getClient(ctx).InboxEvent.Update().
-		Where(inboxevent.EventIDEQ(req.EventID)).
+	count, err := r.getClient(ctx).InboxEvent.Update().
+		Where(inboxevent.EventIDEQ(req.EventID), inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)), inboxevent.AttemptCountEQ(req.AttemptCount)).
 		SetStatus(inboxevent.Status(status)).
 		SetLastError(lastError).
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
-	return nil
+		Save(ctx)
+	return count > 0, err
 }
 
-func (r *InboxEventRepo) MarkDead(ctx context.Context, req *contractrepository.InboxEventMarkDeadReq) error {
+func (r *InboxEventRepo) MarkDead(ctx context.Context, req *contractrepository.InboxEventMarkDeadReq) (bool, error) {
 	if req == nil {
-		return fmt.Errorf("inbox event mark dead request is nil")
+		return false, fmt.Errorf("inbox event mark dead request is nil")
+	}
+	if req.AttemptCount <= 0 {
+		return false, fmt.Errorf("inbox event attempt count is required")
 	}
 	lastError := req.LastError
 	if len(lastError) > 255 {
 		lastError = lastError[:255]
 	}
-	return r.getClient(ctx).InboxEvent.Update().
-		Where(inboxevent.EventIDEQ(req.EventID)).
+	count, err := r.getClient(ctx).InboxEvent.Update().
+		Where(inboxevent.EventIDEQ(req.EventID), inboxevent.StatusEQ(inboxevent.Status(commonenum.InboxEventStatusProcessing)), inboxevent.AttemptCountEQ(req.AttemptCount)).
 		SetStatus(inboxevent.Status(commonenum.InboxEventStatusDead)).
 		SetLastError(lastError).
-		Exec(ctx)
+		Save(ctx)
+	return count > 0, err
 }
 
 func (r *InboxEventRepo) getQuery(query *gen.InboxEventQuery, req *contractrepository.InboxEventReq) *gen.InboxEventQuery {
@@ -303,16 +318,17 @@ func (r *InboxEventRepo) inboxEvent(row *gen.InboxEvent) *model.InboxEvent {
 		return nil
 	}
 	return &model.InboxEvent{
-		ID:                  row.ID,
-		EventID:             row.EventID,
-		Subject:             commonenum.EventSubject(row.Subject),
-		Payload:             row.Payload,
-		Status:              commonenum.InboxEventStatus(row.Status),
-		AttemptCount:        row.AttemptCount,
-		LastError:           row.LastError,
-		ProcessingStartedAt: row.ProcessingStartedAt,
-		ProcessedAt:         row.ProcessedAt,
-		CreatedAt:           row.CreatedAt,
-		UpdatedAt:           row.UpdatedAt,
+		ID:                     row.ID,
+		EventID:                row.EventID,
+		BusinessIdempotencyKey: row.BusinessIdempotencyKey,
+		Subject:                commonenum.EventSubject(row.Subject),
+		Payload:                row.Payload,
+		Status:                 commonenum.InboxEventStatus(row.Status),
+		AttemptCount:           row.AttemptCount,
+		LastError:              row.LastError,
+		ProcessingStartedAt:    row.ProcessingStartedAt,
+		ProcessedAt:            row.ProcessedAt,
+		CreatedAt:              row.CreatedAt,
+		UpdatedAt:              row.UpdatedAt,
 	}
 }

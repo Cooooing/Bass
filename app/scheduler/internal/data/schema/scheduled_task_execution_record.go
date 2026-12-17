@@ -61,6 +61,7 @@ func (ScheduledTaskExecutionRecord) Indexes() []ent.Index {
 		index.Fields("scheduled_task_id", "status").StorageKey("scheduler_scheduled_task_execution_records_task_status_idx"),
 		index.Fields("scheduled_task_id", "trigger_type", "scheduled_at").StorageKey("scheduler_scheduled_task_execution_records_task_trigger_scheduled_idx"),
 		index.Fields("status", "updated_at").StorageKey("scheduler_scheduled_task_execution_records_status_updated_idx"),
+		index.Fields("scheduled_at", "id").StorageKey("scheduler_scheduled_task_execution_records_schedule_page_idx"),
 	}
 }
 

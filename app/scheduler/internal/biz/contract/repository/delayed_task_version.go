@@ -9,6 +9,8 @@ import (
 
 type DelayedTaskVersionRepo interface {
 	Create(ctx context.Context, task *model.DelayedTask) (*model.DelayedTaskVersion, error)
+	EnsureInitial(ctx context.Context, task *model.DelayedTask) (bool, error)
+	LatestVersion(ctx context.Context, taskID int64) (int64, error)
 	Get(ctx context.Context, req *DelayedTaskVersionGetReq) (*model.DelayedTaskVersion, error)
 	List(ctx context.Context, req *DelayedTaskVersionGetReq) ([]*model.DelayedTaskVersion, error)
 	Map(ctx context.Context, req *DelayedTaskVersionGetReq) (map[int64]*model.DelayedTaskVersion, error)

@@ -1,0 +1,54 @@
+package cache
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"time"
+
+	commonclient "common/pkg/client"
+
+	contractcache "scheduler/internal/biz/contract/cache"
+)
+
+type DelayedTaskVersionCache struct {
+	redisClient *commonclient.RedisClient
+}
+
+func NewDelayedTaskVersionCache(redisClient *commonclient.RedisClient) contractcache.DelayedTaskVersionCache {
+	return &DelayedTaskVersionCache{redisClient: redisClient}
+}
+
+func (c *DelayedTaskVersionCache) Get(ctx context.Context, taskID int64) (int64, bool, error) {
+	value, err := c.redisClient.Client.Get(ctx, fmt.Sprintf("scheduler:delayed-task:%d:version", taskID)).Result()
+	if err != nil {
+		return 0, false, err
+	}
+	version, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return 0, false, err
+	}
+	return version, true, nil
+}
+
+func (c *DelayedTaskVersionCache) Set(ctx context.Context, taskID int64, version int64) error {
+	if taskID <= 0 || version <= 0 {
+		return fmt.Errorf("delayed task version cache identity is invalid")
+	}
+	const setLatestVersion = `
+local current = tonumber(redis.call("GET", KEYS[1]) or "0")
+local incoming = tonumber(ARGV[1])
+if incoming > current then
+  redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
+end
+return 1
+`
+	return c.redisClient.Client.Eval(ctx, setLatestVersion, []string{fmt.Sprintf("scheduler:delayed-task:%d:version", taskID)}, strconv.FormatInt(version, 10), int64((5*time.Minute)/time.Second)).Err()
+}
+
+func (c *DelayedTaskVersionCache) Delete(ctx context.Context, taskID int64) error {
+	if taskID <= 0 {
+		return fmt.Errorf("delayed task version cache identity is invalid")
+	}
+	return c.redisClient.Client.Del(ctx, fmt.Sprintf("scheduler:delayed-task:%d:version", taskID)).Err()
+}

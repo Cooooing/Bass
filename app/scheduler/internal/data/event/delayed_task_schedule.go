@@ -1,8 +1,10 @@
 package event
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -61,6 +63,7 @@ func (r *DelayedTaskScheduleRepo) Ensure(ctx context.Context) error {
 		Name:              stream.Name.String(),
 		Subjects:          stream.Subjects,
 		Retention:         stream.Retention,
+		DuplicateWindow:   stream.DuplicateWindow,
 		AllowMsgSchedules: stream.AllowMsgSchedules,
 		AllowMsgTTL:       stream.AllowMsgTTL,
 		AllowRollup:       stream.AllowRollup,
@@ -75,18 +78,30 @@ func (r *DelayedTaskScheduleRepo) Schedule(ctx context.Context, req *contracteve
 	if err != nil {
 		return err
 	}
-	// 延迟执行记录按独立调度源 subject 注册，幂等重建时先清理旧调度。
-	if err = stream.Purge(ctx, jetstream.WithPurgeSubject(req.Subject)); err != nil {
-		return err
-	}
 	body, err := json.Marshal(contractevent.DelayedTaskScheduleMessage{
-		ExecutionRecordID: req.Record.ID,
-		TriggerType:       req.Record.TriggerType,
+		ExecutionRecordID:  req.Record.ID,
+		DelayedTaskVersion: req.Record.DelayedTaskVersion,
+		TriggerType:        req.Record.TriggerType,
 	})
 	if err != nil {
 		return err
 	}
+	target := req.Target
+	schedule := "@at " + req.Record.ScheduledAt.UTC().Format(time.RFC3339)
+	current, getErr := stream.GetLastMsgForSubject(ctx, req.Subject)
+	if getErr != nil && !errors.Is(getErr, jetstream.ErrMsgNotFound) {
+		return getErr
+	}
+	if current != nil {
+		if bytes.Equal(current.Data, body) &&
+			current.Header.Get(jetstream.ScheduleHeader) == schedule &&
+			current.Header.Get(jetstream.ScheduleTargetHeader) == target {
+			return nil
+		}
+		return fmt.Errorf("existing delayed task schedule for execution %d does not match its immutable record", req.Record.ID)
+	}
 	opts := []jetstream.PublishOpt{
+		jetstream.WithMsgID(fmt.Sprintf("delayed-task-execution:%d", req.Record.ID)),
 		jetstream.WithScheduleAt(req.Record.ScheduledAt),
 		jetstream.WithScheduleTarget(req.Target),
 		jetstream.WithScheduleTTL(r.scheduleTTL),
@@ -100,13 +115,14 @@ func (r *DelayedTaskScheduleRepo) Publish(ctx context.Context, req *contracteven
 		return fmt.Errorf("delayed task publish request is invalid")
 	}
 	body, err := json.Marshal(contractevent.DelayedTaskScheduleMessage{
-		ExecutionRecordID: req.Record.ID,
-		TriggerType:       req.Record.TriggerType,
+		ExecutionRecordID:  req.Record.ID,
+		DelayedTaskVersion: req.Record.DelayedTaskVersion,
+		TriggerType:        req.Record.TriggerType,
 	})
 	if err != nil {
 		return err
 	}
-	_, err = r.js.Publish(ctx, req.Target, body)
+	_, err = r.js.Publish(ctx, req.Target, body, jetstream.WithMsgID(fmt.Sprintf("delayed-task-execution-immediate:%d", req.Record.ID)))
 	return err
 }
 
@@ -132,7 +148,14 @@ func (r *DelayedTaskScheduleRepo) Consume(ctx context.Context, handler func(cont
 		DeliverPolicy: jetstream.DeliverAllPolicy,
 	}, func(ctx context.Context, msg *nats.Message) error {
 		payload := &contractevent.DelayedTaskScheduleMessage{}
-		_ = json.Unmarshal(msg.Data, payload)
+		if err := json.Unmarshal(msg.Data, payload); err != nil {
+			r.logger.ErrorContext(ctx, "discard malformed delayed task message", "subject", msg.Subject, "error", err)
+			return msg.Term()
+		}
+		if payload.ExecutionRecordID <= 0 || payload.DelayedTaskVersion <= 0 {
+			r.logger.ErrorContext(ctx, "discard delayed task message with invalid identity", "subject", msg.Subject, "execution_record_id", payload.ExecutionRecordID, "version", payload.DelayedTaskVersion)
+			return msg.Term()
+		}
 		if meta := msg.Metadata; meta != nil {
 			if payload.ScheduleKey == "" {
 				payload.ScheduleKey = uuid.NewSHA1(
@@ -163,11 +186,7 @@ func (r *DelayedTaskScheduleRepo) Consume(ctx context.Context, handler func(cont
 			return nil
 		}
 		if result.Action == schedulerenum.MessageHandleActionRetry {
-			delay := result.RetryAfter
-			if delay <= 0 {
-				delay = time.Second
-			}
-			return msg.NackWithDelay(delay)
+			return msg.NackForRetry()
 		}
 		if result.Action == schedulerenum.MessageHandleActionDiscard {
 			return msg.Term()

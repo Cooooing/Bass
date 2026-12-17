@@ -40,7 +40,7 @@ func (DelayedTaskExecutionRecord) Fields() []ent.Field {
 		field.Int64("duration_ms").Comment("执行耗时毫秒").Optional().Nillable().NonNegative(),
 		field.Enum("status").Values(schedulerenum.TaskExecutionStatusMap.EnumValues()...).Comment("执行状态"),
 		field.Int32("attempt").Comment("当前尝试次数").Default(0).NonNegative(),
-		field.Int32("max_attempts").Comment("最大尝试次数").Default(3).Positive(),
+		field.Int32("max_attempts").Comment("最大尝试次数").Default(1).Positive(),
 		field.Int32("timeout_seconds").Comment("执行超时秒数").Default(30).Positive(),
 		field.Int32("stale_after_seconds").Comment("过期判断秒数，空值表示不过期").Optional().Nillable().Positive(),
 		field.Enum("misfire_policy").Values(schedulerenum.TaskMisfirePolicyMap.EnumValues()...).Default(schedulerenum.TaskMisfirePolicyExecuteAll.String()).Comment("错过计划时间后的处理策略"),
@@ -65,6 +65,10 @@ func (DelayedTaskExecutionRecord) Indexes() []ent.Index {
 		index.Fields("delayed_task_id", "status").StorageKey("scheduler_delayed_task_execution_records_task_status_idx"),
 		index.Fields("status", "updated_at").StorageKey("scheduler_delayed_task_execution_records_status_updated_idx"),
 		index.Fields("delayed_task_id", "trigger_type", "scheduled_at").StorageKey("scheduler_delayed_task_execution_records_task_trigger_scheduled_idx"),
+		index.Fields("created_at", "id").StorageKey("scheduler_delayed_task_execution_records_created_page_idx"),
+		index.Fields("scheduled_at", "id").
+			Annotations(entsql.IndexWhere("status = 'pending'")).
+			StorageKey("scheduler_delayed_task_execution_records_pending_schedule_window_idx"),
 	}
 }
 

@@ -6,28 +6,10 @@ import (
 	commonserver "common/pkg/server"
 	"common/proto/gen/common/v1"
 
-	"scheduler/internal/biz"
 	"scheduler/internal/config"
-	"scheduler/internal/data"
 	schedulerserver "scheduler/internal/server"
-	"scheduler/internal/service"
 
 	"github.com/go-kratos/kratos/v3/transport"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供调度模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	provideCommonServer,
-	rpc.LocalProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	schedulerserver.NewSchedulerTaskServer,
-	provideServers,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]
@@ -38,14 +20,14 @@ type Module struct {
 	Servers  []transport.Server
 }
 
-func newModule(config *Config, services []commonserver.Service, servers []transport.Server) *Module {
+func NewModule(config *Config, services []commonserver.Service, servers []transport.Server) *Module {
 	return &Module{Name: config.Server().GetName(), Services: services, Servers: servers}
 }
 
-func provideBootstrap(c *Config) *config.Bootstrap { return c.Bootstrap() }
-func provideCommonServer(c *Config) *common.Server { return c.Server() }
+func ProvideBootstrap(c *Config) *config.Bootstrap { return c.Bootstrap() }
+func ProvideCommonServer(c *Config) *common.Server { return c.Server() }
 
-func provideServers(
+func ProvideServers(
 	schedulerTaskServer *schedulerserver.SchedulerTaskServer,
 ) []transport.Server {
 	return []transport.Server{

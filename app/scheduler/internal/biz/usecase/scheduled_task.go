@@ -2,19 +2,16 @@ package usecase
 
 import (
 	"common/pkg/apperror"
-	"common/pkg/constant"
+	commonclient "common/pkg/client"
 	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
-	cryptorand "crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
-	"math/big"
-	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -25,7 +22,6 @@ import (
 	contractrepository "scheduler/internal/biz/contract/repository"
 
 	"scheduler/internal/biz/model"
-	taskimpl "scheduler/internal/biz/usecase/task"
 	"scheduler/internal/config"
 	schedulerenum "scheduler/internal/enum"
 
@@ -38,52 +34,61 @@ type ScheduledTaskUsecase struct {
 	cronParser                       cron.Parser
 	tx                               utilent.TxFunc
 	scheduledTaskRepo                contractrepository.ScheduledTaskRepo
-	scheduledTaskCacheRepo           contractcache.ScheduledTaskCacheRepo
 	scheduledTaskScheduleRepo        contractevent.ScheduledTaskScheduleRepo
 	scheduledTaskVersionRepo         contractrepository.ScheduledTaskVersionRepo
 	scheduledTaskExecutionRecordRepo contractrepository.ScheduledTaskExecutionRecordRepo
-	tasks                            map[string]taskimpl.Task
-	runningCancelMu                  sync.Mutex
-	runningCancels                   map[int64]context.CancelFunc
-	runningWG                        sync.WaitGroup
+	tasks                            map[string]Task
+	workerPool                       *commonclient.WorkerPool
 	workerID                         string
+	runningMu                        sync.Mutex
+	runningCancel                    map[int64]context.CancelFunc
+	activeCount                      int
+	activeDone                       chan struct{}
+	stopping                         bool
 	clockSkewGrace                   time.Duration
 	defaultExecutionTimeout          time.Duration
+	conf                             *config.Bootstrap
+	scheduledTaskVersionCache        contractcache.ScheduledTaskVersionCache
+	executionPolicy                  *TaskExecutionPolicy
 }
 
 func NewScheduledTaskUsecase(
 	logger *slog.Logger,
 	tx utilent.TxFunc,
 	scheduledTaskRepo contractrepository.ScheduledTaskRepo,
-	scheduledTaskCacheRepo contractcache.ScheduledTaskCacheRepo,
 	scheduledTaskScheduleRepo contractevent.ScheduledTaskScheduleRepo,
 	scheduledTaskVersionRepo contractrepository.ScheduledTaskVersionRepo,
 	executionRepo contractrepository.ScheduledTaskExecutionRecordRepo,
-	tasks map[string]taskimpl.Task,
+	tasks map[string]Task,
+	workerPool *commonclient.WorkerPool,
 	conf *config.Bootstrap,
+	scheduledTaskVersionCache contractcache.ScheduledTaskVersionCache,
+	executionPolicy *TaskExecutionPolicy,
 ) *ScheduledTaskUsecase {
+	activeDone := make(chan struct{})
+	close(activeDone)
 	defaultExecutionTimeout := 30 * time.Second
 	if conf != nil && conf.GetBusiness() != nil && conf.GetBusiness().GetDefaultExecutionTimeout() != nil && conf.GetBusiness().GetDefaultExecutionTimeout().AsDuration() > 0 {
 		defaultExecutionTimeout = conf.GetBusiness().GetDefaultExecutionTimeout().AsDuration()
-	}
-	workerID := "scheduler"
-	if host, err := os.Hostname(); err == nil && host != "" {
-		workerID = host
 	}
 	return &ScheduledTaskUsecase{
 		logger:                           logger,
 		cronParser:                       cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow),
 		tx:                               tx,
 		scheduledTaskRepo:                scheduledTaskRepo,
-		scheduledTaskCacheRepo:           scheduledTaskCacheRepo,
 		scheduledTaskScheduleRepo:        scheduledTaskScheduleRepo,
 		scheduledTaskVersionRepo:         scheduledTaskVersionRepo,
 		scheduledTaskExecutionRecordRepo: executionRepo,
 		tasks:                            tasks,
-		runningCancels:                   make(map[int64]context.CancelFunc),
-		workerID:                         workerID,
+		workerPool:                       workerPool,
+		workerID:                         uuid.NewString(),
+		runningCancel:                    make(map[int64]context.CancelFunc),
+		activeDone:                       activeDone,
 		clockSkewGrace:                   10 * time.Second,
 		defaultExecutionTimeout:          defaultExecutionTimeout,
+		conf:                             conf,
+		scheduledTaskVersionCache:        scheduledTaskVersionCache,
+		executionPolicy:                  executionPolicy,
 	}
 }
 
@@ -107,7 +112,11 @@ func (u *ScheduledTaskUsecase) Upsert(ctx context.Context, row *model.ScheduledT
 		row.Timeout = u.defaultExecutionTimeout
 	}
 	if row.MaxAttempts <= 0 {
-		row.MaxAttempts = 1
+		maxAttempts, err := u.executionPolicy.ResolveMaxAttempts(row.MaxAttempts)
+		if err != nil {
+			return nil, err
+		}
+		row.MaxAttempts = maxAttempts
 	}
 	if row.MisfirePolicy == "" {
 		row.MisfirePolicy = schedulerenum.TaskMisfirePolicyExecuteLatest
@@ -118,43 +127,25 @@ func (u *ScheduledTaskUsecase) Upsert(ctx context.Context, row *model.ScheduledT
 		*row.StaleAfter = 5 * time.Minute
 	}
 	var saved *model.ScheduledTask
+	var version int64
 	err := u.tx(ctx, func(txCtx context.Context) error {
 		var err error
 		saved, err = u.scheduledTaskRepo.Upsert(txCtx, row)
 		if err != nil {
 			return err
 		}
-		_, err = u.scheduledTaskVersionRepo.Create(txCtx, saved)
+		versionRow, err := u.scheduledTaskVersionRepo.Create(txCtx, saved)
+		if err == nil {
+			version = versionRow.Version
+			err = u.reconcileScheduledTask(txCtx, saved, version)
+		}
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	_ = u.scheduledTaskCacheRepo.DeleteScheduledTask(ctx, saved.HandlerName.String())
-	schedulePrefix := commonenum.SchedulerScheduledTaskScheduleSubjectPrefix
-	executeSubject := commonenum.SchedulerScheduledTaskExecuteSubject
-	subject := fmt.Sprintf("%s.%d", schedulePrefix, saved.ID)
-	if saved.Enabled {
-		err = u.scheduledTaskScheduleRepo.Schedule(
-			context.WithoutCancel(ctx),
-			&contractevent.ScheduledTaskScheduleReq{
-				ScheduledTask: saved,
-				Subject:       subject,
-				Target:        executeSubject,
-			},
-		)
-	} else {
-		err = u.scheduledTaskScheduleRepo.Cancel(context.WithoutCancel(ctx), subject)
-	}
-	if err != nil {
-		u.logger.WarnContext(
-			ctx,
-			"同步定时任务 NATS 调度失败，后续由启动补偿修复",
-			"error",
-			err,
-			"task_id",
-			saved.ID,
-		)
+	if err = u.cacheTaskVersion(ctx, saved.ID, version); err != nil && u.logger != nil {
+		u.logger.WarnContext(ctx, "scheduled task version cache refresh failed", "task_id", saved.ID, "error", err)
 	}
 	return saved, nil
 }
@@ -210,7 +201,16 @@ func (u *ScheduledTaskUsecase) SeedDefaultTasks(ctx context.Context) error {
 		existingTasks[row.HandlerName] = row
 	}
 	for _, row := range defaultTasks {
-		if existingTasks[row.HandlerName] != nil {
+		if existing := existingTasks[row.HandlerName]; existing != nil {
+			if err = u.tx(ctx, func(txCtx context.Context) error {
+				created, err := u.scheduledTaskVersionRepo.EnsureInitial(txCtx, existing)
+				if err != nil || !created {
+					return err
+				}
+				return u.scheduledTaskExecutionRecordRepo.BindLegacyVersion(txCtx, existing.ID, 1)
+			}); err != nil {
+				return err
+			}
 			continue
 		}
 		if _, err = u.Upsert(ctx, row); err != nil {
@@ -230,27 +230,12 @@ func (u *ScheduledTaskUsecase) Get(ctx context.Context, req *ScheduledTaskGetReq
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	if req.HandlerName != "" {
-		row, err := u.scheduledTaskCacheRepo.GetScheduledTask(ctx, req.HandlerName.String())
-		if err != nil || row != nil {
-			if row != nil && row.Version < 1 {
-				row.Version = 1
-				_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
-			}
-			return row, err
-		}
-		row, err = u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{HandlerName: &req.HandlerName})
-		if err == nil && row != nil {
-			_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
-		}
-		return row, err
+		return u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{HandlerName: &req.HandlerName})
 	}
 	if req.ID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	row, err := u.scheduledTaskRepo.Get(ctx, &contractrepository.ScheduledTaskGetReq{ID: &req.ID})
-	if err == nil && row != nil {
-		_ = u.scheduledTaskCacheRepo.SetScheduledTask(ctx, row)
-	}
 	return row, err
 }
 
@@ -366,26 +351,36 @@ func (u *ScheduledTaskUsecase) Trigger(ctx context.Context, req *TaskTriggerReq)
 	if err != nil {
 		return nil, err
 	}
+	if task == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	version, err := u.latestTaskVersion(ctx, task.ID)
+	if err != nil {
+		return nil, err
+	}
 	if req.Payload != "" {
 		if !json.Valid([]byte(req.Payload)) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
 		task.Payload = req.Payload
 	}
-	record, err := u.createScheduledExecution(
-		ctx,
-		task,
-		time.Now().Truncate(time.Second),
-		schedulerenum.TaskTriggerTypeManual,
-		uuid.NewString(),
-		req.OperatorID,
-	)
+	scheduleKey := uuid.NewString()
+	scheduledAt := time.Now().Truncate(time.Second)
+	record, err := u.createScheduledExecution(ctx, task, version, scheduledAt, schedulerenum.TaskTriggerTypeManual, scheduleKey, req.OperatorID)
 	if err != nil || record == nil {
 		return record, err
 	}
-	u.runningWG.Go(func() {
-		_, _ = u.executeScheduledRecord(context.WithoutCancel(ctx), task, record)
-	})
+	if err = u.scheduledTaskScheduleRepo.Publish(ctx, &contractevent.ScheduledTaskScheduleMessage{
+		ScheduledTaskID: task.ID, ScheduledTaskVersion: version,
+		TriggerType: schedulerenum.TaskTriggerTypeManual, ScheduleKey: scheduleKey,
+		ScheduledAt: scheduledAt, Payload: task.Payload, OperatorID: req.OperatorID,
+	}); err != nil {
+		markErr := u.scheduledTaskExecutionRecordRepo.MarkDispatchFailed(context.WithoutCancel(ctx), record.ID, time.Now(), err.Error())
+		if markErr != nil {
+			return nil, errors.Join(err, fmt.Errorf("mark scheduled execution dispatch failure: %w", markErr))
+		}
+		return nil, err
+	}
 	return record, nil
 }
 
@@ -394,28 +389,30 @@ func (u *ScheduledTaskUsecase) CancelExecution(ctx context.Context, id int64, op
 	if err != nil {
 		return nil, err
 	}
-	if record.Status != schedulerenum.TaskExecutionStatusRunning {
+	if record == nil || record.Status != schedulerenum.TaskExecutionStatusRunning {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-	}
-	u.runningCancelMu.Lock()
-	cancel := u.runningCancels[id]
-	u.runningCancelMu.Unlock()
-	if cancel != nil {
-		cancel()
 	}
 	updated, err := u.scheduledTaskExecutionRecordRepo.MarkCanceled(context.WithoutCancel(ctx), id, time.Now(), operatorID)
 	if err != nil {
 		return nil, err
 	}
 	if updated != nil {
+		u.runningMu.Lock()
+		cancel := u.runningCancel[id]
+		u.runningMu.Unlock()
+		if cancel != nil {
+			cancel()
+		}
 		return updated, nil
 	}
 	return record, nil
 }
 
+// createScheduledExecution 在唯一任务锁下保存执行快照，并处理禁止重叠的跳过记录。
 func (u *ScheduledTaskUsecase) createScheduledExecution(
 	ctx context.Context,
 	task *model.ScheduledTask,
+	version int64,
 	scheduledAt time.Time,
 	triggerType schedulerenum.TaskTriggerType,
 	scheduleKey string,
@@ -425,62 +422,44 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 	if task == nil || !task.Enabled && triggerType == schedulerenum.TaskTriggerTypeSchedule {
 		return nil, nil
 	}
-	if !task.AllowOverlap {
-		running, err := u.scheduledTaskExecutionRecordRepo.HasRunning(ctx, &contractrepository.ScheduledTaskExecutionRecordHasRunningReq{ScheduledTaskID: task.ID})
-		if err != nil {
-			return nil, err
-		}
-		if running {
-			finishedAt := time.Now()
-			duration := time.Duration(0)
-			resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
-				Status: schedulerenum.TaskExecutionStatusSkipped,
-				Record: &model.ScheduledTaskExecutionRecord{
-					ScheduledTaskID:      task.ID,
-					ScheduledTaskVersion: task.Version,
-					TriggerType:          triggerType,
-					ScheduleKey:          scheduleKey,
-					ScheduledAt:          scheduledAt,
-					FinishedAt:           &finishedAt,
-					Duration:             &duration,
-					Status:               schedulerenum.TaskExecutionStatusSkipped,
-					Attempt:              0,
-					MaxAttempts:          task.MaxAttempts,
-					Timeout:              task.Timeout,
-					StaleAfter:           task.StaleAfter,
-					MisfirePolicy:        task.MisfirePolicy,
-					WorkerID:             u.workerID,
-					Payload:              task.Payload,
-					LastError:            "scheduler task has another running execution",
-					OperatorID:           operatorID,
-				},
-			})
-			if err != nil || resp == nil || resp.Conflict {
-				return nil, err
+	var resp *contractrepository.ScheduledTaskExecutionRecordCreateResp
+	err := u.tx(ctx, func(txCtx context.Context) error {
+		var err error
+		if !task.AllowOverlap {
+			if err := u.scheduledTaskRepo.Lock(txCtx, task.ID); err != nil {
+				return err
 			}
-			return resp.Row, nil
+			running, err := u.scheduledTaskExecutionRecordRepo.HasRunning(txCtx, &contractrepository.ScheduledTaskExecutionRecordHasRunningReq{ScheduledTaskID: task.ID})
+			if err != nil {
+				return err
+			}
+			if running {
+				finishedAt := time.Now()
+				duration := time.Duration(0)
+				resp, err = u.scheduledTaskExecutionRecordRepo.Create(txCtx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
+					Status: schedulerenum.TaskExecutionStatusSkipped,
+					Record: &model.ScheduledTaskExecutionRecord{
+						ScheduledTaskID: task.ID, ScheduledTaskVersion: version, TriggerType: triggerType,
+						ScheduleKey: scheduleKey, ScheduledAt: scheduledAt, FinishedAt: &finishedAt,
+						Duration: &duration, Status: schedulerenum.TaskExecutionStatusSkipped,
+						MaxAttempts: task.MaxAttempts, Timeout: task.Timeout, StaleAfter: task.StaleAfter,
+						MisfirePolicy: task.MisfirePolicy, Payload: task.Payload,
+						LastError: "scheduler task has another running execution", OperatorID: operatorID,
+					},
+				})
+				return err
+			}
 		}
-	}
-	startedAt := time.Now()
-	resp, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
-		Status: schedulerenum.TaskExecutionStatusRunning,
-		Record: &model.ScheduledTaskExecutionRecord{
-			ScheduledTaskID:      task.ID,
-			ScheduledTaskVersion: task.Version,
-			TriggerType:          triggerType,
-			ScheduleKey:          scheduleKey,
-			ScheduledAt:          scheduledAt,
-			StartedAt:            &startedAt,
-			Status:               schedulerenum.TaskExecutionStatusRunning,
-			Attempt:              1,
-			MaxAttempts:          task.MaxAttempts,
-			Timeout:              task.Timeout,
-			StaleAfter:           task.StaleAfter,
-			MisfirePolicy:        task.MisfirePolicy,
-			WorkerID:             u.workerID,
-			Payload:              task.Payload,
-			OperatorID:           operatorID,
-		},
+		resp, err = u.scheduledTaskExecutionRecordRepo.Create(txCtx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
+			Status: schedulerenum.TaskExecutionStatusPending,
+			Record: &model.ScheduledTaskExecutionRecord{
+				ScheduledTaskID: task.ID, ScheduledTaskVersion: version, TriggerType: triggerType,
+				ScheduleKey: scheduleKey, ScheduledAt: scheduledAt, Status: schedulerenum.TaskExecutionStatusPending,
+				Attempt: 0, MaxAttempts: task.MaxAttempts, Timeout: task.Timeout, StaleAfter: task.StaleAfter,
+				MisfirePolicy: task.MisfirePolicy, Payload: task.Payload, OperatorID: operatorID,
+			},
+		})
+		return err
 	})
 	if err != nil || resp == nil {
 		return nil, err
@@ -491,100 +470,226 @@ func (u *ScheduledTaskUsecase) createScheduledExecution(
 	return resp.Row, nil
 }
 
+// executeScheduledRecord 等待 WorkerPool 完成已 Claim 的记录，并把持久化结果交回消息处理入口。
 func (u *ScheduledTaskUsecase) executeScheduledRecord(
 	ctx context.Context,
 	task *model.ScheduledTask,
 	record *model.ScheduledTaskExecutionRecord,
 ) (*model.ScheduledTaskExecutionRecord, error) {
-	timeout := record.Timeout
-	if timeout <= 0 {
-		timeout = 300 * time.Second
+	result, err := u.submitScheduledExecution(ctx, task, record)
+	if err != nil {
+		return nil, err
 	}
-	execCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	u.runningCancelMu.Lock()
-	u.runningCancels[record.ID] = cancel
-	u.runningCancelMu.Unlock()
-	defer func() {
-		u.runningCancelMu.Lock()
-		delete(u.runningCancels, record.ID)
-		u.runningCancelMu.Unlock()
-	}()
-	currentTask, ok := u.tasks[task.HandlerName.String()]
-	var result *taskimpl.Result
-	var err error
-	if ok {
-		result, err = currentTask.Execute(execCtx, taskimpl.Execution{Payload: record.Payload, ScheduledAt: record.ScheduledAt})
+	select {
+	case finished := <-result:
+		return finished.row, finished.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+type scheduledExecutionResult struct {
+	row *model.ScheduledTaskExecutionRecord
+	err error
+}
+
+// submitScheduledExecution 先登记本进程的取消句柄，再把已 Claim 的工作交给公共 WorkerPool。
+func (u *ScheduledTaskUsecase) submitScheduledExecution(
+	ctx context.Context,
+	task *model.ScheduledTask,
+	record *model.ScheduledTaskExecutionRecord,
+) (chan scheduledExecutionResult, error) {
+	executionCtx, finish, err := u.beginExecution(ctx, record.ID)
+	if err != nil {
+		return nil, err
+	}
+	resultCh := make(chan scheduledExecutionResult, 1)
+	err = u.workerPool.Submit(func() {
+		defer finish()
+		timeout := record.Timeout
+		if timeout <= 0 {
+			timeout = u.defaultExecutionTimeout
+		}
+		runCtx, cancel := context.WithTimeout(executionCtx, timeout)
+		defer cancel()
+		row, runErr := u.runScheduledRecord(runCtx, task, record)
+		resultCh <- scheduledExecutionResult{row: row, err: runErr}
+		if runErr != nil && u.logger != nil {
+			u.logger.ErrorContext(runCtx, "manually triggered scheduled task failed", "execution_id", record.ID, "error", runErr)
+		}
+	})
+	if err != nil {
+		finish()
+		return nil, err
+	}
+	return resultCh, nil
+}
+
+// beginExecution 登记本进程的取消句柄；数据库状态仍是跨实例的取消权威。
+func (u *ScheduledTaskUsecase) beginExecution(ctx context.Context, id int64) (context.Context, func(), error) {
+	executionCtx, cancel := context.WithCancel(ctx)
+	u.runningMu.Lock()
+	if u.stopping {
+		u.runningMu.Unlock()
+		cancel()
+		return nil, nil, fmt.Errorf("scheduled task executor is stopping")
+	}
+	if _, exists := u.runningCancel[id]; exists {
+		u.runningMu.Unlock()
+		cancel()
+		return nil, nil, fmt.Errorf("scheduled execution %d is already running", id)
+	}
+	if u.activeCount == 0 {
+		u.activeDone = make(chan struct{})
+	}
+	u.runningCancel[id] = cancel
+	u.activeCount++
+	u.runningMu.Unlock()
+	var once sync.Once
+	finish := func() {
+		once.Do(func() {
+			cancel()
+			u.runningMu.Lock()
+			delete(u.runningCancel, id)
+			u.activeCount--
+			if u.activeCount == 0 {
+				close(u.activeDone)
+			}
+			u.runningMu.Unlock()
+		})
+	}
+	return executionCtx, finish, nil
+}
+
+// shutdownExecutions 停止接收新工作、取消运行中 context，并等待 worker 收敛。
+func (u *ScheduledTaskUsecase) shutdownExecutions(ctx context.Context) error {
+	u.runningMu.Lock()
+	u.stopping = true
+	done := u.activeDone
+	cancels := make([]context.CancelFunc, 0, len(u.runningCancel))
+	for _, cancel := range u.runningCancel {
+		cancels = append(cancels, cancel)
+	}
+	u.runningMu.Unlock()
+	for _, cancel := range cancels {
+		cancel()
+	}
+	select {
+	case <-done:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// runScheduledRecord 执行业务 handler，并以 worker 与 attempt 条件落定本次执行结果。
+func (u *ScheduledTaskUsecase) runScheduledRecord(
+	ctx context.Context,
+	task *model.ScheduledTask,
+	record *model.ScheduledTaskExecutionRecord,
+) (*model.ScheduledTaskExecutionRecord, error) {
+	currentTask := u.tasks[task.HandlerName.String()]
+	startedAt := time.Now()
+	if record.StartedAt != nil {
+		startedAt = *record.StartedAt
+	}
+	var result *Result
+	var taskErr error
+	if currentTask == nil {
+		taskErr = fmt.Errorf("unknown scheduler task handler: %s", task.HandlerName)
 	} else {
-		err = fmt.Errorf("unknown scheduler task handler: %s", task.HandlerName)
+		result, taskErr = u.executeScheduledTask(ctx, currentTask, task, record)
+	}
+	// A process shutdown cancels the handler context. Leave the claimed row recoverable and
+	// reject the message so JetStream can redeliver it; administrator cancellation is already
+	// persisted by MarkCanceled and wins the conditional MarkFinished update.
+	ctxErr := ctx.Err()
+	if errors.Is(ctxErr, context.Canceled) && taskErr != nil {
+		return nil, ctx.Err()
+	}
+	if errors.Is(ctxErr, context.Canceled) {
+		ctxErr = nil
 	}
 	finishedAt := time.Now()
-	duration := time.Duration(0)
-	if record.StartedAt != nil {
-		duration = finishedAt.Sub(*record.StartedAt)
-	}
-	statusValue := schedulerenum.TaskExecutionStatusSuccess
-	lastError := ""
-	switch {
-	case errors.Is(execCtx.Err(), context.Canceled):
-		statusValue = schedulerenum.TaskExecutionStatusCanceled
-		lastError = execCtx.Err().Error()
-	case errors.Is(execCtx.Err(), context.DeadlineExceeded):
-		statusValue = schedulerenum.TaskExecutionStatusTimeout
-		lastError = execCtx.Err().Error()
-		if record.Attempt < record.MaxAttempts {
-			statusValue = schedulerenum.TaskExecutionStatusRetryPending
-		}
-	case err != nil:
-		statusValue = schedulerenum.TaskExecutionStatusFailed
-		lastError = err.Error()
-		if record.Attempt < record.MaxAttempts {
-			statusValue = schedulerenum.TaskExecutionStatusRetryPending
-		}
-	}
+	status, lastError := u.executionPolicy.Outcome(ctxErr, taskErr, record.Attempt, record.MaxAttempts)
 	if len(lastError) > 2048 {
 		lastError = lastError[:2048]
 	}
-	resp, markErr := u.scheduledTaskExecutionRecordRepo.MarkFinished(
-		context.WithoutCancel(ctx),
-		&contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{
-			ID:         record.ID,
-			WorkerID:   record.WorkerID,
-			Attempt:    record.Attempt,
-			Status:     statusValue,
-			FinishedAt: finishedAt,
-			Duration:   duration,
-			LastError:  lastError,
-		},
-	)
-	if markErr != nil {
-		u.logger.ErrorContext(context.WithoutCancel(ctx), "mark scheduled task execution finished failed", constant.LogFieldErr, markErr, constant.LogFieldExecutionID, record.ID)
-		return nil, markErr
+	updated, err := u.scheduledTaskExecutionRecordRepo.MarkFinished(context.WithoutCancel(ctx), &contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{
+		ID: record.ID, WorkerID: record.WorkerID, Attempt: record.Attempt, Status: status,
+		FinishedAt: finishedAt, Duration: finishedAt.Sub(startedAt), LastError: lastError,
+	})
+	if err != nil {
+		return nil, err
 	}
-	if resp == nil {
+	if updated == nil {
 		return nil, nil
 	}
-	if statusValue == schedulerenum.TaskExecutionStatusSuccess && result != nil {
-		u.logger.InfoContext(ctx, "scheduled task completed", "handler_name", task.HandlerName, constant.LogFieldExecutionID, record.ID, "result", result.Summary)
+	if status == schedulerenum.TaskExecutionStatusSuccess && result != nil && u.logger != nil {
+		u.logger.InfoContext(ctx, "scheduled task completed", "handler_name", task.HandlerName, "execution_id", record.ID, "result", result.Summary)
 	}
-	return resp.Row, nil
+	return updated.Row, nil
+}
+
+// executeScheduledTask 把 handler panic 转为普通失败，使其走统一的 attempts 状态策略。
+func (u *ScheduledTaskUsecase) executeScheduledTask(
+	ctx context.Context,
+	handler Task,
+	task *model.ScheduledTask,
+	record *model.ScheduledTaskExecutionRecord,
+) (result *Result, err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			err = fmt.Errorf("scheduled task handler panicked: %v", recovered)
+			if u.logger != nil {
+				u.logger.ErrorContext(ctx, "scheduled task handler panicked", "handler_name", task.HandlerName, "execution_id", record.ID, "panic", recovered)
+			}
+		}
+	}()
+	return handler.Execute(ctx, Execution{Payload: record.Payload, ScheduledAt: record.ScheduledAt})
 }
 
 func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, message *contractevent.ScheduledTaskScheduleMessage) (*contractevent.MessageHandleResult, error) {
+	complete := &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}
 	if message == nil {
-		return u.completeMessage(), nil
+		return complete, nil
 	}
 	task, err := u.Get(ctx, &ScheduledTaskGetReq{ID: message.ScheduledTaskID})
 	if err != nil {
 		return nil, err
 	}
-	if task == nil || !task.Enabled || task.Version != message.ScheduledTaskVersion {
-		return u.completeMessage(), nil
+	var version int64
+	if task != nil {
+		version, err = u.latestTaskVersion(ctx, task.ID)
+		if err != nil {
+			return nil, err
+		}
 	}
-	if handled, err := u.handleStaleScheduledMessage(ctx, task, message); err != nil || handled {
-		return u.completeMessage(), err
+	triggerType := message.TriggerType
+	if triggerType == "" {
+		triggerType = schedulerenum.TaskTriggerTypeSchedule
 	}
-	record, err := u.createScheduledExecution(ctx, task, message.ScheduledAt, schedulerenum.TaskTriggerTypeSchedule, message.ScheduleKey, 0)
+	if triggerType == schedulerenum.TaskTriggerTypeSchedule && (task == nil || !task.Enabled || version != message.ScheduledTaskVersion) {
+		if err := u.scheduledTaskScheduleRepo.DeleteVersion(ctx, message.ScheduledTaskID, message.ScheduledTaskVersion); err != nil {
+			return nil, err
+		}
+		return complete, nil
+	}
+	if task == nil {
+		return complete, nil
+	}
+	if triggerType == schedulerenum.TaskTriggerTypeSchedule {
+		if handled, err := u.handleStaleScheduledMessage(ctx, task, version, message); err != nil || handled {
+			return complete, err
+		}
+	}
+	if triggerType == schedulerenum.TaskTriggerTypeManual && message.Payload != "" {
+		if !json.Valid([]byte(message.Payload)) {
+			return complete, fmt.Errorf("manual scheduled task payload is invalid")
+		}
+		task.Payload = message.Payload
+	}
+	record, err := u.createScheduledExecution(ctx, task, version, message.ScheduledAt, triggerType, message.ScheduleKey, message.OperatorID)
 	if err != nil {
 		return nil, err
 	}
@@ -592,130 +697,190 @@ func (u *ScheduledTaskUsecase) HandleScheduledTaskMessage(ctx context.Context, m
 	if err != nil || result != nil {
 		return result, err
 	}
-	u.runningWG.Add(1)
-	defer u.runningWG.Done()
 	updated, err := u.executeScheduledRecord(ctx, task, record)
 	if err != nil {
 		return nil, err
 	}
 	if updated == nil {
-		return u.completeMessage(), nil
+		return complete, nil
 	}
-	return u.executionMessageResult(updated)
-}
-
-func (*ScheduledTaskUsecase) completeMessage() *contractevent.MessageHandleResult {
-	return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}
+	if updated.Status == schedulerenum.TaskExecutionStatusRetryPending {
+		return u.executionPolicy.RetryMessage(), nil
+	}
+	return complete, nil
 }
 
 // handleStaleScheduledMessage 根据错过调度策略决定是否确认当前过期消息。
-func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, task *model.ScheduledTask, message *contractevent.ScheduledTaskScheduleMessage) (bool, error) {
+func (u *ScheduledTaskUsecase) handleStaleScheduledMessage(ctx context.Context, task *model.ScheduledTask, version int64, message *contractevent.ScheduledTaskScheduleMessage) (bool, error) {
 	if task.StaleAfter == nil || time.Since(message.ScheduledAt) <= *task.StaleAfter+u.clockSkewGrace {
 		return false, nil
 	}
 	if task.MisfirePolicy == schedulerenum.TaskMisfirePolicySkip {
-		return true, nil
+		return u.recordSkippedExecution(ctx, task, version, message, "scheduler task missed its allowed schedule window")
 	}
 	if task.MisfirePolicy != schedulerenum.TaskMisfirePolicyExecuteLatest || message.LatestForSubject {
 		return false, nil
 	}
+	return u.recordSkippedExecution(ctx, task, version, message, "scheduler task was superseded by a newer scheduled message")
+}
+
+func (u *ScheduledTaskUsecase) recordSkippedExecution(
+	ctx context.Context,
+	task *model.ScheduledTask,
+	version int64,
+	message *contractevent.ScheduledTaskScheduleMessage,
+	lastError string,
+) (bool, error) {
 	finishedAt := time.Now()
 	duration := time.Duration(0)
-	_, _ = u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
+	_, err := u.scheduledTaskExecutionRecordRepo.Create(ctx, &contractrepository.ScheduledTaskExecutionRecordCreateReq{
 		Status: schedulerenum.TaskExecutionStatusSkipped,
-		Record: &model.ScheduledTaskExecutionRecord{ScheduledTaskID: task.ID, ScheduledTaskVersion: task.Version, TriggerType: schedulerenum.TaskTriggerTypeSchedule, ScheduleKey: message.ScheduleKey, ScheduledAt: message.ScheduledAt, FinishedAt: &finishedAt, Duration: &duration, Status: schedulerenum.TaskExecutionStatusSkipped, MaxAttempts: task.MaxAttempts, Timeout: task.Timeout, StaleAfter: task.StaleAfter, MisfirePolicy: task.MisfirePolicy, WorkerID: u.workerID, Payload: task.Payload, LastError: "scheduler task message is stale"},
+		Record: &model.ScheduledTaskExecutionRecord{
+			ScheduledTaskID: task.ID, ScheduledTaskVersion: version,
+			TriggerType: schedulerenum.TaskTriggerTypeSchedule, ScheduleKey: message.ScheduleKey,
+			ScheduledAt: message.ScheduledAt, FinishedAt: &finishedAt, Duration: &duration,
+			Status: schedulerenum.TaskExecutionStatusSkipped, MaxAttempts: task.MaxAttempts,
+			Timeout: task.Timeout, StaleAfter: task.StaleAfter, MisfirePolicy: task.MisfirePolicy,
+			WorkerID: u.workerID, Payload: task.Payload, LastError: lastError,
+		},
 	})
-	return true, nil
+	return true, err
 }
 
-// claimScheduledRecord 根据执行记录状态确认消息、等待租约或取得本节点执行权。
+// claimScheduledRecord 只 Claim 未开始或等待重试的记录；超时中的记录先结束旧 attempt，再由 NATS 决定是否重投。
 func (u *ScheduledTaskUsecase) claimScheduledRecord(ctx context.Context, record *model.ScheduledTaskExecutionRecord) (*model.ScheduledTaskExecutionRecord, *contractevent.MessageHandleResult, error) {
-	if record == nil || record.Status == schedulerenum.TaskExecutionStatusSkipped || record.Status == schedulerenum.TaskExecutionStatusSuccess || record.Status == schedulerenum.TaskExecutionStatusFailed || record.Status == schedulerenum.TaskExecutionStatusTimeout || record.Status == schedulerenum.TaskExecutionStatusCanceled {
-		return nil, u.completeMessage(), nil
+	if record == nil {
+		return nil, &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
+	if record.Status == schedulerenum.TaskExecutionStatusSuccess || record.Status == schedulerenum.TaskExecutionStatusFailed ||
+		record.Status == schedulerenum.TaskExecutionStatusTimeout || record.Status == schedulerenum.TaskExecutionStatusCanceled ||
+		record.Status == schedulerenum.TaskExecutionStatusSkipped {
+		return nil, &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
+	}
+	now := time.Now()
 	if record.Status == schedulerenum.TaskExecutionStatusRunning {
-		if record.WorkerID == u.workerID {
-			return record, nil, nil
+		timeout := record.Timeout
+		if timeout <= 0 {
+			timeout = u.defaultExecutionTimeout
 		}
-		if record.StartedAt != nil && record.StartedAt.Add(record.Timeout).After(time.Now()) {
-			return nil, &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: time.Until(record.StartedAt.Add(record.Timeout))}, nil
+		if record.StartedAt != nil && record.StartedAt.Add(timeout).After(now) {
+			return nil, u.executionPolicy.RetryMessage(), nil
 		}
-		if record.Attempt >= record.MaxAttempts {
-			if err := u.markExpiredRecord(ctx, record); err != nil {
-				return nil, nil, err
-			}
-			return nil, u.completeMessage(), nil
+		finishedAt := now
+		startedAt := finishedAt
+		if record.StartedAt != nil {
+			startedAt = *record.StartedAt
 		}
-		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &contractrepository.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
-		if err != nil || claim == nil || !claim.Claimed || claim.Row == nil {
+		status, lastError := u.executionPolicy.Outcome(context.DeadlineExceeded, nil, record.Attempt, record.MaxAttempts)
+		finished, err := u.scheduledTaskExecutionRecordRepo.MarkFinished(ctx, &contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{
+			ID: record.ID, WorkerID: record.WorkerID, Attempt: record.Attempt,
+			Status: status, FinishedAt: finishedAt, Duration: finishedAt.Sub(startedAt), LastError: lastError,
+		})
+		if err != nil {
 			return nil, nil, err
 		}
-		return claim.Row, nil, nil
-	}
-	if record.Status == schedulerenum.TaskExecutionStatusRetryPending || record.Status == schedulerenum.TaskExecutionStatusPending {
-		claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &contractrepository.ScheduledTaskExecutionRecordClaimReq{ID: record.ID, WorkerID: u.workerID, StartedAt: time.Now()})
-		if err != nil || claim == nil || !claim.Claimed || claim.Row == nil {
-			return nil, nil, err
+		if finished == nil || finished.Row == nil ||
+			finished.Row.Status == schedulerenum.TaskExecutionStatusRunning ||
+			finished.Row.Status == schedulerenum.TaskExecutionStatusRetryPending {
+			return nil, u.executionPolicy.RetryMessage(), nil
 		}
-		return claim.Row, nil, nil
+		return nil, &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionComplete}, nil
 	}
-	return record, nil, nil
-}
-
-func (u *ScheduledTaskUsecase) markExpiredRecord(ctx context.Context, record *model.ScheduledTaskExecutionRecord) error {
-	finishedAt := time.Now()
-	duration := time.Duration(0)
-	if record.StartedAt != nil {
-		duration = finishedAt.Sub(*record.StartedAt)
-	}
-	_, err := u.scheduledTaskExecutionRecordRepo.MarkFinished(ctx, &contractrepository.ScheduledTaskExecutionRecordMarkFinishedReq{ID: record.ID, WorkerID: record.WorkerID, Attempt: record.Attempt, Status: schedulerenum.TaskExecutionStatusTimeout, FinishedAt: finishedAt, Duration: duration, LastError: "scheduler task running lease expired"})
-	return err
-}
-
-// executionMessageResult 将业务执行结果转换为 NATS 消费确认或重试动作。
-func (u *ScheduledTaskUsecase) executionMessageResult(record *model.ScheduledTaskExecutionRecord) (*contractevent.MessageHandleResult, error) {
-	if record.Status != schedulerenum.TaskExecutionStatusRetryPending {
-		return u.completeMessage(), nil
-	}
-	base, capValue := 5*time.Second, 5*time.Minute
-	factor := 1 << max(0, int(record.Attempt)-1)
-	delay := min(time.Duration(factor)*base, capValue)
-	jitter, err := cryptorand.Int(cryptorand.Reader, big.NewInt(int64(delay/2)+1))
+	claim, err := u.scheduledTaskExecutionRecordRepo.Claim(ctx, &contractrepository.ScheduledTaskExecutionRecordClaimReq{
+		ID: record.ID, WorkerID: u.workerID, StartedAt: now,
+	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return &contractevent.MessageHandleResult{Action: schedulerenum.MessageHandleActionRetry, RetryAfter: delay + time.Duration(jitter.Int64())}, nil
+	if claim == nil || !claim.Claimed || claim.Row == nil {
+		return nil, u.executionPolicy.RetryMessage(), nil
+	}
+	return claim.Row, nil, nil
 }
 
+// EnsureSchedule 在任务行锁内逐条对账，避免多实例用旧配置覆盖新 schedule。
 func (u *ScheduledTaskUsecase) EnsureSchedule(ctx context.Context) error {
-	// 启动时只重建调度源，不清理已投递的 target 消息和 durable cursor。
 	if err := u.scheduledTaskScheduleRepo.Ensure(ctx); err != nil {
 		return err
 	}
-	schedulePrefix := commonenum.SchedulerScheduledTaskScheduleSubjectPrefix
-	if err := u.scheduledTaskScheduleRepo.Cancel(ctx, schedulePrefix+".>"); err != nil {
-		return err
-	}
-	executeSubject := commonenum.SchedulerScheduledTaskExecuteSubject
-	enabled := true
-	rows, err := u.scheduledTaskRepo.List(ctx, &contractrepository.ScheduledTaskGetReq{Enabled: &enabled})
+	rows, err := u.scheduledTaskRepo.List(ctx, nil)
 	if err != nil {
 		return err
 	}
 	for _, row := range rows {
-		if row == nil || !row.Enabled {
+		if row == nil {
 			continue
 		}
-		if err = u.scheduledTaskScheduleRepo.Schedule(ctx, &contractevent.ScheduledTaskScheduleReq{
-			ScheduledTask: row,
-			Subject:       fmt.Sprintf("%s.%d", schedulePrefix, row.ID),
-			Target:        executeSubject,
+		var current *model.ScheduledTask
+		var version int64
+		if err = u.tx(ctx, func(txCtx context.Context) error {
+			if err := u.scheduledTaskRepo.Lock(txCtx, row.ID); err != nil {
+				return err
+			}
+			current, err = u.scheduledTaskRepo.Get(txCtx, &contractrepository.ScheduledTaskGetReq{ID: &row.ID})
+			if err != nil || current == nil {
+				return err
+			}
+			version, err = u.scheduledTaskVersionRepo.LatestVersion(txCtx, row.ID)
+			if err != nil {
+				return err
+			}
+			return u.reconcileScheduledTask(txCtx, current, version)
 		}); err != nil {
 			return err
+		}
+		if current != nil {
+			if err = u.cacheTaskVersion(ctx, row.ID, version); err != nil && u.logger != nil {
+				u.logger.WarnContext(ctx, "scheduled task version cache refresh failed", "task_id", row.ID, "error", err)
+			}
 		}
 	}
 	return nil
 }
+
+// reconcileScheduledTask 在配置事务中只发布启用配置的新版本，不删除任何现有 schedule。
+func (u *ScheduledTaskUsecase) reconcileScheduledTask(ctx context.Context, row *model.ScheduledTask, version int64) error {
+	if row == nil || !row.Enabled {
+		return nil
+	}
+	subject := fmt.Sprintf("%s.%d", commonenum.SchedulerScheduledTaskScheduleSubjectPrefix, row.ID)
+	return u.scheduledTaskScheduleRepo.Schedule(ctx, &contractevent.ScheduledTaskScheduleReq{
+		ScheduledTask:        row,
+		ScheduledTaskVersion: version,
+		Subject:              subject,
+		Target:               commonenum.SchedulerScheduledTaskExecuteSubject,
+	})
+}
+
+// latestTaskVersion 先读缓存，未命中或出错时以版本表为准并回填缓存。
+func (u *ScheduledTaskUsecase) latestTaskVersion(ctx context.Context, taskID int64) (int64, error) {
+	if u.scheduledTaskVersionCache != nil {
+		if value, found, err := u.scheduledTaskVersionCache.Get(ctx, taskID); err == nil && found {
+			return value, nil
+		}
+	}
+	version, err := u.scheduledTaskVersionRepo.LatestVersion(ctx, taskID)
+	if err != nil {
+		return 0, err
+	}
+	if cacheErr := u.cacheTaskVersion(ctx, taskID, version); cacheErr != nil && u.logger != nil {
+		u.logger.WarnContext(ctx, "scheduled task version cache refresh failed", "task_id", taskID, "error", cacheErr)
+	}
+	return version, nil
+}
+
+// cacheTaskVersion 写入失败时清理可能过期的缓存值，后续读取回源数据库。
+func (u *ScheduledTaskUsecase) cacheTaskVersion(ctx context.Context, taskID, version int64) error {
+	if u.scheduledTaskVersionCache == nil || taskID <= 0 || version <= 0 {
+		return nil
+	}
+	err := u.scheduledTaskVersionCache.Set(ctx, taskID, version)
+	if err != nil {
+		_ = u.scheduledTaskVersionCache.Delete(ctx, taskID)
+	}
+	return err
+}
+
 func (u *ScheduledTaskUsecase) StartConsuming(ctx context.Context) error {
 	return u.scheduledTaskScheduleRepo.Consume(ctx, u.HandleScheduledTaskMessage)
 }
@@ -724,27 +889,5 @@ func (u *ScheduledTaskUsecase) StopConsuming(ctx context.Context) error {
 	if err := u.scheduledTaskScheduleRepo.Stop(ctx); err != nil {
 		return err
 	}
-	u.runningCancelMu.Lock()
-	cancels := make([]context.CancelFunc, 0, len(u.runningCancels))
-	for _, cancel := range u.runningCancels {
-		cancels = append(cancels, cancel)
-	}
-	u.runningCancelMu.Unlock()
-	for _, cancel := range cancels {
-		cancel()
-	}
-	done := make(chan struct{})
-	var waitWG sync.WaitGroup
-	waitWG.Go(func() {
-		u.runningWG.Wait()
-		close(done)
-	})
-	stopRunningCtx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
-	defer cancel()
-	select {
-	case <-done:
-		return nil
-	case <-stopRunningCtx.Done():
-		return stopRunningCtx.Err()
-	}
+	return u.shutdownExecutions(ctx)
 }

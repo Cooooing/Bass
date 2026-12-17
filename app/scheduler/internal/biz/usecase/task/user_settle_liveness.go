@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -27,11 +29,11 @@ func (*UserSettleLiveness) Title() string { return "结算每日活跃度" }
 func (*UserSettleLiveness) Description() string {
 	return "结算前一业务日活跃度，并为满足阈值的用户自动签到。"
 }
-func (t *UserSettleLiveness) DefaultScheduledTasks() []*DefaultScheduledTask {
-	return []*DefaultScheduledTask{{Title: t.Title(), Description: t.Description(), Enabled: true, CronSpec: "0 0 1 * * ?", Payload: commonscheduler.MustMarshalPayload(&schedulerv1.SettleUserLivenessTaskPayload{PageSize: 100}), Timeout: 30 * time.Minute, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteLatest, AllowOverlap: false}}
+func (t *UserSettleLiveness) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
+	return []*usecase.DefaultScheduledTask{{Title: t.Title(), Description: t.Description(), Enabled: true, CronSpec: "0 0 1 * * ?", Payload: commonscheduler.MustMarshalPayload(&schedulerv1.SettleUserLivenessTaskPayload{PageSize: 100}), Timeout: 30 * time.Minute, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteLatest, AllowOverlap: false}}
 }
-func (*UserSettleLiveness) DefaultDelayedTasks() []*DefaultDelayedTask { return nil }
-func (t *UserSettleLiveness) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (*UserSettleLiveness) DefaultDelayedTasks() []*usecase.DefaultDelayedTask { return nil }
+func (t *UserSettleLiveness) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.SettleUserLivenessTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -44,5 +46,5 @@ func (t *UserSettleLiveness) Execute(ctx context.Context, execution Execution) (
 	if err != nil {
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("date=%s settled_users=%d checked_in_users=%d", date.Format(time.DateOnly), response.GetSettledUsers(), response.GetCheckedInUsers())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("date=%s settled_users=%d checked_in_users=%d", date.Format(time.DateOnly), response.GetSettledUsers(), response.GetCheckedInUsers())}, nil
 }

@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -42,12 +44,12 @@ func (t *ContentPublishScheduledArticles) Description() string {
 	return t.description
 }
 
-func (t *ContentPublishScheduledArticles) DefaultScheduledTasks() []*DefaultScheduledTask {
+func (t *ContentPublishScheduledArticles) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
 	return nil
 }
 
-func (t *ContentPublishScheduledArticles) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{
+func (t *ContentPublishScheduledArticles) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{
 		{
 			Title:         t.Title(),
 			Description:   t.Description(),
@@ -59,7 +61,7 @@ func (t *ContentPublishScheduledArticles) DefaultDelayedTasks() []*DefaultDelaye
 	}
 }
 
-func (t *ContentPublishScheduledArticles) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *ContentPublishScheduledArticles) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.PublishScheduledArticleTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -77,5 +79,5 @@ func (t *ContentPublishScheduledArticles) Execute(ctx context.Context, execution
 		}
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
 }

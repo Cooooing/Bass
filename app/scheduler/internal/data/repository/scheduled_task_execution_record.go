@@ -6,6 +6,8 @@ import (
 	utilent "common/pkg/util/ent"
 	cerrors "common/proto/gen/common/errors/v1"
 	"context"
+	"database/sql"
+	"errors"
 	"time"
 
 	contractrepository "scheduler/internal/biz/contract/repository"
@@ -70,7 +72,10 @@ func (r *ScheduledTaskExecutionRecordRepo) Page(ctx context.Context, req *contra
 	if err != nil {
 		return nil, err
 	}
-	rows, err := query.Order(scheduledtaskexecutionrecord.ByScheduledAt(entsql.OrderDesc())).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	rows, err := query.Order(
+		scheduledtaskexecutionrecord.ByScheduledAt(entsql.OrderDesc()),
+		scheduledtaskexecutionrecord.ByID(entsql.OrderDesc()),
+	).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -90,29 +95,16 @@ func (r *ScheduledTaskExecutionRecordRepo) Exist(ctx context.Context, req *contr
 }
 
 func (r *ScheduledTaskExecutionRecordRepo) HasRunning(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordHasRunningReq) (bool, error) {
-	rows, err := r.getClient(ctx).ScheduledTaskExecutionRecord.Query().
+	return r.getClient(ctx).ScheduledTaskExecutionRecord.Query().
 		Where(
 			scheduledtaskexecutionrecord.ScheduledTaskIDEQ(req.ScheduledTaskID),
-			scheduledtaskexecutionrecord.StatusEQ(scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning)),
+			scheduledtaskexecutionrecord.StatusIn(
+				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending),
+				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRetryPending),
+				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning),
+			),
 		).
-		All(ctx)
-	if err != nil {
-		return false, err
-	}
-	now := time.Now()
-	for _, row := range rows {
-		if row.StartedAt == nil {
-			return true, nil
-		}
-		timeout := time.Duration(row.TimeoutSeconds) * time.Second
-		if timeout <= 0 {
-			timeout = 300 * time.Second
-		}
-		if row.StartedAt.Add(timeout).After(now) {
-			return true, nil
-		}
-	}
-	return false, nil
+		Exist(ctx)
 }
 
 func (r *ScheduledTaskExecutionRecordRepo) Create(
@@ -125,7 +117,7 @@ func (r *ScheduledTaskExecutionRecordRepo) Create(
 		durationMs = new(record.Duration.Milliseconds())
 	}
 	staleAfterSeconds := record.StaleAfterSeconds()
-	created, err := r.getClient(ctx).ScheduledTaskExecutionRecord.Create().
+	id, err := r.getClient(ctx).ScheduledTaskExecutionRecord.Create().
 		SetScheduledTaskID(record.ScheduledTaskID).
 		SetScheduledTaskVersion(record.ScheduledTaskVersion).
 		SetTriggerType(scheduledtaskexecutionrecord.TriggerType(record.TriggerType)).
@@ -146,23 +138,42 @@ func (r *ScheduledTaskExecutionRecordRepo) Create(
 		SetTraceID(record.TraceID).
 		SetOperatorID(record.OperatorID).
 		SetCanceledByID(record.CanceledByID).
-		Save(ctx)
-	if err != nil {
-		if !gen.IsConstraintError(err) {
-			return nil, err
-		}
+		OnConflictColumns(
+			scheduledtaskexecutionrecord.FieldScheduledTaskID,
+			scheduledtaskexecutionrecord.FieldTriggerType,
+			scheduledtaskexecutionrecord.FieldScheduleKey,
+		).
+		DoNothing().
+		ID(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
 		triggerType := record.TriggerType
 		existing, getErr := r.Get(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{
 			ScheduledTaskID: &record.ScheduledTaskID,
 			ScheduleKey:     &record.ScheduleKey,
 			TriggerType:     &triggerType,
 		})
-		if getErr == nil && existing != nil {
-			return &contractrepository.ScheduledTaskExecutionRecordCreateResp{Conflict: true, Row: existing}, nil
-		}
+		return &contractrepository.ScheduledTaskExecutionRecordCreateResp{Conflict: true, Row: existing}, getErr
+	}
+	if err != nil {
 		return nil, err
 	}
-	return &contractrepository.ScheduledTaskExecutionRecordCreateResp{Row: r.model(created), Created: true}, nil
+	created, err := r.Get(ctx, &contractrepository.ScheduledTaskExecutionRecordGetReq{ID: &id})
+	if err != nil {
+		return nil, err
+	}
+	return &contractrepository.ScheduledTaskExecutionRecordCreateResp{Row: created, Created: true}, nil
+}
+
+func (r *ScheduledTaskExecutionRecordRepo) BindLegacyVersion(ctx context.Context, taskID int64, version int64) error {
+	_, err := r.getClient(ctx).ScheduledTaskExecutionRecord.Update().Where(
+		scheduledtaskexecutionrecord.ScheduledTaskIDEQ(taskID),
+		scheduledtaskexecutionrecord.ScheduledTaskVersionEQ(0),
+		scheduledtaskexecutionrecord.StatusIn(
+			scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending),
+			scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRetryPending),
+		),
+	).SetScheduledTaskVersion(version).Save(ctx)
+	return err
 }
 
 func (r *ScheduledTaskExecutionRecordRepo) Claim(ctx context.Context, req *contractrepository.ScheduledTaskExecutionRecordClaimReq) (*contractrepository.ScheduledTaskExecutionRecordClaimResp, error) {
@@ -172,7 +183,6 @@ func (r *ScheduledTaskExecutionRecordRepo) Claim(ctx context.Context, req *contr
 			scheduledtaskexecutionrecord.StatusIn(
 				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending),
 				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRetryPending),
-				scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning),
 			),
 		).
 		SetStatus(scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning)).
@@ -219,6 +229,20 @@ func (r *ScheduledTaskExecutionRecordRepo) MarkFinished(
 		return nil, err
 	}
 	return &contractrepository.ScheduledTaskExecutionRecordMarkFinishedResp{Row: r.model(row), Updated: true}, nil
+}
+
+func (r *ScheduledTaskExecutionRecordRepo) MarkDispatchFailed(ctx context.Context, id int64, finishedAt time.Time, reason string) error {
+	_, err := r.getClient(ctx).ScheduledTaskExecutionRecord.Update().
+		Where(
+			scheduledtaskexecutionrecord.ID(id),
+			scheduledtaskexecutionrecord.StatusEQ(scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending)),
+		).
+		SetStatus(scheduledtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusFailed)).
+		SetFinishedAt(finishedAt).
+		SetDurationMs(0).
+		SetLastError(reason).
+		Save(ctx)
+	return err
 }
 
 func (r *ScheduledTaskExecutionRecordRepo) MarkCanceled(ctx context.Context, id int64, finishedAt time.Time, operatorID int64) (*model.ScheduledTaskExecutionRecord, error) {

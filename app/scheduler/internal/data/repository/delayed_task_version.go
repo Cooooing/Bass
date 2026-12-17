@@ -12,6 +12,7 @@ import (
 
 	"scheduler/internal/biz/model"
 	"scheduler/internal/data/gen"
+	"scheduler/internal/data/gen/delayedtask"
 	"scheduler/internal/data/gen/delayedtaskversion"
 	schedulerenum "scheduler/internal/enum"
 
@@ -89,11 +90,48 @@ func (r *DelayedTaskVersionRepo) Exist(ctx context.Context, req *contractreposit
 	return r.getQuery(r.getClient(ctx).DelayedTaskVersion.Query(), req).Exist(ctx)
 }
 
+func (r *DelayedTaskVersionRepo) LatestVersion(ctx context.Context, taskID int64) (int64, error) {
+	row, err := r.getClient(ctx).DelayedTaskVersion.Query().
+		Where(delayedtaskversion.DelayedTaskIDEQ(taskID)).
+		Order(delayedtaskversion.ByVersion(entsql.OrderDesc())).
+		First(ctx)
+	if gen.IsNotFound(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return row.Version, nil
+}
+
+func (r *DelayedTaskVersionRepo) EnsureInitial(ctx context.Context, task *model.DelayedTask) (bool, error) {
+	if task == nil || task.ID <= 0 {
+		return false, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	client := r.getClient(ctx)
+	if _, err := client.DelayedTask.Query().Where(
+		delayedtask.ID(task.ID), delayedtask.DeletedAtIsNil(),
+		func(selector *entsql.Selector) { selector.ForUpdate() },
+	).Only(ctx); err != nil {
+		return false, err
+	}
+	version, err := r.LatestVersion(ctx, task.ID)
+	if err != nil || version > 0 {
+		return false, err
+	}
+	_, err = r.Create(ctx, task)
+	return err == nil, err
+}
+
 func (r *DelayedTaskVersionRepo) Create(ctx context.Context, task *model.DelayedTask) (*model.DelayedTaskVersion, error) {
+	version, err := r.LatestVersion(ctx, task.ID)
+	if err != nil {
+		return nil, err
+	}
 	staleAfterSeconds := task.StaleAfterSeconds()
 	created, err := r.getClient(ctx).DelayedTaskVersion.Create().
 		SetDelayedTaskID(task.ID).
-		SetVersion(task.Version).
+		SetVersion(version + 1).
 		SetHandlerName(task.HandlerName.String()).
 		SetTitle(task.Title).
 		SetDescription(task.Description).
@@ -102,6 +140,7 @@ func (r *DelayedTaskVersionRepo) Create(ctx context.Context, task *model.Delayed
 		SetNillableStaleAfterSeconds(staleAfterSeconds).
 		SetMaxAttempts(task.MaxAttempts).
 		SetMisfirePolicy(delayedtaskversion.MisfirePolicy(task.MisfirePolicy)).
+		SetUpdatedByID(task.UpdatedByID).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -158,6 +197,7 @@ func (r *DelayedTaskVersionRepo) model(row *gen.DelayedTaskVersion) *model.Delay
 		StaleAfter:    staleAfter,
 		MaxAttempts:   row.MaxAttempts,
 		MisfirePolicy: schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
+		UpdatedByID:   row.UpdatedByID,
 		CreatedAt:     row.CreatedAt,
 		UpdatedAt:     row.UpdatedAt,
 	}

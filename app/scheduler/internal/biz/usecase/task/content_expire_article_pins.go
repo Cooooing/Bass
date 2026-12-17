@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 )
 
@@ -25,11 +27,11 @@ func (*ContentExpireArticlePins) Title() string { return "个人文章置顶到�
 func (*ContentExpireArticlePins) Description() string {
 	return "按置顶审计版本结束到期个人文章置顶。"
 }
-func (*ContentExpireArticlePins) DefaultScheduledTasks() []*DefaultScheduledTask { return nil }
-func (t *ContentExpireArticlePins) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
+func (*ContentExpireArticlePins) DefaultScheduledTasks() []*usecase.DefaultScheduledTask { return nil }
+func (t *ContentExpireArticlePins) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
 }
-func (t *ContentExpireArticlePins) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *ContentExpireArticlePins) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	payload := &schedulerv1.ExpireArticlePinTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, payload); err != nil {
 		return nil, err
@@ -40,5 +42,5 @@ func (t *ContentExpireArticlePins) Execute(ctx context.Context, execution Execut
 	if _, err := t.contentClient.ArticlePin.ExpireAuthorArticlePin(ctx, &contentv1.ExpireAuthorArticlePin_Req{ArticleId: payload.GetArticleId(), Version: payload.GetPinVersion()}); err != nil {
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("article_id=%d", payload.GetArticleId())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("article_id=%d", payload.GetArticleId())}, nil
 }

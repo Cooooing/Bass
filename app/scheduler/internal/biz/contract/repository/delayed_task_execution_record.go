@@ -16,11 +16,13 @@ type DelayedTaskExecutionRecordRepo interface {
 	Page(ctx context.Context, req *DelayedTaskExecutionRecordGetReq, page *commonmodel.PageReq) (*DelayedTaskExecutionRecordPageResp, error)
 	Count(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (int, error)
 	Exist(ctx context.Context, req *DelayedTaskExecutionRecordGetReq) (bool, error)
+	NextPage(ctx context.Context, req *DelayedTaskExecutionRecordNextPageReq) ([]*model.DelayedTaskExecutionRecord, error)
 	CreatePending(ctx context.Context, record *model.DelayedTaskExecutionRecord) (*DelayedTaskExecutionRecordCreateResp, error)
+	BindLegacyVersion(ctx context.Context, taskID int64, version int64) error
 	Claim(ctx context.Context, req *DelayedTaskExecutionRecordClaimReq) (*DelayedTaskExecutionRecordClaimResp, error)
 	MarkFinished(ctx context.Context, req *DelayedTaskExecutionRecordMarkFinishedReq) (*model.DelayedTaskExecutionRecord, error)
 	MarkCanceled(ctx context.Context, req *DelayedTaskExecutionRecordGetReq, finishedAt time.Time, operatorID int64) (*model.DelayedTaskExecutionRecord, error)
-	CancelByBusinessKey(ctx context.Context, businessKey string, finishedAt time.Time, operatorID int64) ([]*model.DelayedTaskExecutionRecord, error)
+	CancelByBusinessKey(ctx context.Context, req *DelayedTaskExecutionRecordCancelByBusinessKeyReq) ([]*model.DelayedTaskExecutionRecord, error)
 }
 
 type DelayedTaskExecutionRecordGetReq struct {
@@ -39,6 +41,13 @@ type DelayedTaskExecutionRecordGetReq struct {
 	FinishedAtTo    *time.Time
 	DurationMsFrom  *int64
 	DurationMsTo    *int64
+}
+
+type DelayedTaskExecutionRecordNextPageReq struct {
+	Query            *DelayedTaskExecutionRecordGetReq
+	AfterScheduledAt *time.Time
+	AfterID          int64
+	Size             int64
 }
 
 type DelayedTaskExecutionRecordPageResp struct {
@@ -71,4 +80,11 @@ type DelayedTaskExecutionRecordMarkFinishedReq struct {
 	FinishedAt time.Time
 	Duration   time.Duration
 	LastError  string
+}
+
+type DelayedTaskExecutionRecordCancelByBusinessKeyReq struct {
+	BusinessKey          string
+	ExceptIdempotencyKey string
+	FinishedAt           time.Time
+	OperatorID           int64
 }

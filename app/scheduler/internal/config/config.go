@@ -12,7 +12,7 @@ func NewConfig(bootstrapPath string, path string) (*Bootstrap, *common.Bootstrap
 		return nil, nil, cleanup, err
 	}
 
-	if err := hot.BindProtoHotFields(&c.Business); err != nil {
+	if err := hot.BindProtoHotFields(&c.Business, &c.Event.Inbox); err != nil {
 		cleanup()
 		return nil, nil, cleanup, err
 	}

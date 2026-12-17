@@ -85,7 +85,6 @@ func (s *SchedulerScheduledTaskService) UpsertSchedulerScheduledTask(ctx context
 			TimeoutSeconds: row.TimeoutSeconds(),
 			MaxAttempts:    row.MaxAttempts,
 			AllowOverlap:   row.AllowOverlap,
-			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 			UpdatedById:    row.UpdatedByID,
 		},
@@ -127,7 +126,6 @@ func (s *SchedulerScheduledTaskService) GetSchedulerScheduledTask(ctx context.Co
 			TimeoutSeconds: row.TimeoutSeconds(),
 			MaxAttempts:    row.MaxAttempts,
 			AllowOverlap:   row.AllowOverlap,
-			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 			UpdatedById:    row.UpdatedByID,
 		},
@@ -173,7 +171,6 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTasks(ctx context.
 			TimeoutSeconds: row.TimeoutSeconds(),
 			MaxAttempts:    row.MaxAttempts,
 			AllowOverlap:   row.AllowOverlap,
-			Version:        row.Version,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 			UpdatedById:    row.UpdatedByID,
 		}
@@ -245,7 +242,7 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTaskExecutionRecor
 	ctx context.Context,
 	req *schedulerv1.PageSchedulerScheduledTaskExecutionRecords_Req,
 ) (*schedulerv1.PageSchedulerScheduledTaskExecutionRecords_Resp, error) {
-	query, err := scheduledExecutionRecordPageQuery(req)
+	query, err := s.scheduledExecutionRecordPageRequest(req)
 	if err != nil {
 		return nil, err
 	}
@@ -294,6 +291,60 @@ func (s *SchedulerScheduledTaskService) PageSchedulerScheduledTaskExecutionRecor
 		Page: pageResp.Page.ToProto(),
 		Rows: rows,
 	}, nil
+}
+
+// scheduledExecutionRecordPageRequest maps this RPC's optional filters directly to the usecase query.
+func (s *SchedulerScheduledTaskService) scheduledExecutionRecordPageRequest(req *schedulerv1.PageSchedulerScheduledTaskExecutionRecords_Req) (*usecase.ScheduledTaskExecutionRecordPageReq, error) {
+	query := &usecase.ScheduledTaskExecutionRecordPageReq{Page: commonmodel.PageReqFromProto(req.GetPage())}
+	filter := req.GetQuery()
+	if filter == nil {
+		return query, nil
+	}
+	query.IDs = filter.GetIds()
+	query.ScheduledTaskID = filter.ScheduledTaskId
+	if value := filter.Status; value != nil && *value != schedulerv1enum.SchedulerTaskExecutionStatus_SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED {
+		status, ok := schedulerenum.TaskExecutionStatusMap.ToEnum(*value)
+		if !ok {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		query.Status = &status
+	}
+	if value := filter.TriggerType; value != nil && *value != schedulerv1enum.SchedulerTaskTriggerType_SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED {
+		triggerType, ok := schedulerenum.TaskTriggerTypeMap.ToEnum(*value)
+		if !ok {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		query.TriggerType = &triggerType
+	}
+	if value := filter.GetScheduledAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.ScheduledAtFrom = &start
+	}
+	if value := filter.GetScheduledAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.ScheduledAtTo = &end
+	}
+	if value := filter.GetStartedAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.StartedAtFrom = &start
+	}
+	if value := filter.GetStartedAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.StartedAtTo = &end
+	}
+	if value := filter.GetFinishedAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.FinishedAtFrom = &start
+	}
+	if value := filter.GetFinishedAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.FinishedAtTo = &end
+	}
+	if value := filter.GetDurationMsRange(); value != nil {
+		query.DurationMsFrom = value.Start
+		query.DurationMsTo = value.End
+	}
+	return query, nil
 }
 
 func (s *SchedulerScheduledTaskService) TriggerSchedulerScheduledTask(ctx context.Context, req *schedulerv1.TriggerSchedulerScheduledTask_Req) (*schedulerv1.TriggerSchedulerScheduledTask_Resp, error) {

@@ -12,6 +12,7 @@ import (
 
 	"scheduler/internal/biz/model"
 	"scheduler/internal/data/gen"
+	"scheduler/internal/data/gen/scheduledtask"
 	"scheduler/internal/data/gen/scheduledtaskversion"
 	schedulerenum "scheduler/internal/enum"
 
@@ -94,11 +95,48 @@ func (r *ScheduledTaskVersionRepo) Exist(ctx context.Context, req *contractrepos
 	return r.getQuery(r.getClient(ctx).ScheduledTaskVersion.Query(), req).Exist(ctx)
 }
 
+func (r *ScheduledTaskVersionRepo) LatestVersion(ctx context.Context, taskID int64) (int64, error) {
+	row, err := r.getClient(ctx).ScheduledTaskVersion.Query().
+		Where(scheduledtaskversion.ScheduledTaskIDEQ(taskID)).
+		Order(scheduledtaskversion.ByVersion(entsql.OrderDesc())).
+		First(ctx)
+	if gen.IsNotFound(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return row.Version, nil
+}
+
+func (r *ScheduledTaskVersionRepo) EnsureInitial(ctx context.Context, task *model.ScheduledTask) (bool, error) {
+	if task == nil || task.ID <= 0 {
+		return false, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	client := r.getClient(ctx)
+	if _, err := client.ScheduledTask.Query().Where(
+		scheduledtask.ID(task.ID), scheduledtask.DeletedAtIsNil(),
+		func(selector *entsql.Selector) { selector.ForUpdate() },
+	).Only(ctx); err != nil {
+		return false, err
+	}
+	version, err := r.LatestVersion(ctx, task.ID)
+	if err != nil || version > 0 {
+		return false, err
+	}
+	_, err = r.Create(ctx, task)
+	return err == nil, err
+}
+
 func (r *ScheduledTaskVersionRepo) Create(ctx context.Context, task *model.ScheduledTask) (*model.ScheduledTaskVersion, error) {
+	version, err := r.LatestVersion(ctx, task.ID)
+	if err != nil {
+		return nil, err
+	}
 	staleAfterSeconds := task.StaleAfterSeconds()
 	created, err := r.getClient(ctx).ScheduledTaskVersion.Create().
 		SetScheduledTaskID(task.ID).
-		SetVersion(task.Version).
+		SetVersion(version + 1).
 		SetHandlerName(task.HandlerName.String()).
 		SetTitle(task.Title).
 		SetDescription(task.Description).
@@ -110,6 +148,7 @@ func (r *ScheduledTaskVersionRepo) Create(ctx context.Context, task *model.Sched
 		SetMaxAttempts(task.MaxAttempts).
 		SetMisfirePolicy(scheduledtaskversion.MisfirePolicy(task.MisfirePolicy)).
 		SetAllowOverlap(task.AllowOverlap).
+		SetUpdatedByID(task.UpdatedByID).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -169,6 +208,7 @@ func (r *ScheduledTaskVersionRepo) model(row *gen.ScheduledTaskVersion) *model.S
 		MaxAttempts:     row.MaxAttempts,
 		MisfirePolicy:   schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
 		AllowOverlap:    row.AllowOverlap,
+		UpdatedByID:     row.UpdatedByID,
 		CreatedAt:       row.CreatedAt,
 		UpdatedAt:       row.UpdatedAt,
 	}

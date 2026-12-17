@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 )
 
@@ -40,12 +42,12 @@ func (t *UserUnbanAccounts) Description() string {
 	return t.description
 }
 
-func (t *UserUnbanAccounts) DefaultScheduledTasks() []*DefaultScheduledTask {
+func (t *UserUnbanAccounts) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
 	return nil
 }
 
-func (t *UserUnbanAccounts) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{
+func (t *UserUnbanAccounts) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{
 		{
 			Title:         t.Title(),
 			Description:   t.Description(),
@@ -57,7 +59,7 @@ func (t *UserUnbanAccounts) DefaultDelayedTasks() []*DefaultDelayedTask {
 	}
 }
 
-func (t *UserUnbanAccounts) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *UserUnbanAccounts) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.UnbanAccountsTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -74,5 +76,5 @@ func (t *UserUnbanAccounts) Execute(ctx context.Context, execution Execution) (*
 		}
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("user_count=%d", len(data.GetUserIds()))}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("user_count=%d", len(data.GetUserIds()))}, nil
 }

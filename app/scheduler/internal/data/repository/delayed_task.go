@@ -15,7 +15,7 @@ import (
 	"scheduler/internal/data/gen/delayedtask"
 	schedulerenum "scheduler/internal/enum"
 
-	"entgo.io/ent/dialect/sql"
+	entsql "entgo.io/ent/dialect/sql"
 )
 
 type DelayedTaskRepo struct {
@@ -97,7 +97,7 @@ func (r *DelayedTaskRepo) Exist(ctx context.Context, req *contractrepository.Del
 func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*model.DelayedTask, error) {
 	staleAfterSeconds := row.StaleAfterSeconds()
 	if row.ID > 0 {
-		current, err := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.ID(row.ID), delayedtask.DeletedAtIsNil()).Only(ctx)
+		_, err := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.ID(row.ID), delayedtask.DeletedAtIsNil(), func(s *entsql.Selector) { s.ForUpdate() }).Only(ctx)
 		if gen.IsNotFound(err) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
@@ -114,7 +114,6 @@ func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*
 			SetMaxAttempts(row.MaxAttempts).
 			SetMisfirePolicy(delayedtask.MisfirePolicy(row.MisfirePolicy)).
 			SetUpdatedByID(row.UpdatedByID).
-			SetVersion(max(current.Version, int64(1)) + 1).
 			Save(ctx)
 		if err != nil {
 			return nil, err
@@ -131,7 +130,6 @@ func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*
 		SetMaxAttempts(row.MaxAttempts).
 		SetMisfirePolicy(delayedtask.MisfirePolicy(row.MisfirePolicy)).
 		SetUpdatedByID(row.UpdatedByID).
-		SetVersion(max(row.Version, int64(1))).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -140,7 +138,7 @@ func (r *DelayedTaskRepo) Upsert(ctx context.Context, row *model.DelayedTask) (*
 }
 
 func (r *DelayedTaskRepo) Lock(ctx context.Context, id int64) error {
-	_, err := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.ID(id), delayedtask.DeletedAtIsNil(), func(s *sql.Selector) { s.ForUpdate() }).Only(ctx)
+	_, err := r.getClient(ctx).DelayedTask.Query().Where(delayedtask.ID(id), delayedtask.DeletedAtIsNil(), func(s *entsql.Selector) { s.ForUpdate() }).Only(ctx)
 	return err
 }
 
@@ -195,7 +193,6 @@ func (r *DelayedTaskRepo) model(row *gen.DelayedTask) *model.DelayedTask {
 		StaleAfter:    staleAfter,
 		MaxAttempts:   row.MaxAttempts,
 		MisfirePolicy: schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
-		Version:       max(row.Version, int64(1)),
 		UpdatedByID:   row.UpdatedByID,
 		CreatedAt:     row.CreatedAt,
 		UpdatedAt:     row.UpdatedAt,

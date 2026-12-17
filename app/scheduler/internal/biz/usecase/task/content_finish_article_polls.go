@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -32,13 +34,13 @@ func (*ContentFinishArticlePolls) Description() string {
 	return "按延迟任务完成文章投票截止。"
 }
 
-func (*ContentFinishArticlePolls) DefaultScheduledTasks() []*DefaultScheduledTask { return nil }
+func (*ContentFinishArticlePolls) DefaultScheduledTasks() []*usecase.DefaultScheduledTask { return nil }
 
-func (t *ContentFinishArticlePolls) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
+func (t *ContentFinishArticlePolls) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
 }
 
-func (t *ContentFinishArticlePolls) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *ContentFinishArticlePolls) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.FinishArticlePollTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -53,5 +55,5 @@ func (t *ContentFinishArticlePolls) Execute(ctx context.Context, execution Execu
 		}
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
 }

@@ -38,17 +38,17 @@ func (DelayedTaskVersion) Fields() []ent.Field {
 		field.Int32("stale_after_seconds").Comment("过期判断秒数快照，空值表示不过期").Optional().Nillable().Positive(),
 		field.Int32("max_attempts").Comment("最大尝试次数快照").Positive(),
 		field.Enum("misfire_policy").Values(schedulerenum.TaskMisfirePolicyMap.EnumValues()...).Comment("错过计划时间后的处理策略快照"),
+		field.Int64("updated_by_id").Comment("最近修改操作人 ID").Default(0).NonNegative(),
 	}
 }
 
 func (DelayedTaskVersion) Mixin() []ent.Mixin {
-	return []ent.Mixin{utilent.TimeAuditMixin{}}
+	return []ent.Mixin{utilent.TimeAuditMixin{}, utilent.SoftDeleteMixin{}}
 }
 
 func (DelayedTaskVersion) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("delayed_task_id", "version").Unique().StorageKey("scheduler_delayed_task_versions_task_version_unique"),
-		index.Fields("delayed_task_id").StorageKey("scheduler_delayed_task_versions_task_idx"),
 	}
 }
 

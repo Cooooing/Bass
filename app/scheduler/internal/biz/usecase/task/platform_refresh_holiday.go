@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -42,8 +44,8 @@ func (t *PlatformRefreshHoliday) Description() string {
 	return t.description
 }
 
-func (t *PlatformRefreshHoliday) DefaultScheduledTasks() []*DefaultScheduledTask {
-	return []*DefaultScheduledTask{
+func (t *PlatformRefreshHoliday) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
+	return []*usecase.DefaultScheduledTask{
 		{
 			Title:         t.Title(),
 			Description:   t.Description(),
@@ -58,11 +60,11 @@ func (t *PlatformRefreshHoliday) DefaultScheduledTasks() []*DefaultScheduledTask
 	}
 }
 
-func (t *PlatformRefreshHoliday) DefaultDelayedTasks() []*DefaultDelayedTask {
+func (t *PlatformRefreshHoliday) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
 	return nil
 }
 
-func (t *PlatformRefreshHoliday) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *PlatformRefreshHoliday) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.RefreshHolidayTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -82,5 +84,5 @@ func (t *PlatformRefreshHoliday) Execute(ctx context.Context, execution Executio
 		}
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("start=%s end=%s", start.AsTime().Format(time.DateOnly), end.AsTime().Format(time.DateOnly))}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("start=%s end=%s", start.AsTime().Format(time.DateOnly), end.AsTime().Format(time.DateOnly))}, nil
 }

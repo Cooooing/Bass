@@ -17,7 +17,6 @@ type DelayedTask struct {
 	StaleAfter    *time.Duration
 	MaxAttempts   int32
 	MisfirePolicy schedulerenum.TaskMisfirePolicy
-	Version       int64
 	UpdatedByID   int64
 	CreatedAt     *time.Time
 	UpdatedAt     *time.Time

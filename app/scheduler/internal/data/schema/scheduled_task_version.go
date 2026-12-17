@@ -41,17 +41,17 @@ func (ScheduledTaskVersion) Fields() []ent.Field {
 		field.Int32("max_attempts").Comment("最大尝试次数快照").Positive(),
 		field.Enum("misfire_policy").Values(schedulerenum.TaskMisfirePolicyMap.EnumValues()...).Comment("错过计划时间后的处理策略快照"),
 		field.Bool("allow_overlap").Comment("是否允许重叠执行快照"),
+		field.Int64("updated_by_id").Comment("最近修改操作人 ID").Default(0).NonNegative(),
 	}
 }
 
 func (ScheduledTaskVersion) Mixin() []ent.Mixin {
-	return []ent.Mixin{utilent.TimeAuditMixin{}}
+	return []ent.Mixin{utilent.TimeAuditMixin{}, utilent.SoftDeleteMixin{}}
 }
 
 func (ScheduledTaskVersion) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("scheduled_task_id", "version").Unique().StorageKey("scheduler_scheduled_task_versions_task_version_unique"),
-		index.Fields("scheduled_task_id").StorageKey("scheduler_scheduled_task_versions_task_idx"),
 	}
 }
 

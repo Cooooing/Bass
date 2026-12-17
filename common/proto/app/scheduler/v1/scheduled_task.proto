@@ -53,7 +53,7 @@ message UpsertSchedulerScheduledTask {
     int32 timeout_seconds = 8;
     // 是否允许重叠执行。
     bool allow_overlap = 9;
-    // 最大尝试次数，默认 1。
+    // 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
     int32 max_attempts = 10;
     // 错过计划时间后的处理策略。
     .common.api.app.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 11;
@@ -289,8 +289,6 @@ message ScheduledTask {
   bool allow_overlap = 9;
   // 最大尝试次数。
   int32 max_attempts = 10;
-  // 配置版本。
-  int64 version = 11;
   // 错过计划时间后的处理策略。
   .common.api.app.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 12;
   // 过期判断秒数；空值表示不过期。

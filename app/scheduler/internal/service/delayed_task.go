@@ -82,7 +82,6 @@ func (s *SchedulerDelayedTaskService) UpsertSchedulerDelayedTask(ctx context.Con
 		MaxAttempts:    row.MaxAttempts,
 		MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 		UpdatedById:    row.UpdatedByID,
-		Version:        row.Version,
 	}
 	if row.CreatedAt != nil {
 		item.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -121,7 +120,6 @@ func (s *SchedulerDelayedTaskService) GetSchedulerDelayedTask(ctx context.Contex
 		MaxAttempts:    row.MaxAttempts,
 		MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 		UpdatedById:    row.UpdatedByID,
-		Version:        row.Version,
 	}
 	if row.CreatedAt != nil {
 		item.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -167,7 +165,6 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTasks(ctx context.Cont
 			MaxAttempts:    row.MaxAttempts,
 			MisfirePolicy:  schedulerenum.TaskMisfirePolicyMap.MustToProto(row.MisfirePolicy),
 			UpdatedById:    row.UpdatedByID,
-			Version:        row.Version,
 		}
 		if row.CreatedAt != nil {
 			item.CreatedAt = timestamppb.New(*row.CreatedAt)
@@ -373,7 +370,7 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTaskExecutionRecords(
 	ctx context.Context,
 	req *schedulerv1.PageSchedulerDelayedTaskExecutionRecords_Req,
 ) (*schedulerv1.PageSchedulerDelayedTaskExecutionRecords_Resp, error) {
-	query, err := delayedExecutionRecordPageQuery(req)
+	query, err := s.delayedExecutionRecordPageRequest(req)
 	if err != nil {
 		return nil, err
 	}
@@ -423,4 +420,58 @@ func (s *SchedulerDelayedTaskService) PageSchedulerDelayedTaskExecutionRecords(
 		Page: resp.Page.ToProto(),
 		Rows: rows,
 	}, nil
+}
+
+// delayedExecutionRecordPageRequest maps this RPC's optional filters directly to the usecase query.
+func (s *SchedulerDelayedTaskService) delayedExecutionRecordPageRequest(req *schedulerv1.PageSchedulerDelayedTaskExecutionRecords_Req) (*usecase.DelayedTaskExecutionRecordPageReq, error) {
+	query := &usecase.DelayedTaskExecutionRecordPageReq{Page: commonmodel.PageReqFromProto(req.GetPage())}
+	filter := req.GetQuery()
+	if filter == nil {
+		return query, nil
+	}
+	query.DelayedTaskID = filter.DelayedTaskId
+	query.IdempotencyKey = filter.IdempotencyKey
+	if value := filter.Status; value != nil && *value != schedulerv1enum.SchedulerTaskExecutionStatus_SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED {
+		status, ok := schedulerenum.TaskExecutionStatusMap.ToEnum(*value)
+		if !ok {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		query.Status = &status
+	}
+	if value := filter.TriggerType; value != nil && *value != schedulerv1enum.SchedulerTaskTriggerType_SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED {
+		triggerType, ok := schedulerenum.TaskTriggerTypeMap.ToEnum(*value)
+		if !ok {
+			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+		}
+		query.TriggerType = &triggerType
+	}
+	if value := filter.GetScheduledAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.ScheduledAtFrom = &start
+	}
+	if value := filter.GetScheduledAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.ScheduledAtTo = &end
+	}
+	if value := filter.GetStartedAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.StartedAtFrom = &start
+	}
+	if value := filter.GetStartedAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.StartedAtTo = &end
+	}
+	if value := filter.GetFinishedAtRange().GetStart(); value != nil {
+		start := value.AsTime()
+		query.FinishedAtFrom = &start
+	}
+	if value := filter.GetFinishedAtRange().GetEnd(); value != nil {
+		end := value.AsTime()
+		query.FinishedAtTo = &end
+	}
+	if value := filter.GetDurationMsRange(); value != nil {
+		query.DurationMsFrom = value.Start
+		query.DurationMsTo = value.End
+	}
+	return query, nil
 }

@@ -4,6 +4,8 @@ import (
 	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
 	"context"
+	"database/sql"
+	"errors"
 	"strings"
 	"time"
 
@@ -13,6 +15,8 @@ import (
 	"scheduler/internal/data/gen"
 	"scheduler/internal/data/gen/delayedtaskexecutionrecord"
 	schedulerenum "scheduler/internal/enum"
+
+	"github.com/samber/lo"
 )
 
 type DelayedTaskExecutionRecordRepo struct {
@@ -37,15 +41,14 @@ func (r *DelayedTaskExecutionRecordRepo) Get(ctx context.Context, req *contractr
 }
 
 func (r *DelayedTaskExecutionRecordRepo) List(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) ([]*model.DelayedTaskExecutionRecord, error) {
-	rows, err := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req).Order(delayedtaskexecutionrecord.ByScheduledAt()).All(ctx)
+	rows, err := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req).
+		Order(delayedtaskexecutionrecord.ByScheduledAt(), delayedtaskexecutionrecord.ByID()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result := make([]*model.DelayedTaskExecutionRecord, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.model(row))
-	}
-	return result, nil
+	return lo.Map(rows, func(row *gen.DelayedTaskExecutionRecord, _ int) *model.DelayedTaskExecutionRecord {
+		return r.model(row)
+	}), nil
 }
 
 func (r *DelayedTaskExecutionRecordRepo) Map(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) (map[int64]*model.DelayedTaskExecutionRecord, error) {
@@ -53,11 +56,9 @@ func (r *DelayedTaskExecutionRecordRepo) Map(ctx context.Context, req *contractr
 	if err != nil {
 		return nil, err
 	}
-	result := make(map[int64]*model.DelayedTaskExecutionRecord, len(rows))
-	for _, row := range rows {
-		result[row.ID] = row
-	}
-	return result, nil
+	return lo.Associate(rows, func(row *model.DelayedTaskExecutionRecord) (int64, *model.DelayedTaskExecutionRecord) {
+		return row.ID, row
+	}), nil
 }
 
 func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq, pageReq *commonmodel.PageReq) (*contractrepository.DelayedTaskExecutionRecordPageResp, error) {
@@ -67,7 +68,8 @@ func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contract
 	if err != nil {
 		return nil, err
 	}
-	rows, err := query.Order(gen.Desc(delayedtaskexecutionrecord.FieldCreatedAt)).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	var rows []*gen.DelayedTaskExecutionRecord
+	rows, err = query.Order(gen.Desc(delayedtaskexecutionrecord.FieldCreatedAt), gen.Desc(delayedtaskexecutionrecord.FieldID)).Limit(page.Limit()).Offset(page.Offset()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -76,6 +78,34 @@ func (r *DelayedTaskExecutionRecordRepo) Page(ctx context.Context, req *contract
 		result = append(result, r.model(row))
 	}
 	return &contractrepository.DelayedTaskExecutionRecordPageResp{Rows: result, Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size}}, nil
+}
+
+func (r *DelayedTaskExecutionRecordRepo) NextPage(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordNextPageReq) ([]*model.DelayedTaskExecutionRecord, error) {
+	if req == nil {
+		req = &contractrepository.DelayedTaskExecutionRecordNextPageReq{}
+	}
+	size := req.Size
+	if size <= 0 {
+		size = 1000
+	}
+	query := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), req.Query)
+	if req.AfterScheduledAt != nil {
+		query = query.Where(delayedtaskexecutionrecord.Or(
+			delayedtaskexecutionrecord.ScheduledAtGT(*req.AfterScheduledAt),
+			delayedtaskexecutionrecord.And(
+				delayedtaskexecutionrecord.ScheduledAtEQ(*req.AfterScheduledAt),
+				delayedtaskexecutionrecord.IDGT(req.AfterID),
+			),
+		))
+	}
+	query = query.Order(delayedtaskexecutionrecord.ByScheduledAt(), delayedtaskexecutionrecord.ByID()).Limit(int(size))
+	rows, err := query.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(rows, func(row *gen.DelayedTaskExecutionRecord, _ int) *model.DelayedTaskExecutionRecord {
+		return r.model(row)
+	}), nil
 }
 
 func (r *DelayedTaskExecutionRecordRepo) Count(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordGetReq) (int, error) {
@@ -88,7 +118,7 @@ func (r *DelayedTaskExecutionRecordRepo) Exist(ctx context.Context, req *contrac
 
 func (r *DelayedTaskExecutionRecordRepo) CreatePending(ctx context.Context, record *model.DelayedTaskExecutionRecord) (*contractrepository.DelayedTaskExecutionRecordCreateResp, error) {
 	staleAfterSeconds := record.StaleAfterSeconds()
-	created, err := r.getClient(ctx).DelayedTaskExecutionRecord.Create().
+	id, err := r.getClient(ctx).DelayedTaskExecutionRecord.Create().
 		SetDelayedTaskID(record.DelayedTaskID).
 		SetDelayedTaskVersion(record.DelayedTaskVersion).
 		SetIdempotencyKey(record.IdempotencyKey).
@@ -108,15 +138,33 @@ func (r *DelayedTaskExecutionRecordRepo) CreatePending(ctx context.Context, reco
 		SetTraceID(record.TraceID).
 		SetOperatorID(record.OperatorID).
 		SetCanceledByID(record.CanceledByID).
-		Save(ctx)
-	if gen.IsConstraintError(err) && strings.Contains(err.Error(), "scheduler_delayed_task_execution_records_idempotency_unique") {
+		OnConflictColumns(delayedtaskexecutionrecord.FieldIdempotencyKey).
+		DoNothing().
+		ID(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
 		existing, getErr := r.Get(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{IdempotencyKey: &record.IdempotencyKey})
 		return &contractrepository.DelayedTaskExecutionRecordCreateResp{Row: existing, Conflict: true}, getErr
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &contractrepository.DelayedTaskExecutionRecordCreateResp{Row: r.model(created), Created: true}, nil
+	created, err := r.Get(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: &id})
+	if err != nil {
+		return nil, err
+	}
+	return &contractrepository.DelayedTaskExecutionRecordCreateResp{Row: created, Created: true}, nil
+}
+
+func (r *DelayedTaskExecutionRecordRepo) BindLegacyVersion(ctx context.Context, taskID int64, version int64) error {
+	_, err := r.getClient(ctx).DelayedTaskExecutionRecord.Update().Where(
+		delayedtaskexecutionrecord.DelayedTaskIDEQ(taskID),
+		delayedtaskexecutionrecord.DelayedTaskVersionEQ(0),
+		delayedtaskexecutionrecord.StatusIn(
+			delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending),
+			delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRetryPending),
+		),
+	).SetDelayedTaskVersion(version).Save(ctx)
+	return err
 }
 
 func (r *DelayedTaskExecutionRecordRepo) Claim(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordClaimReq) (*contractrepository.DelayedTaskExecutionRecordClaimResp, error) {
@@ -126,7 +174,6 @@ func (r *DelayedTaskExecutionRecordRepo) Claim(ctx context.Context, req *contrac
 			delayedtaskexecutionrecord.StatusIn(
 				delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusPending),
 				delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRetryPending),
-				delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning),
 			),
 		).
 		SetStatus(delayedtaskexecutionrecord.Status(schedulerenum.TaskExecutionStatusRunning)).
@@ -198,25 +245,42 @@ func (r *DelayedTaskExecutionRecordRepo) MarkCanceled(
 	return r.model(updated), nil
 }
 
-func (r *DelayedTaskExecutionRecordRepo) CancelByBusinessKey(ctx context.Context, businessKey string, finishedAt time.Time, operatorID int64) ([]*model.DelayedTaskExecutionRecord, error) {
-	if strings.TrimSpace(businessKey) == "" {
+func (r *DelayedTaskExecutionRecordRepo) CancelByBusinessKey(ctx context.Context, req *contractrepository.DelayedTaskExecutionRecordCancelByBusinessKeyReq) ([]*model.DelayedTaskExecutionRecord, error) {
+	if req == nil || strings.TrimSpace(req.BusinessKey) == "" {
 		return nil, nil
 	}
-	rows, err := r.List(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{BusinessKey: new(businessKey)})
-	if err != nil {
-		return nil, err
-	}
-	result := make([]*model.DelayedTaskExecutionRecord, 0, len(rows))
-	for _, row := range rows {
-		if row.Status != schedulerenum.TaskExecutionStatusPending && row.Status != schedulerenum.TaskExecutionStatusRetryPending && row.Status != schedulerenum.TaskExecutionStatusRunning {
-			continue
-		}
-		canceled, err := r.MarkCanceled(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: new(row.ID)}, finishedAt, operatorID)
-		if err != nil {
-			return nil, err
-		}
-		if canceled != nil {
-			result = append(result, canceled)
+	result := make([]*model.DelayedTaskExecutionRecord, 0)
+	for _, status := range []schedulerenum.TaskExecutionStatus{
+		schedulerenum.TaskExecutionStatusPending,
+		schedulerenum.TaskExecutionStatusRetryPending,
+		schedulerenum.TaskExecutionStatusRunning,
+	} {
+		for afterID := int64(0); ; {
+			rows, err := r.getQuery(r.getClient(ctx).DelayedTaskExecutionRecord.Query(), &contractrepository.DelayedTaskExecutionRecordGetReq{
+				BusinessKey: new(req.BusinessKey), Status: &status,
+			}).Where(delayedtaskexecutionrecord.IDGT(afterID)).Order(gen.Asc(delayedtaskexecutionrecord.FieldID)).Limit(500).All(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if len(rows) == 0 {
+				break
+			}
+			for _, row := range rows {
+				afterID = row.ID
+				if row.IdempotencyKey == req.ExceptIdempotencyKey && req.ExceptIdempotencyKey != "" {
+					continue
+				}
+				canceled, cancelErr := r.MarkCanceled(ctx, &contractrepository.DelayedTaskExecutionRecordGetReq{ID: new(row.ID)}, req.FinishedAt, req.OperatorID)
+				if cancelErr != nil {
+					return nil, cancelErr
+				}
+				if canceled != nil {
+					result = append(result, canceled)
+				}
+			}
+			if len(rows) < 500 {
+				break
+			}
 		}
 	}
 	return result, nil

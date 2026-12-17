@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 )
 
@@ -30,8 +32,8 @@ func (*PlatformRefreshIPData) Description() string {
 	return "调用 Platform 下载 IP 地理数据、归档至对象存储并热更新本地查询器。"
 }
 
-func (t *PlatformRefreshIPData) DefaultScheduledTasks() []*DefaultScheduledTask {
-	return []*DefaultScheduledTask{{
+func (t *PlatformRefreshIPData) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
+	return []*usecase.DefaultScheduledTask{{
 		Title:         t.Title(),
 		Description:   t.Description(),
 		Enabled:       true,
@@ -44,9 +46,9 @@ func (t *PlatformRefreshIPData) DefaultScheduledTasks() []*DefaultScheduledTask 
 	}}
 }
 
-func (*PlatformRefreshIPData) DefaultDelayedTasks() []*DefaultDelayedTask { return nil }
+func (*PlatformRefreshIPData) DefaultDelayedTasks() []*usecase.DefaultDelayedTask { return nil }
 
-func (t *PlatformRefreshIPData) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *PlatformRefreshIPData) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	payload := &schedulerv1.RefreshIPDataTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, payload); err != nil {
 		return nil, err
@@ -58,5 +60,5 @@ func (t *PlatformRefreshIPData) Execute(ctx context.Context, execution Execution
 		}
 		return nil, err
 	}
-	return &Result{Summary: "IP location data refreshed"}, nil
+	return &usecase.Result{Summary: "IP location data refreshed"}, nil
 }

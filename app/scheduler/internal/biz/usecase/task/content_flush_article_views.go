@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 )
 
@@ -42,8 +44,8 @@ func (t *ContentFlushArticleViews) Description() string {
 	return t.description
 }
 
-func (t *ContentFlushArticleViews) DefaultScheduledTasks() []*DefaultScheduledTask {
-	return []*DefaultScheduledTask{
+func (t *ContentFlushArticleViews) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
+	return []*usecase.DefaultScheduledTask{
 		{
 			Title:         t.Title(),
 			Description:   t.Description(),
@@ -58,11 +60,11 @@ func (t *ContentFlushArticleViews) DefaultScheduledTasks() []*DefaultScheduledTa
 	}
 }
 
-func (t *ContentFlushArticleViews) DefaultDelayedTasks() []*DefaultDelayedTask {
+func (t *ContentFlushArticleViews) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
 	return nil
 }
 
-func (t *ContentFlushArticleViews) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *ContentFlushArticleViews) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	limit := t.defaultLimit
 	data := &schedulerv1.FlushArticleViewsTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
@@ -75,5 +77,5 @@ func (t *ContentFlushArticleViews) Execute(ctx context.Context, execution Execut
 	if err != nil {
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("flushed=%d", response.GetFlushed())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("flushed=%d", response.GetFlushed())}, nil
 }

@@ -22,6 +22,7 @@ type ScheduledTaskVersion struct {
 	MaxAttempts     int32
 	MisfirePolicy   schedulerenum.TaskMisfirePolicy
 	AllowOverlap    bool
+	UpdatedByID     int64
 	CreatedAt       *time.Time
 	UpdatedAt       *time.Time
 }

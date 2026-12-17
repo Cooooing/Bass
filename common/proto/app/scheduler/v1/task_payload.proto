@@ -86,3 +86,15 @@ message RefreshHolidayTaskPayload {
 
 // RefreshIPDataTaskPayload 是 IP 地理数据刷新的空任务参数。
 message RefreshIPDataTaskPayload {}
+
+// DeliverStationAnnouncementTaskPayload 是站内信公告的延迟执行参数。
+message DeliverStationAnnouncementTaskPayload {
+  // 公告批次 ID。
+  int64 station_announcement_id = 1;
+}
+
+// DeliverEmailAnnouncementTaskPayload 是邮件公告的延迟执行参数。
+message DeliverEmailAnnouncementTaskPayload {
+  // 邮件公告批次 ID。
+  int64 email_announcement_id = 1;
+}

@@ -24,9 +24,10 @@ type DelayedTaskScheduleReq struct {
 }
 
 type DelayedTaskScheduleMessage struct {
-	ExecutionRecordID int64                         `json:"execution_record_id"`
-	TriggerType       schedulerenum.TaskTriggerType `json:"trigger_type"`
-	ScheduleKey       string                        `json:"-"`
-	ScheduledAt       time.Time                     `json:"-"`
-	NumDelivered      uint64                        `json:"-"`
+	ExecutionRecordID  int64                         `json:"execution_record_id"`
+	DelayedTaskVersion int64                         `json:"delayed_task_version"`
+	TriggerType        schedulerenum.TaskTriggerType `json:"trigger_type"`
+	ScheduleKey        string                        `json:"-"`
+	ScheduledAt        time.Time                     `json:"-"`
+	NumDelivered       uint64                        `json:"-"`
 }

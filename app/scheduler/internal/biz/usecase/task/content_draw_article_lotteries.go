@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -32,13 +34,15 @@ func (*ContentDrawArticleLotteries) Description() string {
 	return "按延迟任务调用 Content 完成文章抽奖开奖。"
 }
 
-func (*ContentDrawArticleLotteries) DefaultScheduledTasks() []*DefaultScheduledTask { return nil }
-
-func (t *ContentDrawArticleLotteries) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
+func (*ContentDrawArticleLotteries) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
+	return nil
 }
 
-func (t *ContentDrawArticleLotteries) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (t *ContentDrawArticleLotteries) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{{Title: t.Title(), Description: t.Description(), Enabled: true, Timeout: 30 * time.Second, MaxAttempts: 3, MisfirePolicy: schedulerenum.TaskMisfirePolicyExecuteAll}}
+}
+
+func (t *ContentDrawArticleLotteries) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.DrawArticleLotteryTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -53,5 +57,5 @@ func (t *ContentDrawArticleLotteries) Execute(ctx context.Context, execution Exe
 		}
 		return nil, err
 	}
-	return &Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("article_id=%d", data.GetArticleId())}, nil
 }

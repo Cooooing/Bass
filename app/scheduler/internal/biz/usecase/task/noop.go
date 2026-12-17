@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"time"
 
+	"scheduler/internal/biz/usecase"
+
 	schedulerenum "scheduler/internal/enum"
 )
 
@@ -35,10 +37,10 @@ func (n *Noop) Description() string {
 	return "用于验证 scheduler 调度链路的空任务。"
 }
 
-func (n *Noop) DefaultScheduledTasks() []*DefaultScheduledTask {
+func (n *Noop) DefaultScheduledTasks() []*usecase.DefaultScheduledTask {
 	staleAfter := new(time.Duration)
 	*staleAfter = 5 * time.Minute
-	return []*DefaultScheduledTask{
+	return []*usecase.DefaultScheduledTask{
 		{
 			Title:         n.Title(),
 			Description:   n.Description(),
@@ -54,8 +56,8 @@ func (n *Noop) DefaultScheduledTasks() []*DefaultScheduledTask {
 	}
 }
 
-func (n *Noop) DefaultDelayedTasks() []*DefaultDelayedTask {
-	return []*DefaultDelayedTask{
+func (n *Noop) DefaultDelayedTasks() []*usecase.DefaultDelayedTask {
+	return []*usecase.DefaultDelayedTask{
 		{
 			Title:         n.Title(),
 			Description:   n.Description(),
@@ -67,7 +69,7 @@ func (n *Noop) DefaultDelayedTasks() []*DefaultDelayedTask {
 	}
 }
 
-func (n *Noop) Execute(ctx context.Context, execution Execution) (*Result, error) {
+func (n *Noop) Execute(ctx context.Context, execution usecase.Execution) (*usecase.Result, error) {
 	data := &schedulerv1.NoopTaskPayload{}
 	if err := commonscheduler.UnmarshalPayload(execution.Payload, data); err != nil {
 		return nil, err
@@ -80,5 +82,5 @@ func (n *Noop) Execute(ctx context.Context, execution Execution) (*Result, error
 		}
 	}
 	n.logger.InfoContext(ctx, "noop task executed", "name", data.GetName(), "sleep_seconds", data.GetSleepSeconds())
-	return &Result{Summary: fmt.Sprintf("name=%s sleep_seconds=%d", data.GetName(), data.GetSleepSeconds())}, nil
+	return &usecase.Result{Summary: fmt.Sprintf("name=%s sleep_seconds=%d", data.GetName(), data.GetSleepSeconds())}, nil
 }

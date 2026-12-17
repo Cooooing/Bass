@@ -9,6 +9,8 @@ import (
 
 type ScheduledTaskVersionRepo interface {
 	Create(ctx context.Context, task *model.ScheduledTask) (*model.ScheduledTaskVersion, error)
+	EnsureInitial(ctx context.Context, task *model.ScheduledTask) (bool, error)
+	LatestVersion(ctx context.Context, taskID int64) (int64, error)
 	Get(ctx context.Context, req *ScheduledTaskVersionGetReq) (*model.ScheduledTaskVersion, error)
 	List(ctx context.Context, req *ScheduledTaskVersionGetReq) ([]*model.ScheduledTaskVersion, error)
 	Map(ctx context.Context, req *ScheduledTaskVersionGetReq) (map[int64]*model.ScheduledTaskVersion, error)

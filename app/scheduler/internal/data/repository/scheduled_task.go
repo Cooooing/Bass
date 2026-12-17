@@ -15,7 +15,7 @@ import (
 	"scheduler/internal/data/gen/scheduledtask"
 	schedulerenum "scheduler/internal/enum"
 
-	"entgo.io/ent/dialect/sql"
+	entsql "entgo.io/ent/dialect/sql"
 )
 
 type ScheduledTaskRepo struct {
@@ -97,7 +97,7 @@ func (r *ScheduledTaskRepo) Exist(ctx context.Context, req *contractrepository.S
 func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask) (*model.ScheduledTask, error) {
 	staleAfterSeconds := row.StaleAfterSeconds()
 	if row.ID > 0 {
-		current, err := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.ID(row.ID), scheduledtask.DeletedAtIsNil()).Only(ctx)
+		_, err := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.ID(row.ID), scheduledtask.DeletedAtIsNil(), func(s *entsql.Selector) { s.ForUpdate() }).Only(ctx)
 		if gen.IsNotFound(err) {
 			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 		}
@@ -117,7 +117,6 @@ func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask
 			SetMisfirePolicy(scheduledtask.MisfirePolicy(row.MisfirePolicy)).
 			SetAllowOverlap(row.AllowOverlap).
 			SetUpdatedByID(row.UpdatedByID).
-			SetVersion(max(current.Version, int64(1)) + 1).
 			Save(ctx)
 		if err != nil {
 			return nil, err
@@ -137,7 +136,6 @@ func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask
 		SetMisfirePolicy(scheduledtask.MisfirePolicy(row.MisfirePolicy)).
 		SetAllowOverlap(row.AllowOverlap).
 		SetUpdatedByID(row.UpdatedByID).
-		SetVersion(max(row.Version, int64(1))).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -146,7 +144,7 @@ func (r *ScheduledTaskRepo) Upsert(ctx context.Context, row *model.ScheduledTask
 }
 
 func (r *ScheduledTaskRepo) Lock(ctx context.Context, id int64) error {
-	_, err := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.ID(id), scheduledtask.DeletedAtIsNil(), func(s *sql.Selector) { s.ForUpdate() }).Only(ctx)
+	_, err := r.getClient(ctx).ScheduledTask.Query().Where(scheduledtask.ID(id), scheduledtask.DeletedAtIsNil(), func(s *entsql.Selector) { s.ForUpdate() }).Only(ctx)
 	return err
 }
 
@@ -204,7 +202,6 @@ func (r *ScheduledTaskRepo) model(row *gen.ScheduledTask) *model.ScheduledTask {
 		MaxAttempts:   row.MaxAttempts,
 		MisfirePolicy: schedulerenum.TaskMisfirePolicy(row.MisfirePolicy),
 		AllowOverlap:  row.AllowOverlap,
-		Version:       max(row.Version, int64(1)),
 		UpdatedByID:   row.UpdatedByID,
 		CreatedAt:     row.CreatedAt,
 		UpdatedAt:     row.UpdatedAt,

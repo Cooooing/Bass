@@ -18,8 +18,10 @@ type ScheduledTaskExecutionRecordRepo interface {
 	Exist(ctx context.Context, req *ScheduledTaskExecutionRecordGetReq) (bool, error)
 	HasRunning(ctx context.Context, req *ScheduledTaskExecutionRecordHasRunningReq) (bool, error)
 	Create(ctx context.Context, req *ScheduledTaskExecutionRecordCreateReq) (*ScheduledTaskExecutionRecordCreateResp, error)
+	BindLegacyVersion(ctx context.Context, taskID int64, version int64) error
 	Claim(ctx context.Context, req *ScheduledTaskExecutionRecordClaimReq) (*ScheduledTaskExecutionRecordClaimResp, error)
 	MarkFinished(ctx context.Context, req *ScheduledTaskExecutionRecordMarkFinishedReq) (*ScheduledTaskExecutionRecordMarkFinishedResp, error)
+	MarkDispatchFailed(ctx context.Context, id int64, finishedAt time.Time, reason string) error
 	MarkCanceled(ctx context.Context, id int64, finishedAt time.Time, operatorID int64) (*model.ScheduledTaskExecutionRecord, error)
 }
 type ScheduledTaskExecutionRecordGetReq struct {

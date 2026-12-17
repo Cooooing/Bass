@@ -59,6 +59,32 @@ type APIClient struct {
 
 	AdminRbacRoleService AdminRbacRoleService
 
+	NotificationEmailAnnouncementAdminService NotificationEmailAnnouncementAdminService
+
+	NotificationEmailDeliveryAdminService NotificationEmailDeliveryAdminService
+
+	NotificationEmailTemplateAdminService NotificationEmailTemplateAdminService
+
+	NotificationLarkWebhookDeliveryAdminService NotificationLarkWebhookDeliveryAdminService
+
+	NotificationLarkWebhookTemplateAdminService NotificationLarkWebhookTemplateAdminService
+
+	NotificationRuleAdminService NotificationRuleAdminService
+
+	NotificationStationAnnouncementAdminService NotificationStationAnnouncementAdminService
+
+	NotificationStationDeliveryAdminService NotificationStationDeliveryAdminService
+
+	NotificationStationTemplateAdminService NotificationStationTemplateAdminService
+
+	NotificationTencentSMSDeliveryAdminService NotificationTencentSMSDeliveryAdminService
+
+	NotificationTencentSMSTemplateAdminService NotificationTencentSMSTemplateAdminService
+
+	SchedulerDelayedTaskAdminService SchedulerDelayedTaskAdminService
+
+	SchedulerScheduledTaskAdminService SchedulerScheduledTaskAdminService
+
 	SystemConfigurationService SystemConfigurationService
 }
 
@@ -83,6 +109,19 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.AdminRbacAccountService = (*AdminRbacAccountServiceService)(&c.common)
 	c.AdminRbacPermissionService = (*AdminRbacPermissionServiceService)(&c.common)
 	c.AdminRbacRoleService = (*AdminRbacRoleServiceService)(&c.common)
+	c.NotificationEmailAnnouncementAdminService = (*NotificationEmailAnnouncementAdminServiceService)(&c.common)
+	c.NotificationEmailDeliveryAdminService = (*NotificationEmailDeliveryAdminServiceService)(&c.common)
+	c.NotificationEmailTemplateAdminService = (*NotificationEmailTemplateAdminServiceService)(&c.common)
+	c.NotificationLarkWebhookDeliveryAdminService = (*NotificationLarkWebhookDeliveryAdminServiceService)(&c.common)
+	c.NotificationLarkWebhookTemplateAdminService = (*NotificationLarkWebhookTemplateAdminServiceService)(&c.common)
+	c.NotificationRuleAdminService = (*NotificationRuleAdminServiceService)(&c.common)
+	c.NotificationStationAnnouncementAdminService = (*NotificationStationAnnouncementAdminServiceService)(&c.common)
+	c.NotificationStationDeliveryAdminService = (*NotificationStationDeliveryAdminServiceService)(&c.common)
+	c.NotificationStationTemplateAdminService = (*NotificationStationTemplateAdminServiceService)(&c.common)
+	c.NotificationTencentSMSDeliveryAdminService = (*NotificationTencentSMSDeliveryAdminServiceService)(&c.common)
+	c.NotificationTencentSMSTemplateAdminService = (*NotificationTencentSMSTemplateAdminServiceService)(&c.common)
+	c.SchedulerDelayedTaskAdminService = (*SchedulerDelayedTaskAdminServiceService)(&c.common)
+	c.SchedulerScheduledTaskAdminService = (*SchedulerScheduledTaskAdminServiceService)(&c.common)
 	c.SystemConfigurationService = (*SystemConfigurationServiceService)(&c.common)
 
 	return c

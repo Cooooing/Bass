@@ -16,6 +16,36 @@ tags:
   name: AdminRbacPermissionService
 - description: AdminRbacRoleService 提供管理端角色和角色权限操作。
   name: AdminRbacRoleService
+- description: NotificationEmailAnnouncementAdminService 提供邮件公告管理接口。
+  name: NotificationEmailAnnouncementAdminService
+- description: NotificationEmailDeliveryAdminService provides email delivery management
+    queries.
+  name: NotificationEmailDeliveryAdminService
+- description: NotificationEmailTemplateAdminService 管理邮件模板。
+  name: NotificationEmailTemplateAdminService
+- description: NotificationLarkWebhookDeliveryAdminService provides Lark delivery
+    management queries.
+  name: NotificationLarkWebhookDeliveryAdminService
+- description: NotificationLarkWebhookTemplateAdminService 管理 Lark webhook 模板。
+  name: NotificationLarkWebhookTemplateAdminService
+- description: NotificationRuleAdminService 提供通知规则管理接口。
+  name: NotificationRuleAdminService
+- description: NotificationStationAnnouncementAdminService 提供站内信公告管理接口。
+  name: NotificationStationAnnouncementAdminService
+- description: NotificationStationDeliveryAdminService provides station delivery management
+    queries.
+  name: NotificationStationDeliveryAdminService
+- description: NotificationStationTemplateAdminService 管理站内信模板。
+  name: NotificationStationTemplateAdminService
+- description: NotificationTencentSMSDeliveryAdminService provides Tencent Cloud SMS
+    delivery queries.
+  name: NotificationTencentSMSDeliveryAdminService
+- description: NotificationTencentSMSTemplateAdminService 管理腾讯云短信模板。
+  name: NotificationTencentSMSTemplateAdminService
+- description: 管理端延迟任务 HTTP 服务提供配置和执行审计视图。
+  name: SchedulerDelayedTaskAdminService
+- description: 管理端定时任务 HTTP 服务提供配置和执行审计视图。
+  name: SchedulerScheduledTaskAdminService
 - description: SystemConfigurationService 提供管理端所需的业务配置。
   name: SystemConfigurationService
 paths:
@@ -108,6 +138,804 @@ paths:
           description: OK
       tags:
       - AdminAuthService
+  /v1/admin/notification/announcements/create:
+    post:
+      description: 创建公告并提交立即或定时发送。
+      operationId: NotificationStationAnnouncementAdminService_CreateStationAnnouncement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStationAnnouncement_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateStationAnnouncement_Resp"
+          description: OK
+      tags:
+      - NotificationStationAnnouncementAdminService
+  /v1/admin/notification/announcements/page:
+    post:
+      description: 分页查询站内信公告。
+      operationId: NotificationStationAnnouncementAdminService_PageStationAnnouncements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStationAnnouncements_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStationAnnouncements_Resp"
+          description: OK
+      tags:
+      - NotificationStationAnnouncementAdminService
+  /v1/admin/notification/deliveries/email/page:
+    post:
+      description: PageEmailDeliveries returns a paginated email delivery list.
+      operationId: NotificationEmailDeliveryAdminService_PageEmailDeliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageEmailDeliveries_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEmailDeliveries_Resp"
+          description: OK
+      tags:
+      - NotificationEmailDeliveryAdminService
+  /v1/admin/notification/deliveries/lark-webhook/page:
+    post:
+      description: PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+      operationId: NotificationLarkWebhookDeliveryAdminService_PageLarkWebhookDeliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageLarkWebhookDeliveries_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageLarkWebhookDeliveries_Resp"
+          description: OK
+      tags:
+      - NotificationLarkWebhookDeliveryAdminService
+  /v1/admin/notification/deliveries/station/page:
+    post:
+      description: PageStationDeliveries returns a paginated station delivery list.
+      operationId: NotificationStationDeliveryAdminService_PageStationDeliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStationDeliveries_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStationDeliveries_Resp"
+          description: OK
+      tags:
+      - NotificationStationDeliveryAdminService
+  /v1/admin/notification/deliveries/tencent-sms/page:
+    post:
+      description: PageTencentSMSDeliveries returns a paginated SMS delivery list.
+      operationId: NotificationTencentSMSDeliveryAdminService_PageTencentSMSDeliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageTencentSMSDeliveries_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageTencentSMSDeliveries_Resp"
+          description: OK
+      tags:
+      - NotificationTencentSMSDeliveryAdminService
+  /v1/admin/notification/email-announcements/create:
+    post:
+      description: 创建邮件公告并提交立即或定时发送。
+      operationId: NotificationEmailAnnouncementAdminService_CreateEmailAnnouncement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmailAnnouncement_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateEmailAnnouncement_Resp"
+          description: OK
+      tags:
+      - NotificationEmailAnnouncementAdminService
+  /v1/admin/notification/email-announcements/page:
+    post:
+      description: 分页查询邮件公告。
+      operationId: NotificationEmailAnnouncementAdminService_PageEmailAnnouncements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageEmailAnnouncements_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEmailAnnouncements_Resp"
+          description: OK
+      tags:
+      - NotificationEmailAnnouncementAdminService
+  /v1/admin/notification/rules/email/page:
+    post:
+      description: 分页查询邮件通道规则。
+      operationId: NotificationRuleAdminService_PageEmailNotificationRules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageEmailNotificationRules_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEmailNotificationRules_Resp"
+          description: OK
+      tags:
+      - NotificationRuleAdminService
+  /v1/admin/notification/rules/lark-webhook/page:
+    post:
+      description: 分页查询飞书通道规则。
+      operationId: NotificationRuleAdminService_PageLarkWebhookNotificationRules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageLarkWebhookNotificationRules_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageLarkWebhookNotificationRules_Resp"
+          description: OK
+      tags:
+      - NotificationRuleAdminService
+  /v1/admin/notification/rules/station/page:
+    post:
+      description: 分页查询站内信通道规则。
+      operationId: NotificationRuleAdminService_PageStationNotificationRules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStationNotificationRules_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStationNotificationRules_Resp"
+          description: OK
+      tags:
+      - NotificationRuleAdminService
+  /v1/admin/notification/rules/tencent-sms/page:
+    post:
+      description: 分页查询短信通道规则。
+      operationId: NotificationRuleAdminService_PageTencentSMSNotificationRules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageTencentSMSNotificationRules_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageTencentSMSNotificationRules_Resp"
+          description: OK
+      tags:
+      - NotificationRuleAdminService
+  /v1/admin/notification/rules/update:
+    post:
+      description: 更新通知规则启用状态。
+      operationId: NotificationRuleAdminService_UpdateNotificationRule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNotificationRule_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateNotificationRule_Resp"
+          description: OK
+      tags:
+      - NotificationRuleAdminService
+  /v1/admin/notification/templates/email/page:
+    post:
+      description: 分页查询邮件模板。
+      operationId: NotificationEmailTemplateAdminService_PageEmailTemplates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageEmailTemplates_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEmailTemplates_Resp"
+          description: OK
+      tags:
+      - NotificationEmailTemplateAdminService
+  /v1/admin/notification/templates/email/update:
+    post:
+      description: 更新邮件模板。
+      operationId: NotificationEmailTemplateAdminService_UpdateEmailTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmailTemplate_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateEmailTemplate_Resp"
+          description: OK
+      tags:
+      - NotificationEmailTemplateAdminService
+  /v1/admin/notification/templates/email/versions/page:
+    post:
+      description: 分页查询邮件模板历史。
+      operationId: NotificationEmailTemplateAdminService_PageEmailTemplateVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageEmailTemplateVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageEmailTemplateVersions_Resp"
+          description: OK
+      tags:
+      - NotificationEmailTemplateAdminService
+  /v1/admin/notification/templates/lark-webhook/page:
+    post:
+      description: 分页查询 Lark webhook 模板。
+      operationId: NotificationLarkWebhookTemplateAdminService_PageLarkWebhookTemplates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageLarkWebhookTemplates_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageLarkWebhookTemplates_Resp"
+          description: OK
+      tags:
+      - NotificationLarkWebhookTemplateAdminService
+  /v1/admin/notification/templates/lark-webhook/update:
+    post:
+      description: 更新 Lark webhook 模板。
+      operationId: NotificationLarkWebhookTemplateAdminService_UpdateLarkWebhookTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLarkWebhookTemplate_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateLarkWebhookTemplate_Resp"
+          description: OK
+      tags:
+      - NotificationLarkWebhookTemplateAdminService
+  /v1/admin/notification/templates/lark-webhook/versions/page:
+    post:
+      description: 分页查询 Lark webhook 模板历史。
+      operationId: NotificationLarkWebhookTemplateAdminService_PageLarkWebhookTemplateVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageLarkWebhookTemplateVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageLarkWebhookTemplateVersions_Resp"
+          description: OK
+      tags:
+      - NotificationLarkWebhookTemplateAdminService
+  /v1/admin/notification/templates/station/page:
+    post:
+      description: 分页查询站内信模板。
+      operationId: NotificationStationTemplateAdminService_PageStationTemplates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStationTemplates_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStationTemplates_Resp"
+          description: OK
+      tags:
+      - NotificationStationTemplateAdminService
+  /v1/admin/notification/templates/station/update:
+    post:
+      description: 更新站内信模板。
+      operationId: NotificationStationTemplateAdminService_UpdateStationTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStationTemplate_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateStationTemplate_Resp"
+          description: OK
+      tags:
+      - NotificationStationTemplateAdminService
+  /v1/admin/notification/templates/station/versions/page:
+    post:
+      description: 分页查询站内信模板历史。
+      operationId: NotificationStationTemplateAdminService_PageStationTemplateVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStationTemplateVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStationTemplateVersions_Resp"
+          description: OK
+      tags:
+      - NotificationStationTemplateAdminService
+  /v1/admin/notification/templates/tencent-sms/page:
+    post:
+      description: 分页查询腾讯云短信模板。
+      operationId: NotificationTencentSMSTemplateAdminService_PageTencentSMSTemplates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageTencentSMSTemplates_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageTencentSMSTemplates_Resp"
+          description: OK
+      tags:
+      - NotificationTencentSMSTemplateAdminService
+  /v1/admin/notification/templates/tencent-sms/update:
+    post:
+      description: 更新腾讯云短信模板。
+      operationId: NotificationTencentSMSTemplateAdminService_UpdateTencentSMSTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTencentSMSTemplate_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateTencentSMSTemplate_Resp"
+          description: OK
+      tags:
+      - NotificationTencentSMSTemplateAdminService
+  /v1/admin/notification/templates/tencent-sms/versions/page:
+    post:
+      description: 分页查询腾讯云短信模板历史。
+      operationId: NotificationTencentSMSTemplateAdminService_PageTencentSMSTemplateVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageTencentSMSTemplateVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageTencentSMSTemplateVersions_Resp"
+          description: OK
+      tags:
+      - NotificationTencentSMSTemplateAdminService
+  /v1/admin/scheduler/delayed-task-records/cancel:
+    post:
+      description: 取消尚可取消的延迟任务执行记录。
+      operationId: SchedulerDelayedTaskAdminService_CancelDelayedTaskExecution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelDelayedTaskExecution_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelDelayedTaskExecution_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-task-records/page:
+    post:
+      description: 分页查询延迟任务执行记录。
+      operationId: SchedulerDelayedTaskAdminService_PageDelayedTaskExecutionRecords
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageDelayedTaskExecutionRecords_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageDelayedTaskExecutionRecords_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks:
+    post:
+      description: 创建或更新延迟任务配置。
+      operationId: SchedulerDelayedTaskAdminService_UpsertDelayedTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertDelayedTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertDelayedTask_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/available:
+    post:
+      description: 查询代码中已注册的延迟任务处理器。
+      operationId: SchedulerDelayedTaskAdminService_ListAvailableDelayedTasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListAvailableDelayedTasks_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAvailableDelayedTasks_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/get:
+    post:
+      description: 查询指定延迟任务配置。
+      operationId: SchedulerDelayedTaskAdminService_GetDelayedTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetDelayedTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetDelayedTask_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/page:
+    post:
+      description: 分页查询延迟任务配置。
+      operationId: SchedulerDelayedTaskAdminService_PageDelayedTasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageDelayedTasks_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageDelayedTasks_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/schedule:
+    post:
+      description: 注册一次延迟任务执行。
+      operationId: SchedulerDelayedTaskAdminService_ScheduleDelayedTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleDelayedTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleDelayedTask_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/trigger:
+    post:
+      description: 按指定参数立即触发一次延迟任务。
+      operationId: SchedulerDelayedTaskAdminService_TriggerDelayedTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TriggerDelayedTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerDelayedTask_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/delayed-tasks/versions:
+    post:
+      description: 分页查询延迟任务历史版本。
+      operationId: SchedulerDelayedTaskAdminService_ListDelayedTaskVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListDelayedTaskVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListDelayedTaskVersions_Resp"
+          description: OK
+      tags:
+      - SchedulerDelayedTaskAdminService
+  /v1/admin/scheduler/scheduled-task-records/cancel:
+    post:
+      description: 取消尚可取消的定时任务执行记录。
+      operationId: SchedulerScheduledTaskAdminService_CancelScheduledTaskExecution
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelScheduledTaskExecution_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelScheduledTaskExecution_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-task-records/page:
+    post:
+      description: 分页查询定时任务执行记录。
+      operationId: SchedulerScheduledTaskAdminService_PageScheduledTaskExecutionRecords
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageScheduledTaskExecutionRecords_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageScheduledTaskExecutionRecords_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks:
+    post:
+      description: 创建或更新定时任务配置。
+      operationId: SchedulerScheduledTaskAdminService_UpsertScheduledTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertScheduledTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpsertScheduledTask_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks/available:
+    post:
+      description: 查询代码中已注册的定时任务处理器。
+      operationId: SchedulerScheduledTaskAdminService_ListAvailableScheduledTasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListAvailableScheduledTasks_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAvailableScheduledTasks_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks/get:
+    post:
+      description: 查询指定定时任务配置。
+      operationId: SchedulerScheduledTaskAdminService_GetScheduledTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetScheduledTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetScheduledTask_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks/page:
+    post:
+      description: 分页查询定时任务配置。
+      operationId: SchedulerScheduledTaskAdminService_PageScheduledTasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageScheduledTasks_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageScheduledTasks_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks/trigger:
+    post:
+      description: 按指定参数手动触发一次定时任务。
+      operationId: SchedulerScheduledTaskAdminService_TriggerScheduledTask
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TriggerScheduledTask_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TriggerScheduledTask_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
+  /v1/admin/scheduler/scheduled-tasks/versions:
+    post:
+      description: 分页查询定时任务历史版本。
+      operationId: SchedulerScheduledTaskAdminService_ListScheduledTaskVersions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListScheduledTaskVersions_Req"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListScheduledTaskVersions_Resp"
+          description: OK
+      tags:
+      - SchedulerScheduledTaskAdminService
   /v1/admin/system/configuration:
     post:
       description: 获取当前生效的管理端业务配置。
@@ -456,6 +1284,455 @@ components:
           description: 配置根角色名称。
           type: string
       type: object
+    CancelDelayedTaskExecution_Req:
+      description: 取消SchedulerDelayed任务Execution 的请求参数。
+      properties:
+        id:
+          description: 执行记录 ID。
+          type: string
+        idempotency_key:
+          description: 本次延迟执行幂等键。
+          type: string
+        business_key:
+          description: 业务对象关联键，取消其未完成执行。
+          type: string
+      type: object
+    CancelDelayedTaskExecution_Resp:
+      description: 取消SchedulerDelayed任务Execution 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/DelayedTaskExecutionRecord"
+          description: 执行记录。
+      type: object
+    CancelScheduledTaskExecution_Req:
+      description: 取消SchedulerScheduled任务Execution 的请求参数。
+      properties:
+        id:
+          description: 执行记录 ID。
+          type: string
+      type: object
+    CancelScheduledTaskExecution_Resp:
+      description: 取消SchedulerScheduled任务Execution 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/ScheduledTaskExecutionRecord"
+          description: 执行记录。
+      type: object
+    CreateEmailAnnouncement_Req:
+      description: 创建请求。
+      properties:
+        is_global:
+          description: 是否发送给所有正常账号。
+          type: boolean
+        user_ids:
+          description: 定向收件人用户 ID。
+          items:
+            type: string
+          type: array
+        subject:
+          description: 邮件主题。
+          type: string
+        html_body:
+          description: HTML 正文。
+          type: string
+        scheduled_at:
+          description: 计划发送时间；未设置时立即发送。
+          format: date-time
+          type: string
+      type: object
+    CreateEmailAnnouncement_Resp:
+      description: 创建结果。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/NotificationEmailAnnouncementRow"
+          description: 已创建公告。
+      type: object
+    CreateStationAnnouncement_Req:
+      description: 创建请求。
+      properties:
+        is_global:
+          description: 是否发送给所有正常账号。
+          type: boolean
+        user_ids:
+          description: 定向收件人用户 ID。
+          items:
+            type: string
+          type: array
+        title:
+          description: 公告标题。
+          type: string
+        content:
+          description: 公告 Markdown 正文。
+          type: string
+        scheduled_at:
+          description: 计划发送时间；未设置时立即发送。
+          format: date-time
+          type: string
+      type: object
+    CreateStationAnnouncement_Resp:
+      description: 创建结果。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/StationAnnouncementRow"
+          description: 已创建公告。
+      type: object
+    DelayedTask:
+      description: Delayed任务 的数据结构。
+      example:
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        title: title
+        enabled: true
+        updated_by_name: updated_by_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        max_attempts: 6
+        updated_by_id: updated_by_id
+        id: id
+        timeout_seconds: 0
+        stale_after_seconds: 1
+      properties:
+        id:
+          description: 延迟任务 ID。
+          type: string
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        description:
+          description: 任务说明。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+        timeout_seconds:
+          description: 单次执行超时秒数。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 最近修改操作人 ID。
+          type: string
+        updated_by_name:
+          description: 最近修改操作人用户名。
+          type: string
+      type: object
+    DelayedTaskExecutionRecord:
+      description: Delayed任务Execution记录 的数据结构。
+      example:
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        operator_id: operator_id
+        trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+        scheduled_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        business_key: business_key
+        attempt: 0
+        task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        payload: payload
+        canceled_by_id: canceled_by_id
+        idempotency_key: idempotency_key
+        task_title: task_title
+        id: id
+        last_error: last_error
+        timeout_seconds: 1
+        stale_after_seconds: 5
+        trace_id: trace_id
+        canceled_by_name: canceled_by_name
+        worker_id: worker_id
+        duration_ms: duration_ms
+        delayed_task_id: delayed_task_id
+        operator_name: operator_name
+        max_attempts: 6
+        started_at: 2000-01-23T04:56:07.000+00:00
+        delayed_task_version: delayed_task_version
+        schedule_key: schedule_key
+        status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+      properties:
+        id:
+          description: 执行记录 ID。
+          type: string
+        delayed_task_id:
+          description: 延迟任务 ID。
+          type: string
+        delayed_task_version:
+          description: 延迟任务配置版本。
+          type: string
+        idempotency_key:
+          description: 本次延迟执行幂等键。
+          type: string
+        trigger_type:
+          description: 触发类型。
+          enum:
+          - SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          - SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE
+          - SCHEDULER_TASK_TRIGGER_TYPE_MANUAL
+          format: enum
+          type: string
+        schedule_key:
+          description: 调度消息唯一键。
+          type: string
+        scheduled_at:
+          description: 计划执行时间。
+          format: date-time
+          type: string
+        started_at:
+          description: 开始时间。
+          format: date-time
+          type: string
+        finished_at:
+          description: 结束时间。
+          format: date-time
+          type: string
+        duration_ms:
+          description: 执行耗时毫秒。
+          type: string
+        status:
+          description: 执行状态。
+          enum:
+          - SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+          - SCHEDULER_TASK_EXECUTION_STATUS_PENDING
+          - SCHEDULER_TASK_EXECUTION_STATUS_RUNNING
+          - SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS
+          - SCHEDULER_TASK_EXECUTION_STATUS_FAILED
+          - SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT
+          - SCHEDULER_TASK_EXECUTION_STATUS_CANCELED
+          - SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED
+          - SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING
+          format: enum
+          type: string
+        attempt:
+          description: 当前尝试次数。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数。
+          format: int32
+          type: integer
+        timeout_seconds:
+          description: 执行超时秒数。
+          format: int32
+          type: integer
+        worker_id:
+          description: 执行节点标识。
+          type: string
+        payload:
+          description: 执行参数快照。
+          type: string
+        last_error:
+          description: 最近错误摘要。
+          type: string
+        trace_id:
+          description: 链路追踪标识。
+          type: string
+        business_key:
+          description: 业务对象关联键。
+          type: string
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+        operator_id:
+          description: 创建或注册操作人 ID；自动调度为 0。
+          type: string
+        canceled_by_id:
+          description: 取消操作人 ID；未取消为 0。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+        task_title:
+          description: 关联延迟任务的名称。
+          type: string
+        operator_name:
+          description: 发起人的用户名。
+          type: string
+        canceled_by_name:
+          description: 取消人的用户名。
+          type: string
+        task_handler_name:
+          description: 关联任务的处理器，用于按原处理器重新触发。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+      type: object
+    DelayedTaskVersion:
+      description: 延迟任务配置历史快照。
+      example:
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        title: title
+        version: version
+        enabled: true
+        delayed_task_id: delayed_task_id
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        max_attempts: 1
+        id: id
+        timeout_seconds: 0
+        stale_after_seconds: 6
+      properties:
+        id:
+          description: 历史快照 ID。
+          type: string
+        delayed_task_id:
+          description: 延迟任务 ID。
+          type: string
+        version:
+          description: 配置版本号。
+          type: string
+        handler_name:
+          description: 代码内任务处理器快照。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题快照。
+          type: string
+        description:
+          description: 任务说明快照。
+          type: string
+        enabled:
+          description: 是否启用快照。
+          type: boolean
+        timeout_seconds:
+          description: 超时秒数快照。
+          format: int32
+          type: integer
+        stale_after_seconds:
+          description: 过期窗口秒数快照；为空表示不过期。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数快照。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间的处理策略快照。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        created_at:
+          description: 快照创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 快照更新时间。
+          format: date-time
+          type: string
+      type: object
     DeleteAPIs_Req:
       description: 删除请求。
       properties:
@@ -542,6 +1819,45 @@ components:
           - $ref: "#/components/schemas/ImageResp"
           description: raw_body。
       type: object
+    GetDelayedTask_Req:
+      description: 获取SchedulerDelayed任务 的请求参数。
+      properties:
+        id:
+          description: 延迟任务 ID。
+          type: string
+        handler_name:
+          description: 代码内任务处理器，未传 ID 时使用。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+      type: object
+    GetDelayedTask_Resp:
+      description: 获取SchedulerDelayed任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/DelayedTask"
+          description: 延迟任务配置。
+      type: object
     GetPrincipal_Req:
       description: 查询请求。
       properties: {}
@@ -579,6 +1895,45 @@ components:
             $ref: "#/components/schemas/Resp_Permission"
           type: array
       type: object
+    GetScheduledTask_Req:
+      description: 获取SchedulerScheduled任务 的请求参数。
+      properties:
+        id:
+          description: 定时任务 ID。
+          type: string
+        handler_name:
+          description: 代码内任务处理器，未传 ID 时使用。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+      type: object
+    GetScheduledTask_Resp:
+      description: 获取SchedulerScheduled任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/ScheduledTask"
+          description: 定时任务配置。
+      type: object
     ImageResp:
       description: 图片响应 的数据结构。
       properties:
@@ -589,6 +1944,178 @@ components:
         content_type:
           description: 图片类型
           type: string
+      type: object
+    Int64Range:
+      description: 64 位整数范围 的数据结构。
+      properties:
+        start:
+          description: 开始
+          type: string
+        end:
+          description: 结束
+          type: string
+      type: object
+    ListAvailableDelayedTasks_Req:
+      description: 查询SchedulerAvailableDelayedTasks 的请求参数。
+      properties:
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_Query"
+          description: 查询条件。
+      type: object
+    ListAvailableDelayedTasks_Resp:
+      description: 查询SchedulerAvailableDelayedTasks 的响应数据。
+      example:
+        rows:
+        - handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          title: title
+        - handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          title: title
+      properties:
+        rows:
+          description: 可用任务列表。
+          items:
+            $ref: "#/components/schemas/Resp_AvailableTask"
+          type: array
+      type: object
+    ListAvailableScheduledTasks_Req:
+      description: 查询SchedulerAvailableScheduledTasks 的请求参数。
+      properties:
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_Query"
+          description: 查询条件。
+      type: object
+    ListAvailableScheduledTasks_Resp:
+      description: 查询SchedulerAvailableScheduledTasks 的响应数据。
+      example:
+        rows:
+        - handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          title: title
+        - handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          title: title
+      properties:
+        rows:
+          description: 可用任务列表。
+          items:
+            $ref: "#/components/schemas/Resp_AvailableTask"
+          type: array
+      type: object
+    ListDelayedTaskVersions_Req:
+      description: 查询指定延迟任务版本的请求。
+      properties:
+        delayed_task_id:
+          description: 延迟任务 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    ListDelayedTaskVersions_Resp:
+      description: 延迟任务历史版本列表。
+      example:
+        page: ""
+        rows:
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          version: version
+          enabled: true
+          delayed_task_id: delayed_task_id
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          max_attempts: 1
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 6
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          version: version
+          enabled: true
+          delayed_task_id: delayed_task_id
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          max_attempts: 1
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 6
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 配置快照，按版本号倒序排列。
+          items:
+            $ref: "#/components/schemas/DelayedTaskVersion"
+          type: array
+      type: object
+    ListScheduledTaskVersions_Req:
+      description: 查询指定定时任务版本的请求。
+      properties:
+        scheduled_task_id:
+          description: 定时任务 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    ListScheduledTaskVersions_Resp:
+      description: 定时任务历史版本列表。
+      example:
+        page: ""
+        rows:
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          version: version
+          enabled: true
+          allow_overlap: true
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          max_attempts: 1
+          scheduled_task_id: scheduled_task_id
+          cron_spec: cron_spec
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 6
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          version: version
+          enabled: true
+          allow_overlap: true
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          max_attempts: 1
+          scheduled_task_id: scheduled_task_id
+          cron_spec: cron_spec
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 6
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 配置快照，按版本号倒序排列。
+          items:
+            $ref: "#/components/schemas/ScheduledTaskVersion"
+          type: array
       type: object
     Login_Req:
       description: 登录请求。
@@ -642,6 +2169,163 @@ components:
     Logout_Resp:
       description: 退出响应。
       properties: {}
+      type: object
+    NotificationEmailAnnouncementQuery:
+      description: NotificationEmailAnnouncementQuery 定义邮件公告筛选条件。
+      properties:
+        subject:
+          description: 主题包含的文字。
+          type: string
+        is_global:
+          description: 是否面向所有正常账号。
+          type: boolean
+        scheduled_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 计划发送时间范围。
+        created_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 创建时间范围。
+      type: object
+    NotificationEmailAnnouncementRecipient:
+      description: NotificationEmailAnnouncementRecipient 表示邮件公告指定的收件人。
+      example:
+        avatar_url: avatar_url
+        name: name
+        nickname: nickname
+        id: id
+        email: email
+      properties:
+        id:
+          description: 用户 ID。
+          type: string
+        name:
+          description: 用户名。
+          type: string
+        nickname:
+          description: 昵称。
+          type: string
+        email:
+          description: 邮箱地址。
+          type: string
+        avatar_url:
+          description: 头像公开资源地址。
+          type: string
+      type: object
+    NotificationEmailAnnouncementRow:
+      description: NotificationEmailAnnouncementRow 表示邮件公告批次及其审计信息。
+      example:
+        user_ids:
+        - user_ids
+        - user_ids
+        subject: subject
+        html_body: html_body
+        recipients:
+        - avatar_url: avatar_url
+          name: name
+          nickname: nickname
+          id: id
+          email: email
+        - avatar_url: avatar_url
+          name: name
+          nickname: nickname
+          id: id
+          email: email
+        is_global: true
+        scheduled_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+      properties:
+        id:
+          description: 公告 ID。
+          type: string
+        is_global:
+          description: 是否面向所有正常账号。
+          type: boolean
+        user_ids:
+          description: 定向收件人用户 ID。
+          items:
+            type: string
+          type: array
+        subject:
+          description: 邮件主题。
+          type: string
+        html_body:
+          description: HTML 正文。
+          type: string
+        scheduled_at:
+          description: 计划发送时间。
+          format: date-time
+          type: string
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        recipients:
+          description: 定向收件人详情。
+          items:
+            $ref: "#/components/schemas/NotificationEmailAnnouncementRecipient"
+          type: array
+      type: object
+    NotificationRuleRow:
+      description: NotificationRuleRow 通知规则行。
+      example:
+        notification_type: notification_type
+        updated_by_name: updated_by_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        channel: channel
+        created_at: 2000-01-23T04:56:07.000+00:00
+        language: language
+        updated_by_id: updated_by_id
+        id: id
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+        enabled: true
+      properties:
+        id:
+          description: 规则 ID。
+          type: string
+        notification_type:
+          description: 通知类型。
+          type: string
+        channel:
+          description: 通知通道。
+          type: string
+        language:
+          description: 通知语言。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 更新人用户 ID。
+          type: string
+        updated_by_name:
+          description: 更新人用户名。
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
       type: object
     PageAPIs_Req:
       description: 查询请求。
@@ -810,6 +2494,665 @@ components:
           - $ref: "#/components/schemas/PageResp"
           description: 分页结果。
       type: object
+    PageDelayedTaskExecutionRecords_Req:
+      description: 分页查询SchedulerDelayed任务ExecutionRecords 的请求参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_DelayedTaskExecutionRecordsQuery"
+          description: 查询条件。
+      type: object
+    PageDelayedTaskExecutionRecords_Resp:
+      description: 分页查询SchedulerDelayed任务ExecutionRecords 的响应数据。
+      example:
+        page: ""
+        rows:
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          operator_id: operator_id
+          trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          business_key: business_key
+          attempt: 0
+          task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          canceled_by_id: canceled_by_id
+          idempotency_key: idempotency_key
+          task_title: task_title
+          id: id
+          last_error: last_error
+          timeout_seconds: 1
+          stale_after_seconds: 5
+          trace_id: trace_id
+          canceled_by_name: canceled_by_name
+          worker_id: worker_id
+          duration_ms: duration_ms
+          delayed_task_id: delayed_task_id
+          operator_name: operator_name
+          max_attempts: 6
+          started_at: 2000-01-23T04:56:07.000+00:00
+          delayed_task_version: delayed_task_version
+          schedule_key: schedule_key
+          status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          operator_id: operator_id
+          trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          business_key: business_key
+          attempt: 0
+          task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          canceled_by_id: canceled_by_id
+          idempotency_key: idempotency_key
+          task_title: task_title
+          id: id
+          last_error: last_error
+          timeout_seconds: 1
+          stale_after_seconds: 5
+          trace_id: trace_id
+          canceled_by_name: canceled_by_name
+          worker_id: worker_id
+          duration_ms: duration_ms
+          delayed_task_id: delayed_task_id
+          operator_name: operator_name
+          max_attempts: 6
+          started_at: 2000-01-23T04:56:07.000+00:00
+          delayed_task_version: delayed_task_version
+          schedule_key: schedule_key
+          status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 执行记录列表。
+          items:
+            $ref: "#/components/schemas/DelayedTaskExecutionRecord"
+          type: array
+      type: object
+    PageDelayedTasks_Req:
+      description: 分页查询SchedulerDelayedTasks 的请求参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_DelayedTasksQuery"
+          description: 查询条件。
+      type: object
+    PageDelayedTasks_Resp:
+      description: 分页查询SchedulerDelayedTasks 的响应数据。
+      example:
+        page: ""
+        rows:
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          enabled: true
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          max_attempts: 6
+          updated_by_id: updated_by_id
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 1
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          enabled: true
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          max_attempts: 6
+          updated_by_id: updated_by_id
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 1
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 延迟任务配置列表。
+          items:
+            $ref: "#/components/schemas/DelayedTask"
+          type: array
+      type: object
+    PageEmailAnnouncements_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/NotificationEmailAnnouncementQuery"
+          description: 筛选条件。
+      type: object
+    PageEmailAnnouncements_Resp:
+      description: 分页结果。
+      example:
+        page: ""
+        rows:
+        - user_ids:
+          - user_ids
+          - user_ids
+          subject: subject
+          html_body: html_body
+          recipients:
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+            email: email
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+            email: email
+          is_global: true
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+        - user_ids:
+          - user_ids
+          - user_ids
+          subject: subject
+          html_body: html_body
+          recipients:
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+            email: email
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+            email: email
+          is_global: true
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+      properties:
+        rows:
+          description: 邮件公告列表。
+          items:
+            $ref: "#/components/schemas/NotificationEmailAnnouncementRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageEmailDeliveries_Req:
+      description: Req contains email delivery filters.
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: Pagination parameters.
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        batch_id:
+          description: Announcement batch ID.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        created_after:
+          description: Inclusive creation time lower bound.
+          format: date-time
+          type: string
+        created_before:
+          description: Inclusive creation time upper bound.
+          format: date-time
+          type: string
+      type: object
+    PageEmailDeliveries_Resp:
+      description: Resp contains email delivery rows and page metadata.
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          receiver_email: receiver_email
+          batch_id: batch_id
+          receiver_id: receiver_id
+          subject: subject
+          created_at: 2000-01-23T04:56:07.000+00:00
+          body: body
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          content_type: content_type
+          receiver_name: receiver_name
+          id: id
+          provider_response: provider_response
+          status: status
+        - notification_type: notification_type
+          receiver_email: receiver_email
+          batch_id: batch_id
+          receiver_id: receiver_id
+          subject: subject
+          created_at: 2000-01-23T04:56:07.000+00:00
+          body: body
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          content_type: content_type
+          receiver_name: receiver_name
+          id: id
+          provider_response: provider_response
+          status: status
+      properties:
+        rows:
+          description: Page rows.
+          items:
+            $ref: "#/components/schemas/Resp_EmailDeliveryRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: Pagination metadata.
+      type: object
+    PageEmailNotificationRules_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 通知语言筛选值。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
+    PageEmailNotificationRules_Resp:
+      description: 通知规则分页结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+      properties:
+        rows:
+          description: 规则列表。
+          items:
+            $ref: "#/components/schemas/NotificationRuleRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageEmailTemplateVersions_Req:
+      description: 查询请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageEmailTemplateVersions_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - content_type: content_type
+          subject_template: subject_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          body_template: body_template
+          created_by_name: created_by_name
+          version: version
+        - content_type: content_type
+          subject_template: subject_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          body_template: body_template
+          created_by_name: created_by_name
+          version: version
+      properties:
+        rows:
+          description: 历史版本，按版本号倒序。
+          items:
+            $ref: "#/components/schemas/Resp_EmailTemplateVersionRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageEmailTemplates_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 模板语言筛选值。
+          type: string
+      type: object
+    PageEmailTemplates_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - rule_id: rule_id
+          notification_type: notification_type
+          updated_by_name: updated_by_name
+          content_type: content_type
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          subject_template: subject_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+          body_template: body_template
+          created_by_name: created_by_name
+        - rule_id: rule_id
+          notification_type: notification_type
+          updated_by_name: updated_by_name
+          content_type: content_type
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          subject_template: subject_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+          body_template: body_template
+          created_by_name: created_by_name
+      properties:
+        rows:
+          description: 模板列表。
+          items:
+            $ref: "#/components/schemas/Resp_EmailTemplateRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageLarkWebhookDeliveries_Req:
+      description: Req contains Lark delivery filters.
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: Pagination parameters.
+        webhook_id:
+          description: Webhook identifier.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        created_after:
+          description: Inclusive creation time lower bound.
+          format: date-time
+          type: string
+        created_before:
+          description: Inclusive creation time upper bound.
+          format: date-time
+          type: string
+      type: object
+    PageLarkWebhookDeliveries_Resp:
+      description: Resp contains Lark delivery rows and page metadata.
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          request_body: request_body
+          webhook_id: webhook_id
+          provider_status: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          provider_response: provider_response
+          status: status
+        - notification_type: notification_type
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          request_body: request_body
+          webhook_id: webhook_id
+          provider_status: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          provider_response: provider_response
+          status: status
+      properties:
+        rows:
+          description: Page rows.
+          items:
+            $ref: "#/components/schemas/Resp_LarkWebhookDeliveryRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: Pagination metadata.
+      type: object
+    PageLarkWebhookNotificationRules_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 通知语言筛选值。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
+    PageLarkWebhookNotificationRules_Resp:
+      description: 通知规则分页结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+      properties:
+        rows:
+          description: 规则列表。
+          items:
+            $ref: "#/components/schemas/NotificationRuleRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageLarkWebhookTemplateVersions_Req:
+      description: 查询请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageLarkWebhookTemplateVersions_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - webhook_id: webhook_id
+          msg_type: msg_type
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          secret: secret
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+          token: token
+        - webhook_id: webhook_id
+          msg_type: msg_type
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          secret: secret
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+          token: token
+      properties:
+        rows:
+          description: 历史版本，按版本号倒序。
+          items:
+            $ref: "#/components/schemas/Resp_LarkWebhookTemplateVersionRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageLarkWebhookTemplates_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 模板语言筛选值。
+          type: string
+      type: object
+    PageLarkWebhookTemplates_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          secret: secret
+          created_by_name: created_by_name
+          token: token
+          rule_id: rule_id
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          webhook_id: webhook_id
+          msg_type: msg_type
+          content_template: content_template
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+        - notification_type: notification_type
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          secret: secret
+          created_by_name: created_by_name
+          token: token
+          rule_id: rule_id
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          webhook_id: webhook_id
+          msg_type: msg_type
+          content_template: content_template
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+      properties:
+        rows:
+          description: 模板列表。
+          items:
+            $ref: "#/components/schemas/Resp_LarkWebhookTemplateRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
     PagePermissions_Req:
       description: 查询请求。
       properties:
@@ -976,6 +3319,668 @@ components:
           - $ref: "#/components/schemas/PageResp"
           description: 分页结果。
       type: object
+    PageScheduledTaskExecutionRecords_Req:
+      description: 分页查询SchedulerScheduled任务ExecutionRecords 的请求参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_ScheduledTaskExecutionRecordsQuery"
+          description: 查询条件。
+      type: object
+    PageScheduledTaskExecutionRecords_Resp:
+      description: 分页查询SchedulerScheduled任务ExecutionRecords 的响应数据。
+      example:
+        page: ""
+        rows:
+        - scheduled_task_version: scheduled_task_version
+          misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          operator_id: operator_id
+          trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          attempt: 0
+          task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          canceled_by_id: canceled_by_id
+          task_title: task_title
+          scheduled_task_id: scheduled_task_id
+          id: id
+          last_error: last_error
+          timeout_seconds: 1
+          stale_after_seconds: 5
+          trace_id: trace_id
+          canceled_by_name: canceled_by_name
+          worker_id: worker_id
+          duration_ms: duration_ms
+          operator_name: operator_name
+          max_attempts: 6
+          started_at: 2000-01-23T04:56:07.000+00:00
+          schedule_key: schedule_key
+          status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+        - scheduled_task_version: scheduled_task_version
+          misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          finished_at: 2000-01-23T04:56:07.000+00:00
+          operator_id: operator_id
+          trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          attempt: 0
+          task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          canceled_by_id: canceled_by_id
+          task_title: task_title
+          scheduled_task_id: scheduled_task_id
+          id: id
+          last_error: last_error
+          timeout_seconds: 1
+          stale_after_seconds: 5
+          trace_id: trace_id
+          canceled_by_name: canceled_by_name
+          worker_id: worker_id
+          duration_ms: duration_ms
+          operator_name: operator_name
+          max_attempts: 6
+          started_at: 2000-01-23T04:56:07.000+00:00
+          schedule_key: schedule_key
+          status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 执行记录列表。
+          items:
+            $ref: "#/components/schemas/ScheduledTaskExecutionRecord"
+          type: array
+      type: object
+    PageScheduledTasks_Req:
+      description: 分页查询SchedulerScheduledTasks 的请求参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/Req_ScheduledTasksQuery"
+          description: 查询条件。
+      type: object
+    PageScheduledTasks_Resp:
+      description: 分页查询SchedulerScheduledTasks 的响应数据。
+      example:
+        page: ""
+        rows:
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          enabled: true
+          allow_overlap: true
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          max_attempts: 6
+          cron_spec: cron_spec
+          updated_by_id: updated_by_id
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 1
+        - misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          title: title
+          enabled: true
+          allow_overlap: true
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          payload: payload
+          max_attempts: 6
+          cron_spec: cron_spec
+          updated_by_id: updated_by_id
+          id: id
+          timeout_seconds: 0
+          stale_after_seconds: 1
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页结果。
+        rows:
+          description: 定时任务列表。
+          items:
+            $ref: "#/components/schemas/ScheduledTask"
+          type: array
+      type: object
+    PageStationAnnouncements_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        query:
+          allOf:
+          - $ref: "#/components/schemas/StationAnnouncementQuery"
+          description: 公告筛选条件。
+      type: object
+    PageStationAnnouncements_Resp:
+      description: 公告分页结果。
+      example:
+        page: ""
+        rows:
+        - user_ids:
+          - user_ids
+          - user_ids
+          recipients:
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+          is_global: true
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          created_by_id: created_by_id
+          title: title
+          created_by_name: created_by_name
+          content: content
+        - user_ids:
+          - user_ids
+          - user_ids
+          recipients:
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+          - avatar_url: avatar_url
+            name: name
+            nickname: nickname
+            id: id
+          is_global: true
+          scheduled_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          created_by_id: created_by_id
+          title: title
+          created_by_name: created_by_name
+          content: content
+      properties:
+        rows:
+          description: 公告批次列表。
+          items:
+            $ref: "#/components/schemas/StationAnnouncementRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageStationDeliveries_Req:
+      description: Req contains station delivery filters.
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: Pagination parameters.
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        batch_id:
+          description: Announcement batch ID.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        created_after:
+          description: Inclusive creation time lower bound.
+          format: date-time
+          type: string
+        created_before:
+          description: Inclusive creation time upper bound.
+          format: date-time
+          type: string
+      type: object
+    PageStationDeliveries_Resp:
+      description: Resp contains station delivery rows and page metadata.
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          event_id: event_id
+          batch_id: batch_id
+          receiver_id: receiver_id
+          receiver_name: receiver_name
+          read_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          title: title
+          content: content
+          status: status
+        - notification_type: notification_type
+          event_id: event_id
+          batch_id: batch_id
+          receiver_id: receiver_id
+          receiver_name: receiver_name
+          read_at: 2000-01-23T04:56:07.000+00:00
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          title: title
+          content: content
+          status: status
+      properties:
+        rows:
+          description: Page rows.
+          items:
+            $ref: "#/components/schemas/Resp_StationDeliveryRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: Pagination metadata.
+      type: object
+    PageStationNotificationRules_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 通知语言筛选值。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
+    PageStationNotificationRules_Resp:
+      description: 通知规则分页结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+      properties:
+        rows:
+          description: 规则列表。
+          items:
+            $ref: "#/components/schemas/NotificationRuleRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageStationTemplateVersions_Req:
+      description: 查询请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageStationTemplateVersions_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - title_template: title_template
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+        - title_template: title_template
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+      properties:
+        rows:
+          description: 历史版本，按版本号倒序。
+          items:
+            $ref: "#/components/schemas/Resp_StationTemplateVersionRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageStationTemplates_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 模板语言筛选值。
+          type: string
+      type: object
+    PageStationTemplates_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - rule_id: rule_id
+          notification_type: notification_type
+          title_template: title_template
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+        - rule_id: rule_id
+          notification_type: notification_type
+          title_template: title_template
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          content_template: content_template
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+      properties:
+        rows:
+          description: 模板列表。
+          items:
+            $ref: "#/components/schemas/Resp_StationTemplateRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageTencentSMSDeliveries_Req:
+      description: Req contains SMS delivery filters.
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: Pagination parameters.
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        phone:
+          description: Recipient phone number.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        created_after:
+          description: Inclusive creation time lower bound.
+          format: date-time
+          type: string
+        created_before:
+          description: Inclusive creation time upper bound.
+          format: date-time
+          type: string
+      type: object
+    PageTencentSMSDeliveries_Resp:
+      description: Resp contains SMS delivery rows and page metadata.
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          sign_name: sign_name
+          receiver_id: receiver_id
+          receiver_name: receiver_name
+          template_params:
+          - template_params
+          - template_params
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          receiver_phone: receiver_phone
+          provider_response: provider_response
+          status: status
+        - notification_type: notification_type
+          sent_at: 2000-01-23T04:56:07.000+00:00
+          event_id: event_id
+          sign_name: sign_name
+          receiver_id: receiver_id
+          receiver_name: receiver_name
+          template_params:
+          - template_params
+          - template_params
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          receiver_phone: receiver_phone
+          provider_response: provider_response
+          status: status
+      properties:
+        rows:
+          description: Page rows.
+          items:
+            $ref: "#/components/schemas/Resp_TencentSMSDeliveryRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: Pagination metadata.
+      type: object
+    PageTencentSMSNotificationRules_Req:
+      description: 查询条件与分页参数。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 通知语言筛选值。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
+    PageTencentSMSNotificationRules_Resp:
+      description: 通知规则分页结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+        - notification_type: notification_type
+          updated_by_name: updated_by_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          channel: channel
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          updated_by_id: updated_by_id
+          id: id
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          enabled: true
+      properties:
+        rows:
+          description: 规则列表。
+          items:
+            $ref: "#/components/schemas/NotificationRuleRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageTencentSMSTemplateVersions_Req:
+      description: 查询请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+      type: object
+    PageTencentSMSTemplateVersions_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - sign_name: sign_name
+          sms_sdk_app_id: sms_sdk_app_id
+          provider_template_id: provider_template_id
+          param_templates:
+          - param_templates
+          - param_templates
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+        - sign_name: sign_name
+          sms_sdk_app_id: sms_sdk_app_id
+          provider_template_id: provider_template_id
+          param_templates:
+          - param_templates
+          - param_templates
+          created_at: 2000-01-23T04:56:07.000+00:00
+          created_by_id: created_by_id
+          created_by_name: created_by_name
+          version: version
+      properties:
+        rows:
+          description: 历史版本，按版本号倒序。
+          items:
+            $ref: "#/components/schemas/Resp_TencentSMSTemplateVersionRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
+    PageTencentSMSTemplates_Req:
+      description: 查询请求。
+      properties:
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageReq"
+          description: 分页参数。
+        notification_type:
+          description: 通知类型筛选值。
+          type: string
+        language:
+          description: 模板语言筛选值。
+          type: string
+      type: object
+    PageTencentSMSTemplates_Resp:
+      description: 查询结果。
+      example:
+        page: ""
+        rows:
+        - notification_type: notification_type
+          sms_sdk_app_id: sms_sdk_app_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          created_by_name: created_by_name
+          rule_id: rule_id
+          updated_by_name: updated_by_name
+          sign_name: sign_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          provider_template_id: provider_template_id
+          param_templates:
+          - param_templates
+          - param_templates
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+        - notification_type: notification_type
+          sms_sdk_app_id: sms_sdk_app_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          language: language
+          created_by_name: created_by_name
+          rule_id: rule_id
+          updated_by_name: updated_by_name
+          sign_name: sign_name
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          provider_template_id: provider_template_id
+          param_templates:
+          - param_templates
+          - param_templates
+          updated_by_id: updated_by_id
+          created_by_id: created_by_id
+      properties:
+        rows:
+          description: 模板列表。
+          items:
+            $ref: "#/components/schemas/Resp_TencentSMSTemplateRow"
+          type: array
+        page:
+          allOf:
+          - $ref: "#/components/schemas/PageResp"
+          description: 分页信息。
+      type: object
     Permission:
       description: Permission 表示管理端 UI 权限节点。
       example:
@@ -1139,6 +4144,91 @@ components:
           format: date-time
           type: string
       type: object
+    Req_DelayedTaskExecutionRecordsQuery:
+      description: 分页查询SchedulerDelayed任务ExecutionRecords 操作使用的 查询 数据。
+      properties:
+        delayed_task_id:
+          description: 延迟任务 ID。
+          type: string
+        idempotency_key:
+          description: 本次延迟执行幂等键。
+          type: string
+        status:
+          description: 执行状态。
+          enum:
+          - SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+          - SCHEDULER_TASK_EXECUTION_STATUS_PENDING
+          - SCHEDULER_TASK_EXECUTION_STATUS_RUNNING
+          - SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS
+          - SCHEDULER_TASK_EXECUTION_STATUS_FAILED
+          - SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT
+          - SCHEDULER_TASK_EXECUTION_STATUS_CANCELED
+          - SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED
+          - SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING
+          format: enum
+          type: string
+        trigger_type:
+          description: 触发类型。
+          enum:
+          - SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          - SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE
+          - SCHEDULER_TASK_TRIGGER_TYPE_MANUAL
+          format: enum
+          type: string
+        scheduled_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 计划执行时间范围。
+        started_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 实际开始时间范围。
+        finished_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 实际结束时间范围。
+        duration_ms_range:
+          allOf:
+          - $ref: "#/components/schemas/Int64Range"
+          description: 执行耗时毫秒范围。
+      type: object
+    Req_DelayedTasksQuery:
+      description: 分页查询SchedulerDelayedTasks 操作使用的 查询 数据。
+      properties:
+        ids:
+          description: 延迟任务 ID 列表。
+          items:
+            type: string
+          type: array
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
     Req_PasswordCredential:
       description: 账号密码凭据。
       properties:
@@ -1150,6 +4240,441 @@ components:
           type: string
         code:
           description: 已启用 TOTP 时的验证码。
+          type: string
+      type: object
+    Req_Query:
+      description: 查询SchedulerAvailableScheduledTasks 操作使用的 查询 数据。
+      properties:
+        keyword:
+          description: 搜索关键字。
+          type: string
+      type: object
+    Req_ScheduledTaskExecutionRecordsQuery:
+      description: 分页查询SchedulerScheduled任务ExecutionRecords 操作使用的 查询 数据。
+      properties:
+        ids:
+          description: 执行记录 ID 列表。
+          items:
+            type: string
+          type: array
+        scheduled_task_id:
+          description: 定时任务 ID。
+          type: string
+        status:
+          description: 执行状态。
+          enum:
+          - SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+          - SCHEDULER_TASK_EXECUTION_STATUS_PENDING
+          - SCHEDULER_TASK_EXECUTION_STATUS_RUNNING
+          - SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS
+          - SCHEDULER_TASK_EXECUTION_STATUS_FAILED
+          - SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT
+          - SCHEDULER_TASK_EXECUTION_STATUS_CANCELED
+          - SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED
+          - SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING
+          format: enum
+          type: string
+        trigger_type:
+          description: 触发类型。
+          enum:
+          - SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          - SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE
+          - SCHEDULER_TASK_TRIGGER_TYPE_MANUAL
+          format: enum
+          type: string
+        scheduled_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 计划执行时间范围。
+        started_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 实际开始时间范围。
+        finished_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 实际结束时间范围。
+        duration_ms_range:
+          allOf:
+          - $ref: "#/components/schemas/Int64Range"
+          description: 执行耗时毫秒范围。
+      type: object
+    Req_ScheduledTasksQuery:
+      description: 分页查询SchedulerScheduledTasks 操作使用的 查询 数据。
+      properties:
+        ids:
+          description: 定时任务 ID 列表。
+          items:
+            type: string
+          type: array
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        enabled:
+          description: 是否启用调度。
+          type: boolean
+      type: object
+    Resp_AvailableTask:
+      description: 查询SchedulerAvailableScheduledTasks 操作使用的 Available任务 数据。
+      example:
+        handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        description: description
+        title: title
+      properties:
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        description:
+          description: 任务说明。
+          type: string
+      type: object
+    Resp_EmailDeliveryRow:
+      description: An email delivery record with recipient display data.
+      example:
+        notification_type: notification_type
+        receiver_email: receiver_email
+        batch_id: batch_id
+        receiver_id: receiver_id
+        subject: subject
+        created_at: 2000-01-23T04:56:07.000+00:00
+        body: body
+        sent_at: 2000-01-23T04:56:07.000+00:00
+        event_id: event_id
+        content_type: content_type
+        receiver_name: receiver_name
+        id: id
+        provider_response: provider_response
+        status: status
+      properties:
+        id:
+          description: Delivery record ID.
+          type: string
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        receiver_name:
+          description: Recipient display name.
+          type: string
+        receiver_email:
+          description: Recipient email address.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        batch_id:
+          description: Announcement batch ID.
+          type: string
+        subject:
+          description: Email subject.
+          type: string
+        body:
+          description: Email body.
+          type: string
+        content_type:
+          description: Email body content type.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        provider_response:
+          description: Provider response details.
+          type: string
+        created_at:
+          description: Record creation time.
+          format: date-time
+          type: string
+        sent_at:
+          description: Successful send time.
+          format: date-time
+          type: string
+      type: object
+    Resp_EmailTemplateRow:
+      description: 邮件模板。
+      example:
+        rule_id: rule_id
+        notification_type: notification_type
+        updated_by_name: updated_by_name
+        content_type: content_type
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        subject_template: subject_template
+        created_at: 2000-01-23T04:56:07.000+00:00
+        language: language
+        updated_by_id: updated_by_id
+        created_by_id: created_by_id
+        body_template: body_template
+        created_by_name: created_by_name
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        notification_type:
+          description: 通知类型。
+          type: string
+        language:
+          description: 模板语言。
+          type: string
+        subject_template:
+          description: 邮件主题模板。
+          type: string
+        body_template:
+          description: 邮件正文模板。
+          type: string
+        content_type:
+          description: 邮件正文类型。
+          type: string
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 更新人用户 ID。
+          type: string
+        updated_by_name:
+          description: 更新人用户名。
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_EmailTemplateVersionRow:
+      description: 历史版本。
+      example:
+        content_type: content_type
+        subject_template: subject_template
+        created_at: 2000-01-23T04:56:07.000+00:00
+        created_by_id: created_by_id
+        body_template: body_template
+        created_by_name: created_by_name
+        version: version
+      properties:
+        version:
+          description: 版本号。
+          type: string
+        subject_template:
+          description: 邮件主题模板快照。
+          type: string
+        body_template:
+          description: 邮件正文模板快照。
+          type: string
+        content_type:
+          description: 邮件正文类型快照。
+          type: string
+        created_by_id:
+          description: 操作人用户 ID。
+          type: string
+        created_by_name:
+          description: 操作人用户名。
+          type: string
+        created_at:
+          description: 变更时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_LarkWebhookDeliveryRow:
+      description: A Lark webhook delivery record.
+      example:
+        notification_type: notification_type
+        sent_at: 2000-01-23T04:56:07.000+00:00
+        event_id: event_id
+        request_body: request_body
+        webhook_id: webhook_id
+        provider_status: 0
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        provider_response: provider_response
+        status: status
+      properties:
+        id:
+          description: Delivery record ID.
+          type: string
+        webhook_id:
+          description: Webhook identifier.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        request_body:
+          description: Serialized request body.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        provider_status:
+          description: Provider HTTP status code.
+          format: int32
+          type: integer
+        provider_response:
+          description: Provider response details.
+          type: string
+        created_at:
+          description: Record creation time.
+          format: date-time
+          type: string
+        sent_at:
+          description: Successful send time.
+          format: date-time
+          type: string
+      type: object
+    Resp_LarkWebhookTemplateRow:
+      description: Lark webhook 模板。
+      example:
+        notification_type: notification_type
+        created_at: 2000-01-23T04:56:07.000+00:00
+        language: language
+        secret: secret
+        created_by_name: created_by_name
+        token: token
+        rule_id: rule_id
+        updated_by_name: updated_by_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        webhook_id: webhook_id
+        msg_type: msg_type
+        content_template: content_template
+        updated_by_id: updated_by_id
+        created_by_id: created_by_id
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        notification_type:
+          description: 通知类型。
+          type: string
+        language:
+          description: 模板语言。
+          type: string
+        webhook_id:
+          description: Lark webhook 配置标识。
+          type: string
+        token:
+          description: 飞书机器人访问令牌。
+          type: string
+        secret:
+          description: Lark webhook 签名密钥。
+          type: string
+        msg_type:
+          description: Lark 消息类型。
+          type: string
+        content_template:
+          description: Lark content 对象模板。
+          type: string
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 更新人用户 ID。
+          type: string
+        updated_by_name:
+          description: 更新人用户名。
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_LarkWebhookTemplateVersionRow:
+      description: 历史版本。
+      example:
+        webhook_id: webhook_id
+        msg_type: msg_type
+        content_template: content_template
+        created_at: 2000-01-23T04:56:07.000+00:00
+        secret: secret
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+        version: version
+        token: token
+      properties:
+        version:
+          description: 版本号。
+          type: string
+        webhook_id:
+          description: Lark webhook 配置标识快照。
+          type: string
+        token:
+          description: 飞书机器人访问令牌快照。
+          type: string
+        secret:
+          description: Lark webhook 签名密钥快照。
+          type: string
+        msg_type:
+          description: Lark 消息类型快照。
+          type: string
+        content_template:
+          description: Lark content 对象模板快照。
+          type: string
+        created_by_id:
+          description: 操作人用户 ID。
+          type: string
+        created_by_name:
+          description: 操作人用户名。
+          type: string
+        created_at:
+          description: 变更时间。
+          format: date-time
           type: string
       type: object
     Resp_Permission:
@@ -1193,6 +4718,302 @@ components:
           type: string
         name:
           description: 角色名称。
+          type: string
+      type: object
+    Resp_StationDeliveryRow:
+      description: A station delivery record with recipient display data.
+      example:
+        notification_type: notification_type
+        event_id: event_id
+        batch_id: batch_id
+        receiver_id: receiver_id
+        receiver_name: receiver_name
+        read_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        title: title
+        content: content
+        status: status
+      properties:
+        id:
+          description: Delivery record ID.
+          type: string
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        receiver_name:
+          description: Recipient display name.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        batch_id:
+          description: Announcement batch ID.
+          type: string
+        title:
+          description: Rendered message title.
+          type: string
+        content:
+          description: Rendered message body.
+          type: string
+        status:
+          description: Delivery status.
+          type: string
+        read_at:
+          description: Time when the recipient read the message.
+          format: date-time
+          type: string
+        created_at:
+          description: Record creation time.
+          format: date-time
+          type: string
+      type: object
+    Resp_StationTemplateRow:
+      description: 站内信模板。
+      example:
+        rule_id: rule_id
+        notification_type: notification_type
+        title_template: title_template
+        updated_by_name: updated_by_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        content_template: content_template
+        created_at: 2000-01-23T04:56:07.000+00:00
+        language: language
+        updated_by_id: updated_by_id
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        notification_type:
+          description: 通知类型。
+          type: string
+        language:
+          description: 模板语言。
+          type: string
+        title_template:
+          description: 站内信标题模板。
+          type: string
+        content_template:
+          description: 站内信正文模板。
+          type: string
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 更新人用户 ID。
+          type: string
+        updated_by_name:
+          description: 更新人用户名。
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_StationTemplateVersionRow:
+      description: 历史版本。
+      example:
+        title_template: title_template
+        content_template: content_template
+        created_at: 2000-01-23T04:56:07.000+00:00
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+        version: version
+      properties:
+        version:
+          description: 版本号。
+          type: string
+        title_template:
+          description: 站内信标题模板快照。
+          type: string
+        content_template:
+          description: 站内信正文模板快照。
+          type: string
+        created_by_id:
+          description: 操作人用户 ID。
+          type: string
+        created_by_name:
+          description: 操作人用户名。
+          type: string
+        created_at:
+          description: 变更时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_TencentSMSDeliveryRow:
+      description: An SMS delivery record with recipient display data.
+      example:
+        notification_type: notification_type
+        sent_at: 2000-01-23T04:56:07.000+00:00
+        event_id: event_id
+        sign_name: sign_name
+        receiver_id: receiver_id
+        receiver_name: receiver_name
+        template_params:
+        - template_params
+        - template_params
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        receiver_phone: receiver_phone
+        provider_response: provider_response
+        status: status
+      properties:
+        id:
+          description: Delivery record ID.
+          type: string
+        receiver_id:
+          description: Recipient account ID.
+          type: string
+        receiver_name:
+          description: Recipient display name.
+          type: string
+        receiver_phone:
+          description: Recipient phone number.
+          type: string
+        notification_type:
+          description: Notification type.
+          type: string
+        event_id:
+          description: Event ID.
+          type: string
+        sign_name:
+          description: SMS signature name.
+          type: string
+        template_params:
+          description: Rendered provider template parameters.
+          items:
+            type: string
+          type: array
+        status:
+          description: Delivery status.
+          type: string
+        provider_response:
+          description: Provider response details.
+          type: string
+        created_at:
+          description: Record creation time.
+          format: date-time
+          type: string
+        sent_at:
+          description: Successful send time.
+          format: date-time
+          type: string
+      type: object
+    Resp_TencentSMSTemplateRow:
+      description: 腾讯云短信模板。
+      example:
+        notification_type: notification_type
+        sms_sdk_app_id: sms_sdk_app_id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        language: language
+        created_by_name: created_by_name
+        rule_id: rule_id
+        updated_by_name: updated_by_name
+        sign_name: sign_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        provider_template_id: provider_template_id
+        param_templates:
+        - param_templates
+        - param_templates
+        updated_by_id: updated_by_id
+        created_by_id: created_by_id
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        notification_type:
+          description: 通知类型。
+          type: string
+        language:
+          description: 模板语言。
+          type: string
+        sms_sdk_app_id:
+          description: 腾讯云短信应用 ID。
+          type: string
+        sign_name:
+          description: 短信签名。
+          type: string
+        provider_template_id:
+          description: 腾讯云模板 ID。
+          type: string
+        param_templates:
+          description: 有序模板参数模板。
+          items:
+            type: string
+          type: array
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 更新人用户 ID。
+          type: string
+        updated_by_name:
+          description: 更新人用户名。
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+      type: object
+    Resp_TencentSMSTemplateVersionRow:
+      description: 历史版本。
+      example:
+        sign_name: sign_name
+        sms_sdk_app_id: sms_sdk_app_id
+        provider_template_id: provider_template_id
+        param_templates:
+        - param_templates
+        - param_templates
+        created_at: 2000-01-23T04:56:07.000+00:00
+        created_by_id: created_by_id
+        created_by_name: created_by_name
+        version: version
+      properties:
+        version:
+          description: 版本号。
+          type: string
+        sms_sdk_app_id:
+          description: 腾讯云短信应用 ID 快照。
+          type: string
+        sign_name:
+          description: 短信签名快照。
+          type: string
+        provider_template_id:
+          description: 腾讯云模板 ID 快照。
+          type: string
+        param_templates:
+          description: 有序模板参数模板快照。
+          items:
+            type: string
+          type: array
+        created_by_id:
+          description: 操作人用户 ID。
+          type: string
+        created_by_name:
+          description: 操作人用户名。
+          type: string
+        created_at:
+          description: 变更时间。
+          format: date-time
           type: string
       type: object
     Role:
@@ -1254,6 +5075,416 @@ components:
           format: date-time
           type: string
       type: object
+    ScheduleDelayedTask_Req:
+      description: 调度SchedulerDelayed任务 的请求参数。
+      properties:
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        payload:
+          description: 本次执行参数，JSON 字符串。
+          type: string
+        scheduled_at:
+          description: 计划执行时间
+          format: date-time
+          type: string
+        idempotency_key:
+          description: 本次延迟执行幂等键
+          type: string
+        business_key:
+          description: 业务对象关联键，用于替换未完成执行
+          type: string
+      type: object
+    ScheduleDelayedTask_Resp:
+      description: 调度SchedulerDelayed任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/DelayedTaskExecutionRecord"
+          description: 执行记录。
+      type: object
+    ScheduledTask:
+      description: Scheduled任务 的数据结构。
+      example:
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        title: title
+        enabled: true
+        allow_overlap: true
+        updated_by_name: updated_by_name
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        payload: payload
+        max_attempts: 6
+        cron_spec: cron_spec
+        updated_by_id: updated_by_id
+        id: id
+        timeout_seconds: 0
+        stale_after_seconds: 1
+      properties:
+        id:
+          description: 定时任务 ID。
+          type: string
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        description:
+          description: 任务说明。
+          type: string
+        enabled:
+          description: 是否启用调度。
+          type: boolean
+        cron_spec:
+          description: cron 表达式。
+          type: string
+        payload:
+          description: 默认执行参数，JSON 字符串。
+          type: string
+        timeout_seconds:
+          description: 单次执行超时秒数。
+          format: int32
+          type: integer
+        allow_overlap:
+          description: 是否允许重叠执行。
+          type: boolean
+        max_attempts:
+          description: 最大尝试次数。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+        updated_by_id:
+          description: 最近修改操作人 ID。
+          type: string
+        updated_by_name:
+          description: 最近修改操作人用户名。
+          type: string
+      type: object
+    ScheduledTaskExecutionRecord:
+      description: Scheduled任务Execution记录 的数据结构。
+      example:
+        scheduled_task_version: scheduled_task_version
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        finished_at: 2000-01-23T04:56:07.000+00:00
+        operator_id: operator_id
+        trigger_type: SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+        scheduled_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        attempt: 0
+        task_handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        payload: payload
+        canceled_by_id: canceled_by_id
+        task_title: task_title
+        scheduled_task_id: scheduled_task_id
+        id: id
+        last_error: last_error
+        timeout_seconds: 1
+        stale_after_seconds: 5
+        trace_id: trace_id
+        canceled_by_name: canceled_by_name
+        worker_id: worker_id
+        duration_ms: duration_ms
+        operator_name: operator_name
+        max_attempts: 6
+        started_at: 2000-01-23T04:56:07.000+00:00
+        schedule_key: schedule_key
+        status: SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+      properties:
+        id:
+          description: 执行记录 ID。
+          type: string
+        scheduled_task_id:
+          description: 定时任务 ID。
+          type: string
+        scheduled_task_version:
+          description: 定时任务配置版本。
+          type: string
+        trigger_type:
+          description: 触发类型。
+          enum:
+          - SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED
+          - SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE
+          - SCHEDULER_TASK_TRIGGER_TYPE_MANUAL
+          format: enum
+          type: string
+        schedule_key:
+          description: 调度消息唯一键。
+          type: string
+        scheduled_at:
+          description: 计划执行时间。
+          format: date-time
+          type: string
+        started_at:
+          description: 开始时间。
+          format: date-time
+          type: string
+        finished_at:
+          description: 结束时间。
+          format: date-time
+          type: string
+        duration_ms:
+          description: 执行耗时毫秒。
+          type: string
+        status:
+          description: 执行状态。
+          enum:
+          - SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED
+          - SCHEDULER_TASK_EXECUTION_STATUS_PENDING
+          - SCHEDULER_TASK_EXECUTION_STATUS_RUNNING
+          - SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS
+          - SCHEDULER_TASK_EXECUTION_STATUS_FAILED
+          - SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT
+          - SCHEDULER_TASK_EXECUTION_STATUS_CANCELED
+          - SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED
+          - SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING
+          format: enum
+          type: string
+        attempt:
+          description: 当前尝试次数。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数。
+          format: int32
+          type: integer
+        timeout_seconds:
+          description: 执行超时秒数。
+          format: int32
+          type: integer
+        worker_id:
+          description: 执行节点标识。
+          type: string
+        payload:
+          description: 执行参数快照。
+          type: string
+        last_error:
+          description: 最近错误摘要。
+          type: string
+        trace_id:
+          description: 链路追踪标识。
+          type: string
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+        operator_id:
+          description: 手动触发操作人 ID；自动调度为 0。
+          type: string
+        canceled_by_id:
+          description: 取消操作人 ID；未取消为 0。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 更新时间。
+          format: date-time
+          type: string
+        task_title:
+          description: 关联定时任务的名称。
+          type: string
+        operator_name:
+          description: 发起人的用户名。
+          type: string
+        canceled_by_name:
+          description: 取消人的用户名。
+          type: string
+        task_handler_name:
+          description: 关联任务的处理器，用于按原处理器重新触发。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+      type: object
+    ScheduledTaskVersion:
+      description: 定时任务配置历史快照。
+      example:
+        misfire_policy: SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+        handler_name: SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        title: title
+        version: version
+        enabled: true
+        allow_overlap: true
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        payload: payload
+        max_attempts: 1
+        scheduled_task_id: scheduled_task_id
+        cron_spec: cron_spec
+        id: id
+        timeout_seconds: 0
+        stale_after_seconds: 6
+      properties:
+        id:
+          description: 历史快照 ID。
+          type: string
+        scheduled_task_id:
+          description: 定时任务 ID。
+          type: string
+        version:
+          description: 配置版本号。
+          type: string
+        handler_name:
+          description: 代码内任务处理器快照。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题快照。
+          type: string
+        description:
+          description: 任务说明快照。
+          type: string
+        enabled:
+          description: 是否启用快照。
+          type: boolean
+        cron_spec:
+          description: Cron 表达式快照。
+          type: string
+        payload:
+          description: 默认 JSON 参数快照。
+          type: string
+        timeout_seconds:
+          description: 超时秒数快照。
+          format: int32
+          type: integer
+        stale_after_seconds:
+          description: 过期窗口秒数快照；为空表示不过期。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数快照。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间的处理策略快照。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        allow_overlap:
+          description: 是否允许重叠执行快照。
+          type: boolean
+        created_at:
+          description: 快照创建时间。
+          format: date-time
+          type: string
+        updated_at:
+          description: 快照更新时间。
+          format: date-time
+          type: string
+      type: object
     SetAccountRoles_Req:
       description: 保存请求。
       properties:
@@ -1303,6 +5534,390 @@ components:
     SetRolePermissions_Resp:
       description: 替换响应。
       properties: {}
+      type: object
+    StationAnnouncementQuery:
+      description: StationAnnouncementQuery 定义站内信公告筛选条件。
+      properties:
+        title:
+          description: 标题包含的文字。
+          type: string
+        is_global:
+          description: 是否面向所有正常账号。
+          type: boolean
+        scheduled_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 计划发送时间范围。
+        created_at_range:
+          allOf:
+          - $ref: "#/components/schemas/TimeRange"
+          description: 创建时间范围。
+      type: object
+    StationAnnouncementRecipient:
+      description: StationAnnouncementRecipient 表示公告指定的收件人。
+      example:
+        avatar_url: avatar_url
+        name: name
+        nickname: nickname
+        id: id
+      properties:
+        id:
+          description: 用户 ID。
+          type: string
+        name:
+          description: 用户名。
+          type: string
+        nickname:
+          description: 昵称。
+          type: string
+        avatar_url:
+          description: 头像公开资源地址。
+          type: string
+      type: object
+    StationAnnouncementRow:
+      description: StationAnnouncementRow 表示公告批次及其审计信息。
+      example:
+        user_ids:
+        - user_ids
+        - user_ids
+        recipients:
+        - avatar_url: avatar_url
+          name: name
+          nickname: nickname
+          id: id
+        - avatar_url: avatar_url
+          name: name
+          nickname: nickname
+          id: id
+        is_global: true
+        scheduled_at: 2000-01-23T04:56:07.000+00:00
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        created_by_id: created_by_id
+        title: title
+        created_by_name: created_by_name
+        content: content
+      properties:
+        id:
+          description: 公告 ID。
+          type: string
+        is_global:
+          description: 是否面向所有正常账号。
+          type: boolean
+        user_ids:
+          description: 定向公告用户 ID。
+          items:
+            type: string
+          type: array
+        title:
+          description: 公告标题。
+          type: string
+        content:
+          description: 公告 Markdown 正文。
+          type: string
+        scheduled_at:
+          description: 计划发送时间。
+          format: date-time
+          type: string
+        created_by_id:
+          description: 创建人用户 ID。
+          type: string
+        created_by_name:
+          description: 创建人用户名。
+          type: string
+        created_at:
+          description: 创建时间。
+          format: date-time
+          type: string
+        recipients:
+          description: 定向公告收件人详情。
+          items:
+            $ref: "#/components/schemas/StationAnnouncementRecipient"
+          type: array
+      type: object
+    TimeRange:
+      description: TimeRange 的数据结构。
+      properties:
+        start:
+          description: 开始
+          format: date-time
+          type: string
+        end:
+          description: 结束
+          format: date-time
+          type: string
+      type: object
+    TriggerDelayedTask_Req:
+      description: TriggerSchedulerDelayed任务 的请求参数。
+      properties:
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        payload:
+          description: 手动触发参数，空值使用空对象。
+          type: string
+        business_key:
+          description: 业务对象关联键；传入时会替换尚未完成的同业务执行。
+          type: string
+      type: object
+    TriggerDelayedTask_Resp:
+      description: TriggerSchedulerDelayed任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/DelayedTaskExecutionRecord"
+          description: 执行记录。
+      type: object
+    TriggerScheduledTask_Req:
+      description: TriggerSchedulerScheduled任务 的请求参数。
+      properties:
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        payload:
+          description: 手动触发参数，空值使用默认参数。
+          type: string
+      type: object
+    TriggerScheduledTask_Resp:
+      description: TriggerSchedulerScheduled任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/ScheduledTaskExecutionRecord"
+          description: 执行记录。
+      type: object
+    UpdateEmailTemplate_Req:
+      description: 更新请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        subject_template:
+          description: 邮件主题模板。
+          type: string
+        body_template:
+          description: 邮件正文模板。
+          type: string
+        content_type:
+          description: 邮件正文类型。
+          type: string
+      type: object
+    UpdateEmailTemplate_Resp:
+      description: 更新结果。
+      example:
+        version: version
+      properties:
+        version:
+          description: 新版本号。
+          type: string
+      type: object
+    UpdateLarkWebhookTemplate_Req:
+      description: 更新请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        webhook_id:
+          description: Lark webhook 配置标识。
+          type: string
+        token:
+          description: 飞书机器人访问令牌。
+          type: string
+        secret:
+          description: Lark webhook 签名密钥。
+          type: string
+        msg_type:
+          description: Lark 消息类型。
+          type: string
+        content_template:
+          description: Lark content 对象模板。
+          type: string
+      type: object
+    UpdateLarkWebhookTemplate_Resp:
+      description: 更新结果。
+      example:
+        version: version
+      properties:
+        version:
+          description: 新版本号。
+          type: string
+      type: object
+    UpdateNotificationRule_Req:
+      description: 更新请求。
+      properties:
+        id:
+          description: 通知规则 ID。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+      type: object
+    UpdateNotificationRule_Resp:
+      description: 更新结果。
+      properties: {}
+      type: object
+    UpdateStationTemplate_Req:
+      description: 更新请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        title_template:
+          description: 站内信标题模板。
+          type: string
+        content_template:
+          description: 站内信正文模板。
+          type: string
+      type: object
+    UpdateStationTemplate_Resp:
+      description: 更新结果。
+      example:
+        version: version
+      properties:
+        version:
+          description: 新版本号。
+          type: string
+      type: object
+    UpdateTencentSMSTemplate_Req:
+      description: 更新请求。
+      properties:
+        rule_id:
+          description: 规则 ID。
+          type: string
+        sms_sdk_app_id:
+          description: 腾讯云短信应用 ID。
+          type: string
+        sign_name:
+          description: 短信签名。
+          type: string
+        provider_template_id:
+          description: 腾讯云模板 ID。
+          type: string
+        param_templates:
+          description: 有序模板参数模板。
+          items:
+            type: string
+          type: array
+      type: object
+    UpdateTencentSMSTemplate_Resp:
+      description: 更新结果。
+      example:
+        version: version
+      properties:
+        version:
+          description: 新版本号。
+          type: string
+      type: object
+    UpsertDelayedTask_Req:
+      description: 新增或更新SchedulerDelayed任务 的请求参数。
+      properties:
+        id:
+          description: 延迟任务 ID，创建时为空。
+          type: string
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        description:
+          description: 任务说明。
+          type: string
+        enabled:
+          description: 是否启用。
+          type: boolean
+        timeout_seconds:
+          description: 单次执行超时秒数。
+          format: int32
+          type: integer
+        max_attempts:
+          description: 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+      type: object
+    UpsertDelayedTask_Resp:
+      description: 新增或更新SchedulerDelayed任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/DelayedTask"
+          description: 延迟任务配置。
       type: object
     UpsertPermission_Req:
       description: 保存请求。
@@ -1391,4 +6006,82 @@ components:
           allOf:
           - $ref: "#/components/schemas/Role"
           description: 已保存角色。
+      type: object
+    UpsertScheduledTask_Req:
+      description: 新增或更新SchedulerScheduled任务 的请求参数。
+      properties:
+        id:
+          description: 定时任务 ID，创建时为空。
+          type: string
+        handler_name:
+          description: 代码内任务处理器。
+          enum:
+          - SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED
+          - SCHEDULER_TASK_HANDLER_NAME_NOOP
+          - SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS
+          - SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS
+          - SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY
+          - SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT
+          - SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH
+          - SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES
+          format: enum
+          type: string
+        title:
+          description: 展示标题。
+          type: string
+        description:
+          description: 任务说明。
+          type: string
+        enabled:
+          description: 是否启用调度。
+          type: boolean
+        cron_spec:
+          description: cron 表达式。
+          type: string
+        payload:
+          description: 默认执行参数，JSON 字符串。
+          type: string
+        timeout_seconds:
+          description: 单次执行超时秒数。
+          format: int32
+          type: integer
+        allow_overlap:
+          description: 是否允许重叠执行。
+          type: boolean
+        max_attempts:
+          description: 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
+          format: int32
+          type: integer
+        misfire_policy:
+          description: 错过计划时间后的处理策略。
+          enum:
+          - SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED
+          - SCHEDULER_TASK_MISFIRE_POLICY_SKIP
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST
+          - SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL
+          format: enum
+          type: string
+        stale_after_seconds:
+          description: 过期判断秒数；空值表示不过期。
+          format: int32
+          type: integer
+      type: object
+    UpsertScheduledTask_Resp:
+      description: 新增或更新SchedulerScheduled任务 的响应数据。
+      example:
+        row: ""
+      properties:
+        row:
+          allOf:
+          - $ref: "#/components/schemas/ScheduledTask"
+          description: 定时任务配置。
       type: object

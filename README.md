@@ -88,6 +88,48 @@ Class | Method | HTTP request | Description
 *AdminRbacRoleService* | [**PageRoles**](docs/AdminRbacRoleService.md#pageroles) | **Post** /v1/user/rbac/roles/page | 
 *AdminRbacRoleService* | [**SetRolePermissions**](docs/AdminRbacRoleService.md#setrolepermissions) | **Post** /v1/user/rbac/roles/permissions | 
 *AdminRbacRoleService* | [**UpsertRole**](docs/AdminRbacRoleService.md#upsertrole) | **Post** /v1/user/rbac/roles | 
+*NotificationEmailAnnouncementAdminService* | [**CreateEmailAnnouncement**](docs/NotificationEmailAnnouncementAdminService.md#createemailannouncement) | **Post** /v1/admin/notification/email-announcements/create | 
+*NotificationEmailAnnouncementAdminService* | [**PageEmailAnnouncements**](docs/NotificationEmailAnnouncementAdminService.md#pageemailannouncements) | **Post** /v1/admin/notification/email-announcements/page | 
+*NotificationEmailDeliveryAdminService* | [**PageEmailDeliveries**](docs/NotificationEmailDeliveryAdminService.md#pageemaildeliveries) | **Post** /v1/admin/notification/deliveries/email/page | 
+*NotificationEmailTemplateAdminService* | [**PageEmailTemplateVersions**](docs/NotificationEmailTemplateAdminService.md#pageemailtemplateversions) | **Post** /v1/admin/notification/templates/email/versions/page | 
+*NotificationEmailTemplateAdminService* | [**PageEmailTemplates**](docs/NotificationEmailTemplateAdminService.md#pageemailtemplates) | **Post** /v1/admin/notification/templates/email/page | 
+*NotificationEmailTemplateAdminService* | [**UpdateEmailTemplate**](docs/NotificationEmailTemplateAdminService.md#updateemailtemplate) | **Post** /v1/admin/notification/templates/email/update | 
+*NotificationLarkWebhookDeliveryAdminService* | [**PageLarkWebhookDeliveries**](docs/NotificationLarkWebhookDeliveryAdminService.md#pagelarkwebhookdeliveries) | **Post** /v1/admin/notification/deliveries/lark-webhook/page | 
+*NotificationLarkWebhookTemplateAdminService* | [**PageLarkWebhookTemplateVersions**](docs/NotificationLarkWebhookTemplateAdminService.md#pagelarkwebhooktemplateversions) | **Post** /v1/admin/notification/templates/lark-webhook/versions/page | 
+*NotificationLarkWebhookTemplateAdminService* | [**PageLarkWebhookTemplates**](docs/NotificationLarkWebhookTemplateAdminService.md#pagelarkwebhooktemplates) | **Post** /v1/admin/notification/templates/lark-webhook/page | 
+*NotificationLarkWebhookTemplateAdminService* | [**UpdateLarkWebhookTemplate**](docs/NotificationLarkWebhookTemplateAdminService.md#updatelarkwebhooktemplate) | **Post** /v1/admin/notification/templates/lark-webhook/update | 
+*NotificationRuleAdminService* | [**PageEmailNotificationRules**](docs/NotificationRuleAdminService.md#pageemailnotificationrules) | **Post** /v1/admin/notification/rules/email/page | 
+*NotificationRuleAdminService* | [**PageLarkWebhookNotificationRules**](docs/NotificationRuleAdminService.md#pagelarkwebhooknotificationrules) | **Post** /v1/admin/notification/rules/lark-webhook/page | 
+*NotificationRuleAdminService* | [**PageStationNotificationRules**](docs/NotificationRuleAdminService.md#pagestationnotificationrules) | **Post** /v1/admin/notification/rules/station/page | 
+*NotificationRuleAdminService* | [**PageTencentSMSNotificationRules**](docs/NotificationRuleAdminService.md#pagetencentsmsnotificationrules) | **Post** /v1/admin/notification/rules/tencent-sms/page | 
+*NotificationRuleAdminService* | [**UpdateNotificationRule**](docs/NotificationRuleAdminService.md#updatenotificationrule) | **Post** /v1/admin/notification/rules/update | 
+*NotificationStationAnnouncementAdminService* | [**CreateStationAnnouncement**](docs/NotificationStationAnnouncementAdminService.md#createstationannouncement) | **Post** /v1/admin/notification/announcements/create | 
+*NotificationStationAnnouncementAdminService* | [**PageStationAnnouncements**](docs/NotificationStationAnnouncementAdminService.md#pagestationannouncements) | **Post** /v1/admin/notification/announcements/page | 
+*NotificationStationDeliveryAdminService* | [**PageStationDeliveries**](docs/NotificationStationDeliveryAdminService.md#pagestationdeliveries) | **Post** /v1/admin/notification/deliveries/station/page | 
+*NotificationStationTemplateAdminService* | [**PageStationTemplateVersions**](docs/NotificationStationTemplateAdminService.md#pagestationtemplateversions) | **Post** /v1/admin/notification/templates/station/versions/page | 
+*NotificationStationTemplateAdminService* | [**PageStationTemplates**](docs/NotificationStationTemplateAdminService.md#pagestationtemplates) | **Post** /v1/admin/notification/templates/station/page | 
+*NotificationStationTemplateAdminService* | [**UpdateStationTemplate**](docs/NotificationStationTemplateAdminService.md#updatestationtemplate) | **Post** /v1/admin/notification/templates/station/update | 
+*NotificationTencentSMSDeliveryAdminService* | [**PageTencentSMSDeliveries**](docs/NotificationTencentSMSDeliveryAdminService.md#pagetencentsmsdeliveries) | **Post** /v1/admin/notification/deliveries/tencent-sms/page | 
+*NotificationTencentSMSTemplateAdminService* | [**PageTencentSMSTemplateVersions**](docs/NotificationTencentSMSTemplateAdminService.md#pagetencentsmstemplateversions) | **Post** /v1/admin/notification/templates/tencent-sms/versions/page | 
+*NotificationTencentSMSTemplateAdminService* | [**PageTencentSMSTemplates**](docs/NotificationTencentSMSTemplateAdminService.md#pagetencentsmstemplates) | **Post** /v1/admin/notification/templates/tencent-sms/page | 
+*NotificationTencentSMSTemplateAdminService* | [**UpdateTencentSMSTemplate**](docs/NotificationTencentSMSTemplateAdminService.md#updatetencentsmstemplate) | **Post** /v1/admin/notification/templates/tencent-sms/update | 
+*SchedulerDelayedTaskAdminService* | [**CancelDelayedTaskExecution**](docs/SchedulerDelayedTaskAdminService.md#canceldelayedtaskexecution) | **Post** /v1/admin/scheduler/delayed-task-records/cancel | 
+*SchedulerDelayedTaskAdminService* | [**GetDelayedTask**](docs/SchedulerDelayedTaskAdminService.md#getdelayedtask) | **Post** /v1/admin/scheduler/delayed-tasks/get | 
+*SchedulerDelayedTaskAdminService* | [**ListAvailableDelayedTasks**](docs/SchedulerDelayedTaskAdminService.md#listavailabledelayedtasks) | **Post** /v1/admin/scheduler/delayed-tasks/available | 
+*SchedulerDelayedTaskAdminService* | [**ListDelayedTaskVersions**](docs/SchedulerDelayedTaskAdminService.md#listdelayedtaskversions) | **Post** /v1/admin/scheduler/delayed-tasks/versions | 
+*SchedulerDelayedTaskAdminService* | [**PageDelayedTaskExecutionRecords**](docs/SchedulerDelayedTaskAdminService.md#pagedelayedtaskexecutionrecords) | **Post** /v1/admin/scheduler/delayed-task-records/page | 
+*SchedulerDelayedTaskAdminService* | [**PageDelayedTasks**](docs/SchedulerDelayedTaskAdminService.md#pagedelayedtasks) | **Post** /v1/admin/scheduler/delayed-tasks/page | 
+*SchedulerDelayedTaskAdminService* | [**ScheduleDelayedTask**](docs/SchedulerDelayedTaskAdminService.md#scheduledelayedtask) | **Post** /v1/admin/scheduler/delayed-tasks/schedule | 
+*SchedulerDelayedTaskAdminService* | [**TriggerDelayedTask**](docs/SchedulerDelayedTaskAdminService.md#triggerdelayedtask) | **Post** /v1/admin/scheduler/delayed-tasks/trigger | 
+*SchedulerDelayedTaskAdminService* | [**UpsertDelayedTask**](docs/SchedulerDelayedTaskAdminService.md#upsertdelayedtask) | **Post** /v1/admin/scheduler/delayed-tasks | 
+*SchedulerScheduledTaskAdminService* | [**CancelScheduledTaskExecution**](docs/SchedulerScheduledTaskAdminService.md#cancelscheduledtaskexecution) | **Post** /v1/admin/scheduler/scheduled-task-records/cancel | 
+*SchedulerScheduledTaskAdminService* | [**GetScheduledTask**](docs/SchedulerScheduledTaskAdminService.md#getscheduledtask) | **Post** /v1/admin/scheduler/scheduled-tasks/get | 
+*SchedulerScheduledTaskAdminService* | [**ListAvailableScheduledTasks**](docs/SchedulerScheduledTaskAdminService.md#listavailablescheduledtasks) | **Post** /v1/admin/scheduler/scheduled-tasks/available | 
+*SchedulerScheduledTaskAdminService* | [**ListScheduledTaskVersions**](docs/SchedulerScheduledTaskAdminService.md#listscheduledtaskversions) | **Post** /v1/admin/scheduler/scheduled-tasks/versions | 
+*SchedulerScheduledTaskAdminService* | [**PageScheduledTaskExecutionRecords**](docs/SchedulerScheduledTaskAdminService.md#pagescheduledtaskexecutionrecords) | **Post** /v1/admin/scheduler/scheduled-task-records/page | 
+*SchedulerScheduledTaskAdminService* | [**PageScheduledTasks**](docs/SchedulerScheduledTaskAdminService.md#pagescheduledtasks) | **Post** /v1/admin/scheduler/scheduled-tasks/page | 
+*SchedulerScheduledTaskAdminService* | [**TriggerScheduledTask**](docs/SchedulerScheduledTaskAdminService.md#triggerscheduledtask) | **Post** /v1/admin/scheduler/scheduled-tasks/trigger | 
+*SchedulerScheduledTaskAdminService* | [**UpsertScheduledTask**](docs/SchedulerScheduledTaskAdminService.md#upsertscheduledtask) | **Post** /v1/admin/scheduler/scheduled-tasks | 
 *SystemConfigurationService* | [**GetBusinessConfiguration**](docs/SystemConfigurationService.md#getbusinessconfiguration) | **Post** /v1/admin/system/configuration | 
 
 
@@ -98,41 +140,157 @@ Class | Method | HTTP request | Description
  - [AccountRoleAssignment](docs/AccountRoleAssignment.md)
  - [Api](docs/Api.md)
  - [AuthorizationBusinessConfiguration](docs/AuthorizationBusinessConfiguration.md)
+ - [CancelDelayedTaskExecutionReq](docs/CancelDelayedTaskExecutionReq.md)
+ - [CancelDelayedTaskExecutionResp](docs/CancelDelayedTaskExecutionResp.md)
+ - [CancelScheduledTaskExecutionReq](docs/CancelScheduledTaskExecutionReq.md)
+ - [CancelScheduledTaskExecutionResp](docs/CancelScheduledTaskExecutionResp.md)
+ - [CreateEmailAnnouncementReq](docs/CreateEmailAnnouncementReq.md)
+ - [CreateEmailAnnouncementResp](docs/CreateEmailAnnouncementResp.md)
+ - [CreateStationAnnouncementReq](docs/CreateStationAnnouncementReq.md)
+ - [CreateStationAnnouncementResp](docs/CreateStationAnnouncementResp.md)
+ - [DelayedTask](docs/DelayedTask.md)
+ - [DelayedTaskExecutionRecord](docs/DelayedTaskExecutionRecord.md)
+ - [DelayedTaskVersion](docs/DelayedTaskVersion.md)
  - [DeleteAPIsReq](docs/DeleteAPIsReq.md)
  - [DeletePermissionReq](docs/DeletePermissionReq.md)
  - [DeleteRoleReq](docs/DeleteRoleReq.md)
  - [GetBusinessConfigurationResp](docs/GetBusinessConfigurationResp.md)
  - [GetCurrentAvatarResp](docs/GetCurrentAvatarResp.md)
+ - [GetDelayedTaskReq](docs/GetDelayedTaskReq.md)
+ - [GetDelayedTaskResp](docs/GetDelayedTaskResp.md)
  - [GetPrincipalResp](docs/GetPrincipalResp.md)
+ - [GetScheduledTaskReq](docs/GetScheduledTaskReq.md)
+ - [GetScheduledTaskResp](docs/GetScheduledTaskResp.md)
  - [ImageResp](docs/ImageResp.md)
+ - [Int64Range](docs/Int64Range.md)
+ - [ListAvailableDelayedTasksReq](docs/ListAvailableDelayedTasksReq.md)
+ - [ListAvailableDelayedTasksResp](docs/ListAvailableDelayedTasksResp.md)
+ - [ListAvailableScheduledTasksReq](docs/ListAvailableScheduledTasksReq.md)
+ - [ListAvailableScheduledTasksResp](docs/ListAvailableScheduledTasksResp.md)
+ - [ListDelayedTaskVersionsReq](docs/ListDelayedTaskVersionsReq.md)
+ - [ListDelayedTaskVersionsResp](docs/ListDelayedTaskVersionsResp.md)
+ - [ListScheduledTaskVersionsReq](docs/ListScheduledTaskVersionsReq.md)
+ - [ListScheduledTaskVersionsResp](docs/ListScheduledTaskVersionsResp.md)
  - [LoginReq](docs/LoginReq.md)
  - [LoginResp](docs/LoginResp.md)
+ - [NotificationEmailAnnouncementQuery](docs/NotificationEmailAnnouncementQuery.md)
+ - [NotificationEmailAnnouncementRecipient](docs/NotificationEmailAnnouncementRecipient.md)
+ - [NotificationEmailAnnouncementRow](docs/NotificationEmailAnnouncementRow.md)
+ - [NotificationRuleRow](docs/NotificationRuleRow.md)
  - [PageAPIsReq](docs/PageAPIsReq.md)
  - [PageAPIsResp](docs/PageAPIsResp.md)
  - [PageAccountRolesReq](docs/PageAccountRolesReq.md)
  - [PageAccountRolesResp](docs/PageAccountRolesResp.md)
  - [PageAccountsReq](docs/PageAccountsReq.md)
  - [PageAccountsResp](docs/PageAccountsResp.md)
+ - [PageDelayedTaskExecutionRecordsReq](docs/PageDelayedTaskExecutionRecordsReq.md)
+ - [PageDelayedTaskExecutionRecordsResp](docs/PageDelayedTaskExecutionRecordsResp.md)
+ - [PageDelayedTasksReq](docs/PageDelayedTasksReq.md)
+ - [PageDelayedTasksResp](docs/PageDelayedTasksResp.md)
+ - [PageEmailAnnouncementsReq](docs/PageEmailAnnouncementsReq.md)
+ - [PageEmailAnnouncementsResp](docs/PageEmailAnnouncementsResp.md)
+ - [PageEmailDeliveriesReq](docs/PageEmailDeliveriesReq.md)
+ - [PageEmailDeliveriesResp](docs/PageEmailDeliveriesResp.md)
+ - [PageEmailNotificationRulesReq](docs/PageEmailNotificationRulesReq.md)
+ - [PageEmailNotificationRulesResp](docs/PageEmailNotificationRulesResp.md)
+ - [PageEmailTemplateVersionsReq](docs/PageEmailTemplateVersionsReq.md)
+ - [PageEmailTemplateVersionsResp](docs/PageEmailTemplateVersionsResp.md)
+ - [PageEmailTemplatesReq](docs/PageEmailTemplatesReq.md)
+ - [PageEmailTemplatesResp](docs/PageEmailTemplatesResp.md)
+ - [PageLarkWebhookDeliveriesReq](docs/PageLarkWebhookDeliveriesReq.md)
+ - [PageLarkWebhookDeliveriesResp](docs/PageLarkWebhookDeliveriesResp.md)
+ - [PageLarkWebhookNotificationRulesReq](docs/PageLarkWebhookNotificationRulesReq.md)
+ - [PageLarkWebhookNotificationRulesResp](docs/PageLarkWebhookNotificationRulesResp.md)
+ - [PageLarkWebhookTemplateVersionsReq](docs/PageLarkWebhookTemplateVersionsReq.md)
+ - [PageLarkWebhookTemplateVersionsResp](docs/PageLarkWebhookTemplateVersionsResp.md)
+ - [PageLarkWebhookTemplatesReq](docs/PageLarkWebhookTemplatesReq.md)
+ - [PageLarkWebhookTemplatesResp](docs/PageLarkWebhookTemplatesResp.md)
  - [PagePermissionsReq](docs/PagePermissionsReq.md)
  - [PagePermissionsResp](docs/PagePermissionsResp.md)
  - [PageReq](docs/PageReq.md)
  - [PageResp](docs/PageResp.md)
  - [PageRolesReq](docs/PageRolesReq.md)
  - [PageRolesResp](docs/PageRolesResp.md)
+ - [PageScheduledTaskExecutionRecordsReq](docs/PageScheduledTaskExecutionRecordsReq.md)
+ - [PageScheduledTaskExecutionRecordsResp](docs/PageScheduledTaskExecutionRecordsResp.md)
+ - [PageScheduledTasksReq](docs/PageScheduledTasksReq.md)
+ - [PageScheduledTasksResp](docs/PageScheduledTasksResp.md)
+ - [PageStationAnnouncementsReq](docs/PageStationAnnouncementsReq.md)
+ - [PageStationAnnouncementsResp](docs/PageStationAnnouncementsResp.md)
+ - [PageStationDeliveriesReq](docs/PageStationDeliveriesReq.md)
+ - [PageStationDeliveriesResp](docs/PageStationDeliveriesResp.md)
+ - [PageStationNotificationRulesReq](docs/PageStationNotificationRulesReq.md)
+ - [PageStationNotificationRulesResp](docs/PageStationNotificationRulesResp.md)
+ - [PageStationTemplateVersionsReq](docs/PageStationTemplateVersionsReq.md)
+ - [PageStationTemplateVersionsResp](docs/PageStationTemplateVersionsResp.md)
+ - [PageStationTemplatesReq](docs/PageStationTemplatesReq.md)
+ - [PageStationTemplatesResp](docs/PageStationTemplatesResp.md)
+ - [PageTencentSMSDeliveriesReq](docs/PageTencentSMSDeliveriesReq.md)
+ - [PageTencentSMSDeliveriesResp](docs/PageTencentSMSDeliveriesResp.md)
+ - [PageTencentSMSNotificationRulesReq](docs/PageTencentSMSNotificationRulesReq.md)
+ - [PageTencentSMSNotificationRulesResp](docs/PageTencentSMSNotificationRulesResp.md)
+ - [PageTencentSMSTemplateVersionsReq](docs/PageTencentSMSTemplateVersionsReq.md)
+ - [PageTencentSMSTemplateVersionsResp](docs/PageTencentSMSTemplateVersionsResp.md)
+ - [PageTencentSMSTemplatesReq](docs/PageTencentSMSTemplatesReq.md)
+ - [PageTencentSMSTemplatesResp](docs/PageTencentSMSTemplatesResp.md)
  - [Permission](docs/Permission.md)
  - [RbacAccount](docs/RbacAccount.md)
  - [RefreshTokenReq](docs/RefreshTokenReq.md)
  - [RefreshTokenResp](docs/RefreshTokenResp.md)
+ - [ReqDelayedTaskExecutionRecordsQuery](docs/ReqDelayedTaskExecutionRecordsQuery.md)
+ - [ReqDelayedTasksQuery](docs/ReqDelayedTasksQuery.md)
  - [ReqPasswordCredential](docs/ReqPasswordCredential.md)
+ - [ReqQuery](docs/ReqQuery.md)
+ - [ReqScheduledTaskExecutionRecordsQuery](docs/ReqScheduledTaskExecutionRecordsQuery.md)
+ - [ReqScheduledTasksQuery](docs/ReqScheduledTasksQuery.md)
+ - [RespAvailableTask](docs/RespAvailableTask.md)
+ - [RespEmailDeliveryRow](docs/RespEmailDeliveryRow.md)
+ - [RespEmailTemplateRow](docs/RespEmailTemplateRow.md)
+ - [RespEmailTemplateVersionRow](docs/RespEmailTemplateVersionRow.md)
+ - [RespLarkWebhookDeliveryRow](docs/RespLarkWebhookDeliveryRow.md)
+ - [RespLarkWebhookTemplateRow](docs/RespLarkWebhookTemplateRow.md)
+ - [RespLarkWebhookTemplateVersionRow](docs/RespLarkWebhookTemplateVersionRow.md)
  - [RespPermission](docs/RespPermission.md)
  - [RespRole](docs/RespRole.md)
+ - [RespStationDeliveryRow](docs/RespStationDeliveryRow.md)
+ - [RespStationTemplateRow](docs/RespStationTemplateRow.md)
+ - [RespStationTemplateVersionRow](docs/RespStationTemplateVersionRow.md)
+ - [RespTencentSMSDeliveryRow](docs/RespTencentSMSDeliveryRow.md)
+ - [RespTencentSMSTemplateRow](docs/RespTencentSMSTemplateRow.md)
+ - [RespTencentSMSTemplateVersionRow](docs/RespTencentSMSTemplateVersionRow.md)
  - [Role](docs/Role.md)
+ - [ScheduleDelayedTaskReq](docs/ScheduleDelayedTaskReq.md)
+ - [ScheduleDelayedTaskResp](docs/ScheduleDelayedTaskResp.md)
+ - [ScheduledTask](docs/ScheduledTask.md)
+ - [ScheduledTaskExecutionRecord](docs/ScheduledTaskExecutionRecord.md)
+ - [ScheduledTaskVersion](docs/ScheduledTaskVersion.md)
  - [SetAccountRolesReq](docs/SetAccountRolesReq.md)
  - [SetRolePermissionsReq](docs/SetRolePermissionsReq.md)
+ - [StationAnnouncementQuery](docs/StationAnnouncementQuery.md)
+ - [StationAnnouncementRecipient](docs/StationAnnouncementRecipient.md)
+ - [StationAnnouncementRow](docs/StationAnnouncementRow.md)
+ - [TimeRange](docs/TimeRange.md)
+ - [TriggerDelayedTaskReq](docs/TriggerDelayedTaskReq.md)
+ - [TriggerDelayedTaskResp](docs/TriggerDelayedTaskResp.md)
+ - [TriggerScheduledTaskReq](docs/TriggerScheduledTaskReq.md)
+ - [TriggerScheduledTaskResp](docs/TriggerScheduledTaskResp.md)
+ - [UpdateEmailTemplateReq](docs/UpdateEmailTemplateReq.md)
+ - [UpdateEmailTemplateResp](docs/UpdateEmailTemplateResp.md)
+ - [UpdateLarkWebhookTemplateReq](docs/UpdateLarkWebhookTemplateReq.md)
+ - [UpdateLarkWebhookTemplateResp](docs/UpdateLarkWebhookTemplateResp.md)
+ - [UpdateNotificationRuleReq](docs/UpdateNotificationRuleReq.md)
+ - [UpdateStationTemplateReq](docs/UpdateStationTemplateReq.md)
+ - [UpdateStationTemplateResp](docs/UpdateStationTemplateResp.md)
+ - [UpdateTencentSMSTemplateReq](docs/UpdateTencentSMSTemplateReq.md)
+ - [UpdateTencentSMSTemplateResp](docs/UpdateTencentSMSTemplateResp.md)
+ - [UpsertDelayedTaskReq](docs/UpsertDelayedTaskReq.md)
+ - [UpsertDelayedTaskResp](docs/UpsertDelayedTaskResp.md)
  - [UpsertPermissionReq](docs/UpsertPermissionReq.md)
  - [UpsertPermissionResp](docs/UpsertPermissionResp.md)
  - [UpsertRoleReq](docs/UpsertRoleReq.md)
  - [UpsertRoleResp](docs/UpsertRoleResp.md)
+ - [UpsertScheduledTaskReq](docs/UpsertScheduledTaskReq.md)
+ - [UpsertScheduledTaskResp](docs/UpsertScheduledTaskResp.md)
 
 
 ## Documentation For Authorization

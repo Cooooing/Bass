@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationStationAnnouncementAdminService 提供站内信公告管理接口。
+service NotificationStationAnnouncementAdminService {
+  // 分页查询站内信公告。
+  rpc PageStationAnnouncements(PageStationAnnouncements.Req) returns (PageStationAnnouncements.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/announcements/page"
+      body: "*"
+    };
+  }
+  // 创建公告并提交立即或定时发送。
+  rpc CreateStationAnnouncement(CreateStationAnnouncement.Req) returns (CreateStationAnnouncement.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/announcements/create"
+      body: "*"
+    };
+  }
+}
+
+// StationAnnouncementRow 表示公告批次及其审计信息。
+message StationAnnouncementRow {
+  // 公告 ID。
+  int64 id = 1;
+  // 是否面向所有正常账号。
+  bool is_global = 2;
+  // 定向公告用户 ID。
+  repeated int64 user_ids = 3;
+  // 公告标题。
+  string title = 4;
+  // 公告 Markdown 正文。
+  string content = 5;
+  // 计划发送时间。
+  google.protobuf.Timestamp scheduled_at = 6;
+  // 创建人用户 ID。
+  int64 created_by_id = 7;
+  // 创建人用户名。
+  string created_by_name = 8;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 9;
+  // 定向公告收件人详情。
+  repeated StationAnnouncementRecipient recipients = 10;
+}
+
+// StationAnnouncementRecipient 表示公告指定的收件人。
+message StationAnnouncementRecipient {
+  // 用户 ID。
+  int64 id = 1;
+  // 用户名。
+  string name = 2;
+  // 昵称。
+  string nickname = 3;
+  // 头像公开资源地址。
+  string avatar_url = 4;
+}
+
+// StationAnnouncementQuery 定义站内信公告筛选条件。
+message StationAnnouncementQuery {
+  // 标题包含的文字。
+  optional string title = 1;
+  // 是否面向所有正常账号。
+  optional bool is_global = 2;
+  // 计划发送时间范围。
+  .common.api.app.common.v1.TimeRange scheduled_at_range = 3;
+  // 创建时间范围。
+  .common.api.app.common.v1.TimeRange created_at_range = 4;
+}
+
+// PageStationAnnouncements 表示查询站内信公告批次。
+message PageStationAnnouncements {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 公告筛选条件。
+    StationAnnouncementQuery query = 2;
+  }
+  // 公告分页结果。
+  message Resp {
+    // 公告批次列表。
+    repeated StationAnnouncementRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// CreateStationAnnouncement 表示创建站内信公告批次。
+message CreateStationAnnouncement {
+  // 创建请求。
+  message Req {
+    // 是否发送给所有正常账号。
+    bool is_global = 1;
+    // 定向收件人用户 ID。
+    repeated int64 user_ids = 2;
+    // 公告标题。
+    string title = 3;
+    // 公告 Markdown 正文。
+    string content = 4;
+    // 计划发送时间；未设置时立即发送。
+    google.protobuf.Timestamp scheduled_at = 5;
+  }
+  // 创建结果。
+  message Resp {
+    // 已创建公告。
+    StationAnnouncementRow row = 1;
+  }
+}

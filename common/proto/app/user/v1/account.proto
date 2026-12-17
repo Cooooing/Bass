@@ -200,6 +200,10 @@ message PageAccounts {
     optional .common.api.app.user.enum.v1.AccountStatus status = 6;
     // 分页参数。
     .common.api.app.common.v1.PageReq page = 7;
+    // 邮箱是否已设置；未设置时不过滤。
+    optional bool email_configured = 8;
+    // 游标分页的起始账号 ID；只返回 ID 大于此值的账号。
+    optional int64 id_after = 9;
   }
   // 查询响应。
   message Resp {

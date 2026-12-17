@@ -4,8 +4,13 @@
 package module
 
 import (
+	"common/pkg/client/rpc"
 	commonmodule "common/pkg/module"
 	"log/slog"
+
+	"bff_bbs_admin/internal/biz"
+	"bff_bbs_admin/internal/data"
+	"bff_bbs_admin/internal/service"
 
 	"github.com/google/wire"
 )
@@ -13,3 +18,14 @@ import (
 func wireModule(*Config, *slog.Logger, *commonmodule.Clients, *commonmodule.Infrastructure) (*Module, error) {
 	panic(wire.Build(ProviderSet))
 }
+
+// ProviderSet 提供管理 BFF 模块的依赖项。
+var ProviderSet = wire.NewSet(
+	ProvideBootstrap,
+	rpc.LocalProviderSet,
+	commonmodule.InfrastructureProviderSet,
+	data.ModuleProviderSet,
+	biz.BizProviderSet,
+	service.ServiceProviderSet,
+	NewModule,
+)

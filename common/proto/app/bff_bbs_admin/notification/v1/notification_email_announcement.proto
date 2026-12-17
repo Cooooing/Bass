@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationEmailAnnouncementAdminService 提供邮件公告管理接口。
+service NotificationEmailAnnouncementAdminService {
+  // 分页查询邮件公告。
+  rpc PageEmailAnnouncements(PageEmailAnnouncements.Req) returns (PageEmailAnnouncements.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/email-announcements/page"
+      body: "*"
+    };
+  }
+  // 创建邮件公告并提交立即或定时发送。
+  rpc CreateEmailAnnouncement(CreateEmailAnnouncement.Req) returns (CreateEmailAnnouncement.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/email-announcements/create"
+      body: "*"
+    };
+  }
+}
+
+// NotificationEmailAnnouncementRow 表示邮件公告批次及其审计信息。
+message NotificationEmailAnnouncementRow {
+  // 公告 ID。
+  int64 id = 1;
+  // 是否面向所有正常账号。
+  bool is_global = 2;
+  // 定向收件人用户 ID。
+  repeated int64 user_ids = 3;
+  // 邮件主题。
+  string subject = 4;
+  // HTML 正文。
+  string html_body = 5;
+  // 计划发送时间。
+  google.protobuf.Timestamp scheduled_at = 6;
+  // 创建人用户 ID。
+  int64 created_by_id = 7;
+  // 创建人用户名。
+  string created_by_name = 8;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 9;
+  // 定向收件人详情。
+  repeated NotificationEmailAnnouncementRecipient recipients = 10;
+}
+
+// NotificationEmailAnnouncementRecipient 表示邮件公告指定的收件人。
+message NotificationEmailAnnouncementRecipient {
+  // 用户 ID。
+  int64 id = 1;
+  // 用户名。
+  string name = 2;
+  // 昵称。
+  string nickname = 3;
+  // 邮箱地址。
+  string email = 4;
+  // 头像公开资源地址。
+  string avatar_url = 5;
+}
+
+// NotificationEmailAnnouncementQuery 定义邮件公告筛选条件。
+message NotificationEmailAnnouncementQuery {
+  // 主题包含的文字。
+  optional string subject = 1;
+  // 是否面向所有正常账号。
+  optional bool is_global = 2;
+  // 计划发送时间范围。
+  .common.api.app.common.v1.TimeRange scheduled_at_range = 3;
+  // 创建时间范围。
+  .common.api.app.common.v1.TimeRange created_at_range = 4;
+}
+
+// PageEmailAnnouncements 分页查询邮件公告。
+message PageEmailAnnouncements {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 筛选条件。
+    NotificationEmailAnnouncementQuery query = 2;
+  }
+  // 分页结果。
+  message Resp {
+    // 邮件公告列表。
+    repeated NotificationEmailAnnouncementRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// CreateEmailAnnouncement 创建邮件公告。
+message CreateEmailAnnouncement {
+  // 创建请求。
+  message Req {
+    // 是否发送给所有正常账号。
+    bool is_global = 1;
+    // 定向收件人用户 ID。
+    repeated int64 user_ids = 2;
+    // 邮件主题。
+    string subject = 3;
+    // HTML 正文。
+    string html_body = 4;
+    // 计划发送时间；未设置时立即发送。
+    google.protobuf.Timestamp scheduled_at = 5;
+  }
+  // 创建结果。
+  message Resp {
+    // 已创建公告。
+    NotificationEmailAnnouncementRow row = 1;
+  }
+}

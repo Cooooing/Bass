@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationLarkWebhookDeliveryAdminService provides Lark delivery management queries.
+service NotificationLarkWebhookDeliveryAdminService {
+  // PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+  rpc PageLarkWebhookDeliveries(PageLarkWebhookDeliveries.Req) returns (PageLarkWebhookDeliveries.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/deliveries/lark-webhook/page"
+      body: "*"
+    };
+  }
+}
+
+// PageLarkWebhookDeliveries defines a Lark delivery page query.
+message PageLarkWebhookDeliveries {
+  // Req contains Lark delivery filters.
+  message Req {
+    // Pagination parameters.
+    .common.api.app.common.v1.PageReq page = 1;
+    // Webhook identifier.
+    optional string webhook_id = 2;
+    // Event ID.
+    optional string event_id = 3;
+    // Notification type.
+    optional string notification_type = 4;
+    // Delivery status.
+    optional string status = 5;
+    // Inclusive creation time lower bound.
+    google.protobuf.Timestamp created_after = 6;
+    // Inclusive creation time upper bound.
+    google.protobuf.Timestamp created_before = 7;
+  }
+  // Resp contains Lark delivery rows and page metadata.
+  message Resp {
+    // A Lark webhook delivery record.
+    message LarkWebhookDeliveryRow {
+      // Delivery record ID.
+      int64 id = 1;
+      // Webhook identifier.
+      string webhook_id = 2;
+      // Notification type.
+      string notification_type = 3;
+      // Event ID.
+      string event_id = 4;
+      // Serialized request body.
+      string request_body = 5;
+      // Delivery status.
+      string status = 6;
+      // Provider HTTP status code.
+      int32 provider_status = 8;
+      // Provider response details.
+      string provider_response = 9;
+      // Record creation time.
+      google.protobuf.Timestamp created_at = 10;
+      // Successful send time.
+      google.protobuf.Timestamp sent_at = 12;
+    }
+    // Page rows.
+    repeated LarkWebhookDeliveryRow rows = 1;
+    // Pagination metadata.
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

@@ -95,7 +95,7 @@ message UpsertDelayedTask {
     bool enabled = 5;
     // 单次执行超时秒数。
     int32 timeout_seconds = 6;
-    // 最大尝试次数，默认 3。
+    // 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
     int32 max_attempts = 7;
     // 错过计划时间后的处理策略。
     .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 8;
@@ -341,8 +341,6 @@ message DelayedTask {
   int32 timeout_seconds = 6;
   // 最大尝试次数。
   int32 max_attempts = 7;
-  // 配置版本。
-  int64 version = 8;
   // 错过计划时间后的处理策略。
   .common.api.app.bff_bbs_admin.scheduler.enum.v1.SchedulerTaskMisfirePolicy misfire_policy = 9;
   // 过期判断秒数；空值表示不过期。

@@ -14,17 +14,7 @@ import (
 
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/transport"
-	"github.com/google/wire"
 	"google.golang.org/protobuf/types/known/structpb"
-)
-
-// ProviderSet 提供模块化单体的通用装配依赖。
-var ProviderSet = wire.NewSet(
-	ProvideRegistry,
-	ProvideServices,
-	ProvideHTTPMiddlewares,
-	ProvideBeforeStart,
-	ProvideObserver,
 )
 
 // Registry 保存单体中的模块实例、本地连接、本地客户端和对外服务。

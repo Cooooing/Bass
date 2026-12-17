@@ -9,25 +9,10 @@ import (
 
 	"bff_bbs_admin/internal/server"
 
-	"bff_bbs_admin/internal/biz"
 	"bff_bbs_admin/internal/biz/usecase"
 	"bff_bbs_admin/internal/config"
-	"bff_bbs_admin/internal/data"
-	"bff_bbs_admin/internal/service"
 
 	"github.com/go-kratos/kratos/v3/middleware"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供管理 BFF 模块的依赖项。
-var ProviderSet = wire.NewSet(
-	ProvideBootstrap,
-	rpc.LocalProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]
@@ -40,7 +25,7 @@ type Module struct {
 	InitializationUsecase *usecase.AdminRbacInitializationUsecase
 }
 
-func newModule(config *Config, services []commonserver.Service, initializationUsecase *usecase.AdminRbacInitializationUsecase, userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) *Module {
+func NewModule(config *Config, services []commonserver.Service, initializationUsecase *usecase.AdminRbacInitializationUsecase, userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) *Module {
 	return &Module{Name: config.Server().GetName(), Services: services, UserClient: userClient, AuthorizationUsecase: authorizationUsecase, InitializationUsecase: initializationUsecase}
 }
 

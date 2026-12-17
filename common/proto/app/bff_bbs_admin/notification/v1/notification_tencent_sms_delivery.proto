@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationTencentSMSDeliveryAdminService provides Tencent Cloud SMS delivery queries.
+service NotificationTencentSMSDeliveryAdminService {
+  // PageTencentSMSDeliveries returns a paginated SMS delivery list.
+  rpc PageTencentSMSDeliveries(PageTencentSMSDeliveries.Req) returns (PageTencentSMSDeliveries.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/deliveries/tencent-sms/page"
+      body: "*"
+    };
+  }
+}
+
+// PageTencentSMSDeliveries defines an SMS delivery page query.
+message PageTencentSMSDeliveries {
+  // Req contains SMS delivery filters.
+  message Req {
+    // Pagination parameters.
+    .common.api.app.common.v1.PageReq page = 1;
+    // Recipient account ID.
+    optional int64 receiver_id = 2;
+    // Recipient phone number.
+    optional string phone = 3;
+    // Event ID.
+    optional string event_id = 4;
+    // Notification type.
+    optional string notification_type = 5;
+    // Delivery status.
+    optional string status = 6;
+    // Inclusive creation time lower bound.
+    google.protobuf.Timestamp created_after = 7;
+    // Inclusive creation time upper bound.
+    google.protobuf.Timestamp created_before = 8;
+  }
+  // Resp contains SMS delivery rows and page metadata.
+  message Resp {
+    // An SMS delivery record with recipient display data.
+    message TencentSMSDeliveryRow {
+      // Delivery record ID.
+      int64 id = 1;
+      // Recipient account ID.
+      int64 receiver_id = 2;
+      // Recipient display name.
+      string receiver_name = 3;
+      // Recipient phone number.
+      string receiver_phone = 4;
+      // Notification type.
+      string notification_type = 5;
+      // Event ID.
+      string event_id = 6;
+      // SMS signature name.
+      string sign_name = 7;
+      // Rendered provider template parameters.
+      repeated string template_params = 8;
+      // Delivery status.
+      string status = 9;
+      // Provider response details.
+      string provider_response = 11;
+      // Record creation time.
+      google.protobuf.Timestamp created_at = 12;
+      // Successful send time.
+      google.protobuf.Timestamp sent_at = 14;
+    }
+    // Page rows.
+    repeated TencentSMSDeliveryRow rows = 1;
+    // Pagination metadata.
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

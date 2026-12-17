@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationStationDeliveryAdminService provides station delivery management queries.
+service NotificationStationDeliveryAdminService {
+  // PageStationDeliveries returns a paginated station delivery list.
+  rpc PageStationDeliveries(PageStationDeliveries.Req) returns (PageStationDeliveries.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/deliveries/station/page"
+      body: "*"
+    };
+  }
+}
+
+// PageStationDeliveries defines a station delivery page query.
+message PageStationDeliveries {
+  // Req contains station delivery filters.
+  message Req {
+    // Pagination parameters.
+    .common.api.app.common.v1.PageReq page = 1;
+    // Recipient account ID.
+    optional int64 receiver_id = 2;
+    // Event ID.
+    optional string event_id = 3;
+    // Announcement batch ID.
+    optional int64 batch_id = 4;
+    // Notification type.
+    optional string notification_type = 5;
+    // Delivery status.
+    optional string status = 6;
+    // Inclusive creation time lower bound.
+    google.protobuf.Timestamp created_after = 7;
+    // Inclusive creation time upper bound.
+    google.protobuf.Timestamp created_before = 8;
+  }
+  // Resp contains station delivery rows and page metadata.
+  message Resp {
+    // A station delivery record with recipient display data.
+    message StationDeliveryRow {
+      // Delivery record ID.
+      int64 id = 1;
+      // Recipient account ID.
+      int64 receiver_id = 2;
+      // Recipient display name.
+      string receiver_name = 3;
+      // Notification type.
+      string notification_type = 4;
+      // Event ID.
+      string event_id = 5;
+      // Announcement batch ID.
+      int64 batch_id = 6;
+      // Rendered message title.
+      string title = 7;
+      // Rendered message body.
+      string content = 8;
+      // Delivery status.
+      string status = 9;
+      // Time when the recipient read the message.
+      google.protobuf.Timestamp read_at = 10;
+      // Record creation time.
+      google.protobuf.Timestamp created_at = 11;
+    }
+    // Page rows.
+    repeated StationDeliveryRow rows = 1;
+    // Pagination metadata.
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

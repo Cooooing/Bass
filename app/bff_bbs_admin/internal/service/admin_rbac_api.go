@@ -8,7 +8,6 @@ import (
 	adminuserv1 "common/proto/gen/bff_bbs_admin/user/v1"
 	commonv1 "common/proto/gen/common/v1"
 
-	"bff_bbs_admin/internal/biz/model"
 	"bff_bbs_admin/internal/biz/usecase"
 )
 
@@ -26,7 +25,11 @@ func (s *AdminRbacService) PageAPIs(ctx context.Context, req *adminuserv1.PageAP
 	}
 	resp := &adminuserv1.PageAPIs_Resp{Rows: make([]*adminuserv1.Api, 0, len(result.Rows)), Page: &commonv1.PageResp{Total: result.Total, Page: result.Page, Size: result.Size}}
 	for _, row := range result.Rows {
-		resp.Rows = append(resp.Rows, s.apiToProto(row))
+		if row == nil {
+			resp.Rows = append(resp.Rows, nil)
+			continue
+		}
+		resp.Rows = append(resp.Rows, &adminuserv1.Api{Id: row.ID, Realm: commonenum.LoginRealmMap.MustToProto(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active})
 	}
 	return resp, nil
 }
@@ -43,11 +46,4 @@ func (s *AdminRbacService) DeleteAPIs(ctx context.Context, req *adminuserv1.Dele
 		return nil, err
 	}
 	return &adminuserv1.DeleteAPIs_Resp{}, nil
-}
-
-func (s *AdminRbacService) apiToProto(row *model.RbacAPI) *adminuserv1.Api {
-	if row == nil {
-		return nil
-	}
-	return &adminuserv1.Api{Id: row.ID, Realm: commonenum.LoginRealmMap.MustToProto(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active}
 }

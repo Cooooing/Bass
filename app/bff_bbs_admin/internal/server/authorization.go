@@ -27,10 +27,11 @@ import (
 func NewHTTPAuthorizationMiddlewares(userClient *rpc.UserClient, authorizationUsecase *usecase.AuthorizationUsecase) []middleware.Middleware {
 	userAuth := servermiddleware.UserAuthMiddleware(userClient.Auth, commonenum.LoginRealmBBSAdmin)
 	adminAuthorization := &adminAuthorizationMiddleware{userAuth: userAuth, usecase: authorizationUsecase}
-	return []middleware.Middleware{selector.Server(adminAuthorization.Middleware()).Match(isAdminOperation).Build()}
+	return []middleware.Middleware{selector.Server(adminAuthorization.Middleware()).Match(adminAuthorization.IsAdminOperation).Build()}
 }
 
-func isAdminOperation(_ context.Context, operation string) bool {
+// IsAdminOperation 限定管理端鉴权中间件的 RPC 范围。
+func (*adminAuthorizationMiddleware) IsAdminOperation(_ context.Context, operation string) bool {
 	return strings.HasPrefix(operation, "/common.api.app.bff_bbs_admin.") || operation == commonv1.OperationCommonSystemServiceHealthSystem
 }
 
@@ -64,7 +65,7 @@ func (m *adminAuthorizationMiddleware) handle(ctx context.Context, req any, hand
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 	}
 	authorizedHandler := m.accessHandler(handler, operation.OperationCode, operation.AuthorizationRequired)
-	if m.isAnonymousOperation(operation) {
+	if operation.OperationCode == adminuserv1.OperationAdminAuthServiceLogin || operation.OperationCode == adminuserv1.OperationAdminAuthServiceRefreshToken {
 		return authorizedHandler(ctx, req)
 	}
 	return m.userAuth(authorizedHandler)(ctx, req)
@@ -86,8 +87,4 @@ func (m *adminAuthorizationMiddleware) accessHandler(handler middleware.Handler,
 		}
 		return handler(ctx, req)
 	}
-}
-
-func (m *adminAuthorizationMiddleware) isAnonymousOperation(operation *usecase.AdminOperation) bool {
-	return operation.OperationCode == adminuserv1.OperationAdminAuthServiceLogin || operation.OperationCode == adminuserv1.OperationAdminAuthServiceRefreshToken
 }

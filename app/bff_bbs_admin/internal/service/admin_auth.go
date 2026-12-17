@@ -13,7 +13,6 @@ import (
 	cerrors "common/proto/gen/common/errors/v1"
 	commonv1 "common/proto/gen/common/v1"
 
-	"bff_bbs_admin/internal/biz/model"
 	"bff_bbs_admin/internal/biz/usecase"
 
 	"github.com/go-kratos/kratos/v3/transport/grpc"
@@ -49,7 +48,7 @@ func (s *AdminAuthService) Login(ctx context.Context, req *adminuserv1.Login_Req
 	if err != nil {
 		return nil, err
 	}
-	return s.tokenPairToProto(result), nil
+	return &adminuserv1.Login_Resp{AccessToken: result.AccessToken, RefreshToken: result.RefreshToken, AccessTokenExpiresAt: s.timestamp(result.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(result.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(result.SessionExpiresAt)}, nil
 }
 
 func (s *AdminAuthService) RefreshToken(ctx context.Context, req *adminuserv1.RefreshToken_Req) (*adminuserv1.RefreshToken_Resp, error) {
@@ -100,10 +99,6 @@ func (s *AdminAuthService) GetCurrentAvatar(ctx context.Context, req *adminuserv
 		return nil, err
 	}
 	return &adminuserv1.GetCurrentAvatar_Resp{RawBody: &commonv1.ImageResp{Data: avatar.Data, ContentType: avatar.ContentType}}, nil
-}
-
-func (s *AdminAuthService) tokenPairToProto(row *model.TokenPair) *adminuserv1.Login_Resp {
-	return &adminuserv1.Login_Resp{AccessToken: row.AccessToken, RefreshToken: row.RefreshToken, AccessTokenExpiresAt: s.timestamp(row.AccessTokenExpiresAt), RefreshTokenExpiresAt: s.timestamp(row.RefreshTokenExpiresAt), SessionExpiresAt: s.timestamp(row.SessionExpiresAt)}
 }
 
 func (s *AdminAuthService) timestamp(value *time.Time) *timestamppb.Timestamp {

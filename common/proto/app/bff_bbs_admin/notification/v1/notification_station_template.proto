@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationStationTemplateAdminService 管理站内信模板。
+service NotificationStationTemplateAdminService {
+  // 分页查询站内信模板。
+  rpc PageStationTemplates(PageStationTemplates.Req) returns (PageStationTemplates.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/station/page"
+      body: "*"
+    };
+  }
+  // 更新站内信模板。
+  rpc UpdateStationTemplate(UpdateStationTemplate.Req) returns (UpdateStationTemplate.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/station/update"
+      body: "*"
+    };
+  }
+  // 分页查询站内信模板历史。
+  rpc PageStationTemplateVersions(PageStationTemplateVersions.Req) returns (PageStationTemplateVersions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/station/versions/page"
+      body: "*"
+    };
+  }
+}
+
+// PageStationTemplates 查询站内信模板。
+message PageStationTemplates {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 模板语言筛选值。
+    optional string language = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // 站内信模板。
+    message StationTemplateRow {
+      // 规则 ID。
+      int64 rule_id = 1;
+      // 通知类型。
+      string notification_type = 2;
+      // 模板语言。
+      string language = 3;
+      // 站内信标题模板。
+      string title_template = 4;
+      // 站内信正文模板。
+      string content_template = 5;
+      // 创建人用户 ID。
+      int64 created_by_id = 7;
+      // 创建人用户名。
+      string created_by_name = 8;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 9;
+      // 更新人用户 ID。
+      int64 updated_by_id = 10;
+      // 更新人用户名。
+      string updated_by_name = 11;
+      // 更新时间。
+      google.protobuf.Timestamp updated_at = 12;
+    }
+    // 模板列表。
+    repeated StationTemplateRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpdateStationTemplate 更新站内信模板。
+message UpdateStationTemplate {
+  // 更新请求。
+  message Req {
+    // 规则 ID。
+    int64 rule_id = 1;
+    // 站内信标题模板。
+    string title_template = 2;
+    // 站内信正文模板。
+    string content_template = 3;
+  }
+  // 更新结果。
+  message Resp {
+    // 新版本号。
+    int64 version = 1;
+  }
+}
+
+// PageStationTemplateVersions 查询站内信模板历史。
+message PageStationTemplateVersions {
+  // 查询请求。
+  message Req {
+    // 规则 ID。
+    int64 rule_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 历史版本。
+    message StationTemplateVersionRow {
+      // 版本号。
+      int64 version = 1;
+      // 站内信标题模板快照。
+      string title_template = 2;
+      // 站内信正文模板快照。
+      string content_template = 3;
+      // 操作人用户 ID。
+      int64 created_by_id = 4;
+      // 操作人用户名。
+      string created_by_name = 5;
+      // 变更时间。
+      google.protobuf.Timestamp created_at = 6;
+    }
+    // 历史版本，按版本号倒序。
+    repeated StationTemplateVersionRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

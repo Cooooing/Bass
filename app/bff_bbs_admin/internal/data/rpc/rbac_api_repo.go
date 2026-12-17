@@ -39,7 +39,12 @@ func (r *RbacAPIRepo) PageAPIs(ctx context.Context, page *commonmodel.PageReq, r
 	}
 	result := &model.RbacAPIPage{Rows: make([]*model.RbacAPI, 0, len(resp.GetRows()))}
 	for _, row := range resp.GetRows() {
-		result.Rows = append(result.Rows, r.apiFromUser(row))
+		if row == nil {
+			result.Rows = append(result.Rows, nil)
+			continue
+		}
+		realm, _ := commonenum.LoginRealmMap.ToEnum(row.GetRealm())
+		result.Rows = append(result.Rows, &model.RbacAPI{ID: row.GetId(), Realm: realm, OperationCode: row.GetOperationCode(), Name: row.GetName(), AuthorizationRequired: row.GetAuthorizationRequired(), Active: row.GetActive()})
 	}
 	if value := resp.GetPage(); value != nil {
 		result.Page = value.GetPage()
@@ -55,12 +60,4 @@ func (r *RbacAPIRepo) DeleteAPIs(ctx context.Context, req *contractrpc.DeleteAPI
 		Ids:   req.IDs,
 	})
 	return err
-}
-
-func (r *RbacAPIRepo) apiFromUser(row *userv1.RbacApi) *model.RbacAPI {
-	if row == nil {
-		return nil
-	}
-	realm, _ := commonenum.LoginRealmMap.ToEnum(row.GetRealm())
-	return &model.RbacAPI{ID: row.GetId(), Realm: realm, OperationCode: row.GetOperationCode(), Name: row.GetName(), AuthorizationRequired: row.GetAuthorizationRequired(), Active: row.GetActive()}
 }

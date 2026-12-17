@@ -9,7 +9,6 @@ import (
 	"common/pkg/client/rpc"
 	commonenum "common/pkg/enum"
 	commonmodel "common/pkg/model"
-	userenum "common/proto/gen/user/enum/v1"
 	userv1 "common/proto/gen/user/v1"
 
 	"bff_bbs_admin/internal/biz/model"
@@ -35,7 +34,11 @@ func NewAuthorizationRepo(config *config.Bootstrap, userClient *rpc.UserClient) 
 }
 
 func (r *RbacAuthorizationRepo) GetPrincipal(ctx context.Context, req *contractrpc.GetPrincipalReq) (*model.RbacPrincipal, error) {
-	resp, err := r.userClient.RbacAuthorization.GetPrincipal(ctx, &userv1.GetPrincipal_Req{UserId: req.UserID, CacheTtl: r.permissionCacheTTL(), IsRoot: req.IsRoot, Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealmBBSAdmin)})
+	var cacheTTL *durationpb.Duration
+	if r.config != nil && r.config.GetBusiness() != nil && r.config.GetBusiness().GetAuthorization() != nil {
+		cacheTTL = r.config.GetBusiness().GetAuthorization().GetPermissionCacheTtl()
+	}
+	resp, err := r.userClient.RbacAuthorization.GetPrincipal(ctx, &userv1.GetPrincipal_Req{UserId: req.UserID, CacheTtl: cacheTTL, IsRoot: req.IsRoot, Realm: commonenum.LoginRealmMap.MustToProto(commonenum.LoginRealmBBSAdmin)})
 	if err != nil {
 		return nil, err
 	}
@@ -67,16 +70,6 @@ func (r *RbacAuthorizationRepo) GetOperation(ctx context.Context, req *contractr
 	return &contractrpc.GetAuthorizationOperationResp{Exists: true, Active: row.GetActive(), AuthorizationRequired: row.GetAuthorizationRequired()}, nil
 }
 
-func (r *RbacAuthorizationRepo) permissionCacheTTL() *durationpb.Duration {
-	if r.config == nil || r.config.GetBusiness() == nil || r.config.GetBusiness().GetAuthorization() == nil {
-		return nil
-	}
-	if r.config.GetBusiness().GetAuthorization().GetPermissionCacheTtl() == nil {
-		return nil
-	}
-	return r.config.GetBusiness().GetAuthorization().GetPermissionCacheTtl()
-}
-
 func (r *RbacAuthorizationRepo) roleFromUser(row *userv1.RbacRole) *model.RbacRole {
 	if row == nil {
 		return nil
@@ -89,9 +82,5 @@ func (r *RbacAuthorizationRepo) permissionFromUser(row *userv1.RbacPermission) *
 	if row == nil {
 		return nil
 	}
-	return &model.RbacPermission{ID: row.GetId(), Type: r.permissionType(row.GetType()), ParentID: row.ParentId, Route: row.GetRoute(), Icon: row.Icon, Sort: row.GetSort()}
-}
-
-func (r *RbacAuthorizationRepo) permissionType(value userenum.RbacPermissionType) string {
-	return strings.TrimPrefix(strings.ToLower(value.String()), "rbac_permission_type_")
+	return &model.RbacPermission{ID: row.GetId(), Type: strings.TrimPrefix(strings.ToLower(row.GetType().String()), "rbac_permission_type_"), ParentID: row.ParentId, Route: row.GetRoute(), Icon: row.Icon, Sort: row.GetSort()}
 }

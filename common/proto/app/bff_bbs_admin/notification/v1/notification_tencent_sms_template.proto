@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package common.api.app.bff_bbs_admin.notification.v1;
+
+import "common/v1/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/bff_bbs_admin/notification/v1;v1";
+
+// NotificationTencentSMSTemplateAdminService 管理腾讯云短信模板。
+service NotificationTencentSMSTemplateAdminService {
+  // 分页查询腾讯云短信模板。
+  rpc PageTencentSMSTemplates(PageTencentSMSTemplates.Req) returns (PageTencentSMSTemplates.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/tencent-sms/page"
+      body: "*"
+    };
+  }
+  // 更新腾讯云短信模板。
+  rpc UpdateTencentSMSTemplate(UpdateTencentSMSTemplate.Req) returns (UpdateTencentSMSTemplate.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/tencent-sms/update"
+      body: "*"
+    };
+  }
+  // 分页查询腾讯云短信模板历史。
+  rpc PageTencentSMSTemplateVersions(PageTencentSMSTemplateVersions.Req) returns (PageTencentSMSTemplateVersions.Resp) {
+    option (google.api.http) = {
+      post: "/v1/admin/notification/templates/tencent-sms/versions/page"
+      body: "*"
+    };
+  }
+}
+
+// PageTencentSMSTemplates 查询腾讯云短信模板。
+message PageTencentSMSTemplates {
+  // 查询请求。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 模板语言筛选值。
+    optional string language = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // 腾讯云短信模板。
+    message TencentSMSTemplateRow {
+      // 规则 ID。
+      int64 rule_id = 1;
+      // 通知类型。
+      string notification_type = 2;
+      // 模板语言。
+      string language = 3;
+      // 腾讯云短信应用 ID。
+      string sms_sdk_app_id = 4;
+      // 短信签名。
+      string sign_name = 5;
+      // 腾讯云模板 ID。
+      string provider_template_id = 6;
+      // 有序模板参数模板。
+      repeated string param_templates = 7;
+      // 创建人用户 ID。
+      int64 created_by_id = 9;
+      // 创建人用户名。
+      string created_by_name = 10;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 11;
+      // 更新人用户 ID。
+      int64 updated_by_id = 12;
+      // 更新人用户名。
+      string updated_by_name = 13;
+      // 更新时间。
+      google.protobuf.Timestamp updated_at = 14;
+    }
+    // 模板列表。
+    repeated TencentSMSTemplateRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpdateTencentSMSTemplate 更新腾讯云短信模板。
+message UpdateTencentSMSTemplate {
+  // 更新请求。
+  message Req {
+    // 规则 ID。
+    int64 rule_id = 1;
+    // 腾讯云短信应用 ID。
+    string sms_sdk_app_id = 2;
+    // 短信签名。
+    string sign_name = 3;
+    // 腾讯云模板 ID。
+    string provider_template_id = 4;
+    // 有序模板参数模板。
+    repeated string param_templates = 5;
+  }
+  // 更新结果。
+  message Resp {
+    // 新版本号。
+    int64 version = 1;
+  }
+}
+
+// PageTencentSMSTemplateVersions 查询腾讯云短信模板历史。
+message PageTencentSMSTemplateVersions {
+  // 查询请求。
+  message Req {
+    // 规则 ID。
+    int64 rule_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 历史版本。
+    message TencentSMSTemplateVersionRow {
+      // 版本号。
+      int64 version = 1;
+      // 腾讯云短信应用 ID 快照。
+      string sms_sdk_app_id = 2;
+      // 短信签名快照。
+      string sign_name = 3;
+      // 腾讯云模板 ID 快照。
+      string provider_template_id = 4;
+      // 有序模板参数模板快照。
+      repeated string param_templates = 5;
+      // 操作人用户 ID。
+      int64 created_by_id = 6;
+      // 操作人用户名。
+      string created_by_name = 7;
+      // 变更时间。
+      google.protobuf.Timestamp created_at = 8;
+    }
+    // 历史版本，按版本号倒序。
+    repeated TencentSMSTemplateVersionRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

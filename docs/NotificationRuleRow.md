@@ -1,0 +1,41 @@
+# NotificationRuleRow
+
+NotificationRuleRow 通知规则行。
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**id** | **string** | 规则 ID。 | [optional] [default to undefined]
+**notification_type** | **string** | 通知类型。 | [optional] [default to undefined]
+**channel** | **string** | 通知通道。 | [optional] [default to undefined]
+**language** | **string** | 通知语言。 | [optional] [default to undefined]
+**enabled** | **boolean** | 是否启用。 | [optional] [default to undefined]
+**created_by_id** | **string** | 创建人用户 ID。 | [optional] [default to undefined]
+**created_by_name** | **string** | 创建人用户名。 | [optional] [default to undefined]
+**created_at** | **string** | 创建时间。 | [optional] [default to undefined]
+**updated_by_id** | **string** | 更新人用户 ID。 | [optional] [default to undefined]
+**updated_by_name** | **string** | 更新人用户名。 | [optional] [default to undefined]
+**updated_at** | **string** | 更新时间。 | [optional] [default to undefined]
+
+## Example
+
+```typescript
+import { NotificationRuleRow } from '@bass/bff_bbs_admin-sdk-axios';
+
+const instance: NotificationRuleRow = {
+    id,
+    notification_type,
+    channel,
+    language,
+    enabled,
+    created_by_id,
+    created_by_name,
+    created_at,
+    updated_by_id,
+    updated_by_name,
+    updated_at,
+};
+```
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

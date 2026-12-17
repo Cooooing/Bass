@@ -131,6 +131,466 @@ export interface AuthorizationBusinessConfiguration {
     'root_role_name'?: string;
 }
 /**
+ * 取消SchedulerDelayed任务Execution 的请求参数。
+ */
+export interface CancelDelayedTaskExecutionReq {
+    /**
+     * 执行记录 ID。
+     */
+    'id'?: string;
+    /**
+     * 本次延迟执行幂等键。
+     */
+    'idempotency_key'?: string;
+    /**
+     * 业务对象关联键，取消其未完成执行。
+     */
+    'business_key'?: string;
+}
+/**
+ * 取消SchedulerDelayed任务Execution 的响应数据。
+ */
+export interface CancelDelayedTaskExecutionResp {
+    /**
+     * 执行记录。
+     */
+    'row'?: DelayedTaskExecutionRecord;
+}
+/**
+ * 取消SchedulerScheduled任务Execution 的请求参数。
+ */
+export interface CancelScheduledTaskExecutionReq {
+    /**
+     * 执行记录 ID。
+     */
+    'id'?: string;
+}
+/**
+ * 取消SchedulerScheduled任务Execution 的响应数据。
+ */
+export interface CancelScheduledTaskExecutionResp {
+    /**
+     * 执行记录。
+     */
+    'row'?: ScheduledTaskExecutionRecord;
+}
+/**
+ * 创建请求。
+ */
+export interface CreateEmailAnnouncementReq {
+    /**
+     * 是否发送给所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 定向收件人用户 ID。
+     */
+    'user_ids'?: Array<string>;
+    /**
+     * 邮件主题。
+     */
+    'subject'?: string;
+    /**
+     * HTML 正文。
+     */
+    'html_body'?: string;
+    /**
+     * 计划发送时间；未设置时立即发送。
+     */
+    'scheduled_at'?: string;
+}
+/**
+ * 创建结果。
+ */
+export interface CreateEmailAnnouncementResp {
+    /**
+     * 已创建公告。
+     */
+    'row'?: NotificationEmailAnnouncementRow;
+}
+/**
+ * 创建请求。
+ */
+export interface CreateStationAnnouncementReq {
+    /**
+     * 是否发送给所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 定向收件人用户 ID。
+     */
+    'user_ids'?: Array<string>;
+    /**
+     * 公告标题。
+     */
+    'title'?: string;
+    /**
+     * 公告 Markdown 正文。
+     */
+    'content'?: string;
+    /**
+     * 计划发送时间；未设置时立即发送。
+     */
+    'scheduled_at'?: string;
+}
+/**
+ * 创建结果。
+ */
+export interface CreateStationAnnouncementResp {
+    /**
+     * 已创建公告。
+     */
+    'row'?: StationAnnouncementRow;
+}
+/**
+ * Delayed任务 的数据结构。
+ */
+export interface DelayedTask {
+    /**
+     * 延迟任务 ID。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: DelayedTaskHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 任务说明。
+     */
+    'description'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+    /**
+     * 单次执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 最大尝试次数。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: DelayedTaskMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+    /**
+     * 最近修改操作人 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 最近修改操作人用户名。
+     */
+    'updated_by_name'?: string;
+}
+
+export const DelayedTaskHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type DelayedTaskHandlerNameEnum = typeof DelayedTaskHandlerNameEnum[keyof typeof DelayedTaskHandlerNameEnum];
+export const DelayedTaskMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type DelayedTaskMisfirePolicyEnum = typeof DelayedTaskMisfirePolicyEnum[keyof typeof DelayedTaskMisfirePolicyEnum];
+
+/**
+ * Delayed任务Execution记录 的数据结构。
+ */
+export interface DelayedTaskExecutionRecord {
+    /**
+     * 执行记录 ID。
+     */
+    'id'?: string;
+    /**
+     * 延迟任务 ID。
+     */
+    'delayed_task_id'?: string;
+    /**
+     * 延迟任务配置版本。
+     */
+    'delayed_task_version'?: string;
+    /**
+     * 本次延迟执行幂等键。
+     */
+    'idempotency_key'?: string;
+    /**
+     * 触发类型。
+     */
+    'trigger_type'?: DelayedTaskExecutionRecordTriggerTypeEnum;
+    /**
+     * 调度消息唯一键。
+     */
+    'schedule_key'?: string;
+    /**
+     * 计划执行时间。
+     */
+    'scheduled_at'?: string;
+    /**
+     * 开始时间。
+     */
+    'started_at'?: string;
+    /**
+     * 结束时间。
+     */
+    'finished_at'?: string;
+    /**
+     * 执行耗时毫秒。
+     */
+    'duration_ms'?: string;
+    /**
+     * 执行状态。
+     */
+    'status'?: DelayedTaskExecutionRecordStatusEnum;
+    /**
+     * 当前尝试次数。
+     */
+    'attempt'?: number;
+    /**
+     * 最大尝试次数。
+     */
+    'max_attempts'?: number;
+    /**
+     * 执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 执行节点标识。
+     */
+    'worker_id'?: string;
+    /**
+     * 执行参数快照。
+     */
+    'payload'?: string;
+    /**
+     * 最近错误摘要。
+     */
+    'last_error'?: string;
+    /**
+     * 链路追踪标识。
+     */
+    'trace_id'?: string;
+    /**
+     * 业务对象关联键。
+     */
+    'business_key'?: string;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: DelayedTaskExecutionRecordMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 创建或注册操作人 ID；自动调度为 0。
+     */
+    'operator_id'?: string;
+    /**
+     * 取消操作人 ID；未取消为 0。
+     */
+    'canceled_by_id'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+    /**
+     * 关联延迟任务的名称。
+     */
+    'task_title'?: string;
+    /**
+     * 发起人的用户名。
+     */
+    'operator_name'?: string;
+    /**
+     * 取消人的用户名。
+     */
+    'canceled_by_name'?: string;
+    /**
+     * 关联任务的处理器，用于按原处理器重新触发。
+     */
+    'task_handler_name'?: DelayedTaskExecutionRecordTaskHandlerNameEnum;
+}
+
+export const DelayedTaskExecutionRecordTriggerTypeEnum = {
+    SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED: 'SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED',
+    SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE: 'SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE',
+    SCHEDULER_TASK_TRIGGER_TYPE_MANUAL: 'SCHEDULER_TASK_TRIGGER_TYPE_MANUAL',
+} as const;
+
+export type DelayedTaskExecutionRecordTriggerTypeEnum = typeof DelayedTaskExecutionRecordTriggerTypeEnum[keyof typeof DelayedTaskExecutionRecordTriggerTypeEnum];
+export const DelayedTaskExecutionRecordStatusEnum = {
+    SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED: 'SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED',
+    SCHEDULER_TASK_EXECUTION_STATUS_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_PENDING',
+    SCHEDULER_TASK_EXECUTION_STATUS_RUNNING: 'SCHEDULER_TASK_EXECUTION_STATUS_RUNNING',
+    SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS: 'SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS',
+    SCHEDULER_TASK_EXECUTION_STATUS_FAILED: 'SCHEDULER_TASK_EXECUTION_STATUS_FAILED',
+    SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT: 'SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT',
+    SCHEDULER_TASK_EXECUTION_STATUS_CANCELED: 'SCHEDULER_TASK_EXECUTION_STATUS_CANCELED',
+    SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED: 'SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED',
+    SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING',
+} as const;
+
+export type DelayedTaskExecutionRecordStatusEnum = typeof DelayedTaskExecutionRecordStatusEnum[keyof typeof DelayedTaskExecutionRecordStatusEnum];
+export const DelayedTaskExecutionRecordMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type DelayedTaskExecutionRecordMisfirePolicyEnum = typeof DelayedTaskExecutionRecordMisfirePolicyEnum[keyof typeof DelayedTaskExecutionRecordMisfirePolicyEnum];
+export const DelayedTaskExecutionRecordTaskHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type DelayedTaskExecutionRecordTaskHandlerNameEnum = typeof DelayedTaskExecutionRecordTaskHandlerNameEnum[keyof typeof DelayedTaskExecutionRecordTaskHandlerNameEnum];
+
+/**
+ * 延迟任务配置历史快照。
+ */
+export interface DelayedTaskVersion {
+    /**
+     * 历史快照 ID。
+     */
+    'id'?: string;
+    /**
+     * 延迟任务 ID。
+     */
+    'delayed_task_id'?: string;
+    /**
+     * 配置版本号。
+     */
+    'version'?: string;
+    /**
+     * 代码内任务处理器快照。
+     */
+    'handler_name'?: DelayedTaskVersionHandlerNameEnum;
+    /**
+     * 展示标题快照。
+     */
+    'title'?: string;
+    /**
+     * 任务说明快照。
+     */
+    'description'?: string;
+    /**
+     * 是否启用快照。
+     */
+    'enabled'?: boolean;
+    /**
+     * 超时秒数快照。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 过期窗口秒数快照；为空表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 最大尝试次数快照。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间的处理策略快照。
+     */
+    'misfire_policy'?: DelayedTaskVersionMisfirePolicyEnum;
+    /**
+     * 快照创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 快照更新时间。
+     */
+    'updated_at'?: string;
+}
+
+export const DelayedTaskVersionHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type DelayedTaskVersionHandlerNameEnum = typeof DelayedTaskVersionHandlerNameEnum[keyof typeof DelayedTaskVersionHandlerNameEnum];
+export const DelayedTaskVersionMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type DelayedTaskVersionMisfirePolicyEnum = typeof DelayedTaskVersionMisfirePolicyEnum[keyof typeof DelayedTaskVersionMisfirePolicyEnum];
+
+/**
  * 删除请求。
  */
 export interface DeleteAPIsReq {
@@ -218,6 +678,51 @@ export interface GetCurrentAvatarResp {
     'raw_body'?: ImageResp;
 }
 /**
+ * 获取SchedulerDelayed任务 的请求参数。
+ */
+export interface GetDelayedTaskReq {
+    /**
+     * 延迟任务 ID。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器，未传 ID 时使用。
+     */
+    'handler_name'?: GetDelayedTaskReqHandlerNameEnum;
+}
+
+export const GetDelayedTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type GetDelayedTaskReqHandlerNameEnum = typeof GetDelayedTaskReqHandlerNameEnum[keyof typeof GetDelayedTaskReqHandlerNameEnum];
+
+/**
+ * 获取SchedulerDelayed任务 的响应数据。
+ */
+export interface GetDelayedTaskResp {
+    /**
+     * 延迟任务配置。
+     */
+    'row'?: DelayedTask;
+}
+/**
  * 查询响应。
  */
 export interface GetPrincipalResp {
@@ -231,6 +736,51 @@ export interface GetPrincipalResp {
     'permissions'?: Array<RespPermission>;
 }
 /**
+ * 获取SchedulerScheduled任务 的请求参数。
+ */
+export interface GetScheduledTaskReq {
+    /**
+     * 定时任务 ID。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器，未传 ID 时使用。
+     */
+    'handler_name'?: GetScheduledTaskReqHandlerNameEnum;
+}
+
+export const GetScheduledTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type GetScheduledTaskReqHandlerNameEnum = typeof GetScheduledTaskReqHandlerNameEnum[keyof typeof GetScheduledTaskReqHandlerNameEnum];
+
+/**
+ * 获取SchedulerScheduled任务 的响应数据。
+ */
+export interface GetScheduledTaskResp {
+    /**
+     * 定时任务配置。
+     */
+    'row'?: ScheduledTask;
+}
+/**
  * 图片响应 的数据结构。
  */
 export interface ImageResp {
@@ -242,6 +792,107 @@ export interface ImageResp {
      * 图片类型
      */
     'content_type'?: string;
+}
+/**
+ * 64 位整数范围 的数据结构。
+ */
+export interface Int64Range {
+    /**
+     * 开始
+     */
+    'start'?: string;
+    /**
+     * 结束
+     */
+    'end'?: string;
+}
+/**
+ * 查询SchedulerAvailableDelayedTasks 的请求参数。
+ */
+export interface ListAvailableDelayedTasksReq {
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqQuery;
+}
+/**
+ * 查询SchedulerAvailableDelayedTasks 的响应数据。
+ */
+export interface ListAvailableDelayedTasksResp {
+    /**
+     * 可用任务列表。
+     */
+    'rows'?: Array<RespAvailableTask>;
+}
+/**
+ * 查询SchedulerAvailableScheduledTasks 的请求参数。
+ */
+export interface ListAvailableScheduledTasksReq {
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqQuery;
+}
+/**
+ * 查询SchedulerAvailableScheduledTasks 的响应数据。
+ */
+export interface ListAvailableScheduledTasksResp {
+    /**
+     * 可用任务列表。
+     */
+    'rows'?: Array<RespAvailableTask>;
+}
+/**
+ * 查询指定延迟任务版本的请求。
+ */
+export interface ListDelayedTaskVersionsReq {
+    /**
+     * 延迟任务 ID。
+     */
+    'delayed_task_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 延迟任务历史版本列表。
+ */
+export interface ListDelayedTaskVersionsResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 配置快照，按版本号倒序排列。
+     */
+    'rows'?: Array<DelayedTaskVersion>;
+}
+/**
+ * 查询指定定时任务版本的请求。
+ */
+export interface ListScheduledTaskVersionsReq {
+    /**
+     * 定时任务 ID。
+     */
+    'scheduled_task_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 定时任务历史版本列表。
+ */
+export interface ListScheduledTaskVersionsResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 配置快照，按版本号倒序排列。
+     */
+    'rows'?: Array<ScheduledTaskVersion>;
 }
 /**
  * 登录请求。
@@ -290,6 +941,146 @@ export interface LoginResp {
      * 会话绝对过期时间。
      */
     'session_expires_at'?: string;
+}
+/**
+ * NotificationEmailAnnouncementQuery 定义邮件公告筛选条件。
+ */
+export interface NotificationEmailAnnouncementQuery {
+    /**
+     * 主题包含的文字。
+     */
+    'subject'?: string;
+    /**
+     * 是否面向所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 计划发送时间范围。
+     */
+    'scheduled_at_range'?: TimeRange;
+    /**
+     * 创建时间范围。
+     */
+    'created_at_range'?: TimeRange;
+}
+/**
+ * NotificationEmailAnnouncementRecipient 表示邮件公告指定的收件人。
+ */
+export interface NotificationEmailAnnouncementRecipient {
+    /**
+     * 用户 ID。
+     */
+    'id'?: string;
+    /**
+     * 用户名。
+     */
+    'name'?: string;
+    /**
+     * 昵称。
+     */
+    'nickname'?: string;
+    /**
+     * 邮箱地址。
+     */
+    'email'?: string;
+    /**
+     * 头像公开资源地址。
+     */
+    'avatar_url'?: string;
+}
+/**
+ * NotificationEmailAnnouncementRow 表示邮件公告批次及其审计信息。
+ */
+export interface NotificationEmailAnnouncementRow {
+    /**
+     * 公告 ID。
+     */
+    'id'?: string;
+    /**
+     * 是否面向所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 定向收件人用户 ID。
+     */
+    'user_ids'?: Array<string>;
+    /**
+     * 邮件主题。
+     */
+    'subject'?: string;
+    /**
+     * HTML 正文。
+     */
+    'html_body'?: string;
+    /**
+     * 计划发送时间。
+     */
+    'scheduled_at'?: string;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 定向收件人详情。
+     */
+    'recipients'?: Array<NotificationEmailAnnouncementRecipient>;
+}
+/**
+ * NotificationRuleRow 通知规则行。
+ */
+export interface NotificationRuleRow {
+    /**
+     * 规则 ID。
+     */
+    'id'?: string;
+    /**
+     * 通知类型。
+     */
+    'notification_type'?: string;
+    /**
+     * 通知通道。
+     */
+    'channel'?: string;
+    /**
+     * 通知语言。
+     */
+    'language'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新人用户 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 更新人用户名。
+     */
+    'updated_by_name'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
 }
 /**
  * 查询请求。
@@ -440,6 +1231,360 @@ export interface PageAccountsResp {
     'page'?: PageResp;
 }
 /**
+ * 分页查询SchedulerDelayed任务ExecutionRecords 的请求参数。
+ */
+export interface PageDelayedTaskExecutionRecordsReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqDelayedTaskExecutionRecordsQuery;
+}
+/**
+ * 分页查询SchedulerDelayed任务ExecutionRecords 的响应数据。
+ */
+export interface PageDelayedTaskExecutionRecordsResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 执行记录列表。
+     */
+    'rows'?: Array<DelayedTaskExecutionRecord>;
+}
+/**
+ * 分页查询SchedulerDelayedTasks 的请求参数。
+ */
+export interface PageDelayedTasksReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqDelayedTasksQuery;
+}
+/**
+ * 分页查询SchedulerDelayedTasks 的响应数据。
+ */
+export interface PageDelayedTasksResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 延迟任务配置列表。
+     */
+    'rows'?: Array<DelayedTask>;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageEmailAnnouncementsReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 筛选条件。
+     */
+    'query'?: NotificationEmailAnnouncementQuery;
+}
+/**
+ * 分页结果。
+ */
+export interface PageEmailAnnouncementsResp {
+    /**
+     * 邮件公告列表。
+     */
+    'rows'?: Array<NotificationEmailAnnouncementRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * Req contains email delivery filters.
+ */
+export interface PageEmailDeliveriesReq {
+    /**
+     * Pagination parameters.
+     */
+    'page'?: PageReq;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Announcement batch ID.
+     */
+    'batch_id'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Inclusive creation time lower bound.
+     */
+    'created_after'?: string;
+    /**
+     * Inclusive creation time upper bound.
+     */
+    'created_before'?: string;
+}
+/**
+ * Resp contains email delivery rows and page metadata.
+ */
+export interface PageEmailDeliveriesResp {
+    /**
+     * Page rows.
+     */
+    'rows'?: Array<RespEmailDeliveryRow>;
+    /**
+     * Pagination metadata.
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageEmailNotificationRulesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 通知语言筛选值。
+     */
+    'language'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+/**
+ * 通知规则分页结果。
+ */
+export interface PageEmailNotificationRulesResp {
+    /**
+     * 规则列表。
+     */
+    'rows'?: Array<NotificationRuleRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageEmailTemplateVersionsReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 查询结果。
+ */
+export interface PageEmailTemplateVersionsResp {
+    /**
+     * 历史版本，按版本号倒序。
+     */
+    'rows'?: Array<RespEmailTemplateVersionRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageEmailTemplatesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言筛选值。
+     */
+    'language'?: string;
+}
+/**
+ * 查询结果。
+ */
+export interface PageEmailTemplatesResp {
+    /**
+     * 模板列表。
+     */
+    'rows'?: Array<RespEmailTemplateRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * Req contains Lark delivery filters.
+ */
+export interface PageLarkWebhookDeliveriesReq {
+    /**
+     * Pagination parameters.
+     */
+    'page'?: PageReq;
+    /**
+     * Webhook identifier.
+     */
+    'webhook_id'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Inclusive creation time lower bound.
+     */
+    'created_after'?: string;
+    /**
+     * Inclusive creation time upper bound.
+     */
+    'created_before'?: string;
+}
+/**
+ * Resp contains Lark delivery rows and page metadata.
+ */
+export interface PageLarkWebhookDeliveriesResp {
+    /**
+     * Page rows.
+     */
+    'rows'?: Array<RespLarkWebhookDeliveryRow>;
+    /**
+     * Pagination metadata.
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageLarkWebhookNotificationRulesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 通知语言筛选值。
+     */
+    'language'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+/**
+ * 通知规则分页结果。
+ */
+export interface PageLarkWebhookNotificationRulesResp {
+    /**
+     * 规则列表。
+     */
+    'rows'?: Array<NotificationRuleRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageLarkWebhookTemplateVersionsReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 查询结果。
+ */
+export interface PageLarkWebhookTemplateVersionsResp {
+    /**
+     * 历史版本，按版本号倒序。
+     */
+    'rows'?: Array<RespLarkWebhookTemplateVersionRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageLarkWebhookTemplatesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言筛选值。
+     */
+    'language'?: string;
+}
+/**
+ * 查询结果。
+ */
+export interface PageLarkWebhookTemplatesResp {
+    /**
+     * 模板列表。
+     */
+    'rows'?: Array<RespLarkWebhookTemplateRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
  * 查询请求。
  */
 export interface PagePermissionsReq {
@@ -558,6 +1703,364 @@ export interface PageRolesResp {
     'rows'?: Array<Role>;
     /**
      * 分页结果。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 分页查询SchedulerScheduled任务ExecutionRecords 的请求参数。
+ */
+export interface PageScheduledTaskExecutionRecordsReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqScheduledTaskExecutionRecordsQuery;
+}
+/**
+ * 分页查询SchedulerScheduled任务ExecutionRecords 的响应数据。
+ */
+export interface PageScheduledTaskExecutionRecordsResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 执行记录列表。
+     */
+    'rows'?: Array<ScheduledTaskExecutionRecord>;
+}
+/**
+ * 分页查询SchedulerScheduledTasks 的请求参数。
+ */
+export interface PageScheduledTasksReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 查询条件。
+     */
+    'query'?: ReqScheduledTasksQuery;
+}
+/**
+ * 分页查询SchedulerScheduledTasks 的响应数据。
+ */
+export interface PageScheduledTasksResp {
+    /**
+     * 分页结果。
+     */
+    'page'?: PageResp;
+    /**
+     * 定时任务列表。
+     */
+    'rows'?: Array<ScheduledTask>;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageStationAnnouncementsReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 公告筛选条件。
+     */
+    'query'?: StationAnnouncementQuery;
+}
+/**
+ * 公告分页结果。
+ */
+export interface PageStationAnnouncementsResp {
+    /**
+     * 公告批次列表。
+     */
+    'rows'?: Array<StationAnnouncementRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * Req contains station delivery filters.
+ */
+export interface PageStationDeliveriesReq {
+    /**
+     * Pagination parameters.
+     */
+    'page'?: PageReq;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Announcement batch ID.
+     */
+    'batch_id'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Inclusive creation time lower bound.
+     */
+    'created_after'?: string;
+    /**
+     * Inclusive creation time upper bound.
+     */
+    'created_before'?: string;
+}
+/**
+ * Resp contains station delivery rows and page metadata.
+ */
+export interface PageStationDeliveriesResp {
+    /**
+     * Page rows.
+     */
+    'rows'?: Array<RespStationDeliveryRow>;
+    /**
+     * Pagination metadata.
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageStationNotificationRulesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 通知语言筛选值。
+     */
+    'language'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+/**
+ * 通知规则分页结果。
+ */
+export interface PageStationNotificationRulesResp {
+    /**
+     * 规则列表。
+     */
+    'rows'?: Array<NotificationRuleRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageStationTemplateVersionsReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 查询结果。
+ */
+export interface PageStationTemplateVersionsResp {
+    /**
+     * 历史版本，按版本号倒序。
+     */
+    'rows'?: Array<RespStationTemplateVersionRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageStationTemplatesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言筛选值。
+     */
+    'language'?: string;
+}
+/**
+ * 查询结果。
+ */
+export interface PageStationTemplatesResp {
+    /**
+     * 模板列表。
+     */
+    'rows'?: Array<RespStationTemplateRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * Req contains SMS delivery filters.
+ */
+export interface PageTencentSMSDeliveriesReq {
+    /**
+     * Pagination parameters.
+     */
+    'page'?: PageReq;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Recipient phone number.
+     */
+    'phone'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Inclusive creation time lower bound.
+     */
+    'created_after'?: string;
+    /**
+     * Inclusive creation time upper bound.
+     */
+    'created_before'?: string;
+}
+/**
+ * Resp contains SMS delivery rows and page metadata.
+ */
+export interface PageTencentSMSDeliveriesResp {
+    /**
+     * Page rows.
+     */
+    'rows'?: Array<RespTencentSMSDeliveryRow>;
+    /**
+     * Pagination metadata.
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询条件与分页参数。
+ */
+export interface PageTencentSMSNotificationRulesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 通知语言筛选值。
+     */
+    'language'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+/**
+ * 通知规则分页结果。
+ */
+export interface PageTencentSMSNotificationRulesResp {
+    /**
+     * 规则列表。
+     */
+    'rows'?: Array<NotificationRuleRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageTencentSMSTemplateVersionsReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+}
+/**
+ * 查询结果。
+ */
+export interface PageTencentSMSTemplateVersionsResp {
+    /**
+     * 历史版本，按版本号倒序。
+     */
+    'rows'?: Array<RespTencentSMSTemplateVersionRow>;
+    /**
+     * 分页信息。
+     */
+    'page'?: PageResp;
+}
+/**
+ * 查询请求。
+ */
+export interface PageTencentSMSTemplatesReq {
+    /**
+     * 分页参数。
+     */
+    'page'?: PageReq;
+    /**
+     * 通知类型筛选值。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言筛选值。
+     */
+    'language'?: string;
+}
+/**
+ * 查询结果。
+ */
+export interface PageTencentSMSTemplatesResp {
+    /**
+     * 模板列表。
+     */
+    'rows'?: Array<RespTencentSMSTemplateRow>;
+    /**
+     * 分页信息。
      */
     'page'?: PageResp;
 }
@@ -718,6 +2221,109 @@ export interface RefreshTokenResp {
     'session_expires_at'?: string;
 }
 /**
+ * 分页查询SchedulerDelayed任务ExecutionRecords 操作使用的 查询 数据。
+ */
+export interface ReqDelayedTaskExecutionRecordsQuery {
+    /**
+     * 延迟任务 ID。
+     */
+    'delayed_task_id'?: string;
+    /**
+     * 本次延迟执行幂等键。
+     */
+    'idempotency_key'?: string;
+    /**
+     * 执行状态。
+     */
+    'status'?: ReqDelayedTaskExecutionRecordsQueryStatusEnum;
+    /**
+     * 触发类型。
+     */
+    'trigger_type'?: ReqDelayedTaskExecutionRecordsQueryTriggerTypeEnum;
+    /**
+     * 计划执行时间范围。
+     */
+    'scheduled_at_range'?: TimeRange;
+    /**
+     * 实际开始时间范围。
+     */
+    'started_at_range'?: TimeRange;
+    /**
+     * 实际结束时间范围。
+     */
+    'finished_at_range'?: TimeRange;
+    /**
+     * 执行耗时毫秒范围。
+     */
+    'duration_ms_range'?: Int64Range;
+}
+
+export const ReqDelayedTaskExecutionRecordsQueryStatusEnum = {
+    SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED: 'SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED',
+    SCHEDULER_TASK_EXECUTION_STATUS_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_PENDING',
+    SCHEDULER_TASK_EXECUTION_STATUS_RUNNING: 'SCHEDULER_TASK_EXECUTION_STATUS_RUNNING',
+    SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS: 'SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS',
+    SCHEDULER_TASK_EXECUTION_STATUS_FAILED: 'SCHEDULER_TASK_EXECUTION_STATUS_FAILED',
+    SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT: 'SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT',
+    SCHEDULER_TASK_EXECUTION_STATUS_CANCELED: 'SCHEDULER_TASK_EXECUTION_STATUS_CANCELED',
+    SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED: 'SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED',
+    SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING',
+} as const;
+
+export type ReqDelayedTaskExecutionRecordsQueryStatusEnum = typeof ReqDelayedTaskExecutionRecordsQueryStatusEnum[keyof typeof ReqDelayedTaskExecutionRecordsQueryStatusEnum];
+export const ReqDelayedTaskExecutionRecordsQueryTriggerTypeEnum = {
+    SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED: 'SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED',
+    SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE: 'SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE',
+    SCHEDULER_TASK_TRIGGER_TYPE_MANUAL: 'SCHEDULER_TASK_TRIGGER_TYPE_MANUAL',
+} as const;
+
+export type ReqDelayedTaskExecutionRecordsQueryTriggerTypeEnum = typeof ReqDelayedTaskExecutionRecordsQueryTriggerTypeEnum[keyof typeof ReqDelayedTaskExecutionRecordsQueryTriggerTypeEnum];
+
+/**
+ * 分页查询SchedulerDelayedTasks 操作使用的 查询 数据。
+ */
+export interface ReqDelayedTasksQuery {
+    /**
+     * 延迟任务 ID 列表。
+     */
+    'ids'?: Array<string>;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: ReqDelayedTasksQueryHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+
+export const ReqDelayedTasksQueryHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ReqDelayedTasksQueryHandlerNameEnum = typeof ReqDelayedTasksQueryHandlerNameEnum[keyof typeof ReqDelayedTasksQueryHandlerNameEnum];
+
+/**
  * 账号密码凭据。
  */
 export interface ReqPasswordCredential {
@@ -733,6 +2339,452 @@ export interface ReqPasswordCredential {
      * 已启用 TOTP 时的验证码。
      */
     'code'?: string;
+}
+/**
+ * 查询SchedulerAvailableScheduledTasks 操作使用的 查询 数据。
+ */
+export interface ReqQuery {
+    /**
+     * 搜索关键字。
+     */
+    'keyword'?: string;
+}
+/**
+ * 分页查询SchedulerScheduled任务ExecutionRecords 操作使用的 查询 数据。
+ */
+export interface ReqScheduledTaskExecutionRecordsQuery {
+    /**
+     * 执行记录 ID 列表。
+     */
+    'ids'?: Array<string>;
+    /**
+     * 定时任务 ID。
+     */
+    'scheduled_task_id'?: string;
+    /**
+     * 执行状态。
+     */
+    'status'?: ReqScheduledTaskExecutionRecordsQueryStatusEnum;
+    /**
+     * 触发类型。
+     */
+    'trigger_type'?: ReqScheduledTaskExecutionRecordsQueryTriggerTypeEnum;
+    /**
+     * 计划执行时间范围。
+     */
+    'scheduled_at_range'?: TimeRange;
+    /**
+     * 实际开始时间范围。
+     */
+    'started_at_range'?: TimeRange;
+    /**
+     * 实际结束时间范围。
+     */
+    'finished_at_range'?: TimeRange;
+    /**
+     * 执行耗时毫秒范围。
+     */
+    'duration_ms_range'?: Int64Range;
+}
+
+export const ReqScheduledTaskExecutionRecordsQueryStatusEnum = {
+    SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED: 'SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED',
+    SCHEDULER_TASK_EXECUTION_STATUS_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_PENDING',
+    SCHEDULER_TASK_EXECUTION_STATUS_RUNNING: 'SCHEDULER_TASK_EXECUTION_STATUS_RUNNING',
+    SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS: 'SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS',
+    SCHEDULER_TASK_EXECUTION_STATUS_FAILED: 'SCHEDULER_TASK_EXECUTION_STATUS_FAILED',
+    SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT: 'SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT',
+    SCHEDULER_TASK_EXECUTION_STATUS_CANCELED: 'SCHEDULER_TASK_EXECUTION_STATUS_CANCELED',
+    SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED: 'SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED',
+    SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING',
+} as const;
+
+export type ReqScheduledTaskExecutionRecordsQueryStatusEnum = typeof ReqScheduledTaskExecutionRecordsQueryStatusEnum[keyof typeof ReqScheduledTaskExecutionRecordsQueryStatusEnum];
+export const ReqScheduledTaskExecutionRecordsQueryTriggerTypeEnum = {
+    SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED: 'SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED',
+    SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE: 'SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE',
+    SCHEDULER_TASK_TRIGGER_TYPE_MANUAL: 'SCHEDULER_TASK_TRIGGER_TYPE_MANUAL',
+} as const;
+
+export type ReqScheduledTaskExecutionRecordsQueryTriggerTypeEnum = typeof ReqScheduledTaskExecutionRecordsQueryTriggerTypeEnum[keyof typeof ReqScheduledTaskExecutionRecordsQueryTriggerTypeEnum];
+
+/**
+ * 分页查询SchedulerScheduledTasks 操作使用的 查询 数据。
+ */
+export interface ReqScheduledTasksQuery {
+    /**
+     * 定时任务 ID 列表。
+     */
+    'ids'?: Array<string>;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: ReqScheduledTasksQueryHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 是否启用调度。
+     */
+    'enabled'?: boolean;
+}
+
+export const ReqScheduledTasksQueryHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ReqScheduledTasksQueryHandlerNameEnum = typeof ReqScheduledTasksQueryHandlerNameEnum[keyof typeof ReqScheduledTasksQueryHandlerNameEnum];
+
+/**
+ * 查询SchedulerAvailableScheduledTasks 操作使用的 Available任务 数据。
+ */
+export interface RespAvailableTask {
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: RespAvailableTaskHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 任务说明。
+     */
+    'description'?: string;
+}
+
+export const RespAvailableTaskHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type RespAvailableTaskHandlerNameEnum = typeof RespAvailableTaskHandlerNameEnum[keyof typeof RespAvailableTaskHandlerNameEnum];
+
+/**
+ * An email delivery record with recipient display data.
+ */
+export interface RespEmailDeliveryRow {
+    /**
+     * Delivery record ID.
+     */
+    'id'?: string;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Recipient display name.
+     */
+    'receiver_name'?: string;
+    /**
+     * Recipient email address.
+     */
+    'receiver_email'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Announcement batch ID.
+     */
+    'batch_id'?: string;
+    /**
+     * Email subject.
+     */
+    'subject'?: string;
+    /**
+     * Email body.
+     */
+    'body'?: string;
+    /**
+     * Email body content type.
+     */
+    'content_type'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Provider response details.
+     */
+    'provider_response'?: string;
+    /**
+     * Record creation time.
+     */
+    'created_at'?: string;
+    /**
+     * Successful send time.
+     */
+    'sent_at'?: string;
+}
+/**
+ * 邮件模板。
+ */
+export interface RespEmailTemplateRow {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 通知类型。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言。
+     */
+    'language'?: string;
+    /**
+     * 邮件主题模板。
+     */
+    'subject_template'?: string;
+    /**
+     * 邮件正文模板。
+     */
+    'body_template'?: string;
+    /**
+     * 邮件正文类型。
+     */
+    'content_type'?: string;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新人用户 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 更新人用户名。
+     */
+    'updated_by_name'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+}
+/**
+ * 历史版本。
+ */
+export interface RespEmailTemplateVersionRow {
+    /**
+     * 版本号。
+     */
+    'version'?: string;
+    /**
+     * 邮件主题模板快照。
+     */
+    'subject_template'?: string;
+    /**
+     * 邮件正文模板快照。
+     */
+    'body_template'?: string;
+    /**
+     * 邮件正文类型快照。
+     */
+    'content_type'?: string;
+    /**
+     * 操作人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 操作人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 变更时间。
+     */
+    'created_at'?: string;
+}
+/**
+ * A Lark webhook delivery record.
+ */
+export interface RespLarkWebhookDeliveryRow {
+    /**
+     * Delivery record ID.
+     */
+    'id'?: string;
+    /**
+     * Webhook identifier.
+     */
+    'webhook_id'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Serialized request body.
+     */
+    'request_body'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Provider HTTP status code.
+     */
+    'provider_status'?: number;
+    /**
+     * Provider response details.
+     */
+    'provider_response'?: string;
+    /**
+     * Record creation time.
+     */
+    'created_at'?: string;
+    /**
+     * Successful send time.
+     */
+    'sent_at'?: string;
+}
+/**
+ * Lark webhook 模板。
+ */
+export interface RespLarkWebhookTemplateRow {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 通知类型。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言。
+     */
+    'language'?: string;
+    /**
+     * Lark webhook 配置标识。
+     */
+    'webhook_id'?: string;
+    /**
+     * 飞书机器人访问令牌。
+     */
+    'token'?: string;
+    /**
+     * Lark webhook 签名密钥。
+     */
+    'secret'?: string;
+    /**
+     * Lark 消息类型。
+     */
+    'msg_type'?: string;
+    /**
+     * Lark content 对象模板。
+     */
+    'content_template'?: string;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新人用户 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 更新人用户名。
+     */
+    'updated_by_name'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+}
+/**
+ * 历史版本。
+ */
+export interface RespLarkWebhookTemplateVersionRow {
+    /**
+     * 版本号。
+     */
+    'version'?: string;
+    /**
+     * Lark webhook 配置标识快照。
+     */
+    'webhook_id'?: string;
+    /**
+     * 飞书机器人访问令牌快照。
+     */
+    'token'?: string;
+    /**
+     * Lark webhook 签名密钥快照。
+     */
+    'secret'?: string;
+    /**
+     * Lark 消息类型快照。
+     */
+    'msg_type'?: string;
+    /**
+     * Lark content 对象模板快照。
+     */
+    'content_template'?: string;
+    /**
+     * 操作人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 操作人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 变更时间。
+     */
+    'created_at'?: string;
 }
 /**
  * 管理端 UI 权限节点。
@@ -775,6 +2827,280 @@ export interface RespRole {
      * 角色名称。
      */
     'name'?: string;
+}
+/**
+ * A station delivery record with recipient display data.
+ */
+export interface RespStationDeliveryRow {
+    /**
+     * Delivery record ID.
+     */
+    'id'?: string;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Recipient display name.
+     */
+    'receiver_name'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * Announcement batch ID.
+     */
+    'batch_id'?: string;
+    /**
+     * Rendered message title.
+     */
+    'title'?: string;
+    /**
+     * Rendered message body.
+     */
+    'content'?: string;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Time when the recipient read the message.
+     */
+    'read_at'?: string;
+    /**
+     * Record creation time.
+     */
+    'created_at'?: string;
+}
+/**
+ * 站内信模板。
+ */
+export interface RespStationTemplateRow {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 通知类型。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言。
+     */
+    'language'?: string;
+    /**
+     * 站内信标题模板。
+     */
+    'title_template'?: string;
+    /**
+     * 站内信正文模板。
+     */
+    'content_template'?: string;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新人用户 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 更新人用户名。
+     */
+    'updated_by_name'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+}
+/**
+ * 历史版本。
+ */
+export interface RespStationTemplateVersionRow {
+    /**
+     * 版本号。
+     */
+    'version'?: string;
+    /**
+     * 站内信标题模板快照。
+     */
+    'title_template'?: string;
+    /**
+     * 站内信正文模板快照。
+     */
+    'content_template'?: string;
+    /**
+     * 操作人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 操作人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 变更时间。
+     */
+    'created_at'?: string;
+}
+/**
+ * An SMS delivery record with recipient display data.
+ */
+export interface RespTencentSMSDeliveryRow {
+    /**
+     * Delivery record ID.
+     */
+    'id'?: string;
+    /**
+     * Recipient account ID.
+     */
+    'receiver_id'?: string;
+    /**
+     * Recipient display name.
+     */
+    'receiver_name'?: string;
+    /**
+     * Recipient phone number.
+     */
+    'receiver_phone'?: string;
+    /**
+     * Notification type.
+     */
+    'notification_type'?: string;
+    /**
+     * Event ID.
+     */
+    'event_id'?: string;
+    /**
+     * SMS signature name.
+     */
+    'sign_name'?: string;
+    /**
+     * Rendered provider template parameters.
+     */
+    'template_params'?: Array<string>;
+    /**
+     * Delivery status.
+     */
+    'status'?: string;
+    /**
+     * Provider response details.
+     */
+    'provider_response'?: string;
+    /**
+     * Record creation time.
+     */
+    'created_at'?: string;
+    /**
+     * Successful send time.
+     */
+    'sent_at'?: string;
+}
+/**
+ * 腾讯云短信模板。
+ */
+export interface RespTencentSMSTemplateRow {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 通知类型。
+     */
+    'notification_type'?: string;
+    /**
+     * 模板语言。
+     */
+    'language'?: string;
+    /**
+     * 腾讯云短信应用 ID。
+     */
+    'sms_sdk_app_id'?: string;
+    /**
+     * 短信签名。
+     */
+    'sign_name'?: string;
+    /**
+     * 腾讯云模板 ID。
+     */
+    'provider_template_id'?: string;
+    /**
+     * 有序模板参数模板。
+     */
+    'param_templates'?: Array<string>;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新人用户 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 更新人用户名。
+     */
+    'updated_by_name'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+}
+/**
+ * 历史版本。
+ */
+export interface RespTencentSMSTemplateVersionRow {
+    /**
+     * 版本号。
+     */
+    'version'?: string;
+    /**
+     * 腾讯云短信应用 ID 快照。
+     */
+    'sms_sdk_app_id'?: string;
+    /**
+     * 短信签名快照。
+     */
+    'sign_name'?: string;
+    /**
+     * 腾讯云模板 ID 快照。
+     */
+    'provider_template_id'?: string;
+    /**
+     * 有序模板参数模板快照。
+     */
+    'param_templates'?: Array<string>;
+    /**
+     * 操作人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 操作人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 变更时间。
+     */
+    'created_at'?: string;
 }
 /**
  * Role 表示管理端角色。
@@ -832,6 +3158,427 @@ export const RoleRealmEnum = {
 export type RoleRealmEnum = typeof RoleRealmEnum[keyof typeof RoleRealmEnum];
 
 /**
+ * 调度SchedulerDelayed任务 的请求参数。
+ */
+export interface ScheduleDelayedTaskReq {
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: ScheduleDelayedTaskReqHandlerNameEnum;
+    /**
+     * 本次执行参数，JSON 字符串。
+     */
+    'payload'?: string;
+    /**
+     * 计划执行时间
+     */
+    'scheduled_at'?: string;
+    /**
+     * 本次延迟执行幂等键
+     */
+    'idempotency_key'?: string;
+    /**
+     * 业务对象关联键，用于替换未完成执行
+     */
+    'business_key'?: string;
+}
+
+export const ScheduleDelayedTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ScheduleDelayedTaskReqHandlerNameEnum = typeof ScheduleDelayedTaskReqHandlerNameEnum[keyof typeof ScheduleDelayedTaskReqHandlerNameEnum];
+
+/**
+ * 调度SchedulerDelayed任务 的响应数据。
+ */
+export interface ScheduleDelayedTaskResp {
+    /**
+     * 执行记录。
+     */
+    'row'?: DelayedTaskExecutionRecord;
+}
+/**
+ * Scheduled任务 的数据结构。
+ */
+export interface ScheduledTask {
+    /**
+     * 定时任务 ID。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: ScheduledTaskHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 任务说明。
+     */
+    'description'?: string;
+    /**
+     * 是否启用调度。
+     */
+    'enabled'?: boolean;
+    /**
+     * cron 表达式。
+     */
+    'cron_spec'?: string;
+    /**
+     * 默认执行参数，JSON 字符串。
+     */
+    'payload'?: string;
+    /**
+     * 单次执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 是否允许重叠执行。
+     */
+    'allow_overlap'?: boolean;
+    /**
+     * 最大尝试次数。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: ScheduledTaskMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+    /**
+     * 最近修改操作人 ID。
+     */
+    'updated_by_id'?: string;
+    /**
+     * 最近修改操作人用户名。
+     */
+    'updated_by_name'?: string;
+}
+
+export const ScheduledTaskHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ScheduledTaskHandlerNameEnum = typeof ScheduledTaskHandlerNameEnum[keyof typeof ScheduledTaskHandlerNameEnum];
+export const ScheduledTaskMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type ScheduledTaskMisfirePolicyEnum = typeof ScheduledTaskMisfirePolicyEnum[keyof typeof ScheduledTaskMisfirePolicyEnum];
+
+/**
+ * Scheduled任务Execution记录 的数据结构。
+ */
+export interface ScheduledTaskExecutionRecord {
+    /**
+     * 执行记录 ID。
+     */
+    'id'?: string;
+    /**
+     * 定时任务 ID。
+     */
+    'scheduled_task_id'?: string;
+    /**
+     * 定时任务配置版本。
+     */
+    'scheduled_task_version'?: string;
+    /**
+     * 触发类型。
+     */
+    'trigger_type'?: ScheduledTaskExecutionRecordTriggerTypeEnum;
+    /**
+     * 调度消息唯一键。
+     */
+    'schedule_key'?: string;
+    /**
+     * 计划执行时间。
+     */
+    'scheduled_at'?: string;
+    /**
+     * 开始时间。
+     */
+    'started_at'?: string;
+    /**
+     * 结束时间。
+     */
+    'finished_at'?: string;
+    /**
+     * 执行耗时毫秒。
+     */
+    'duration_ms'?: string;
+    /**
+     * 执行状态。
+     */
+    'status'?: ScheduledTaskExecutionRecordStatusEnum;
+    /**
+     * 当前尝试次数。
+     */
+    'attempt'?: number;
+    /**
+     * 最大尝试次数。
+     */
+    'max_attempts'?: number;
+    /**
+     * 执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 执行节点标识。
+     */
+    'worker_id'?: string;
+    /**
+     * 执行参数快照。
+     */
+    'payload'?: string;
+    /**
+     * 最近错误摘要。
+     */
+    'last_error'?: string;
+    /**
+     * 链路追踪标识。
+     */
+    'trace_id'?: string;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: ScheduledTaskExecutionRecordMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 手动触发操作人 ID；自动调度为 0。
+     */
+    'operator_id'?: string;
+    /**
+     * 取消操作人 ID；未取消为 0。
+     */
+    'canceled_by_id'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 更新时间。
+     */
+    'updated_at'?: string;
+    /**
+     * 关联定时任务的名称。
+     */
+    'task_title'?: string;
+    /**
+     * 发起人的用户名。
+     */
+    'operator_name'?: string;
+    /**
+     * 取消人的用户名。
+     */
+    'canceled_by_name'?: string;
+    /**
+     * 关联任务的处理器，用于按原处理器重新触发。
+     */
+    'task_handler_name'?: ScheduledTaskExecutionRecordTaskHandlerNameEnum;
+}
+
+export const ScheduledTaskExecutionRecordTriggerTypeEnum = {
+    SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED: 'SCHEDULER_TASK_TRIGGER_TYPE_UNSPECIFIED',
+    SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE: 'SCHEDULER_TASK_TRIGGER_TYPE_SCHEDULE',
+    SCHEDULER_TASK_TRIGGER_TYPE_MANUAL: 'SCHEDULER_TASK_TRIGGER_TYPE_MANUAL',
+} as const;
+
+export type ScheduledTaskExecutionRecordTriggerTypeEnum = typeof ScheduledTaskExecutionRecordTriggerTypeEnum[keyof typeof ScheduledTaskExecutionRecordTriggerTypeEnum];
+export const ScheduledTaskExecutionRecordStatusEnum = {
+    SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED: 'SCHEDULER_TASK_EXECUTION_STATUS_UNSPECIFIED',
+    SCHEDULER_TASK_EXECUTION_STATUS_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_PENDING',
+    SCHEDULER_TASK_EXECUTION_STATUS_RUNNING: 'SCHEDULER_TASK_EXECUTION_STATUS_RUNNING',
+    SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS: 'SCHEDULER_TASK_EXECUTION_STATUS_SUCCESS',
+    SCHEDULER_TASK_EXECUTION_STATUS_FAILED: 'SCHEDULER_TASK_EXECUTION_STATUS_FAILED',
+    SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT: 'SCHEDULER_TASK_EXECUTION_STATUS_TIMEOUT',
+    SCHEDULER_TASK_EXECUTION_STATUS_CANCELED: 'SCHEDULER_TASK_EXECUTION_STATUS_CANCELED',
+    SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED: 'SCHEDULER_TASK_EXECUTION_STATUS_SKIPPED',
+    SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING: 'SCHEDULER_TASK_EXECUTION_STATUS_RETRY_PENDING',
+} as const;
+
+export type ScheduledTaskExecutionRecordStatusEnum = typeof ScheduledTaskExecutionRecordStatusEnum[keyof typeof ScheduledTaskExecutionRecordStatusEnum];
+export const ScheduledTaskExecutionRecordMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type ScheduledTaskExecutionRecordMisfirePolicyEnum = typeof ScheduledTaskExecutionRecordMisfirePolicyEnum[keyof typeof ScheduledTaskExecutionRecordMisfirePolicyEnum];
+export const ScheduledTaskExecutionRecordTaskHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ScheduledTaskExecutionRecordTaskHandlerNameEnum = typeof ScheduledTaskExecutionRecordTaskHandlerNameEnum[keyof typeof ScheduledTaskExecutionRecordTaskHandlerNameEnum];
+
+/**
+ * 定时任务配置历史快照。
+ */
+export interface ScheduledTaskVersion {
+    /**
+     * 历史快照 ID。
+     */
+    'id'?: string;
+    /**
+     * 定时任务 ID。
+     */
+    'scheduled_task_id'?: string;
+    /**
+     * 配置版本号。
+     */
+    'version'?: string;
+    /**
+     * 代码内任务处理器快照。
+     */
+    'handler_name'?: ScheduledTaskVersionHandlerNameEnum;
+    /**
+     * 展示标题快照。
+     */
+    'title'?: string;
+    /**
+     * 任务说明快照。
+     */
+    'description'?: string;
+    /**
+     * 是否启用快照。
+     */
+    'enabled'?: boolean;
+    /**
+     * Cron 表达式快照。
+     */
+    'cron_spec'?: string;
+    /**
+     * 默认 JSON 参数快照。
+     */
+    'payload'?: string;
+    /**
+     * 超时秒数快照。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 过期窗口秒数快照；为空表示不过期。
+     */
+    'stale_after_seconds'?: number;
+    /**
+     * 最大尝试次数快照。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间的处理策略快照。
+     */
+    'misfire_policy'?: ScheduledTaskVersionMisfirePolicyEnum;
+    /**
+     * 是否允许重叠执行快照。
+     */
+    'allow_overlap'?: boolean;
+    /**
+     * 快照创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 快照更新时间。
+     */
+    'updated_at'?: string;
+}
+
+export const ScheduledTaskVersionHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type ScheduledTaskVersionHandlerNameEnum = typeof ScheduledTaskVersionHandlerNameEnum[keyof typeof ScheduledTaskVersionHandlerNameEnum];
+export const ScheduledTaskVersionMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type ScheduledTaskVersionMisfirePolicyEnum = typeof ScheduledTaskVersionMisfirePolicyEnum[keyof typeof ScheduledTaskVersionMisfirePolicyEnum];
+
+/**
  * 保存请求。
  */
 export interface SetAccountRolesReq {
@@ -885,6 +3632,422 @@ export const SetRolePermissionsReqRealmEnum = {
 
 export type SetRolePermissionsReqRealmEnum = typeof SetRolePermissionsReqRealmEnum[keyof typeof SetRolePermissionsReqRealmEnum];
 
+/**
+ * StationAnnouncementQuery 定义站内信公告筛选条件。
+ */
+export interface StationAnnouncementQuery {
+    /**
+     * 标题包含的文字。
+     */
+    'title'?: string;
+    /**
+     * 是否面向所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 计划发送时间范围。
+     */
+    'scheduled_at_range'?: TimeRange;
+    /**
+     * 创建时间范围。
+     */
+    'created_at_range'?: TimeRange;
+}
+/**
+ * StationAnnouncementRecipient 表示公告指定的收件人。
+ */
+export interface StationAnnouncementRecipient {
+    /**
+     * 用户 ID。
+     */
+    'id'?: string;
+    /**
+     * 用户名。
+     */
+    'name'?: string;
+    /**
+     * 昵称。
+     */
+    'nickname'?: string;
+    /**
+     * 头像公开资源地址。
+     */
+    'avatar_url'?: string;
+}
+/**
+ * StationAnnouncementRow 表示公告批次及其审计信息。
+ */
+export interface StationAnnouncementRow {
+    /**
+     * 公告 ID。
+     */
+    'id'?: string;
+    /**
+     * 是否面向所有正常账号。
+     */
+    'is_global'?: boolean;
+    /**
+     * 定向公告用户 ID。
+     */
+    'user_ids'?: Array<string>;
+    /**
+     * 公告标题。
+     */
+    'title'?: string;
+    /**
+     * 公告 Markdown 正文。
+     */
+    'content'?: string;
+    /**
+     * 计划发送时间。
+     */
+    'scheduled_at'?: string;
+    /**
+     * 创建人用户 ID。
+     */
+    'created_by_id'?: string;
+    /**
+     * 创建人用户名。
+     */
+    'created_by_name'?: string;
+    /**
+     * 创建时间。
+     */
+    'created_at'?: string;
+    /**
+     * 定向公告收件人详情。
+     */
+    'recipients'?: Array<StationAnnouncementRecipient>;
+}
+/**
+ * TimeRange 的数据结构。
+ */
+export interface TimeRange {
+    /**
+     * 开始
+     */
+    'start'?: string;
+    /**
+     * 结束
+     */
+    'end'?: string;
+}
+/**
+ * TriggerSchedulerDelayed任务 的请求参数。
+ */
+export interface TriggerDelayedTaskReq {
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: TriggerDelayedTaskReqHandlerNameEnum;
+    /**
+     * 手动触发参数，空值使用空对象。
+     */
+    'payload'?: string;
+    /**
+     * 业务对象关联键；传入时会替换尚未完成的同业务执行。
+     */
+    'business_key'?: string;
+}
+
+export const TriggerDelayedTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type TriggerDelayedTaskReqHandlerNameEnum = typeof TriggerDelayedTaskReqHandlerNameEnum[keyof typeof TriggerDelayedTaskReqHandlerNameEnum];
+
+/**
+ * TriggerSchedulerDelayed任务 的响应数据。
+ */
+export interface TriggerDelayedTaskResp {
+    /**
+     * 执行记录。
+     */
+    'row'?: DelayedTaskExecutionRecord;
+}
+/**
+ * TriggerSchedulerScheduled任务 的请求参数。
+ */
+export interface TriggerScheduledTaskReq {
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: TriggerScheduledTaskReqHandlerNameEnum;
+    /**
+     * 手动触发参数，空值使用默认参数。
+     */
+    'payload'?: string;
+}
+
+export const TriggerScheduledTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type TriggerScheduledTaskReqHandlerNameEnum = typeof TriggerScheduledTaskReqHandlerNameEnum[keyof typeof TriggerScheduledTaskReqHandlerNameEnum];
+
+/**
+ * TriggerSchedulerScheduled任务 的响应数据。
+ */
+export interface TriggerScheduledTaskResp {
+    /**
+     * 执行记录。
+     */
+    'row'?: ScheduledTaskExecutionRecord;
+}
+/**
+ * 更新请求。
+ */
+export interface UpdateEmailTemplateReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 邮件主题模板。
+     */
+    'subject_template'?: string;
+    /**
+     * 邮件正文模板。
+     */
+    'body_template'?: string;
+    /**
+     * 邮件正文类型。
+     */
+    'content_type'?: string;
+}
+/**
+ * 更新结果。
+ */
+export interface UpdateEmailTemplateResp {
+    /**
+     * 新版本号。
+     */
+    'version'?: string;
+}
+/**
+ * 更新请求。
+ */
+export interface UpdateLarkWebhookTemplateReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * Lark webhook 配置标识。
+     */
+    'webhook_id'?: string;
+    /**
+     * 飞书机器人访问令牌。
+     */
+    'token'?: string;
+    /**
+     * Lark webhook 签名密钥。
+     */
+    'secret'?: string;
+    /**
+     * Lark 消息类型。
+     */
+    'msg_type'?: string;
+    /**
+     * Lark content 对象模板。
+     */
+    'content_template'?: string;
+}
+/**
+ * 更新结果。
+ */
+export interface UpdateLarkWebhookTemplateResp {
+    /**
+     * 新版本号。
+     */
+    'version'?: string;
+}
+/**
+ * 更新请求。
+ */
+export interface UpdateNotificationRuleReq {
+    /**
+     * 通知规则 ID。
+     */
+    'id'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+}
+/**
+ * 更新请求。
+ */
+export interface UpdateStationTemplateReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 站内信标题模板。
+     */
+    'title_template'?: string;
+    /**
+     * 站内信正文模板。
+     */
+    'content_template'?: string;
+}
+/**
+ * 更新结果。
+ */
+export interface UpdateStationTemplateResp {
+    /**
+     * 新版本号。
+     */
+    'version'?: string;
+}
+/**
+ * 更新请求。
+ */
+export interface UpdateTencentSMSTemplateReq {
+    /**
+     * 规则 ID。
+     */
+    'rule_id'?: string;
+    /**
+     * 腾讯云短信应用 ID。
+     */
+    'sms_sdk_app_id'?: string;
+    /**
+     * 短信签名。
+     */
+    'sign_name'?: string;
+    /**
+     * 腾讯云模板 ID。
+     */
+    'provider_template_id'?: string;
+    /**
+     * 有序模板参数模板。
+     */
+    'param_templates'?: Array<string>;
+}
+/**
+ * 更新结果。
+ */
+export interface UpdateTencentSMSTemplateResp {
+    /**
+     * 新版本号。
+     */
+    'version'?: string;
+}
+/**
+ * 新增或更新SchedulerDelayed任务 的请求参数。
+ */
+export interface UpsertDelayedTaskReq {
+    /**
+     * 延迟任务 ID，创建时为空。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: UpsertDelayedTaskReqHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 任务说明。
+     */
+    'description'?: string;
+    /**
+     * 是否启用。
+     */
+    'enabled'?: boolean;
+    /**
+     * 单次执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: UpsertDelayedTaskReqMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+}
+
+export const UpsertDelayedTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type UpsertDelayedTaskReqHandlerNameEnum = typeof UpsertDelayedTaskReqHandlerNameEnum[keyof typeof UpsertDelayedTaskReqHandlerNameEnum];
+export const UpsertDelayedTaskReqMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type UpsertDelayedTaskReqMisfirePolicyEnum = typeof UpsertDelayedTaskReqMisfirePolicyEnum[keyof typeof UpsertDelayedTaskReqMisfirePolicyEnum];
+
+/**
+ * 新增或更新SchedulerDelayed任务 的响应数据。
+ */
+export interface UpsertDelayedTaskResp {
+    /**
+     * 延迟任务配置。
+     */
+    'row'?: DelayedTask;
+}
 /**
  * 保存请求。
  */
@@ -992,6 +4155,99 @@ export interface UpsertRoleResp {
      * 已保存角色。
      */
     'row'?: Role;
+}
+/**
+ * 新增或更新SchedulerScheduled任务 的请求参数。
+ */
+export interface UpsertScheduledTaskReq {
+    /**
+     * 定时任务 ID，创建时为空。
+     */
+    'id'?: string;
+    /**
+     * 代码内任务处理器。
+     */
+    'handler_name'?: UpsertScheduledTaskReqHandlerNameEnum;
+    /**
+     * 展示标题。
+     */
+    'title'?: string;
+    /**
+     * 任务说明。
+     */
+    'description'?: string;
+    /**
+     * 是否启用调度。
+     */
+    'enabled'?: boolean;
+    /**
+     * cron 表达式。
+     */
+    'cron_spec'?: string;
+    /**
+     * 默认执行参数，JSON 字符串。
+     */
+    'payload'?: string;
+    /**
+     * 单次执行超时秒数。
+     */
+    'timeout_seconds'?: number;
+    /**
+     * 是否允许重叠执行。
+     */
+    'allow_overlap'?: boolean;
+    /**
+     * 最大尝试次数，0 表示使用 Scheduler 配置中的兜底值。
+     */
+    'max_attempts'?: number;
+    /**
+     * 错过计划时间后的处理策略。
+     */
+    'misfire_policy'?: UpsertScheduledTaskReqMisfirePolicyEnum;
+    /**
+     * 过期判断秒数；空值表示不过期。
+     */
+    'stale_after_seconds'?: number;
+}
+
+export const UpsertScheduledTaskReqHandlerNameEnum = {
+    SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED: 'SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED',
+    SCHEDULER_TASK_HANDLER_NAME_NOOP: 'SCHEDULER_TASK_HANDLER_NAME_NOOP',
+    SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS: 'SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS',
+    SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS: 'SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS',
+    SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS: 'SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY',
+    SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA: 'SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT',
+    SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH: 'SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH',
+    SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES: 'SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES',
+} as const;
+
+export type UpsertScheduledTaskReqHandlerNameEnum = typeof UpsertScheduledTaskReqHandlerNameEnum[keyof typeof UpsertScheduledTaskReqHandlerNameEnum];
+export const UpsertScheduledTaskReqMisfirePolicyEnum = {
+    SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED: 'SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED',
+    SCHEDULER_TASK_MISFIRE_POLICY_SKIP: 'SCHEDULER_TASK_MISFIRE_POLICY_SKIP',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST',
+    SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL: 'SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL',
+} as const;
+
+export type UpsertScheduledTaskReqMisfirePolicyEnum = typeof UpsertScheduledTaskReqMisfirePolicyEnum[keyof typeof UpsertScheduledTaskReqMisfirePolicyEnum];
+
+/**
+ * 新增或更新SchedulerScheduled任务 的响应数据。
+ */
+export interface UpsertScheduledTaskResp {
+    /**
+     * 定时任务配置。
+     */
+    'row'?: ScheduledTask;
 }
 
 /**
@@ -2528,6 +5784,3873 @@ export class AdminRbacRoleService extends BaseAPI implements AdminRbacRoleServic
      */
     public upsertRole(requestParameters: AdminRbacRoleServiceUpsertRoleRequest, options?: RawAxiosRequestConfig) {
         return AdminRbacRoleServiceFp(this.configuration).upsertRole(requestParameters.upsertRoleReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationEmailAnnouncementAdminService - axios parameter creator
+ */
+export const NotificationEmailAnnouncementAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 创建邮件公告并提交立即或定时发送。
+         * @param {CreateEmailAnnouncementReq} createEmailAnnouncementReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createEmailAnnouncement: async (createEmailAnnouncementReq: CreateEmailAnnouncementReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createEmailAnnouncementReq' is not null or undefined
+            assertParamExists('createEmailAnnouncement', 'createEmailAnnouncementReq', createEmailAnnouncementReq)
+            const localVarPath = `/v1/admin/notification/email-announcements/create`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createEmailAnnouncementReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询邮件公告。
+         * @param {PageEmailAnnouncementsReq} pageEmailAnnouncementsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailAnnouncements: async (pageEmailAnnouncementsReq: PageEmailAnnouncementsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageEmailAnnouncementsReq' is not null or undefined
+            assertParamExists('pageEmailAnnouncements', 'pageEmailAnnouncementsReq', pageEmailAnnouncementsReq)
+            const localVarPath = `/v1/admin/notification/email-announcements/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageEmailAnnouncementsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationEmailAnnouncementAdminService - functional programming interface
+ */
+export const NotificationEmailAnnouncementAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationEmailAnnouncementAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 创建邮件公告并提交立即或定时发送。
+         * @param {CreateEmailAnnouncementReq} createEmailAnnouncementReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createEmailAnnouncement(createEmailAnnouncementReq: CreateEmailAnnouncementReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateEmailAnnouncementResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createEmailAnnouncement(createEmailAnnouncementReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailAnnouncementAdminService.createEmailAnnouncement']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询邮件公告。
+         * @param {PageEmailAnnouncementsReq} pageEmailAnnouncementsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageEmailAnnouncements(pageEmailAnnouncementsReq: PageEmailAnnouncementsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageEmailAnnouncementsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageEmailAnnouncements(pageEmailAnnouncementsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailAnnouncementAdminService.pageEmailAnnouncements']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationEmailAnnouncementAdminService - factory interface
+ */
+export const NotificationEmailAnnouncementAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationEmailAnnouncementAdminServiceFp(configuration)
+    return {
+        /**
+         * 创建邮件公告并提交立即或定时发送。
+         * @param {NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createEmailAnnouncement(requestParameters: NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateEmailAnnouncementResp> {
+            return localVarFp.createEmailAnnouncement(requestParameters.createEmailAnnouncementReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询邮件公告。
+         * @param {NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailAnnouncements(requestParameters: NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailAnnouncementsResp> {
+            return localVarFp.pageEmailAnnouncements(requestParameters.pageEmailAnnouncementsReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationEmailAnnouncementAdminService - interface
+ */
+export interface NotificationEmailAnnouncementAdminServiceInterface {
+    /**
+     * 创建邮件公告并提交立即或定时发送。
+     * @param {NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    createEmailAnnouncement(requestParameters: NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateEmailAnnouncementResp>;
+
+    /**
+     * 分页查询邮件公告。
+     * @param {NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageEmailAnnouncements(requestParameters: NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailAnnouncementsResp>;
+
+}
+
+/**
+ * Request parameters for createEmailAnnouncement operation in NotificationEmailAnnouncementAdminService.
+ */
+export interface NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest {
+    readonly createEmailAnnouncementReq: CreateEmailAnnouncementReq
+}
+
+/**
+ * Request parameters for pageEmailAnnouncements operation in NotificationEmailAnnouncementAdminService.
+ */
+export interface NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest {
+    readonly pageEmailAnnouncementsReq: PageEmailAnnouncementsReq
+}
+
+/**
+ * NotificationEmailAnnouncementAdminService - object-oriented interface
+ */
+export class NotificationEmailAnnouncementAdminService extends BaseAPI implements NotificationEmailAnnouncementAdminServiceInterface {
+    /**
+     * 创建邮件公告并提交立即或定时发送。
+     * @param {NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public createEmailAnnouncement(requestParameters: NotificationEmailAnnouncementAdminServiceCreateEmailAnnouncementRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailAnnouncementAdminServiceFp(this.configuration).createEmailAnnouncement(requestParameters.createEmailAnnouncementReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询邮件公告。
+     * @param {NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageEmailAnnouncements(requestParameters: NotificationEmailAnnouncementAdminServicePageEmailAnnouncementsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailAnnouncementAdminServiceFp(this.configuration).pageEmailAnnouncements(requestParameters.pageEmailAnnouncementsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationEmailDeliveryAdminService - axios parameter creator
+ */
+export const NotificationEmailDeliveryAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * PageEmailDeliveries returns a paginated email delivery list.
+         * @param {PageEmailDeliveriesReq} pageEmailDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailDeliveries: async (pageEmailDeliveriesReq: PageEmailDeliveriesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageEmailDeliveriesReq' is not null or undefined
+            assertParamExists('pageEmailDeliveries', 'pageEmailDeliveriesReq', pageEmailDeliveriesReq)
+            const localVarPath = `/v1/admin/notification/deliveries/email/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageEmailDeliveriesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationEmailDeliveryAdminService - functional programming interface
+ */
+export const NotificationEmailDeliveryAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationEmailDeliveryAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * PageEmailDeliveries returns a paginated email delivery list.
+         * @param {PageEmailDeliveriesReq} pageEmailDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageEmailDeliveries(pageEmailDeliveriesReq: PageEmailDeliveriesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageEmailDeliveriesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageEmailDeliveries(pageEmailDeliveriesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailDeliveryAdminService.pageEmailDeliveries']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationEmailDeliveryAdminService - factory interface
+ */
+export const NotificationEmailDeliveryAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationEmailDeliveryAdminServiceFp(configuration)
+    return {
+        /**
+         * PageEmailDeliveries returns a paginated email delivery list.
+         * @param {NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailDeliveries(requestParameters: NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailDeliveriesResp> {
+            return localVarFp.pageEmailDeliveries(requestParameters.pageEmailDeliveriesReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationEmailDeliveryAdminService - interface
+ */
+export interface NotificationEmailDeliveryAdminServiceInterface {
+    /**
+     * PageEmailDeliveries returns a paginated email delivery list.
+     * @param {NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageEmailDeliveries(requestParameters: NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailDeliveriesResp>;
+
+}
+
+/**
+ * Request parameters for pageEmailDeliveries operation in NotificationEmailDeliveryAdminService.
+ */
+export interface NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest {
+    readonly pageEmailDeliveriesReq: PageEmailDeliveriesReq
+}
+
+/**
+ * NotificationEmailDeliveryAdminService - object-oriented interface
+ */
+export class NotificationEmailDeliveryAdminService extends BaseAPI implements NotificationEmailDeliveryAdminServiceInterface {
+    /**
+     * PageEmailDeliveries returns a paginated email delivery list.
+     * @param {NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageEmailDeliveries(requestParameters: NotificationEmailDeliveryAdminServicePageEmailDeliveriesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailDeliveryAdminServiceFp(this.configuration).pageEmailDeliveries(requestParameters.pageEmailDeliveriesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationEmailTemplateAdminService - axios parameter creator
+ */
+export const NotificationEmailTemplateAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 分页查询邮件模板历史。
+         * @param {PageEmailTemplateVersionsReq} pageEmailTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailTemplateVersions: async (pageEmailTemplateVersionsReq: PageEmailTemplateVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageEmailTemplateVersionsReq' is not null or undefined
+            assertParamExists('pageEmailTemplateVersions', 'pageEmailTemplateVersionsReq', pageEmailTemplateVersionsReq)
+            const localVarPath = `/v1/admin/notification/templates/email/versions/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageEmailTemplateVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询邮件模板。
+         * @param {PageEmailTemplatesReq} pageEmailTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailTemplates: async (pageEmailTemplatesReq: PageEmailTemplatesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageEmailTemplatesReq' is not null or undefined
+            assertParamExists('pageEmailTemplates', 'pageEmailTemplatesReq', pageEmailTemplatesReq)
+            const localVarPath = `/v1/admin/notification/templates/email/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageEmailTemplatesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 更新邮件模板。
+         * @param {UpdateEmailTemplateReq} updateEmailTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateEmailTemplate: async (updateEmailTemplateReq: UpdateEmailTemplateReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateEmailTemplateReq' is not null or undefined
+            assertParamExists('updateEmailTemplate', 'updateEmailTemplateReq', updateEmailTemplateReq)
+            const localVarPath = `/v1/admin/notification/templates/email/update`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateEmailTemplateReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationEmailTemplateAdminService - functional programming interface
+ */
+export const NotificationEmailTemplateAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationEmailTemplateAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 分页查询邮件模板历史。
+         * @param {PageEmailTemplateVersionsReq} pageEmailTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageEmailTemplateVersions(pageEmailTemplateVersionsReq: PageEmailTemplateVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageEmailTemplateVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageEmailTemplateVersions(pageEmailTemplateVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailTemplateAdminService.pageEmailTemplateVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询邮件模板。
+         * @param {PageEmailTemplatesReq} pageEmailTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageEmailTemplates(pageEmailTemplatesReq: PageEmailTemplatesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageEmailTemplatesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageEmailTemplates(pageEmailTemplatesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailTemplateAdminService.pageEmailTemplates']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新邮件模板。
+         * @param {UpdateEmailTemplateReq} updateEmailTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateEmailTemplate(updateEmailTemplateReq: UpdateEmailTemplateReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpdateEmailTemplateResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateEmailTemplate(updateEmailTemplateReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationEmailTemplateAdminService.updateEmailTemplate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationEmailTemplateAdminService - factory interface
+ */
+export const NotificationEmailTemplateAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationEmailTemplateAdminServiceFp(configuration)
+    return {
+        /**
+         * 分页查询邮件模板历史。
+         * @param {NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailTemplateVersions(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailTemplateVersionsResp> {
+            return localVarFp.pageEmailTemplateVersions(requestParameters.pageEmailTemplateVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询邮件模板。
+         * @param {NotificationEmailTemplateAdminServicePageEmailTemplatesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailTemplates(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailTemplatesResp> {
+            return localVarFp.pageEmailTemplates(requestParameters.pageEmailTemplatesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新邮件模板。
+         * @param {NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateEmailTemplate(requestParameters: NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateEmailTemplateResp> {
+            return localVarFp.updateEmailTemplate(requestParameters.updateEmailTemplateReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationEmailTemplateAdminService - interface
+ */
+export interface NotificationEmailTemplateAdminServiceInterface {
+    /**
+     * 分页查询邮件模板历史。
+     * @param {NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageEmailTemplateVersions(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailTemplateVersionsResp>;
+
+    /**
+     * 分页查询邮件模板。
+     * @param {NotificationEmailTemplateAdminServicePageEmailTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageEmailTemplates(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailTemplatesResp>;
+
+    /**
+     * 更新邮件模板。
+     * @param {NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    updateEmailTemplate(requestParameters: NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateEmailTemplateResp>;
+
+}
+
+/**
+ * Request parameters for pageEmailTemplateVersions operation in NotificationEmailTemplateAdminService.
+ */
+export interface NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest {
+    readonly pageEmailTemplateVersionsReq: PageEmailTemplateVersionsReq
+}
+
+/**
+ * Request parameters for pageEmailTemplates operation in NotificationEmailTemplateAdminService.
+ */
+export interface NotificationEmailTemplateAdminServicePageEmailTemplatesRequest {
+    readonly pageEmailTemplatesReq: PageEmailTemplatesReq
+}
+
+/**
+ * Request parameters for updateEmailTemplate operation in NotificationEmailTemplateAdminService.
+ */
+export interface NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest {
+    readonly updateEmailTemplateReq: UpdateEmailTemplateReq
+}
+
+/**
+ * NotificationEmailTemplateAdminService - object-oriented interface
+ */
+export class NotificationEmailTemplateAdminService extends BaseAPI implements NotificationEmailTemplateAdminServiceInterface {
+    /**
+     * 分页查询邮件模板历史。
+     * @param {NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageEmailTemplateVersions(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplateVersionsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailTemplateAdminServiceFp(this.configuration).pageEmailTemplateVersions(requestParameters.pageEmailTemplateVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询邮件模板。
+     * @param {NotificationEmailTemplateAdminServicePageEmailTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageEmailTemplates(requestParameters: NotificationEmailTemplateAdminServicePageEmailTemplatesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailTemplateAdminServiceFp(this.configuration).pageEmailTemplates(requestParameters.pageEmailTemplatesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新邮件模板。
+     * @param {NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateEmailTemplate(requestParameters: NotificationEmailTemplateAdminServiceUpdateEmailTemplateRequest, options?: RawAxiosRequestConfig) {
+        return NotificationEmailTemplateAdminServiceFp(this.configuration).updateEmailTemplate(requestParameters.updateEmailTemplateReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationLarkWebhookDeliveryAdminService - axios parameter creator
+ */
+export const NotificationLarkWebhookDeliveryAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+         * @param {PageLarkWebhookDeliveriesReq} pageLarkWebhookDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookDeliveries: async (pageLarkWebhookDeliveriesReq: PageLarkWebhookDeliveriesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageLarkWebhookDeliveriesReq' is not null or undefined
+            assertParamExists('pageLarkWebhookDeliveries', 'pageLarkWebhookDeliveriesReq', pageLarkWebhookDeliveriesReq)
+            const localVarPath = `/v1/admin/notification/deliveries/lark-webhook/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageLarkWebhookDeliveriesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationLarkWebhookDeliveryAdminService - functional programming interface
+ */
+export const NotificationLarkWebhookDeliveryAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationLarkWebhookDeliveryAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+         * @param {PageLarkWebhookDeliveriesReq} pageLarkWebhookDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageLarkWebhookDeliveries(pageLarkWebhookDeliveriesReq: PageLarkWebhookDeliveriesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageLarkWebhookDeliveriesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageLarkWebhookDeliveries(pageLarkWebhookDeliveriesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationLarkWebhookDeliveryAdminService.pageLarkWebhookDeliveries']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationLarkWebhookDeliveryAdminService - factory interface
+ */
+export const NotificationLarkWebhookDeliveryAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationLarkWebhookDeliveryAdminServiceFp(configuration)
+    return {
+        /**
+         * PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+         * @param {NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookDeliveries(requestParameters: NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookDeliveriesResp> {
+            return localVarFp.pageLarkWebhookDeliveries(requestParameters.pageLarkWebhookDeliveriesReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationLarkWebhookDeliveryAdminService - interface
+ */
+export interface NotificationLarkWebhookDeliveryAdminServiceInterface {
+    /**
+     * PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+     * @param {NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageLarkWebhookDeliveries(requestParameters: NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookDeliveriesResp>;
+
+}
+
+/**
+ * Request parameters for pageLarkWebhookDeliveries operation in NotificationLarkWebhookDeliveryAdminService.
+ */
+export interface NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest {
+    readonly pageLarkWebhookDeliveriesReq: PageLarkWebhookDeliveriesReq
+}
+
+/**
+ * NotificationLarkWebhookDeliveryAdminService - object-oriented interface
+ */
+export class NotificationLarkWebhookDeliveryAdminService extends BaseAPI implements NotificationLarkWebhookDeliveryAdminServiceInterface {
+    /**
+     * PageLarkWebhookDeliveries returns a paginated Lark delivery list.
+     * @param {NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageLarkWebhookDeliveries(requestParameters: NotificationLarkWebhookDeliveryAdminServicePageLarkWebhookDeliveriesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationLarkWebhookDeliveryAdminServiceFp(this.configuration).pageLarkWebhookDeliveries(requestParameters.pageLarkWebhookDeliveriesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationLarkWebhookTemplateAdminService - axios parameter creator
+ */
+export const NotificationLarkWebhookTemplateAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 分页查询 Lark webhook 模板历史。
+         * @param {PageLarkWebhookTemplateVersionsReq} pageLarkWebhookTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookTemplateVersions: async (pageLarkWebhookTemplateVersionsReq: PageLarkWebhookTemplateVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageLarkWebhookTemplateVersionsReq' is not null or undefined
+            assertParamExists('pageLarkWebhookTemplateVersions', 'pageLarkWebhookTemplateVersionsReq', pageLarkWebhookTemplateVersionsReq)
+            const localVarPath = `/v1/admin/notification/templates/lark-webhook/versions/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageLarkWebhookTemplateVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询 Lark webhook 模板。
+         * @param {PageLarkWebhookTemplatesReq} pageLarkWebhookTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookTemplates: async (pageLarkWebhookTemplatesReq: PageLarkWebhookTemplatesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageLarkWebhookTemplatesReq' is not null or undefined
+            assertParamExists('pageLarkWebhookTemplates', 'pageLarkWebhookTemplatesReq', pageLarkWebhookTemplatesReq)
+            const localVarPath = `/v1/admin/notification/templates/lark-webhook/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageLarkWebhookTemplatesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 更新 Lark webhook 模板。
+         * @param {UpdateLarkWebhookTemplateReq} updateLarkWebhookTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateLarkWebhookTemplate: async (updateLarkWebhookTemplateReq: UpdateLarkWebhookTemplateReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateLarkWebhookTemplateReq' is not null or undefined
+            assertParamExists('updateLarkWebhookTemplate', 'updateLarkWebhookTemplateReq', updateLarkWebhookTemplateReq)
+            const localVarPath = `/v1/admin/notification/templates/lark-webhook/update`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateLarkWebhookTemplateReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationLarkWebhookTemplateAdminService - functional programming interface
+ */
+export const NotificationLarkWebhookTemplateAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationLarkWebhookTemplateAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 分页查询 Lark webhook 模板历史。
+         * @param {PageLarkWebhookTemplateVersionsReq} pageLarkWebhookTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageLarkWebhookTemplateVersions(pageLarkWebhookTemplateVersionsReq: PageLarkWebhookTemplateVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageLarkWebhookTemplateVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageLarkWebhookTemplateVersions(pageLarkWebhookTemplateVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationLarkWebhookTemplateAdminService.pageLarkWebhookTemplateVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询 Lark webhook 模板。
+         * @param {PageLarkWebhookTemplatesReq} pageLarkWebhookTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageLarkWebhookTemplates(pageLarkWebhookTemplatesReq: PageLarkWebhookTemplatesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageLarkWebhookTemplatesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageLarkWebhookTemplates(pageLarkWebhookTemplatesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationLarkWebhookTemplateAdminService.pageLarkWebhookTemplates']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新 Lark webhook 模板。
+         * @param {UpdateLarkWebhookTemplateReq} updateLarkWebhookTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateLarkWebhookTemplate(updateLarkWebhookTemplateReq: UpdateLarkWebhookTemplateReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpdateLarkWebhookTemplateResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateLarkWebhookTemplate(updateLarkWebhookTemplateReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationLarkWebhookTemplateAdminService.updateLarkWebhookTemplate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationLarkWebhookTemplateAdminService - factory interface
+ */
+export const NotificationLarkWebhookTemplateAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationLarkWebhookTemplateAdminServiceFp(configuration)
+    return {
+        /**
+         * 分页查询 Lark webhook 模板历史。
+         * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookTemplateVersions(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookTemplateVersionsResp> {
+            return localVarFp.pageLarkWebhookTemplateVersions(requestParameters.pageLarkWebhookTemplateVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询 Lark webhook 模板。
+         * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookTemplates(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookTemplatesResp> {
+            return localVarFp.pageLarkWebhookTemplates(requestParameters.pageLarkWebhookTemplatesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新 Lark webhook 模板。
+         * @param {NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateLarkWebhookTemplate(requestParameters: NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateLarkWebhookTemplateResp> {
+            return localVarFp.updateLarkWebhookTemplate(requestParameters.updateLarkWebhookTemplateReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationLarkWebhookTemplateAdminService - interface
+ */
+export interface NotificationLarkWebhookTemplateAdminServiceInterface {
+    /**
+     * 分页查询 Lark webhook 模板历史。
+     * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageLarkWebhookTemplateVersions(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookTemplateVersionsResp>;
+
+    /**
+     * 分页查询 Lark webhook 模板。
+     * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageLarkWebhookTemplates(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookTemplatesResp>;
+
+    /**
+     * 更新 Lark webhook 模板。
+     * @param {NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    updateLarkWebhookTemplate(requestParameters: NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateLarkWebhookTemplateResp>;
+
+}
+
+/**
+ * Request parameters for pageLarkWebhookTemplateVersions operation in NotificationLarkWebhookTemplateAdminService.
+ */
+export interface NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest {
+    readonly pageLarkWebhookTemplateVersionsReq: PageLarkWebhookTemplateVersionsReq
+}
+
+/**
+ * Request parameters for pageLarkWebhookTemplates operation in NotificationLarkWebhookTemplateAdminService.
+ */
+export interface NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest {
+    readonly pageLarkWebhookTemplatesReq: PageLarkWebhookTemplatesReq
+}
+
+/**
+ * Request parameters for updateLarkWebhookTemplate operation in NotificationLarkWebhookTemplateAdminService.
+ */
+export interface NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest {
+    readonly updateLarkWebhookTemplateReq: UpdateLarkWebhookTemplateReq
+}
+
+/**
+ * NotificationLarkWebhookTemplateAdminService - object-oriented interface
+ */
+export class NotificationLarkWebhookTemplateAdminService extends BaseAPI implements NotificationLarkWebhookTemplateAdminServiceInterface {
+    /**
+     * 分页查询 Lark webhook 模板历史。
+     * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageLarkWebhookTemplateVersions(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplateVersionsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationLarkWebhookTemplateAdminServiceFp(this.configuration).pageLarkWebhookTemplateVersions(requestParameters.pageLarkWebhookTemplateVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询 Lark webhook 模板。
+     * @param {NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageLarkWebhookTemplates(requestParameters: NotificationLarkWebhookTemplateAdminServicePageLarkWebhookTemplatesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationLarkWebhookTemplateAdminServiceFp(this.configuration).pageLarkWebhookTemplates(requestParameters.pageLarkWebhookTemplatesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新 Lark webhook 模板。
+     * @param {NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateLarkWebhookTemplate(requestParameters: NotificationLarkWebhookTemplateAdminServiceUpdateLarkWebhookTemplateRequest, options?: RawAxiosRequestConfig) {
+        return NotificationLarkWebhookTemplateAdminServiceFp(this.configuration).updateLarkWebhookTemplate(requestParameters.updateLarkWebhookTemplateReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationRuleAdminService - axios parameter creator
+ */
+export const NotificationRuleAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 分页查询邮件通道规则。
+         * @param {PageEmailNotificationRulesReq} pageEmailNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailNotificationRules: async (pageEmailNotificationRulesReq: PageEmailNotificationRulesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageEmailNotificationRulesReq' is not null or undefined
+            assertParamExists('pageEmailNotificationRules', 'pageEmailNotificationRulesReq', pageEmailNotificationRulesReq)
+            const localVarPath = `/v1/admin/notification/rules/email/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageEmailNotificationRulesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询飞书通道规则。
+         * @param {PageLarkWebhookNotificationRulesReq} pageLarkWebhookNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookNotificationRules: async (pageLarkWebhookNotificationRulesReq: PageLarkWebhookNotificationRulesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageLarkWebhookNotificationRulesReq' is not null or undefined
+            assertParamExists('pageLarkWebhookNotificationRules', 'pageLarkWebhookNotificationRulesReq', pageLarkWebhookNotificationRulesReq)
+            const localVarPath = `/v1/admin/notification/rules/lark-webhook/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageLarkWebhookNotificationRulesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询站内信通道规则。
+         * @param {PageStationNotificationRulesReq} pageStationNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationNotificationRules: async (pageStationNotificationRulesReq: PageStationNotificationRulesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageStationNotificationRulesReq' is not null or undefined
+            assertParamExists('pageStationNotificationRules', 'pageStationNotificationRulesReq', pageStationNotificationRulesReq)
+            const localVarPath = `/v1/admin/notification/rules/station/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageStationNotificationRulesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询短信通道规则。
+         * @param {PageTencentSMSNotificationRulesReq} pageTencentSMSNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSNotificationRules: async (pageTencentSMSNotificationRulesReq: PageTencentSMSNotificationRulesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageTencentSMSNotificationRulesReq' is not null or undefined
+            assertParamExists('pageTencentSMSNotificationRules', 'pageTencentSMSNotificationRulesReq', pageTencentSMSNotificationRulesReq)
+            const localVarPath = `/v1/admin/notification/rules/tencent-sms/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageTencentSMSNotificationRulesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 更新通知规则启用状态。
+         * @param {UpdateNotificationRuleReq} updateNotificationRuleReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateNotificationRule: async (updateNotificationRuleReq: UpdateNotificationRuleReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateNotificationRuleReq' is not null or undefined
+            assertParamExists('updateNotificationRule', 'updateNotificationRuleReq', updateNotificationRuleReq)
+            const localVarPath = `/v1/admin/notification/rules/update`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateNotificationRuleReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationRuleAdminService - functional programming interface
+ */
+export const NotificationRuleAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationRuleAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 分页查询邮件通道规则。
+         * @param {PageEmailNotificationRulesReq} pageEmailNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageEmailNotificationRules(pageEmailNotificationRulesReq: PageEmailNotificationRulesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageEmailNotificationRulesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageEmailNotificationRules(pageEmailNotificationRulesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationRuleAdminService.pageEmailNotificationRules']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询飞书通道规则。
+         * @param {PageLarkWebhookNotificationRulesReq} pageLarkWebhookNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageLarkWebhookNotificationRules(pageLarkWebhookNotificationRulesReq: PageLarkWebhookNotificationRulesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageLarkWebhookNotificationRulesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageLarkWebhookNotificationRules(pageLarkWebhookNotificationRulesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationRuleAdminService.pageLarkWebhookNotificationRules']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询站内信通道规则。
+         * @param {PageStationNotificationRulesReq} pageStationNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageStationNotificationRules(pageStationNotificationRulesReq: PageStationNotificationRulesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageStationNotificationRulesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageStationNotificationRules(pageStationNotificationRulesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationRuleAdminService.pageStationNotificationRules']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询短信通道规则。
+         * @param {PageTencentSMSNotificationRulesReq} pageTencentSMSNotificationRulesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageTencentSMSNotificationRules(pageTencentSMSNotificationRulesReq: PageTencentSMSNotificationRulesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageTencentSMSNotificationRulesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageTencentSMSNotificationRules(pageTencentSMSNotificationRulesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationRuleAdminService.pageTencentSMSNotificationRules']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新通知规则启用状态。
+         * @param {UpdateNotificationRuleReq} updateNotificationRuleReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateNotificationRule(updateNotificationRuleReq: UpdateNotificationRuleReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<object>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateNotificationRule(updateNotificationRuleReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationRuleAdminService.updateNotificationRule']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationRuleAdminService - factory interface
+ */
+export const NotificationRuleAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationRuleAdminServiceFp(configuration)
+    return {
+        /**
+         * 分页查询邮件通道规则。
+         * @param {NotificationRuleAdminServicePageEmailNotificationRulesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageEmailNotificationRules(requestParameters: NotificationRuleAdminServicePageEmailNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailNotificationRulesResp> {
+            return localVarFp.pageEmailNotificationRules(requestParameters.pageEmailNotificationRulesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询飞书通道规则。
+         * @param {NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageLarkWebhookNotificationRules(requestParameters: NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookNotificationRulesResp> {
+            return localVarFp.pageLarkWebhookNotificationRules(requestParameters.pageLarkWebhookNotificationRulesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询站内信通道规则。
+         * @param {NotificationRuleAdminServicePageStationNotificationRulesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationNotificationRules(requestParameters: NotificationRuleAdminServicePageStationNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationNotificationRulesResp> {
+            return localVarFp.pageStationNotificationRules(requestParameters.pageStationNotificationRulesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询短信通道规则。
+         * @param {NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSNotificationRules(requestParameters: NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSNotificationRulesResp> {
+            return localVarFp.pageTencentSMSNotificationRules(requestParameters.pageTencentSMSNotificationRulesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新通知规则启用状态。
+         * @param {NotificationRuleAdminServiceUpdateNotificationRuleRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateNotificationRule(requestParameters: NotificationRuleAdminServiceUpdateNotificationRuleRequest, options?: RawAxiosRequestConfig): AxiosPromise<object> {
+            return localVarFp.updateNotificationRule(requestParameters.updateNotificationRuleReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationRuleAdminService - interface
+ */
+export interface NotificationRuleAdminServiceInterface {
+    /**
+     * 分页查询邮件通道规则。
+     * @param {NotificationRuleAdminServicePageEmailNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageEmailNotificationRules(requestParameters: NotificationRuleAdminServicePageEmailNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageEmailNotificationRulesResp>;
+
+    /**
+     * 分页查询飞书通道规则。
+     * @param {NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageLarkWebhookNotificationRules(requestParameters: NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageLarkWebhookNotificationRulesResp>;
+
+    /**
+     * 分页查询站内信通道规则。
+     * @param {NotificationRuleAdminServicePageStationNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageStationNotificationRules(requestParameters: NotificationRuleAdminServicePageStationNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationNotificationRulesResp>;
+
+    /**
+     * 分页查询短信通道规则。
+     * @param {NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageTencentSMSNotificationRules(requestParameters: NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSNotificationRulesResp>;
+
+    /**
+     * 更新通知规则启用状态。
+     * @param {NotificationRuleAdminServiceUpdateNotificationRuleRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    updateNotificationRule(requestParameters: NotificationRuleAdminServiceUpdateNotificationRuleRequest, options?: RawAxiosRequestConfig): AxiosPromise<object>;
+
+}
+
+/**
+ * Request parameters for pageEmailNotificationRules operation in NotificationRuleAdminService.
+ */
+export interface NotificationRuleAdminServicePageEmailNotificationRulesRequest {
+    readonly pageEmailNotificationRulesReq: PageEmailNotificationRulesReq
+}
+
+/**
+ * Request parameters for pageLarkWebhookNotificationRules operation in NotificationRuleAdminService.
+ */
+export interface NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest {
+    readonly pageLarkWebhookNotificationRulesReq: PageLarkWebhookNotificationRulesReq
+}
+
+/**
+ * Request parameters for pageStationNotificationRules operation in NotificationRuleAdminService.
+ */
+export interface NotificationRuleAdminServicePageStationNotificationRulesRequest {
+    readonly pageStationNotificationRulesReq: PageStationNotificationRulesReq
+}
+
+/**
+ * Request parameters for pageTencentSMSNotificationRules operation in NotificationRuleAdminService.
+ */
+export interface NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest {
+    readonly pageTencentSMSNotificationRulesReq: PageTencentSMSNotificationRulesReq
+}
+
+/**
+ * Request parameters for updateNotificationRule operation in NotificationRuleAdminService.
+ */
+export interface NotificationRuleAdminServiceUpdateNotificationRuleRequest {
+    readonly updateNotificationRuleReq: UpdateNotificationRuleReq
+}
+
+/**
+ * NotificationRuleAdminService - object-oriented interface
+ */
+export class NotificationRuleAdminService extends BaseAPI implements NotificationRuleAdminServiceInterface {
+    /**
+     * 分页查询邮件通道规则。
+     * @param {NotificationRuleAdminServicePageEmailNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageEmailNotificationRules(requestParameters: NotificationRuleAdminServicePageEmailNotificationRulesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationRuleAdminServiceFp(this.configuration).pageEmailNotificationRules(requestParameters.pageEmailNotificationRulesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询飞书通道规则。
+     * @param {NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageLarkWebhookNotificationRules(requestParameters: NotificationRuleAdminServicePageLarkWebhookNotificationRulesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationRuleAdminServiceFp(this.configuration).pageLarkWebhookNotificationRules(requestParameters.pageLarkWebhookNotificationRulesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询站内信通道规则。
+     * @param {NotificationRuleAdminServicePageStationNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageStationNotificationRules(requestParameters: NotificationRuleAdminServicePageStationNotificationRulesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationRuleAdminServiceFp(this.configuration).pageStationNotificationRules(requestParameters.pageStationNotificationRulesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询短信通道规则。
+     * @param {NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageTencentSMSNotificationRules(requestParameters: NotificationRuleAdminServicePageTencentSMSNotificationRulesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationRuleAdminServiceFp(this.configuration).pageTencentSMSNotificationRules(requestParameters.pageTencentSMSNotificationRulesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新通知规则启用状态。
+     * @param {NotificationRuleAdminServiceUpdateNotificationRuleRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateNotificationRule(requestParameters: NotificationRuleAdminServiceUpdateNotificationRuleRequest, options?: RawAxiosRequestConfig) {
+        return NotificationRuleAdminServiceFp(this.configuration).updateNotificationRule(requestParameters.updateNotificationRuleReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationStationAnnouncementAdminService - axios parameter creator
+ */
+export const NotificationStationAnnouncementAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 创建公告并提交立即或定时发送。
+         * @param {CreateStationAnnouncementReq} createStationAnnouncementReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createStationAnnouncement: async (createStationAnnouncementReq: CreateStationAnnouncementReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createStationAnnouncementReq' is not null or undefined
+            assertParamExists('createStationAnnouncement', 'createStationAnnouncementReq', createStationAnnouncementReq)
+            const localVarPath = `/v1/admin/notification/announcements/create`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createStationAnnouncementReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询站内信公告。
+         * @param {PageStationAnnouncementsReq} pageStationAnnouncementsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationAnnouncements: async (pageStationAnnouncementsReq: PageStationAnnouncementsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageStationAnnouncementsReq' is not null or undefined
+            assertParamExists('pageStationAnnouncements', 'pageStationAnnouncementsReq', pageStationAnnouncementsReq)
+            const localVarPath = `/v1/admin/notification/announcements/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageStationAnnouncementsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationStationAnnouncementAdminService - functional programming interface
+ */
+export const NotificationStationAnnouncementAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationStationAnnouncementAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 创建公告并提交立即或定时发送。
+         * @param {CreateStationAnnouncementReq} createStationAnnouncementReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createStationAnnouncement(createStationAnnouncementReq: CreateStationAnnouncementReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CreateStationAnnouncementResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createStationAnnouncement(createStationAnnouncementReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationAnnouncementAdminService.createStationAnnouncement']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询站内信公告。
+         * @param {PageStationAnnouncementsReq} pageStationAnnouncementsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageStationAnnouncements(pageStationAnnouncementsReq: PageStationAnnouncementsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageStationAnnouncementsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageStationAnnouncements(pageStationAnnouncementsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationAnnouncementAdminService.pageStationAnnouncements']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationStationAnnouncementAdminService - factory interface
+ */
+export const NotificationStationAnnouncementAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationStationAnnouncementAdminServiceFp(configuration)
+    return {
+        /**
+         * 创建公告并提交立即或定时发送。
+         * @param {NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createStationAnnouncement(requestParameters: NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateStationAnnouncementResp> {
+            return localVarFp.createStationAnnouncement(requestParameters.createStationAnnouncementReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询站内信公告。
+         * @param {NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationAnnouncements(requestParameters: NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationAnnouncementsResp> {
+            return localVarFp.pageStationAnnouncements(requestParameters.pageStationAnnouncementsReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationStationAnnouncementAdminService - interface
+ */
+export interface NotificationStationAnnouncementAdminServiceInterface {
+    /**
+     * 创建公告并提交立即或定时发送。
+     * @param {NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    createStationAnnouncement(requestParameters: NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest, options?: RawAxiosRequestConfig): AxiosPromise<CreateStationAnnouncementResp>;
+
+    /**
+     * 分页查询站内信公告。
+     * @param {NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageStationAnnouncements(requestParameters: NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationAnnouncementsResp>;
+
+}
+
+/**
+ * Request parameters for createStationAnnouncement operation in NotificationStationAnnouncementAdminService.
+ */
+export interface NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest {
+    readonly createStationAnnouncementReq: CreateStationAnnouncementReq
+}
+
+/**
+ * Request parameters for pageStationAnnouncements operation in NotificationStationAnnouncementAdminService.
+ */
+export interface NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest {
+    readonly pageStationAnnouncementsReq: PageStationAnnouncementsReq
+}
+
+/**
+ * NotificationStationAnnouncementAdminService - object-oriented interface
+ */
+export class NotificationStationAnnouncementAdminService extends BaseAPI implements NotificationStationAnnouncementAdminServiceInterface {
+    /**
+     * 创建公告并提交立即或定时发送。
+     * @param {NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public createStationAnnouncement(requestParameters: NotificationStationAnnouncementAdminServiceCreateStationAnnouncementRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationAnnouncementAdminServiceFp(this.configuration).createStationAnnouncement(requestParameters.createStationAnnouncementReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询站内信公告。
+     * @param {NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageStationAnnouncements(requestParameters: NotificationStationAnnouncementAdminServicePageStationAnnouncementsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationAnnouncementAdminServiceFp(this.configuration).pageStationAnnouncements(requestParameters.pageStationAnnouncementsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationStationDeliveryAdminService - axios parameter creator
+ */
+export const NotificationStationDeliveryAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * PageStationDeliveries returns a paginated station delivery list.
+         * @param {PageStationDeliveriesReq} pageStationDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationDeliveries: async (pageStationDeliveriesReq: PageStationDeliveriesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageStationDeliveriesReq' is not null or undefined
+            assertParamExists('pageStationDeliveries', 'pageStationDeliveriesReq', pageStationDeliveriesReq)
+            const localVarPath = `/v1/admin/notification/deliveries/station/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageStationDeliveriesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationStationDeliveryAdminService - functional programming interface
+ */
+export const NotificationStationDeliveryAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationStationDeliveryAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * PageStationDeliveries returns a paginated station delivery list.
+         * @param {PageStationDeliveriesReq} pageStationDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageStationDeliveries(pageStationDeliveriesReq: PageStationDeliveriesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageStationDeliveriesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageStationDeliveries(pageStationDeliveriesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationDeliveryAdminService.pageStationDeliveries']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationStationDeliveryAdminService - factory interface
+ */
+export const NotificationStationDeliveryAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationStationDeliveryAdminServiceFp(configuration)
+    return {
+        /**
+         * PageStationDeliveries returns a paginated station delivery list.
+         * @param {NotificationStationDeliveryAdminServicePageStationDeliveriesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationDeliveries(requestParameters: NotificationStationDeliveryAdminServicePageStationDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationDeliveriesResp> {
+            return localVarFp.pageStationDeliveries(requestParameters.pageStationDeliveriesReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationStationDeliveryAdminService - interface
+ */
+export interface NotificationStationDeliveryAdminServiceInterface {
+    /**
+     * PageStationDeliveries returns a paginated station delivery list.
+     * @param {NotificationStationDeliveryAdminServicePageStationDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageStationDeliveries(requestParameters: NotificationStationDeliveryAdminServicePageStationDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationDeliveriesResp>;
+
+}
+
+/**
+ * Request parameters for pageStationDeliveries operation in NotificationStationDeliveryAdminService.
+ */
+export interface NotificationStationDeliveryAdminServicePageStationDeliveriesRequest {
+    readonly pageStationDeliveriesReq: PageStationDeliveriesReq
+}
+
+/**
+ * NotificationStationDeliveryAdminService - object-oriented interface
+ */
+export class NotificationStationDeliveryAdminService extends BaseAPI implements NotificationStationDeliveryAdminServiceInterface {
+    /**
+     * PageStationDeliveries returns a paginated station delivery list.
+     * @param {NotificationStationDeliveryAdminServicePageStationDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageStationDeliveries(requestParameters: NotificationStationDeliveryAdminServicePageStationDeliveriesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationDeliveryAdminServiceFp(this.configuration).pageStationDeliveries(requestParameters.pageStationDeliveriesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationStationTemplateAdminService - axios parameter creator
+ */
+export const NotificationStationTemplateAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 分页查询站内信模板历史。
+         * @param {PageStationTemplateVersionsReq} pageStationTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationTemplateVersions: async (pageStationTemplateVersionsReq: PageStationTemplateVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageStationTemplateVersionsReq' is not null or undefined
+            assertParamExists('pageStationTemplateVersions', 'pageStationTemplateVersionsReq', pageStationTemplateVersionsReq)
+            const localVarPath = `/v1/admin/notification/templates/station/versions/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageStationTemplateVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询站内信模板。
+         * @param {PageStationTemplatesReq} pageStationTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationTemplates: async (pageStationTemplatesReq: PageStationTemplatesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageStationTemplatesReq' is not null or undefined
+            assertParamExists('pageStationTemplates', 'pageStationTemplatesReq', pageStationTemplatesReq)
+            const localVarPath = `/v1/admin/notification/templates/station/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageStationTemplatesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 更新站内信模板。
+         * @param {UpdateStationTemplateReq} updateStationTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateStationTemplate: async (updateStationTemplateReq: UpdateStationTemplateReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateStationTemplateReq' is not null or undefined
+            assertParamExists('updateStationTemplate', 'updateStationTemplateReq', updateStationTemplateReq)
+            const localVarPath = `/v1/admin/notification/templates/station/update`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateStationTemplateReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationStationTemplateAdminService - functional programming interface
+ */
+export const NotificationStationTemplateAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationStationTemplateAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 分页查询站内信模板历史。
+         * @param {PageStationTemplateVersionsReq} pageStationTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageStationTemplateVersions(pageStationTemplateVersionsReq: PageStationTemplateVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageStationTemplateVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageStationTemplateVersions(pageStationTemplateVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationTemplateAdminService.pageStationTemplateVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询站内信模板。
+         * @param {PageStationTemplatesReq} pageStationTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageStationTemplates(pageStationTemplatesReq: PageStationTemplatesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageStationTemplatesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageStationTemplates(pageStationTemplatesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationTemplateAdminService.pageStationTemplates']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新站内信模板。
+         * @param {UpdateStationTemplateReq} updateStationTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateStationTemplate(updateStationTemplateReq: UpdateStationTemplateReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpdateStationTemplateResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateStationTemplate(updateStationTemplateReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationStationTemplateAdminService.updateStationTemplate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationStationTemplateAdminService - factory interface
+ */
+export const NotificationStationTemplateAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationStationTemplateAdminServiceFp(configuration)
+    return {
+        /**
+         * 分页查询站内信模板历史。
+         * @param {NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationTemplateVersions(requestParameters: NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationTemplateVersionsResp> {
+            return localVarFp.pageStationTemplateVersions(requestParameters.pageStationTemplateVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询站内信模板。
+         * @param {NotificationStationTemplateAdminServicePageStationTemplatesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageStationTemplates(requestParameters: NotificationStationTemplateAdminServicePageStationTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationTemplatesResp> {
+            return localVarFp.pageStationTemplates(requestParameters.pageStationTemplatesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新站内信模板。
+         * @param {NotificationStationTemplateAdminServiceUpdateStationTemplateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateStationTemplate(requestParameters: NotificationStationTemplateAdminServiceUpdateStationTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateStationTemplateResp> {
+            return localVarFp.updateStationTemplate(requestParameters.updateStationTemplateReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationStationTemplateAdminService - interface
+ */
+export interface NotificationStationTemplateAdminServiceInterface {
+    /**
+     * 分页查询站内信模板历史。
+     * @param {NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageStationTemplateVersions(requestParameters: NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationTemplateVersionsResp>;
+
+    /**
+     * 分页查询站内信模板。
+     * @param {NotificationStationTemplateAdminServicePageStationTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageStationTemplates(requestParameters: NotificationStationTemplateAdminServicePageStationTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageStationTemplatesResp>;
+
+    /**
+     * 更新站内信模板。
+     * @param {NotificationStationTemplateAdminServiceUpdateStationTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    updateStationTemplate(requestParameters: NotificationStationTemplateAdminServiceUpdateStationTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateStationTemplateResp>;
+
+}
+
+/**
+ * Request parameters for pageStationTemplateVersions operation in NotificationStationTemplateAdminService.
+ */
+export interface NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest {
+    readonly pageStationTemplateVersionsReq: PageStationTemplateVersionsReq
+}
+
+/**
+ * Request parameters for pageStationTemplates operation in NotificationStationTemplateAdminService.
+ */
+export interface NotificationStationTemplateAdminServicePageStationTemplatesRequest {
+    readonly pageStationTemplatesReq: PageStationTemplatesReq
+}
+
+/**
+ * Request parameters for updateStationTemplate operation in NotificationStationTemplateAdminService.
+ */
+export interface NotificationStationTemplateAdminServiceUpdateStationTemplateRequest {
+    readonly updateStationTemplateReq: UpdateStationTemplateReq
+}
+
+/**
+ * NotificationStationTemplateAdminService - object-oriented interface
+ */
+export class NotificationStationTemplateAdminService extends BaseAPI implements NotificationStationTemplateAdminServiceInterface {
+    /**
+     * 分页查询站内信模板历史。
+     * @param {NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageStationTemplateVersions(requestParameters: NotificationStationTemplateAdminServicePageStationTemplateVersionsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationTemplateAdminServiceFp(this.configuration).pageStationTemplateVersions(requestParameters.pageStationTemplateVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询站内信模板。
+     * @param {NotificationStationTemplateAdminServicePageStationTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageStationTemplates(requestParameters: NotificationStationTemplateAdminServicePageStationTemplatesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationTemplateAdminServiceFp(this.configuration).pageStationTemplates(requestParameters.pageStationTemplatesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新站内信模板。
+     * @param {NotificationStationTemplateAdminServiceUpdateStationTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateStationTemplate(requestParameters: NotificationStationTemplateAdminServiceUpdateStationTemplateRequest, options?: RawAxiosRequestConfig) {
+        return NotificationStationTemplateAdminServiceFp(this.configuration).updateStationTemplate(requestParameters.updateStationTemplateReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationTencentSMSDeliveryAdminService - axios parameter creator
+ */
+export const NotificationTencentSMSDeliveryAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * PageTencentSMSDeliveries returns a paginated SMS delivery list.
+         * @param {PageTencentSMSDeliveriesReq} pageTencentSMSDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSDeliveries: async (pageTencentSMSDeliveriesReq: PageTencentSMSDeliveriesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageTencentSMSDeliveriesReq' is not null or undefined
+            assertParamExists('pageTencentSMSDeliveries', 'pageTencentSMSDeliveriesReq', pageTencentSMSDeliveriesReq)
+            const localVarPath = `/v1/admin/notification/deliveries/tencent-sms/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageTencentSMSDeliveriesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationTencentSMSDeliveryAdminService - functional programming interface
+ */
+export const NotificationTencentSMSDeliveryAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationTencentSMSDeliveryAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * PageTencentSMSDeliveries returns a paginated SMS delivery list.
+         * @param {PageTencentSMSDeliveriesReq} pageTencentSMSDeliveriesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageTencentSMSDeliveries(pageTencentSMSDeliveriesReq: PageTencentSMSDeliveriesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageTencentSMSDeliveriesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageTencentSMSDeliveries(pageTencentSMSDeliveriesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationTencentSMSDeliveryAdminService.pageTencentSMSDeliveries']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationTencentSMSDeliveryAdminService - factory interface
+ */
+export const NotificationTencentSMSDeliveryAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationTencentSMSDeliveryAdminServiceFp(configuration)
+    return {
+        /**
+         * PageTencentSMSDeliveries returns a paginated SMS delivery list.
+         * @param {NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSDeliveries(requestParameters: NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSDeliveriesResp> {
+            return localVarFp.pageTencentSMSDeliveries(requestParameters.pageTencentSMSDeliveriesReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationTencentSMSDeliveryAdminService - interface
+ */
+export interface NotificationTencentSMSDeliveryAdminServiceInterface {
+    /**
+     * PageTencentSMSDeliveries returns a paginated SMS delivery list.
+     * @param {NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageTencentSMSDeliveries(requestParameters: NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSDeliveriesResp>;
+
+}
+
+/**
+ * Request parameters for pageTencentSMSDeliveries operation in NotificationTencentSMSDeliveryAdminService.
+ */
+export interface NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest {
+    readonly pageTencentSMSDeliveriesReq: PageTencentSMSDeliveriesReq
+}
+
+/**
+ * NotificationTencentSMSDeliveryAdminService - object-oriented interface
+ */
+export class NotificationTencentSMSDeliveryAdminService extends BaseAPI implements NotificationTencentSMSDeliveryAdminServiceInterface {
+    /**
+     * PageTencentSMSDeliveries returns a paginated SMS delivery list.
+     * @param {NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageTencentSMSDeliveries(requestParameters: NotificationTencentSMSDeliveryAdminServicePageTencentSMSDeliveriesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationTencentSMSDeliveryAdminServiceFp(this.configuration).pageTencentSMSDeliveries(requestParameters.pageTencentSMSDeliveriesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * NotificationTencentSMSTemplateAdminService - axios parameter creator
+ */
+export const NotificationTencentSMSTemplateAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 分页查询腾讯云短信模板历史。
+         * @param {PageTencentSMSTemplateVersionsReq} pageTencentSMSTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSTemplateVersions: async (pageTencentSMSTemplateVersionsReq: PageTencentSMSTemplateVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageTencentSMSTemplateVersionsReq' is not null or undefined
+            assertParamExists('pageTencentSMSTemplateVersions', 'pageTencentSMSTemplateVersionsReq', pageTencentSMSTemplateVersionsReq)
+            const localVarPath = `/v1/admin/notification/templates/tencent-sms/versions/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageTencentSMSTemplateVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询腾讯云短信模板。
+         * @param {PageTencentSMSTemplatesReq} pageTencentSMSTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSTemplates: async (pageTencentSMSTemplatesReq: PageTencentSMSTemplatesReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageTencentSMSTemplatesReq' is not null or undefined
+            assertParamExists('pageTencentSMSTemplates', 'pageTencentSMSTemplatesReq', pageTencentSMSTemplatesReq)
+            const localVarPath = `/v1/admin/notification/templates/tencent-sms/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageTencentSMSTemplatesReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 更新腾讯云短信模板。
+         * @param {UpdateTencentSMSTemplateReq} updateTencentSMSTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateTencentSMSTemplate: async (updateTencentSMSTemplateReq: UpdateTencentSMSTemplateReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateTencentSMSTemplateReq' is not null or undefined
+            assertParamExists('updateTencentSMSTemplate', 'updateTencentSMSTemplateReq', updateTencentSMSTemplateReq)
+            const localVarPath = `/v1/admin/notification/templates/tencent-sms/update`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateTencentSMSTemplateReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * NotificationTencentSMSTemplateAdminService - functional programming interface
+ */
+export const NotificationTencentSMSTemplateAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = NotificationTencentSMSTemplateAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 分页查询腾讯云短信模板历史。
+         * @param {PageTencentSMSTemplateVersionsReq} pageTencentSMSTemplateVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageTencentSMSTemplateVersions(pageTencentSMSTemplateVersionsReq: PageTencentSMSTemplateVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageTencentSMSTemplateVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageTencentSMSTemplateVersions(pageTencentSMSTemplateVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationTencentSMSTemplateAdminService.pageTencentSMSTemplateVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询腾讯云短信模板。
+         * @param {PageTencentSMSTemplatesReq} pageTencentSMSTemplatesReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageTencentSMSTemplates(pageTencentSMSTemplatesReq: PageTencentSMSTemplatesReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageTencentSMSTemplatesResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageTencentSMSTemplates(pageTencentSMSTemplatesReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationTencentSMSTemplateAdminService.pageTencentSMSTemplates']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新腾讯云短信模板。
+         * @param {UpdateTencentSMSTemplateReq} updateTencentSMSTemplateReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateTencentSMSTemplate(updateTencentSMSTemplateReq: UpdateTencentSMSTemplateReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpdateTencentSMSTemplateResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateTencentSMSTemplate(updateTencentSMSTemplateReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['NotificationTencentSMSTemplateAdminService.updateTencentSMSTemplate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * NotificationTencentSMSTemplateAdminService - factory interface
+ */
+export const NotificationTencentSMSTemplateAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = NotificationTencentSMSTemplateAdminServiceFp(configuration)
+    return {
+        /**
+         * 分页查询腾讯云短信模板历史。
+         * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSTemplateVersions(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSTemplateVersionsResp> {
+            return localVarFp.pageTencentSMSTemplateVersions(requestParameters.pageTencentSMSTemplateVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询腾讯云短信模板。
+         * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageTencentSMSTemplates(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSTemplatesResp> {
+            return localVarFp.pageTencentSMSTemplates(requestParameters.pageTencentSMSTemplatesReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新腾讯云短信模板。
+         * @param {NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateTencentSMSTemplate(requestParameters: NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateTencentSMSTemplateResp> {
+            return localVarFp.updateTencentSMSTemplate(requestParameters.updateTencentSMSTemplateReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * NotificationTencentSMSTemplateAdminService - interface
+ */
+export interface NotificationTencentSMSTemplateAdminServiceInterface {
+    /**
+     * 分页查询腾讯云短信模板历史。
+     * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageTencentSMSTemplateVersions(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSTemplateVersionsResp>;
+
+    /**
+     * 分页查询腾讯云短信模板。
+     * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageTencentSMSTemplates(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageTencentSMSTemplatesResp>;
+
+    /**
+     * 更新腾讯云短信模板。
+     * @param {NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    updateTencentSMSTemplate(requestParameters: NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpdateTencentSMSTemplateResp>;
+
+}
+
+/**
+ * Request parameters for pageTencentSMSTemplateVersions operation in NotificationTencentSMSTemplateAdminService.
+ */
+export interface NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest {
+    readonly pageTencentSMSTemplateVersionsReq: PageTencentSMSTemplateVersionsReq
+}
+
+/**
+ * Request parameters for pageTencentSMSTemplates operation in NotificationTencentSMSTemplateAdminService.
+ */
+export interface NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest {
+    readonly pageTencentSMSTemplatesReq: PageTencentSMSTemplatesReq
+}
+
+/**
+ * Request parameters for updateTencentSMSTemplate operation in NotificationTencentSMSTemplateAdminService.
+ */
+export interface NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest {
+    readonly updateTencentSMSTemplateReq: UpdateTencentSMSTemplateReq
+}
+
+/**
+ * NotificationTencentSMSTemplateAdminService - object-oriented interface
+ */
+export class NotificationTencentSMSTemplateAdminService extends BaseAPI implements NotificationTencentSMSTemplateAdminServiceInterface {
+    /**
+     * 分页查询腾讯云短信模板历史。
+     * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageTencentSMSTemplateVersions(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplateVersionsRequest, options?: RawAxiosRequestConfig) {
+        return NotificationTencentSMSTemplateAdminServiceFp(this.configuration).pageTencentSMSTemplateVersions(requestParameters.pageTencentSMSTemplateVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询腾讯云短信模板。
+     * @param {NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageTencentSMSTemplates(requestParameters: NotificationTencentSMSTemplateAdminServicePageTencentSMSTemplatesRequest, options?: RawAxiosRequestConfig) {
+        return NotificationTencentSMSTemplateAdminServiceFp(this.configuration).pageTencentSMSTemplates(requestParameters.pageTencentSMSTemplatesReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新腾讯云短信模板。
+     * @param {NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public updateTencentSMSTemplate(requestParameters: NotificationTencentSMSTemplateAdminServiceUpdateTencentSMSTemplateRequest, options?: RawAxiosRequestConfig) {
+        return NotificationTencentSMSTemplateAdminServiceFp(this.configuration).updateTencentSMSTemplate(requestParameters.updateTencentSMSTemplateReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SchedulerDelayedTaskAdminService - axios parameter creator
+ */
+export const SchedulerDelayedTaskAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 取消尚可取消的延迟任务执行记录。
+         * @param {CancelDelayedTaskExecutionReq} cancelDelayedTaskExecutionReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelDelayedTaskExecution: async (cancelDelayedTaskExecutionReq: CancelDelayedTaskExecutionReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'cancelDelayedTaskExecutionReq' is not null or undefined
+            assertParamExists('cancelDelayedTaskExecution', 'cancelDelayedTaskExecutionReq', cancelDelayedTaskExecutionReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-task-records/cancel`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(cancelDelayedTaskExecutionReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 查询指定延迟任务配置。
+         * @param {GetDelayedTaskReq} getDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getDelayedTask: async (getDelayedTaskReq: GetDelayedTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'getDelayedTaskReq' is not null or undefined
+            assertParamExists('getDelayedTask', 'getDelayedTaskReq', getDelayedTaskReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/get`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getDelayedTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 查询代码中已注册的延迟任务处理器。
+         * @param {ListAvailableDelayedTasksReq} listAvailableDelayedTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAvailableDelayedTasks: async (listAvailableDelayedTasksReq: ListAvailableDelayedTasksReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'listAvailableDelayedTasksReq' is not null or undefined
+            assertParamExists('listAvailableDelayedTasks', 'listAvailableDelayedTasksReq', listAvailableDelayedTasksReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/available`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(listAvailableDelayedTasksReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询延迟任务历史版本。
+         * @param {ListDelayedTaskVersionsReq} listDelayedTaskVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listDelayedTaskVersions: async (listDelayedTaskVersionsReq: ListDelayedTaskVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'listDelayedTaskVersionsReq' is not null or undefined
+            assertParamExists('listDelayedTaskVersions', 'listDelayedTaskVersionsReq', listDelayedTaskVersionsReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/versions`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(listDelayedTaskVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询延迟任务执行记录。
+         * @param {PageDelayedTaskExecutionRecordsReq} pageDelayedTaskExecutionRecordsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageDelayedTaskExecutionRecords: async (pageDelayedTaskExecutionRecordsReq: PageDelayedTaskExecutionRecordsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageDelayedTaskExecutionRecordsReq' is not null or undefined
+            assertParamExists('pageDelayedTaskExecutionRecords', 'pageDelayedTaskExecutionRecordsReq', pageDelayedTaskExecutionRecordsReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-task-records/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageDelayedTaskExecutionRecordsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询延迟任务配置。
+         * @param {PageDelayedTasksReq} pageDelayedTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageDelayedTasks: async (pageDelayedTasksReq: PageDelayedTasksReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageDelayedTasksReq' is not null or undefined
+            assertParamExists('pageDelayedTasks', 'pageDelayedTasksReq', pageDelayedTasksReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageDelayedTasksReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 注册一次延迟任务执行。
+         * @param {ScheduleDelayedTaskReq} scheduleDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        scheduleDelayedTask: async (scheduleDelayedTaskReq: ScheduleDelayedTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'scheduleDelayedTaskReq' is not null or undefined
+            assertParamExists('scheduleDelayedTask', 'scheduleDelayedTaskReq', scheduleDelayedTaskReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/schedule`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(scheduleDelayedTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 按指定参数立即触发一次延迟任务。
+         * @param {TriggerDelayedTaskReq} triggerDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        triggerDelayedTask: async (triggerDelayedTaskReq: TriggerDelayedTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'triggerDelayedTaskReq' is not null or undefined
+            assertParamExists('triggerDelayedTask', 'triggerDelayedTaskReq', triggerDelayedTaskReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks/trigger`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(triggerDelayedTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 创建或更新延迟任务配置。
+         * @param {UpsertDelayedTaskReq} upsertDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        upsertDelayedTask: async (upsertDelayedTaskReq: UpsertDelayedTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'upsertDelayedTaskReq' is not null or undefined
+            assertParamExists('upsertDelayedTask', 'upsertDelayedTaskReq', upsertDelayedTaskReq)
+            const localVarPath = `/v1/admin/scheduler/delayed-tasks`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(upsertDelayedTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SchedulerDelayedTaskAdminService - functional programming interface
+ */
+export const SchedulerDelayedTaskAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SchedulerDelayedTaskAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 取消尚可取消的延迟任务执行记录。
+         * @param {CancelDelayedTaskExecutionReq} cancelDelayedTaskExecutionReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cancelDelayedTaskExecution(cancelDelayedTaskExecutionReq: CancelDelayedTaskExecutionReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CancelDelayedTaskExecutionResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cancelDelayedTaskExecution(cancelDelayedTaskExecutionReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.cancelDelayedTaskExecution']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 查询指定延迟任务配置。
+         * @param {GetDelayedTaskReq} getDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getDelayedTask(getDelayedTaskReq: GetDelayedTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetDelayedTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getDelayedTask(getDelayedTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.getDelayedTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 查询代码中已注册的延迟任务处理器。
+         * @param {ListAvailableDelayedTasksReq} listAvailableDelayedTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listAvailableDelayedTasks(listAvailableDelayedTasksReq: ListAvailableDelayedTasksReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListAvailableDelayedTasksResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listAvailableDelayedTasks(listAvailableDelayedTasksReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.listAvailableDelayedTasks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询延迟任务历史版本。
+         * @param {ListDelayedTaskVersionsReq} listDelayedTaskVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listDelayedTaskVersions(listDelayedTaskVersionsReq: ListDelayedTaskVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListDelayedTaskVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listDelayedTaskVersions(listDelayedTaskVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.listDelayedTaskVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询延迟任务执行记录。
+         * @param {PageDelayedTaskExecutionRecordsReq} pageDelayedTaskExecutionRecordsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageDelayedTaskExecutionRecords(pageDelayedTaskExecutionRecordsReq: PageDelayedTaskExecutionRecordsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageDelayedTaskExecutionRecordsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageDelayedTaskExecutionRecords(pageDelayedTaskExecutionRecordsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.pageDelayedTaskExecutionRecords']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询延迟任务配置。
+         * @param {PageDelayedTasksReq} pageDelayedTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageDelayedTasks(pageDelayedTasksReq: PageDelayedTasksReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageDelayedTasksResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageDelayedTasks(pageDelayedTasksReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.pageDelayedTasks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 注册一次延迟任务执行。
+         * @param {ScheduleDelayedTaskReq} scheduleDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async scheduleDelayedTask(scheduleDelayedTaskReq: ScheduleDelayedTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ScheduleDelayedTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.scheduleDelayedTask(scheduleDelayedTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.scheduleDelayedTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 按指定参数立即触发一次延迟任务。
+         * @param {TriggerDelayedTaskReq} triggerDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async triggerDelayedTask(triggerDelayedTaskReq: TriggerDelayedTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TriggerDelayedTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.triggerDelayedTask(triggerDelayedTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.triggerDelayedTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 创建或更新延迟任务配置。
+         * @param {UpsertDelayedTaskReq} upsertDelayedTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async upsertDelayedTask(upsertDelayedTaskReq: UpsertDelayedTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpsertDelayedTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.upsertDelayedTask(upsertDelayedTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerDelayedTaskAdminService.upsertDelayedTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SchedulerDelayedTaskAdminService - factory interface
+ */
+export const SchedulerDelayedTaskAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SchedulerDelayedTaskAdminServiceFp(configuration)
+    return {
+        /**
+         * 取消尚可取消的延迟任务执行记录。
+         * @param {SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelDelayedTaskExecution(requestParameters: SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest, options?: RawAxiosRequestConfig): AxiosPromise<CancelDelayedTaskExecutionResp> {
+            return localVarFp.cancelDelayedTaskExecution(requestParameters.cancelDelayedTaskExecutionReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 查询指定延迟任务配置。
+         * @param {SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetDelayedTaskResp> {
+            return localVarFp.getDelayedTask(requestParameters.getDelayedTaskReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 查询代码中已注册的延迟任务处理器。
+         * @param {SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAvailableDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListAvailableDelayedTasksResp> {
+            return localVarFp.listAvailableDelayedTasks(requestParameters.listAvailableDelayedTasksReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询延迟任务历史版本。
+         * @param {SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listDelayedTaskVersions(requestParameters: SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListDelayedTaskVersionsResp> {
+            return localVarFp.listDelayedTaskVersions(requestParameters.listDelayedTaskVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询延迟任务执行记录。
+         * @param {SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageDelayedTaskExecutionRecords(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageDelayedTaskExecutionRecordsResp> {
+            return localVarFp.pageDelayedTaskExecutionRecords(requestParameters.pageDelayedTaskExecutionRecordsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询延迟任务配置。
+         * @param {SchedulerDelayedTaskAdminServicePageDelayedTasksRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageDelayedTasksResp> {
+            return localVarFp.pageDelayedTasks(requestParameters.pageDelayedTasksReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 注册一次延迟任务执行。
+         * @param {SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        scheduleDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<ScheduleDelayedTaskResp> {
+            return localVarFp.scheduleDelayedTask(requestParameters.scheduleDelayedTaskReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 按指定参数立即触发一次延迟任务。
+         * @param {SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        triggerDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<TriggerDelayedTaskResp> {
+            return localVarFp.triggerDelayedTask(requestParameters.triggerDelayedTaskReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 创建或更新延迟任务配置。
+         * @param {SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        upsertDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpsertDelayedTaskResp> {
+            return localVarFp.upsertDelayedTask(requestParameters.upsertDelayedTaskReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * SchedulerDelayedTaskAdminService - interface
+ */
+export interface SchedulerDelayedTaskAdminServiceInterface {
+    /**
+     * 取消尚可取消的延迟任务执行记录。
+     * @param {SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    cancelDelayedTaskExecution(requestParameters: SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest, options?: RawAxiosRequestConfig): AxiosPromise<CancelDelayedTaskExecutionResp>;
+
+    /**
+     * 查询指定延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetDelayedTaskResp>;
+
+    /**
+     * 查询代码中已注册的延迟任务处理器。
+     * @param {SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listAvailableDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListAvailableDelayedTasksResp>;
+
+    /**
+     * 分页查询延迟任务历史版本。
+     * @param {SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listDelayedTaskVersions(requestParameters: SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListDelayedTaskVersionsResp>;
+
+    /**
+     * 分页查询延迟任务执行记录。
+     * @param {SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageDelayedTaskExecutionRecords(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageDelayedTaskExecutionRecordsResp>;
+
+    /**
+     * 分页查询延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServicePageDelayedTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageDelayedTasksResp>;
+
+    /**
+     * 注册一次延迟任务执行。
+     * @param {SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    scheduleDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<ScheduleDelayedTaskResp>;
+
+    /**
+     * 按指定参数立即触发一次延迟任务。
+     * @param {SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    triggerDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<TriggerDelayedTaskResp>;
+
+    /**
+     * 创建或更新延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    upsertDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpsertDelayedTaskResp>;
+
+}
+
+/**
+ * Request parameters for cancelDelayedTaskExecution operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest {
+    readonly cancelDelayedTaskExecutionReq: CancelDelayedTaskExecutionReq
+}
+
+/**
+ * Request parameters for getDelayedTask operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest {
+    readonly getDelayedTaskReq: GetDelayedTaskReq
+}
+
+/**
+ * Request parameters for listAvailableDelayedTasks operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest {
+    readonly listAvailableDelayedTasksReq: ListAvailableDelayedTasksReq
+}
+
+/**
+ * Request parameters for listDelayedTaskVersions operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest {
+    readonly listDelayedTaskVersionsReq: ListDelayedTaskVersionsReq
+}
+
+/**
+ * Request parameters for pageDelayedTaskExecutionRecords operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest {
+    readonly pageDelayedTaskExecutionRecordsReq: PageDelayedTaskExecutionRecordsReq
+}
+
+/**
+ * Request parameters for pageDelayedTasks operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServicePageDelayedTasksRequest {
+    readonly pageDelayedTasksReq: PageDelayedTasksReq
+}
+
+/**
+ * Request parameters for scheduleDelayedTask operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest {
+    readonly scheduleDelayedTaskReq: ScheduleDelayedTaskReq
+}
+
+/**
+ * Request parameters for triggerDelayedTask operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest {
+    readonly triggerDelayedTaskReq: TriggerDelayedTaskReq
+}
+
+/**
+ * Request parameters for upsertDelayedTask operation in SchedulerDelayedTaskAdminService.
+ */
+export interface SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest {
+    readonly upsertDelayedTaskReq: UpsertDelayedTaskReq
+}
+
+/**
+ * SchedulerDelayedTaskAdminService - object-oriented interface
+ */
+export class SchedulerDelayedTaskAdminService extends BaseAPI implements SchedulerDelayedTaskAdminServiceInterface {
+    /**
+     * 取消尚可取消的延迟任务执行记录。
+     * @param {SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public cancelDelayedTaskExecution(requestParameters: SchedulerDelayedTaskAdminServiceCancelDelayedTaskExecutionRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).cancelDelayedTaskExecution(requestParameters.cancelDelayedTaskExecutionReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询指定延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceGetDelayedTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).getDelayedTask(requestParameters.getDelayedTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询代码中已注册的延迟任务处理器。
+     * @param {SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public listAvailableDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServiceListAvailableDelayedTasksRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).listAvailableDelayedTasks(requestParameters.listAvailableDelayedTasksReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询延迟任务历史版本。
+     * @param {SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public listDelayedTaskVersions(requestParameters: SchedulerDelayedTaskAdminServiceListDelayedTaskVersionsRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).listDelayedTaskVersions(requestParameters.listDelayedTaskVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询延迟任务执行记录。
+     * @param {SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageDelayedTaskExecutionRecords(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).pageDelayedTaskExecutionRecords(requestParameters.pageDelayedTaskExecutionRecordsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServicePageDelayedTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageDelayedTasks(requestParameters: SchedulerDelayedTaskAdminServicePageDelayedTasksRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).pageDelayedTasks(requestParameters.pageDelayedTasksReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 注册一次延迟任务执行。
+     * @param {SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public scheduleDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceScheduleDelayedTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).scheduleDelayedTask(requestParameters.scheduleDelayedTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 按指定参数立即触发一次延迟任务。
+     * @param {SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public triggerDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceTriggerDelayedTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).triggerDelayedTask(requestParameters.triggerDelayedTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 创建或更新延迟任务配置。
+     * @param {SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public upsertDelayedTask(requestParameters: SchedulerDelayedTaskAdminServiceUpsertDelayedTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerDelayedTaskAdminServiceFp(this.configuration).upsertDelayedTask(requestParameters.upsertDelayedTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * SchedulerScheduledTaskAdminService - axios parameter creator
+ */
+export const SchedulerScheduledTaskAdminServiceAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 取消尚可取消的定时任务执行记录。
+         * @param {CancelScheduledTaskExecutionReq} cancelScheduledTaskExecutionReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelScheduledTaskExecution: async (cancelScheduledTaskExecutionReq: CancelScheduledTaskExecutionReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'cancelScheduledTaskExecutionReq' is not null or undefined
+            assertParamExists('cancelScheduledTaskExecution', 'cancelScheduledTaskExecutionReq', cancelScheduledTaskExecutionReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-task-records/cancel`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(cancelScheduledTaskExecutionReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 查询指定定时任务配置。
+         * @param {GetScheduledTaskReq} getScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getScheduledTask: async (getScheduledTaskReq: GetScheduledTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'getScheduledTaskReq' is not null or undefined
+            assertParamExists('getScheduledTask', 'getScheduledTaskReq', getScheduledTaskReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks/get`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(getScheduledTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 查询代码中已注册的定时任务处理器。
+         * @param {ListAvailableScheduledTasksReq} listAvailableScheduledTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAvailableScheduledTasks: async (listAvailableScheduledTasksReq: ListAvailableScheduledTasksReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'listAvailableScheduledTasksReq' is not null or undefined
+            assertParamExists('listAvailableScheduledTasks', 'listAvailableScheduledTasksReq', listAvailableScheduledTasksReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks/available`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(listAvailableScheduledTasksReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询定时任务历史版本。
+         * @param {ListScheduledTaskVersionsReq} listScheduledTaskVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listScheduledTaskVersions: async (listScheduledTaskVersionsReq: ListScheduledTaskVersionsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'listScheduledTaskVersionsReq' is not null or undefined
+            assertParamExists('listScheduledTaskVersions', 'listScheduledTaskVersionsReq', listScheduledTaskVersionsReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks/versions`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(listScheduledTaskVersionsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询定时任务执行记录。
+         * @param {PageScheduledTaskExecutionRecordsReq} pageScheduledTaskExecutionRecordsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageScheduledTaskExecutionRecords: async (pageScheduledTaskExecutionRecordsReq: PageScheduledTaskExecutionRecordsReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageScheduledTaskExecutionRecordsReq' is not null or undefined
+            assertParamExists('pageScheduledTaskExecutionRecords', 'pageScheduledTaskExecutionRecordsReq', pageScheduledTaskExecutionRecordsReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-task-records/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageScheduledTaskExecutionRecordsReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 分页查询定时任务配置。
+         * @param {PageScheduledTasksReq} pageScheduledTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageScheduledTasks: async (pageScheduledTasksReq: PageScheduledTasksReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'pageScheduledTasksReq' is not null or undefined
+            assertParamExists('pageScheduledTasks', 'pageScheduledTasksReq', pageScheduledTasksReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks/page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(pageScheduledTasksReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 按指定参数手动触发一次定时任务。
+         * @param {TriggerScheduledTaskReq} triggerScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        triggerScheduledTask: async (triggerScheduledTaskReq: TriggerScheduledTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'triggerScheduledTaskReq' is not null or undefined
+            assertParamExists('triggerScheduledTask', 'triggerScheduledTaskReq', triggerScheduledTaskReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks/trigger`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(triggerScheduledTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 创建或更新定时任务配置。
+         * @param {UpsertScheduledTaskReq} upsertScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        upsertScheduledTask: async (upsertScheduledTaskReq: UpsertScheduledTaskReq, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'upsertScheduledTaskReq' is not null or undefined
+            assertParamExists('upsertScheduledTask', 'upsertScheduledTaskReq', upsertScheduledTaskReq)
+            const localVarPath = `/v1/admin/scheduler/scheduled-tasks`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(upsertScheduledTaskReq, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * SchedulerScheduledTaskAdminService - functional programming interface
+ */
+export const SchedulerScheduledTaskAdminServiceFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = SchedulerScheduledTaskAdminServiceAxiosParamCreator(configuration)
+    return {
+        /**
+         * 取消尚可取消的定时任务执行记录。
+         * @param {CancelScheduledTaskExecutionReq} cancelScheduledTaskExecutionReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cancelScheduledTaskExecution(cancelScheduledTaskExecutionReq: CancelScheduledTaskExecutionReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CancelScheduledTaskExecutionResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cancelScheduledTaskExecution(cancelScheduledTaskExecutionReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.cancelScheduledTaskExecution']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 查询指定定时任务配置。
+         * @param {GetScheduledTaskReq} getScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getScheduledTask(getScheduledTaskReq: GetScheduledTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetScheduledTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getScheduledTask(getScheduledTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.getScheduledTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 查询代码中已注册的定时任务处理器。
+         * @param {ListAvailableScheduledTasksReq} listAvailableScheduledTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listAvailableScheduledTasks(listAvailableScheduledTasksReq: ListAvailableScheduledTasksReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListAvailableScheduledTasksResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listAvailableScheduledTasks(listAvailableScheduledTasksReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.listAvailableScheduledTasks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询定时任务历史版本。
+         * @param {ListScheduledTaskVersionsReq} listScheduledTaskVersionsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async listScheduledTaskVersions(listScheduledTaskVersionsReq: ListScheduledTaskVersionsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListScheduledTaskVersionsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.listScheduledTaskVersions(listScheduledTaskVersionsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.listScheduledTaskVersions']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询定时任务执行记录。
+         * @param {PageScheduledTaskExecutionRecordsReq} pageScheduledTaskExecutionRecordsReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageScheduledTaskExecutionRecords(pageScheduledTaskExecutionRecordsReq: PageScheduledTaskExecutionRecordsReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageScheduledTaskExecutionRecordsResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageScheduledTaskExecutionRecords(pageScheduledTaskExecutionRecordsReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.pageScheduledTaskExecutionRecords']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 分页查询定时任务配置。
+         * @param {PageScheduledTasksReq} pageScheduledTasksReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pageScheduledTasks(pageScheduledTasksReq: PageScheduledTasksReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PageScheduledTasksResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pageScheduledTasks(pageScheduledTasksReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.pageScheduledTasks']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 按指定参数手动触发一次定时任务。
+         * @param {TriggerScheduledTaskReq} triggerScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async triggerScheduledTask(triggerScheduledTaskReq: TriggerScheduledTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TriggerScheduledTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.triggerScheduledTask(triggerScheduledTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.triggerScheduledTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 创建或更新定时任务配置。
+         * @param {UpsertScheduledTaskReq} upsertScheduledTaskReq 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async upsertScheduledTask(upsertScheduledTaskReq: UpsertScheduledTaskReq, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UpsertScheduledTaskResp>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.upsertScheduledTask(upsertScheduledTaskReq, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SchedulerScheduledTaskAdminService.upsertScheduledTask']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * SchedulerScheduledTaskAdminService - factory interface
+ */
+export const SchedulerScheduledTaskAdminServiceFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = SchedulerScheduledTaskAdminServiceFp(configuration)
+    return {
+        /**
+         * 取消尚可取消的定时任务执行记录。
+         * @param {SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelScheduledTaskExecution(requestParameters: SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest, options?: RawAxiosRequestConfig): AxiosPromise<CancelScheduledTaskExecutionResp> {
+            return localVarFp.cancelScheduledTaskExecution(requestParameters.cancelScheduledTaskExecutionReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 查询指定定时任务配置。
+         * @param {SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetScheduledTaskResp> {
+            return localVarFp.getScheduledTask(requestParameters.getScheduledTaskReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 查询代码中已注册的定时任务处理器。
+         * @param {SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listAvailableScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListAvailableScheduledTasksResp> {
+            return localVarFp.listAvailableScheduledTasks(requestParameters.listAvailableScheduledTasksReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询定时任务历史版本。
+         * @param {SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        listScheduledTaskVersions(requestParameters: SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListScheduledTaskVersionsResp> {
+            return localVarFp.listScheduledTaskVersions(requestParameters.listScheduledTaskVersionsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询定时任务执行记录。
+         * @param {SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageScheduledTaskExecutionRecords(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageScheduledTaskExecutionRecordsResp> {
+            return localVarFp.pageScheduledTaskExecutionRecords(requestParameters.pageScheduledTaskExecutionRecordsReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 分页查询定时任务配置。
+         * @param {SchedulerScheduledTaskAdminServicePageScheduledTasksRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pageScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageScheduledTasksResp> {
+            return localVarFp.pageScheduledTasks(requestParameters.pageScheduledTasksReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 按指定参数手动触发一次定时任务。
+         * @param {SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        triggerScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<TriggerScheduledTaskResp> {
+            return localVarFp.triggerScheduledTask(requestParameters.triggerScheduledTaskReq, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 创建或更新定时任务配置。
+         * @param {SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        upsertScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpsertScheduledTaskResp> {
+            return localVarFp.upsertScheduledTask(requestParameters.upsertScheduledTaskReq, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * SchedulerScheduledTaskAdminService - interface
+ */
+export interface SchedulerScheduledTaskAdminServiceInterface {
+    /**
+     * 取消尚可取消的定时任务执行记录。
+     * @param {SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    cancelScheduledTaskExecution(requestParameters: SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest, options?: RawAxiosRequestConfig): AxiosPromise<CancelScheduledTaskExecutionResp>;
+
+    /**
+     * 查询指定定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<GetScheduledTaskResp>;
+
+    /**
+     * 查询代码中已注册的定时任务处理器。
+     * @param {SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listAvailableScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListAvailableScheduledTasksResp>;
+
+    /**
+     * 分页查询定时任务历史版本。
+     * @param {SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listScheduledTaskVersions(requestParameters: SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<ListScheduledTaskVersionsResp>;
+
+    /**
+     * 分页查询定时任务执行记录。
+     * @param {SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageScheduledTaskExecutionRecords(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageScheduledTaskExecutionRecordsResp>;
+
+    /**
+     * 分页查询定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServicePageScheduledTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    pageScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTasksRequest, options?: RawAxiosRequestConfig): AxiosPromise<PageScheduledTasksResp>;
+
+    /**
+     * 按指定参数手动触发一次定时任务。
+     * @param {SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    triggerScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<TriggerScheduledTaskResp>;
+
+    /**
+     * 创建或更新定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    upsertScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest, options?: RawAxiosRequestConfig): AxiosPromise<UpsertScheduledTaskResp>;
+
+}
+
+/**
+ * Request parameters for cancelScheduledTaskExecution operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest {
+    readonly cancelScheduledTaskExecutionReq: CancelScheduledTaskExecutionReq
+}
+
+/**
+ * Request parameters for getScheduledTask operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest {
+    readonly getScheduledTaskReq: GetScheduledTaskReq
+}
+
+/**
+ * Request parameters for listAvailableScheduledTasks operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest {
+    readonly listAvailableScheduledTasksReq: ListAvailableScheduledTasksReq
+}
+
+/**
+ * Request parameters for listScheduledTaskVersions operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest {
+    readonly listScheduledTaskVersionsReq: ListScheduledTaskVersionsReq
+}
+
+/**
+ * Request parameters for pageScheduledTaskExecutionRecords operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest {
+    readonly pageScheduledTaskExecutionRecordsReq: PageScheduledTaskExecutionRecordsReq
+}
+
+/**
+ * Request parameters for pageScheduledTasks operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServicePageScheduledTasksRequest {
+    readonly pageScheduledTasksReq: PageScheduledTasksReq
+}
+
+/**
+ * Request parameters for triggerScheduledTask operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest {
+    readonly triggerScheduledTaskReq: TriggerScheduledTaskReq
+}
+
+/**
+ * Request parameters for upsertScheduledTask operation in SchedulerScheduledTaskAdminService.
+ */
+export interface SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest {
+    readonly upsertScheduledTaskReq: UpsertScheduledTaskReq
+}
+
+/**
+ * SchedulerScheduledTaskAdminService - object-oriented interface
+ */
+export class SchedulerScheduledTaskAdminService extends BaseAPI implements SchedulerScheduledTaskAdminServiceInterface {
+    /**
+     * 取消尚可取消的定时任务执行记录。
+     * @param {SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public cancelScheduledTaskExecution(requestParameters: SchedulerScheduledTaskAdminServiceCancelScheduledTaskExecutionRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).cancelScheduledTaskExecution(requestParameters.cancelScheduledTaskExecutionReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询指定定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public getScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceGetScheduledTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).getScheduledTask(requestParameters.getScheduledTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询代码中已注册的定时任务处理器。
+     * @param {SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public listAvailableScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServiceListAvailableScheduledTasksRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).listAvailableScheduledTasks(requestParameters.listAvailableScheduledTasksReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询定时任务历史版本。
+     * @param {SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public listScheduledTaskVersions(requestParameters: SchedulerScheduledTaskAdminServiceListScheduledTaskVersionsRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).listScheduledTaskVersions(requestParameters.listScheduledTaskVersionsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询定时任务执行记录。
+     * @param {SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageScheduledTaskExecutionRecords(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTaskExecutionRecordsRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).pageScheduledTaskExecutionRecords(requestParameters.pageScheduledTaskExecutionRecordsReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 分页查询定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServicePageScheduledTasksRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public pageScheduledTasks(requestParameters: SchedulerScheduledTaskAdminServicePageScheduledTasksRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).pageScheduledTasks(requestParameters.pageScheduledTasksReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 按指定参数手动触发一次定时任务。
+     * @param {SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public triggerScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceTriggerScheduledTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).triggerScheduledTask(requestParameters.triggerScheduledTaskReq, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 创建或更新定时任务配置。
+     * @param {SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public upsertScheduledTask(requestParameters: SchedulerScheduledTaskAdminServiceUpsertScheduledTaskRequest, options?: RawAxiosRequestConfig) {
+        return SchedulerScheduledTaskAdminServiceFp(this.configuration).upsertScheduledTask(requestParameters.upsertScheduledTaskReq, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

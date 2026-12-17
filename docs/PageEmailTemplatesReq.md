@@ -1,0 +1,25 @@
+# PageEmailTemplatesReq
+
+查询请求。
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**page** | [**PageReq**](PageReq.md) | 分页参数。 | [optional] [default to undefined]
+**notification_type** | **string** | 通知类型筛选值。 | [optional] [default to undefined]
+**language** | **string** | 模板语言筛选值。 | [optional] [default to undefined]
+
+## Example
+
+```typescript
+import { PageEmailTemplatesReq } from '@bass/bff_bbs_admin-sdk-axios';
+
+const instance: PageEmailTemplatesReq = {
+    page,
+    notification_type,
+    language,
+};
+```
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -1,0 +1,64 @@
+
+
+# ScheduledTaskVersion
+
+定时任务配置历史快照。
+
+## Properties
+
+| Name | Type | Description | Notes |
+|------------ | ------------- | ------------- | -------------|
+|**id** | **String** | 历史快照 ID。 |  [optional] |
+|**scheduledTaskId** | **String** | 定时任务 ID。 |  [optional] |
+|**version** | **String** | 配置版本号。 |  [optional] |
+|**handlerName** | [**HandlerNameEnum**](#HandlerNameEnum) | 代码内任务处理器快照。 |  [optional] |
+|**title** | **String** | 展示标题快照。 |  [optional] |
+|**description** | **String** | 任务说明快照。 |  [optional] |
+|**enabled** | **Boolean** | 是否启用快照。 |  [optional] |
+|**cronSpec** | **String** | Cron 表达式快照。 |  [optional] |
+|**payload** | **String** | 默认 JSON 参数快照。 |  [optional] |
+|**timeoutSeconds** | **Integer** | 超时秒数快照。 |  [optional] |
+|**staleAfterSeconds** | **Integer** | 过期窗口秒数快照；为空表示不过期。 |  [optional] |
+|**maxAttempts** | **Integer** | 最大尝试次数快照。 |  [optional] |
+|**misfirePolicy** | [**MisfirePolicyEnum**](#MisfirePolicyEnum) | 错过计划时间的处理策略快照。 |  [optional] |
+|**allowOverlap** | **Boolean** | 是否允许重叠执行快照。 |  [optional] |
+|**createdAt** | **OffsetDateTime** | 快照创建时间。 |  [optional] |
+|**updatedAt** | **OffsetDateTime** | 快照更新时间。 |  [optional] |
+
+
+
+## Enum: HandlerNameEnum
+
+| Name | Value |
+|---- | -----|
+| SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED | &quot;SCHEDULER_TASK_HANDLER_NAME_UNSPECIFIED&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_NOOP | &quot;SCHEDULER_TASK_HANDLER_NAME_NOOP&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH | &quot;SCHEDULER_TASK_HANDLER_NAME_USER_OUTBOX_PUBLISH_BATCH&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS | &quot;SCHEDULER_TASK_HANDLER_NAME_USER_UNBAN_ACCOUNTS&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS | &quot;SCHEDULER_TASK_HANDLER_NAME_USER_SETTLE_LIVENESS&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_OUTBOX_PUBLISH_BATCH&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_PUBLISH_SCHEDULED_ARTICLES&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_FLUSH_ARTICLE_VIEWS&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_DRAW_ARTICLE_LOTTERIES&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_FINISH_ARTICLE_POLLS&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS | &quot;SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY | &quot;SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_HOLIDAY&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA | &quot;SCHEDULER_TASK_HANDLER_NAME_PLATFORM_REFRESH_IP_DATA&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT | &quot;SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_STATION_ANNOUNCEMENT&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT | &quot;SCHEDULER_TASK_HANDLER_NAME_NOTIFY_DELIVER_EMAIL_ANNOUNCEMENT&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH | &quot;SCHEDULER_TASK_HANDLER_NAME_NOTIFY_OUTBOX_PUBLISH_BATCH&quot; |
+| SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES | &quot;SCHEDULER_TASK_HANDLER_NAME_SCHEDULER_REFRESH_DELAYED_TASK_SCHEDULES&quot; |
+
+
+
+## Enum: MisfirePolicyEnum
+
+| Name | Value |
+|---- | -----|
+| SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED | &quot;SCHEDULER_TASK_MISFIRE_POLICY_UNSPECIFIED&quot; |
+| SCHEDULER_TASK_MISFIRE_POLICY_SKIP | &quot;SCHEDULER_TASK_MISFIRE_POLICY_SKIP&quot; |
+| SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST | &quot;SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_LATEST&quot; |
+| SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL | &quot;SCHEDULER_TASK_MISFIRE_POLICY_EXECUTE_ALL&quot; |
+
+
+

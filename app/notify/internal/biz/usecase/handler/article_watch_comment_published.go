@@ -2,9 +2,14 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	commonproto "common/proto/gen/common/enums/event/v1"
+
 	contractrpc "notify/internal/biz/contract/rpc"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -14,8 +19,8 @@ import (
 )
 
 type ArticleWatchCommentPublishedHandler struct {
-	userClientHandler
-	contentClientHandler
+	userClient    contractrpc.UserAccountRepo
+	contentClient contractrpc.ContentClient
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -44,13 +49,25 @@ func (*ArticleWatchCommentPublishedHandler) Templates() []*model.NotificationTem
 	}}
 }
 
-func (h *ArticleWatchCommentPublishedHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" || h.contentClient == nil {
+func (h *ArticleWatchCommentPublishedHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
+	}
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	if h.contentClient == nil {
 		return nil
 	}
 	payload := event.GetCommentPublished()
-	if payload == nil || payload.GetCommentId() <= 0 {
+	if payload == nil {
+		return errors.New("comment published payload is required")
+	}
+	if payload.GetCommentId() <= 0 {
 		return nil
 	}
 	comment, err := h.contentClient.GetComment(ctx, payload.GetCommentId())
@@ -61,9 +78,22 @@ func (h *ArticleWatchCommentPublishedHandler) Handle(ctx context.Context, req *u
 	if err != nil {
 		return err
 	}
-	users, err := h.loadAccounts(ctx, comment.UserID)
-	if err != nil {
-		return err
+	actorData := templatedata.User{ID: comment.UserID, Name: comment.UserName, Nickname: comment.UserNickname}
+	if h.userClient != nil {
+		users, err := h.userClient.MapAccounts(ctx, []int64{comment.UserID})
+		if err != nil {
+			return err
+		}
+		if actor := users[comment.UserID]; actor != nil {
+			actorData.ID, actorData.Name, actorData.Nickname = actor.ID, actor.Name, actor.Nickname
+			if actorData.ID == 0 {
+				actorData.ID = comment.UserID
+			}
+		}
+	}
+	articleData := templatedata.Article{}
+	if article != nil {
+		articleData = templatedata.Article{ID: article.ID, Title: article.Title, Author: templatedata.User{ID: article.AuthorID, Name: article.AuthorName, Nickname: article.AuthorNickname}}
 	}
 	watcherIDs, err := h.contentClient.ListArticleWatchers(ctx, comment.ArticleID)
 	if err != nil {
@@ -76,5 +106,5 @@ func (h *ArticleWatchCommentPublishedHandler) Handle(ctx context.Context, req *u
 		}
 	}
 	businessKey := fmt.Sprintf("content:article-watch-comment:%d", comment.ID)
-	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentArticleWatchedCommentPublished, ActorUserID: new(comment.UserID), BusinessKey: &businessKey, Language: req.Language, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.ArticleWatchActivity{Article: h.articleTemplateData(article), Actor: h.templateUser(comment.UserID, users[comment.UserID])}, Recipients: recipients})
+	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentArticleWatchedCommentPublished, ActorUserID: new(comment.UserID), BusinessKey: &businessKey, Language: notifyenum.LanguageZhCN, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.ArticleWatchActivity{Article: articleData, Actor: actorData}, Recipients: recipients})
 }

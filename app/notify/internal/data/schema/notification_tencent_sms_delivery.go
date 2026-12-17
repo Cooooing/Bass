@@ -39,8 +39,6 @@ func (NotificationTencentSMSDelivery) Fields() []ent.Field {
 		field.String("provider_template_id").Comment("腾讯云模板 ID"),
 		field.JSON("template_params", []string{}).Comment("有序模板参数"),
 		field.Enum("status").Values(notifyenum.NotificationChannelStatusMap.EnumValues()...).Default(notifyenum.NotificationChannelStatusProcessing.String()).Comment("通道状态"),
-		field.Int32("attempt_count").Comment("发送尝试次数").Default(0),
-		field.Time("last_attempt_at").Comment("最近一次发送尝试时间").Optional().Nillable(),
 		field.String("provider_request_id").Comment("腾讯云请求 ID").Optional().Nillable(),
 		field.String("provider_code").Comment("腾讯云返回码").Optional().Nillable(),
 		field.String("provider_message").Comment("腾讯云返回消息").Optional().Nillable(),
@@ -55,5 +53,8 @@ func (NotificationTencentSMSDelivery) Mixin() []ent.Mixin {
 }
 
 func (NotificationTencentSMSDelivery) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("event_id", "phone").Unique()}
+	return []ent.Index{
+		index.Fields("event_id", "phone").Unique(),
+		index.Fields("created_at", "id"),
+	}
 }

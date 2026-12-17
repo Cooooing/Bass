@@ -6,6 +6,7 @@ type UserAccount struct {
 	Nickname string
 	Phone    string
 	Email    string
+	Language string
 }
 
 type RelationStatus struct {

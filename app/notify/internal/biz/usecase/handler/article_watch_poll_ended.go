@@ -2,9 +2,14 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	commonproto "common/proto/gen/common/enums/event/v1"
+
 	contractrpc "notify/internal/biz/contract/rpc"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -14,7 +19,7 @@ import (
 )
 
 type ArticleWatchPollEndedHandler struct {
-	contentClientHandler
+	contentClient contractrpc.ContentClient
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -24,18 +29,35 @@ func NewArticleWatchPollEndedHandler(contentClient contractrpc.ContentClient, no
 func (*ArticleWatchPollEndedHandler) Templates() []*model.NotificationTemplateDefinition {
 	return []*model.NotificationTemplateDefinition{{NotificationType: notifyenum.NotificationTypeContentArticleWatchedPollEnded, Channel: notifyenum.NotificationChannelStation, Language: notifyenum.LanguageZhCN, Enabled: true, StationTemplate: &model.NotificationStationTemplateDefinition{TitleTemplate: notifytemplate.MustReadTemplate("station/article_watch_poll_ended.zh_CN.title.txt"), ContentTemplate: notifytemplate.MustReadTemplate("station/article_watch_poll_ended.zh_CN.content.txt")}}}
 }
-func (h *ArticleWatchPollEndedHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" || h.contentClient == nil {
+
+func (h *ArticleWatchPollEndedHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
+	}
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	if h.contentClient == nil {
 		return nil
 	}
 	payload := event.GetArticlePollEnded()
-	if payload == nil || payload.GetArticleId() <= 0 {
+	if payload == nil {
+		return errors.New("article poll ended payload is required")
+	}
+	if payload.GetArticleId() <= 0 {
 		return nil
 	}
 	article, err := h.contentClient.GetArticle(ctx, payload.GetArticleId())
 	if err != nil {
 		return err
+	}
+	articleData := templatedata.Article{}
+	if article != nil {
+		articleData = templatedata.Article{ID: article.ID, Title: article.Title, Author: templatedata.User{ID: article.AuthorID, Name: article.AuthorName, Nickname: article.AuthorNickname}}
 	}
 	participantIDs, err := h.contentClient.ListPollParticipants(ctx, payload.GetArticleId())
 	if err != nil {
@@ -56,5 +78,5 @@ func (h *ArticleWatchPollEndedHandler) Handle(ctx context.Context, req *usecase.
 		}
 	}
 	businessKey := fmt.Sprintf("content:article-watch-poll-ended:%d", payload.GetArticleId())
-	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentArticleWatchedPollEnded, ActorUserID: new(payload.GetSenderId()), BusinessKey: &businessKey, Language: req.Language, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.ArticleWatchActivity{Article: h.articleTemplateData(article)}, Recipients: recipients})
+	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentArticleWatchedPollEnded, ActorUserID: new(payload.GetSenderId()), BusinessKey: &businessKey, Language: notifyenum.LanguageZhCN, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.ArticleWatchActivity{Article: articleData}, Recipients: recipients})
 }

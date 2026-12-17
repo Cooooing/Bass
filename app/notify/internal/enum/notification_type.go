@@ -35,6 +35,8 @@ const (
 	NotificationTypeContentCommentThank                   NotificationType = "content_comment_thank"                     // 评论感谢通知
 	NotificationTypeContentCommentMention                 NotificationType = "content_comment_mention"                   // 评论提及通知
 	NotificationTypeIMGlobalChatMention                   NotificationType = "im_global_chat_mention"                    // 全局聊天提及通知
+	NotificationTypeStationAnnouncement                   NotificationType = "station_announcement"                      // 站内信公告
+	NotificationTypeEmailAnnouncement                     NotificationType = "email_announcement"                        // 邮件公告
 )
 
 func (e NotificationType) String() string {
@@ -68,4 +70,6 @@ var NotificationTypeMap = commonenum.NewMapping[NotificationType, notifyproto.No
 	NotificationTypeContentCommentThank:                   {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_COMMENT_THANKED},
 	NotificationTypeContentCommentMention:                 {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_COMMENT_MENTIONED},
 	NotificationTypeIMGlobalChatMention:                   {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_IM_GLOBAL_CHAT_MENTIONED},
+	NotificationTypeStationAnnouncement:                   {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_STATION_ANNOUNCEMENT},
+	NotificationTypeEmailAnnouncement:                     {Proto: notifyproto.NotificationType_NOTIFICATION_TYPE_EMAIL_ANNOUNCEMENT},
 })

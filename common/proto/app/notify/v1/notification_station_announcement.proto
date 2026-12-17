@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyStationAnnouncementService 管理站内信公告。
+service NotifyStationAnnouncementService {
+  // 分页查询公告。
+  rpc PageStationAnnouncements(PageStationAnnouncements.Req) returns (PageStationAnnouncements.Resp) {}
+  // 创建公告并安排发送。
+  rpc CreateStationAnnouncement(CreateStationAnnouncement.Req) returns (CreateStationAnnouncement.Resp) {}
+  // 执行一次公告投递任务。
+  rpc DeliverStationAnnouncement(DeliverStationAnnouncement.Req) returns (DeliverStationAnnouncement.Resp) {}
+}
+
+// StationAnnouncementQuery 定义站内信公告筛选条件。
+message StationAnnouncementQuery {
+  // 标题包含的文字。
+  optional string title = 1;
+  // 是否面向所有正常账号。
+  optional bool is_global = 2;
+  // 计划发送时间范围。
+  .common.api.app.common.v1.TimeRange scheduled_at_range = 3;
+  // 创建时间范围。
+  .common.api.app.common.v1.TimeRange created_at_range = 4;
+}
+
+// PageStationAnnouncements 查询公告批次。
+message PageStationAnnouncements {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 公告筛选条件。
+    StationAnnouncementQuery query = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 公告批次。
+    message Row {
+      // 公告 ID。
+      int64 id = 1;
+      // 是否面向所有正常账号。
+      bool is_global = 2;
+      // 定向公告收件人用户 ID。
+      repeated int64 user_ids = 3;
+      // 公告标题。
+      string title = 4;
+      // 公告 Markdown 正文。
+      string content = 5;
+      // 计划发送时间。
+      google.protobuf.Timestamp scheduled_at = 6;
+      // 创建人用户 ID。
+      int64 created_by_id = 7;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 8;
+    }
+    // 公告列表。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// CreateStationAnnouncement 创建站内信公告。
+message CreateStationAnnouncement {
+  // 创建请求。
+  message Req {
+    // 是否发送给所有正常账号。
+    bool is_global = 1;
+    // 定向公告收件人用户 ID。
+    repeated int64 user_ids = 2;
+    // 公告标题。
+    string title = 3;
+    // 公告 Markdown 正文。
+    string content = 4;
+    // 计划发送时间；未设置时立即发送。
+    google.protobuf.Timestamp scheduled_at = 5;
+    // 创建人用户 ID。
+    int64 operator_id = 6;
+  }
+  // 创建结果。
+  message Resp {
+    // 已创建公告。
+    PageStationAnnouncements.Resp.Row row = 1;
+  }
+}
+
+// DeliverStationAnnouncement 执行公告投递任务。
+message DeliverStationAnnouncement {
+  // 执行请求。
+  message Req {
+    // 公告 ID。
+    int64 station_announcement_id = 1;
+  }
+  // 执行结果。
+  message Resp {}
+}

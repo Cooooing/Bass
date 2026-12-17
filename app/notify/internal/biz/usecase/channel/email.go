@@ -2,6 +2,7 @@ package channel
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -23,7 +24,6 @@ type EmailUsecase struct {
 	rateLimitEnabled           bool
 	rateLimitWindow            time.Duration
 	rateLimitMaxCount          int64
-	externalProcessingTimeout  time.Duration
 }
 
 func NewEmailUsecase(
@@ -51,7 +51,6 @@ func NewEmailUsecase(
 		rateLimitEnabled:           rateLimitEnabled,
 		rateLimitWindow:            rateLimitWindow,
 		rateLimitMaxCount:          rateLimitMaxCount,
-		externalProcessingTimeout:  10 * time.Minute,
 	}
 }
 
@@ -94,60 +93,46 @@ func (u *EmailUsecase) Process(ctx context.Context, req *EmailProcessReq) (notif
 	return status, nil
 }
 
-func (*EmailUsecase) resolveRecipientEmail(recipient *model.NotificationRecipient, accountsByUserID map[int64]*model.UserAccount) string {
-	if recipient == nil {
-		return ""
-	}
-	toEmail := strings.TrimSpace(recipient.Email)
-	if toEmail == "" && recipient.UserID != 0 {
-		if account := accountsByUserID[recipient.UserID]; account != nil {
-			toEmail = strings.TrimSpace(account.Email)
-		}
-	}
-	return toEmail
+type EmailSendReq struct {
+	EventID          string
+	NotificationType notifyenum.NotificationType
+	ReceiverID       *int64
+	ToEmail          string
+	Subject          string
+	Body             string
+	ContentType      string
 }
 
-func (u *EmailUsecase) processRecipient(ctx context.Context, req *EmailProcessReq, recipient *model.NotificationRecipient, toEmail string) (notifyenum.NotificationChannelStatus, error) {
-	rendered, renderedOK := u.renderDelivery(ctx, req)
-	if !renderedOK {
+func (u *EmailUsecase) Send(ctx context.Context, req *EmailSendReq) (notifyenum.NotificationChannelStatus, error) {
+	if req == nil {
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
-	delivery := &model.NotificationEmailDelivery{
-		EventID:          req.NotificationContext.EventID,
-		NotificationType: req.NotificationContext.NotificationType,
+	toEmail := strings.TrimSpace(req.ToEmail)
+	if toEmail == "" {
+		return notifyenum.NotificationChannelStatusSkipped, nil
+	}
+	delivery, err := u.emailDeliveryRepo.SaveOrGet(ctx, &model.NotificationEmailDelivery{
+		EventID:          req.EventID,
+		NotificationType: req.NotificationType,
+		ReceiverID:       req.ReceiverID,
 		ToEmail:          toEmail,
-		Subject:          rendered.Subject,
-		Body:             rendered.Body,
-		ContentType:      rendered.ContentType,
+		Subject:          req.Subject,
+		Body:             req.Body,
+		ContentType:      req.ContentType,
 		Status:           notifyenum.NotificationChannelStatusProcessing,
-	}
-	if recipient.UserID != 0 {
-		delivery.ReceiverID = new(recipient.UserID)
-	}
-	var err error
-	delivery, err = u.emailDeliveryRepo.SaveOrGet(ctx, delivery)
+	})
 	if err != nil {
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
-	return u.claimAndSend(ctx, delivery)
-}
-
-func (*EmailUsecase) renderDelivery(ctx context.Context, req *EmailProcessReq) (*model.NotificationEmailRendered, bool) {
-	rendered, err := req.Rule.EmailTemplate.Render(ctx, req.NotificationContext.TemplateData)
-	return rendered, err == nil
-}
-
-func (u *EmailUsecase) claimAndSend(ctx context.Context, delivery *model.NotificationEmailDelivery) (notifyenum.NotificationChannelStatus, error) {
-	status := delivery.Status
-	if status == notifyenum.NotificationChannelStatusSucceeded || status == notifyenum.NotificationChannelStatusUnknown || status == notifyenum.NotificationChannelStatusRateLimited {
-		return status, nil
+	if delivery.Status == notifyenum.NotificationChannelStatusSucceeded || delivery.Status == notifyenum.NotificationChannelStatusRateLimited {
+		return delivery.Status, nil
 	}
-	claimed, err := u.emailDeliveryRepo.Claim(ctx, &contractrepository.NotificationEmailDeliveryClaimReq{ID: delivery.ID, Now: time.Now(), ProcessingTimeout: u.externalProcessingTimeout})
-	if err != nil {
+	if u.emailClient == nil {
+		err := u.emailDeliveryRepo.UpdateStatus(context.WithoutCancel(ctx), &contractrepository.NotificationEmailDeliveryUpdateStatusReq{
+			ID: delivery.ID, Status: notifyenum.NotificationChannelStatusInternalError,
+			ProviderResp: new("email client is nil"),
+		})
 		return notifyenum.NotificationChannelStatusInternalError, err
-	}
-	if !claimed {
-		return status, nil
 	}
 	if u.rateLimitEnabled {
 		allowed, err := u.notificationRateLimitCache.Allow(ctx, &contractcache.NotificationRateLimitSpec{Channel: notifyenum.NotificationChannelEmail, Recipient: delivery.ToEmail, Window: u.rateLimitWindow, MaxCount: u.rateLimitMaxCount})
@@ -164,10 +149,47 @@ func (u *EmailUsecase) claimAndSend(ctx context.Context, delivery *model.Notific
 	return u.sendEmailDelivery(ctx, delivery)
 }
 
+func (*EmailUsecase) resolveRecipientEmail(recipient *model.NotificationRecipient, accountsByUserID map[int64]*model.UserAccount) string {
+	if recipient == nil {
+		return ""
+	}
+	toEmail := strings.TrimSpace(recipient.Email)
+	if toEmail == "" && recipient.UserID != 0 {
+		if account := accountsByUserID[recipient.UserID]; account != nil {
+			toEmail = strings.TrimSpace(account.Email)
+		}
+	}
+	return toEmail
+}
+
+func (u *EmailUsecase) processRecipient(ctx context.Context, req *EmailProcessReq, recipient *model.NotificationRecipient, toEmail string) (notifyenum.NotificationChannelStatus, error) {
+	rendered, renderErr := req.Rule.EmailTemplate.Render(ctx, req.NotificationContext.TemplateData)
+	renderedOK := renderErr == nil
+	if !renderedOK {
+		return notifyenum.NotificationChannelStatusSkipped, nil
+	}
+	var receiverID *int64
+	if recipient.UserID != 0 {
+		receiverID = new(recipient.UserID)
+	}
+	return u.Send(ctx, &EmailSendReq{
+		EventID:          req.NotificationContext.EventID,
+		NotificationType: req.NotificationContext.NotificationType,
+		ReceiverID:       receiverID,
+		ToEmail:          toEmail,
+		Subject:          rendered.Subject,
+		Body:             rendered.Body,
+		ContentType:      rendered.ContentType,
+	})
+}
+
 func (u *EmailUsecase) sendEmailDelivery(ctx context.Context, delivery *model.NotificationEmailDelivery) (notifyenum.NotificationChannelStatus, error) {
 	result, err := u.emailClient.SendEmail(ctx, &contractrpc.EmailRequest{IdempotencyKey: strconv.FormatInt(delivery.ID, 10), ToEmail: delivery.ToEmail, Subject: delivery.Subject, Body: delivery.Body, ContentType: delivery.ContentType})
 	if err != nil {
-		return notifyenum.NotificationChannelStatusInternalError, err
+		statusErr := u.emailDeliveryRepo.UpdateStatus(context.WithoutCancel(ctx), &contractrepository.NotificationEmailDeliveryUpdateStatusReq{
+			ID: delivery.ID, Status: notifyenum.NotificationChannelStatusFailed, ProviderResp: new(err.Error()),
+		})
+		return notifyenum.NotificationChannelStatusFailed, errors.Join(err, statusErr)
 	}
 	if result == nil {
 		status := notifyenum.NotificationChannelStatusUnknown
@@ -182,5 +204,8 @@ func (u *EmailUsecase) sendEmailDelivery(ctx context.Context, delivery *model.No
 		sentAt = new(time.Now())
 	}
 	err = u.emailDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationEmailDeliveryUpdateStatusReq{ID: delivery.ID, Status: status, ProviderMessageID: result.ProviderMessageID, ProviderResp: result.ProviderResp, SentAt: sentAt})
+	if err == nil && status == notifyenum.NotificationChannelStatusFailed {
+		err = fmt.Errorf("email provider rejected delivery")
+	}
 	return status, err
 }

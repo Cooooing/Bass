@@ -17,20 +17,12 @@ type NotificationEmailDeliveryRepo interface {
 	Count(ctx context.Context, req *NotificationEmailDeliveryReq) (int, error)
 	Page(ctx context.Context, req *NotificationEmailDeliveryReq, page *commonmodel.PageReq) (*NotificationEmailDeliveryPageResp, error)
 	Exist(ctx context.Context, req *NotificationEmailDeliveryReq) (bool, error)
-	Claim(ctx context.Context, req *NotificationEmailDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationEmailDeliveryUpdateStatusReq) error
 }
 
 type NotificationEmailDeliveryPageResp struct {
 	Rows []*model.NotificationEmailDelivery
 	Page *commonmodel.PageResp
-}
-
-type NotificationEmailDeliveryClaimReq struct {
-	ID                int64
-	Now               time.Time
-	ProcessingTimeout time.Duration
-	RetryUnknown      bool
 }
 
 type NotificationEmailDeliveryUpdateStatusReq struct {
@@ -51,4 +43,7 @@ type NotificationEmailDeliveryReq struct {
 	ReceiverID       *int64
 	ToEmail          *string
 	Status           *notifyenum.NotificationChannelStatus
+	BatchID          *int64
+	CreatedAfter     *time.Time
+	CreatedBefore    *time.Time
 }

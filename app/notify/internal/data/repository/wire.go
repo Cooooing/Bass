@@ -1,8 +1,13 @@
 package repository
 
-import "github.com/google/wire"
+import (
+	"github.com/google/wire"
+)
 
 var ProviderSet = wire.NewSet(
+	NewOutboxEventRepo,
+	NewNotificationStationAnnouncementRepo,
+	NewNotificationEmailAnnouncementRepo,
 	NewInboxEventRepo,
 	NewNotificationEmailDeliveryRepo,
 	NewNotificationEmailTemplateRepo,
@@ -11,6 +16,10 @@ var ProviderSet = wire.NewSet(
 	NewNotificationRuleRepo,
 	NewNotificationStationMessageRepo,
 	NewNotificationStationTemplateRepo,
+	NewNotificationStationTemplateVersionRepo,
+	NewNotificationEmailTemplateVersionRepo,
+	NewNotificationLarkWebhookTemplateVersionRepo,
+	NewNotificationTencentSMSTemplateVersionRepo,
 	NewNotificationTencentSMSDeliveryRepo,
 	NewNotificationTencentSMSTemplateRepo,
 )

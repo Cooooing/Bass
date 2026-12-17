@@ -9,7 +9,7 @@ import (
 
 type NotificationStationTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationStationTemplate) (*model.NotificationStationTemplate, error)
-	BulkUpsert(ctx context.Context, templates []*model.NotificationStationTemplate) error
+	BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationStationTemplate) error
 	Get(ctx context.Context, req *NotificationStationTemplateReq) (*model.NotificationStationTemplate, error)
 	List(ctx context.Context, req *NotificationStationTemplateReq) ([]*model.NotificationStationTemplate, error)
 	Map(ctx context.Context, req *NotificationStationTemplateReq) (map[int64]*model.NotificationStationTemplate, error)

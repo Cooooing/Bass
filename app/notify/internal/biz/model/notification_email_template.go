@@ -15,6 +15,8 @@ type NotificationEmailTemplate struct {
 	ContentType     string
 	CreatedAt       *time.Time
 	UpdatedAt       *time.Time
+	CreatedByID     int64
+	UpdatedByID     int64
 }
 
 type NotificationEmailRendered struct {

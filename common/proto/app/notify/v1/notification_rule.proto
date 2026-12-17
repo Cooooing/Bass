@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyNotificationRuleService 管理通知规则。
+service NotifyNotificationRuleService {
+  // 分页查询站内信通道规则。
+  rpc PageStationNotificationRules(PageStationNotificationRules.Req) returns (PageStationNotificationRules.Resp) {}
+  // 分页查询邮件通道规则。
+  rpc PageEmailNotificationRules(PageEmailNotificationRules.Req) returns (PageEmailNotificationRules.Resp) {}
+  // 分页查询短信通道规则。
+  rpc PageTencentSMSNotificationRules(PageTencentSMSNotificationRules.Req) returns (PageTencentSMSNotificationRules.Resp) {}
+  // 分页查询飞书通道规则。
+  rpc PageLarkWebhookNotificationRules(PageLarkWebhookNotificationRules.Req) returns (PageLarkWebhookNotificationRules.Resp) {}
+  // 更新通知规则启用状态。
+  rpc UpdateNotificationRule(UpdateNotificationRule.Req) returns (UpdateNotificationRule.Resp) {}
+}
+
+// NotificationRuleRow 通知规则行。
+message NotificationRuleRow {
+  // 规则 ID。
+  int64 id = 1;
+  // 通知类型。
+  string notification_type = 2;
+  // 通知通道。
+  string channel = 3;
+  // 通知语言。
+  string language = 4;
+  // 是否启用。
+  bool enabled = 5;
+  // 创建时间。
+  google.protobuf.Timestamp created_at = 6;
+  // 更新时间。
+  google.protobuf.Timestamp updated_at = 7;
+  // 创建人用户 ID。
+  int64 created_by_id = 8;
+  // 更新人用户 ID。
+  int64 updated_by_id = 9;
+}
+
+// PageStationNotificationRules 分页查询站内信通道规则。
+message PageStationNotificationRules {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 通知语言筛选值。
+    optional string language = 3;
+    // 是否启用筛选值。
+    optional bool enabled = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // 规则列表。
+    repeated NotificationRuleRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageEmailNotificationRules 分页查询邮件通道规则。
+message PageEmailNotificationRules {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 通知语言筛选值。
+    optional string language = 3;
+    // 是否启用筛选值。
+    optional bool enabled = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // 规则列表。
+    repeated NotificationRuleRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageTencentSMSNotificationRules 分页查询短信通道规则。
+message PageTencentSMSNotificationRules {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 通知语言筛选值。
+    optional string language = 3;
+    // 是否启用筛选值。
+    optional bool enabled = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // 规则列表。
+    repeated NotificationRuleRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// PageLarkWebhookNotificationRules 分页查询飞书通道规则。
+message PageLarkWebhookNotificationRules {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 通知语言筛选值。
+    optional string language = 3;
+    // 是否启用筛选值。
+    optional bool enabled = 4;
+  }
+  // 查询结果。
+  message Resp {
+    // 规则列表。
+    repeated NotificationRuleRow rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpdateNotificationRule 更新通知规则启用状态。
+message UpdateNotificationRule {
+  // 更新请求。
+  message Req {
+    // 规则 ID。
+    int64 id = 1;
+    // 是否启用。
+    bool enabled = 2;
+    // 操作人用户 ID。
+    int64 operator_id = 3;
+  }
+  // 更新结果。
+  message Resp {}
+}

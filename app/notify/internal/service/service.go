@@ -2,28 +2,40 @@ package service
 
 import (
 	"common/pkg/server"
-
-	"github.com/google/wire"
-)
-
-var ServiceProviderSet = wire.NewSet(
-	ProvideServices,
-	NewCommonSystemService,
-	NewStationMessageService,
-	NewRateLimitService,
-	NewTemplateService,
 )
 
 func ProvideServices(
 	commonSystemService *CommonSystemService,
 	stationMessageService *StationMessageService,
 	rateLimitService *RateLimitService,
-	templateService *TemplateService,
+	announcementService *StationAnnouncementService,
+	emailAnnouncementService *EmailAnnouncementService,
+	notificationRuleService *NotificationRuleService,
+	stationDeliveryService *StationDeliveryService,
+	emailDeliveryService *EmailDeliveryService,
+	tencentSMSDeliveryService *TencentSMSDeliveryService,
+	larkWebhookDeliveryService *LarkWebhookDeliveryService,
+	outboxService *OutboxService,
+	stationTemplateService *StationTemplateService,
+	emailTemplateService *EmailTemplateService,
+	tencentSMSTemplateService *TencentSMSTemplateService,
+	larkWebhookTemplateService *LarkWebhookTemplateService,
 ) []server.Service {
 	return []server.Service{
 		commonSystemService,
 		stationMessageService,
 		rateLimitService,
-		templateService,
+		announcementService,
+		emailAnnouncementService,
+		notificationRuleService,
+		stationDeliveryService,
+		emailDeliveryService,
+		tencentSMSDeliveryService,
+		larkWebhookDeliveryService,
+		outboxService,
+		stationTemplateService,
+		emailTemplateService,
+		tencentSMSTemplateService,
+		larkWebhookTemplateService,
 	}
 }

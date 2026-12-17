@@ -10,8 +10,9 @@ import (
 
 type NotificationRuleRepo interface {
 	Upsert(ctx context.Context, rule *model.NotificationRule) (*model.NotificationRule, error)
-	BulkUpsert(ctx context.Context, rules []*model.NotificationRule) error
+	BulkCreateIfAbsent(ctx context.Context, rules []*model.NotificationRule) error
 	Get(ctx context.Context, req *NotificationRuleReq) (*model.NotificationRule, error)
+	Lock(ctx context.Context, id int64) error
 	List(ctx context.Context, req *NotificationRuleReq) ([]*model.NotificationRule, error)
 	Map(ctx context.Context, req *NotificationRuleReq) (map[int64]*model.NotificationRule, error)
 	Count(ctx context.Context, req *NotificationRuleReq) (int, error)

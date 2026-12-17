@@ -9,7 +9,7 @@ import (
 
 type NotificationEmailTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationEmailTemplate) (*model.NotificationEmailTemplate, error)
-	BulkUpsert(ctx context.Context, templates []*model.NotificationEmailTemplate) error
+	BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationEmailTemplate) error
 	Get(ctx context.Context, req *NotificationEmailTemplateReq) (*model.NotificationEmailTemplate, error)
 	List(ctx context.Context, req *NotificationEmailTemplateReq) ([]*model.NotificationEmailTemplate, error)
 	Map(ctx context.Context, req *NotificationEmailTemplateReq) (map[int64]*model.NotificationEmailTemplate, error)

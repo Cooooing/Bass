@@ -9,7 +9,7 @@ import (
 
 type NotificationLarkWebhookTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationLarkWebhookTemplate) (*model.NotificationLarkWebhookTemplate, error)
-	BulkUpsert(ctx context.Context, templates []*model.NotificationLarkWebhookTemplate) error
+	BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationLarkWebhookTemplate) error
 	Get(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (*model.NotificationLarkWebhookTemplate, error)
 	List(ctx context.Context, req *NotificationLarkWebhookTemplateReq) ([]*model.NotificationLarkWebhookTemplate, error)
 	Map(ctx context.Context, req *NotificationLarkWebhookTemplateReq) (map[int64]*model.NotificationLarkWebhookTemplate, error)

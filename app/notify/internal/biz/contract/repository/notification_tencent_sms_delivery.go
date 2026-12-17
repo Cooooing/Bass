@@ -17,20 +17,12 @@ type NotificationTencentSMSDeliveryRepo interface {
 	Count(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (int, error)
 	Page(ctx context.Context, req *NotificationTencentSMSDeliveryReq, page *commonmodel.PageReq) (*NotificationTencentSMSDeliveryPageResp, error)
 	Exist(ctx context.Context, req *NotificationTencentSMSDeliveryReq) (bool, error)
-	Claim(ctx context.Context, req *NotificationTencentSMSDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationTencentSMSDeliveryUpdateStatusReq) error
 }
 
 type NotificationTencentSMSDeliveryPageResp struct {
 	Rows []*model.NotificationTencentSMSDelivery
 	Page *commonmodel.PageResp
-}
-
-type NotificationTencentSMSDeliveryClaimReq struct {
-	ID                int64
-	Now               time.Time
-	ProcessingTimeout time.Duration
-	RetryUnknown      bool
 }
 
 type NotificationTencentSMSDeliveryUpdateStatusReq struct {
@@ -52,4 +44,6 @@ type NotificationTencentSMSDeliveryReq struct {
 	ReceiverID       *int64
 	Phone            *string
 	Status           *notifyenum.NotificationChannelStatus
+	CreatedAfter     *time.Time
+	CreatedBefore    *time.Time
 }

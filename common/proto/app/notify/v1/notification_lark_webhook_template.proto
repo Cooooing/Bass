@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyLarkWebhookTemplateService provides Lark webhook template configuration and version history.
+service NotifyLarkWebhookTemplateService {
+  // 分页查询 Lark webhook 模板。
+  rpc PageLarkWebhookTemplates(PageLarkWebhookTemplates.Req) returns (PageLarkWebhookTemplates.Resp) {}
+  // 更新 Lark webhook 模板并创建新版本。
+  rpc UpdateLarkWebhookTemplate(UpdateLarkWebhookTemplate.Req) returns (UpdateLarkWebhookTemplate.Resp) {}
+  // 分页查询 Lark webhook 模板历史版本。
+  rpc PageLarkWebhookTemplateVersions(PageLarkWebhookTemplateVersions.Req) returns (PageLarkWebhookTemplateVersions.Resp) {}
+}
+
+// PageLarkWebhookTemplates 查询 Lark webhook 模板配置。
+message PageLarkWebhookTemplates {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 模板语言筛选值。
+    optional string language = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // Lark webhook 模板配置。
+    message Row {
+      // 通知规则 ID。
+      int64 rule_id = 1;
+      // 通知类型。
+      string notification_type = 2;
+      // 模板语言。
+      string language = 3;
+      // Lark webhook 配置标识。
+      string webhook_id = 4;
+      // 飞书机器人访问令牌。
+      string token = 5;
+      // Lark webhook 签名密钥。
+      string secret = 6;
+      // Lark 消息类型。
+      string msg_type = 7;
+      // Lark content 对象模板。
+      string content_template = 8;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 10;
+      // 更新时间。
+      google.protobuf.Timestamp updated_at = 11;
+      // 创建人用户 ID。
+      int64 created_by_id = 12;
+      // 更新人用户 ID。
+      int64 updated_by_id = 13;
+    }
+    // 模板列表。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpdateLarkWebhookTemplate 更新 Lark webhook 模板。
+message UpdateLarkWebhookTemplate {
+  // 更新请求。
+  message Req {
+    // 通知规则 ID。
+    int64 rule_id = 1;
+    // Lark webhook 配置标识。
+    string webhook_id = 2;
+    // 飞书机器人访问令牌。
+    string token = 3;
+    // Lark webhook 签名密钥。
+    optional string secret = 4;
+    // Lark 消息类型。
+    string msg_type = 5;
+    // Lark content 对象模板。
+    string content_template = 6;
+    // 操作人用户 ID。
+    int64 operator_id = 7;
+  }
+  // 更新结果。
+  message Resp {
+    // 新版本号。
+    int64 version = 1;
+  }
+}
+
+// PageLarkWebhookTemplateVersions 查询 Lark webhook 模板历史。
+message PageLarkWebhookTemplateVersions {
+  // 查询请求。
+  message Req {
+    // 通知规则 ID。
+    int64 rule_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // Lark webhook 模板历史版本。
+    message Row {
+      // 版本号。
+      int64 version = 1;
+      // Lark webhook 配置标识快照。
+      string webhook_id = 2;
+      // 飞书机器人访问令牌快照。
+      string token = 3;
+      // Lark webhook 签名密钥快照。
+      string secret = 4;
+      // Lark 消息类型快照。
+      string msg_type = 5;
+      // Lark content 对象模板快照。
+      string content_template = 6;
+      // 变更人用户 ID。
+      int64 created_by_id = 7;
+      // 变更时间。
+      google.protobuf.Timestamp created_at = 8;
+    }
+    // 历史版本，按版本号倒序。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

@@ -41,4 +41,9 @@ type NotificationStationMessageReq struct {
 	ReceiverID       *int64
 	NotificationType *notifyenum.NotificationType
 	Unread           *bool
+	EventID          *string
+	BatchID          *int64
+	CreatedAfter     *time.Time
+	CreatedBefore    *time.Time
+	Status           *notifyenum.NotificationChannelStatus
 }

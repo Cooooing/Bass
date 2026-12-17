@@ -33,6 +33,8 @@ func (NotificationEmailTemplate) Fields() []ent.Field {
 		field.String("subject_template").Comment("主题模板"),
 		field.String("body_template").Comment("正文模板"),
 		field.String("content_type").Comment("正文类型"),
+		field.Int64("created_by_id").Comment("创建人用户 ID").Default(0),
+		field.Int64("updated_by_id").Comment("更新人用户 ID").Default(0),
 	}
 }
 

@@ -4,6 +4,8 @@ import (
 	commonmodel "common/pkg/model"
 	"context"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	contractrepository "notify/internal/biz/contract/repository"
@@ -210,11 +212,26 @@ func (r *NotificationStationMessageRepo) getQuery(query *gen.NotificationStation
 	if len(req.EventIDs) > 0 {
 		query = query.Where(notificationstationmessage.EventIDIn(req.EventIDs...))
 	}
+	if req.EventID != nil {
+		query = query.Where(notificationstationmessage.EventIDEQ(*req.EventID))
+	}
+	if req.BatchID != nil {
+		query = query.Where(notificationstationmessage.EventIDHasPrefix(fmt.Sprintf("station_announcement:%d:", *req.BatchID)))
+	}
 	if req.ReceiverID != nil {
 		query = query.Where(notificationstationmessage.ReceiverIDEQ(*req.ReceiverID))
 	}
 	if req.NotificationType != nil {
 		query = query.Where(notificationstationmessage.NotificationTypeEQ(notificationstationmessage.NotificationType(*req.NotificationType)))
+	}
+	if req.Status != nil {
+		query = query.Where(notificationstationmessage.StatusEQ(notificationstationmessage.Status(*req.Status)))
+	}
+	if req.CreatedAfter != nil {
+		query = query.Where(notificationstationmessage.CreatedAtGTE(*req.CreatedAfter))
+	}
+	if req.CreatedBefore != nil {
+		query = query.Where(notificationstationmessage.CreatedAtLTE(*req.CreatedBefore))
 	}
 	if req.Unread != nil {
 		if *req.Unread {
@@ -230,9 +247,16 @@ func (r *NotificationStationMessageRepo) stationMessage(item *gen.NotificationSt
 	if item == nil {
 		return nil
 	}
+	batchID := int64(0)
+	if batch, ok := strings.CutPrefix(item.EventID, "station_announcement:"); ok {
+		if id, _, found := strings.Cut(batch, ":"); found {
+			batchID, _ = strconv.ParseInt(id, 10, 64)
+		}
+	}
 	return &model.NotificationStationMessage{
 		ID:               item.ID,
 		EventID:          item.EventID,
+		BatchID:          batchID,
 		NotificationType: notifyenum.NotificationType(item.NotificationType),
 		ReceiverID:       item.ReceiverID,
 		BusinessKey:      item.BusinessKey,

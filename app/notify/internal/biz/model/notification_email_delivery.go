@@ -9,6 +9,7 @@ import (
 type NotificationEmailDelivery struct {
 	ID                int64
 	EventID           string
+	BatchID           int64
 	NotificationType  notifyenum.NotificationType
 	ReceiverID        *int64
 	ToEmail           string
@@ -16,8 +17,6 @@ type NotificationEmailDelivery struct {
 	Body              string
 	ContentType       string
 	Status            notifyenum.NotificationChannelStatus
-	AttemptCount      int32
-	LastAttemptAt     *time.Time
 	ProviderMessageID *string
 	ProviderResp      *string
 	SentAt            *time.Time

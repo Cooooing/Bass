@@ -1,14 +1,10 @@
 package usecase
 
 import (
-	"bytes"
+	commonmodel "common/pkg/model"
 	utilent "common/pkg/util/ent"
-	event "common/proto/gen/common/enums/event/v1"
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"sort"
 
@@ -19,13 +15,21 @@ import (
 )
 
 type TemplateUsecase struct {
-	log                                 *slog.Logger
-	tx                                  utilent.TxFunc
-	notificationRuleRepo                contractrepository.NotificationRuleRepo
-	notificationStationTemplateRepo     contractrepository.NotificationStationTemplateRepo
-	notificationEmailTemplateRepo       contractrepository.NotificationEmailTemplateRepo
-	notificationTencentSMSTemplateRepo  contractrepository.NotificationTencentSMSTemplateRepo
-	notificationLarkWebhookTemplateRepo contractrepository.NotificationLarkWebhookTemplateRepo
+	log                                        *slog.Logger
+	tx                                         utilent.TxFunc
+	notificationRuleRepo                       contractrepository.NotificationRuleRepo
+	notificationStationTemplateRepo            contractrepository.NotificationStationTemplateRepo
+	notificationEmailTemplateRepo              contractrepository.NotificationEmailTemplateRepo
+	notificationTencentSMSTemplateRepo         contractrepository.NotificationTencentSMSTemplateRepo
+	notificationLarkWebhookTemplateRepo        contractrepository.NotificationLarkWebhookTemplateRepo
+	notificationStationTemplateVersionRepo     contractrepository.NotificationStationTemplateVersionRepo
+	notificationEmailTemplateVersionRepo       contractrepository.NotificationEmailTemplateVersionRepo
+	notificationTencentSMSTemplateVersionRepo  contractrepository.NotificationTencentSMSTemplateVersionRepo
+	notificationLarkWebhookTemplateVersionRepo contractrepository.NotificationLarkWebhookTemplateVersionRepo
+}
+
+type NotificationTemplateProvider interface {
+	Templates() []*model.NotificationTemplateDefinition
 }
 
 func NewTemplateUsecase(
@@ -36,65 +40,30 @@ func NewTemplateUsecase(
 	notificationEmailTemplateRepo contractrepository.NotificationEmailTemplateRepo,
 	notificationTencentSMSTemplateRepo contractrepository.NotificationTencentSMSTemplateRepo,
 	notificationLarkWebhookTemplateRepo contractrepository.NotificationLarkWebhookTemplateRepo,
+	notificationStationTemplateVersionRepo contractrepository.NotificationStationTemplateVersionRepo,
+	notificationEmailTemplateVersionRepo contractrepository.NotificationEmailTemplateVersionRepo,
+	notificationTencentSMSTemplateVersionRepo contractrepository.NotificationTencentSMSTemplateVersionRepo,
+	notificationLarkWebhookTemplateVersionRepo contractrepository.NotificationLarkWebhookTemplateVersionRepo,
 ) *TemplateUsecase {
 	return &TemplateUsecase{
-		log:                                 logger,
-		tx:                                  tx,
-		notificationRuleRepo:                notificationRuleRepo,
-		notificationStationTemplateRepo:     notificationStationTemplateRepo,
-		notificationEmailTemplateRepo:       notificationEmailTemplateRepo,
-		notificationTencentSMSTemplateRepo:  notificationTencentSMSTemplateRepo,
-		notificationLarkWebhookTemplateRepo: notificationLarkWebhookTemplateRepo,
+		log:                                        logger,
+		tx:                                         tx,
+		notificationRuleRepo:                       notificationRuleRepo,
+		notificationStationTemplateRepo:            notificationStationTemplateRepo,
+		notificationEmailTemplateRepo:              notificationEmailTemplateRepo,
+		notificationTencentSMSTemplateRepo:         notificationTencentSMSTemplateRepo,
+		notificationLarkWebhookTemplateRepo:        notificationLarkWebhookTemplateRepo,
+		notificationStationTemplateVersionRepo:     notificationStationTemplateVersionRepo,
+		notificationEmailTemplateVersionRepo:       notificationEmailTemplateVersionRepo,
+		notificationTencentSMSTemplateVersionRepo:  notificationTencentSMSTemplateVersionRepo,
+		notificationLarkWebhookTemplateVersionRepo: notificationLarkWebhookTemplateVersionRepo,
 	}
-}
-
-type TemplatePreviewReq struct {
-	Template         string
-	TemplateDataJSON string
-}
-
-type TemplatePreviewResp struct {
-	Rendered string
 }
 
 type ListEnabledRulesWithTemplatesReq struct {
 	NotificationType notifyenum.NotificationType
 	Language         notifyenum.Language
 	Channels         []notifyenum.NotificationChannel
-}
-
-func (u *TemplateUsecase) Preview(ctx context.Context, req *TemplatePreviewReq) (*TemplatePreviewResp, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if req == nil {
-		return nil, errors.New("template preview request is required")
-	}
-	decoder := json.NewDecoder(bytes.NewBufferString(req.TemplateDataJSON))
-	decoder.UseNumber()
-	var data map[string]any
-	if err := decoder.Decode(&data); err != nil {
-		return nil, fmt.Errorf("template_data_json must be a valid json object: %w", err)
-	}
-	if data == nil {
-		return nil, errors.New("template_data_json must be a json object")
-	}
-	var extra any
-	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
-		if err == nil {
-			err = errors.New("unexpected trailing json value")
-		}
-		return nil, fmt.Errorf("template_data_json must contain one json object: %w", err)
-	}
-	rendered, err := (&model.NotificationTemplatePreview{
-		Template: req.Template,
-	}).Render(ctx, data)
-	if err != nil {
-		return nil, err
-	}
-	return &TemplatePreviewResp{
-		Rendered: rendered,
-	}, nil
 }
 
 func (u *TemplateUsecase) ListEnabledRulesWithTemplates(ctx context.Context, req *ListEnabledRulesWithTemplatesReq) ([]*model.NotificationRule, error) {
@@ -203,16 +172,18 @@ func (u *TemplateUsecase) loadLarkWebhookTemplates(ctx context.Context, ruleIDs 
 	return nil
 }
 
-func (u *TemplateUsecase) InitDefaultTemplates(ctx context.Context, eventHandlers map[event.EventSubject][]EventHandlerBinding) error {
+func (u *TemplateUsecase) InitDefaultTemplates(ctx context.Context, handlers []NotificationTemplateProvider) error {
 	if u == nil || u.notificationRuleRepo == nil {
 		return nil
 	}
-	definitions := u.collectDefaultTemplateDefinitions(eventHandlers)
-	if len(definitions.templates) == 0 {
-		return nil
+	definitions := u.collectDefaultTemplateDefinitions(handlers)
+	if len(definitions.templates) > 0 {
+		sort.Strings(definitions.keys)
+		if err := u.saveDefaultTemplateDefinitions(ctx, definitions); err != nil {
+			return err
+		}
 	}
-	sort.Strings(definitions.keys)
-	if err := u.saveDefaultTemplateDefinitions(ctx, definitions); err != nil {
+	if err := u.ensureTemplateVersions(ctx); err != nil {
 		return err
 	}
 	if u.log != nil {
@@ -230,16 +201,14 @@ type defaultTemplateDefinitions struct {
 	languages         []notifyenum.Language
 }
 
-func (*TemplateUsecase) collectDefaultTemplateDefinitions(eventHandlers map[event.EventSubject][]EventHandlerBinding) *defaultTemplateDefinitions {
+func (*TemplateUsecase) collectDefaultTemplateDefinitions(handlers []NotificationTemplateProvider) *defaultTemplateDefinitions {
 	definitions := &defaultTemplateDefinitions{templates: make(map[string]*model.NotificationTemplateDefinition)}
-	for _, bindings := range eventHandlers {
-		for _, binding := range bindings {
-			if binding.Handler == nil {
-				continue
-			}
-			for _, template := range binding.Handler.Templates() {
-				definitions.add(template)
-			}
+	for _, handler := range handlers {
+		if handler == nil {
+			continue
+		}
+		for _, template := range handler.Templates() {
+			definitions.add(template)
 		}
 	}
 	return definitions
@@ -268,7 +237,7 @@ func (d *defaultTemplateDefinitions) add(template *model.NotificationTemplateDef
 
 func (u *TemplateUsecase) saveDefaultTemplateDefinitions(ctx context.Context, definitions *defaultTemplateDefinitions) error {
 	return u.tx(ctx, func(txCtx context.Context) error {
-		if err := u.notificationRuleRepo.BulkUpsert(txCtx, definitions.rules); err != nil {
+		if err := u.notificationRuleRepo.BulkCreateIfAbsent(txCtx, definitions.rules); err != nil {
 			return err
 		}
 		rules, err := u.notificationRuleRepo.List(txCtx, &contractrepository.NotificationRuleReq{
@@ -342,14 +311,154 @@ func (b *notificationTemplateBatches) add(template *model.NotificationTemplateDe
 }
 
 func (u *TemplateUsecase) bulkUpsertTemplateBatches(ctx context.Context, batches *notificationTemplateBatches) error {
-	if err := u.notificationStationTemplateRepo.BulkUpsert(ctx, batches.station); err != nil {
+	if err := u.notificationStationTemplateRepo.BulkCreateIfAbsent(ctx, batches.station); err != nil {
 		return err
 	}
-	if err := u.notificationEmailTemplateRepo.BulkUpsert(ctx, batches.email); err != nil {
+	if err := u.notificationEmailTemplateRepo.BulkCreateIfAbsent(ctx, batches.email); err != nil {
 		return err
 	}
-	if err := u.notificationTencentSMSTemplateRepo.BulkUpsert(ctx, batches.tencentSMS); err != nil {
+	if err := u.notificationTencentSMSTemplateRepo.BulkCreateIfAbsent(ctx, batches.tencentSMS); err != nil {
 		return err
 	}
-	return u.notificationLarkWebhookTemplateRepo.BulkUpsert(ctx, batches.larkWebhook)
+	return u.notificationLarkWebhookTemplateRepo.BulkCreateIfAbsent(ctx, batches.larkWebhook)
+}
+
+type UpdateNotificationRuleReq struct {
+	ID         int64
+	Enabled    bool
+	OperatorID int64
+}
+
+type PageNotificationRulesReq struct {
+	NotificationType *notifyenum.NotificationType
+	Channel          *notifyenum.NotificationChannel
+	Language         *notifyenum.Language
+	Enabled          *bool
+	Page             *commonmodel.PageReq
+}
+
+type PageNotificationRulesResp struct {
+	Rows []*model.NotificationRule
+	Page *commonmodel.PageResp
+}
+
+func (u *TemplateUsecase) PageRules(ctx context.Context, req *PageNotificationRulesReq) (*PageNotificationRulesResp, error) {
+	page, err := u.notificationRuleRepo.Page(ctx, &contractrepository.NotificationRuleReq{
+		NotificationType: req.NotificationType,
+		Channel:          req.Channel,
+		Language:         req.Language,
+		Enabled:          req.Enabled,
+	}, req.Page)
+	if err != nil {
+		return nil, err
+	}
+	return &PageNotificationRulesResp{Rows: page.Rows, Page: page.Page}, nil
+}
+
+func (u *TemplateUsecase) UpdateRule(ctx context.Context, req *UpdateNotificationRuleReq) error {
+	rule, err := u.notificationRuleRepo.Get(ctx, &contractrepository.NotificationRuleReq{ID: &req.ID})
+	if err != nil || rule == nil {
+		return err
+	}
+	rule.Enabled = req.Enabled
+	rule.UpdatedByID = req.OperatorID
+	_, err = u.notificationRuleRepo.Upsert(ctx, rule)
+	return err
+}
+
+func (u *TemplateUsecase) ensureTemplateVersions(ctx context.Context) error {
+	rules, err := u.notificationRuleRepo.List(ctx, nil)
+	if err != nil {
+		return err
+	}
+	for _, rule := range rules {
+		exists, err := u.hasTemplateVersion(ctx, rule)
+		if err != nil {
+			return err
+		}
+		if exists {
+			continue
+		}
+		if err := u.createInitialTemplateVersion(ctx, rule); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (u *TemplateUsecase) createInitialTemplateVersion(ctx context.Context, rule *model.NotificationRule) error {
+	operatorID := rule.UpdatedByID
+	switch rule.Channel {
+	case notifyenum.NotificationChannelStation:
+		template, err := u.notificationStationTemplateRepo.Get(ctx, &contractrepository.NotificationStationTemplateReq{RuleID: &rule.ID})
+		if err != nil {
+			return err
+		}
+		if template == nil {
+			return fmt.Errorf("station template for rule %d was not found", rule.ID)
+		}
+		return u.notificationStationTemplateVersionRepo.CreateIfAbsent(ctx, &model.NotificationStationTemplateVersion{
+			RuleID: rule.ID, Version: 1, TitleTemplate: template.TitleTemplate, ContentTemplate: template.ContentTemplate,
+			CreatedByID: operatorID, UpdatedByID: operatorID,
+		})
+	case notifyenum.NotificationChannelEmail:
+		template, err := u.notificationEmailTemplateRepo.Get(ctx, &contractrepository.NotificationEmailTemplateReq{RuleID: &rule.ID})
+		if err != nil {
+			return err
+		}
+		if template == nil {
+			return fmt.Errorf("email template for rule %d was not found", rule.ID)
+		}
+		return u.notificationEmailTemplateVersionRepo.CreateIfAbsent(ctx, &model.NotificationEmailTemplateVersion{
+			RuleID: rule.ID, Version: 1, SubjectTemplate: template.SubjectTemplate, BodyTemplate: template.BodyTemplate,
+			ContentType: template.ContentType, CreatedByID: operatorID, UpdatedByID: operatorID,
+		})
+	case notifyenum.NotificationChannelTencentSMS:
+		template, err := u.notificationTencentSMSTemplateRepo.Get(ctx, &contractrepository.NotificationTencentSMSTemplateReq{RuleID: &rule.ID})
+		if err != nil {
+			return err
+		}
+		if template == nil {
+			return fmt.Errorf("tencent SMS template for rule %d was not found", rule.ID)
+		}
+		return u.notificationTencentSMSTemplateVersionRepo.CreateIfAbsent(ctx, &model.NotificationTencentSMSTemplateVersion{
+			RuleID: rule.ID, Version: 1, SMSSDKAppID: template.SMSSDKAppID, SignName: template.SignName,
+			ProviderTemplateID: template.ProviderTemplateID, ParamTemplates: template.ParamTemplates,
+			CreatedByID: operatorID, UpdatedByID: operatorID,
+		})
+	case notifyenum.NotificationChannelLarkWebhook:
+		template, err := u.notificationLarkWebhookTemplateRepo.Get(ctx, &contractrepository.NotificationLarkWebhookTemplateReq{RuleID: &rule.ID})
+		if err != nil {
+			return err
+		}
+		if template == nil {
+			return fmt.Errorf("lark webhook template for rule %d was not found", rule.ID)
+		}
+		return u.notificationLarkWebhookTemplateVersionRepo.CreateIfAbsent(ctx, &model.NotificationLarkWebhookTemplateVersion{
+			RuleID: rule.ID, Version: 1, WebhookID: template.WebhookID, Token: template.Token, Secret: template.Secret,
+			MsgType: template.MsgType, ContentTemplate: template.ContentTemplate,
+			CreatedByID: operatorID, UpdatedByID: operatorID,
+		})
+	default:
+		return fmt.Errorf("unsupported notification template channel: %s", rule.Channel)
+	}
+}
+
+func (u *TemplateUsecase) hasTemplateVersion(ctx context.Context, rule *model.NotificationRule) (bool, error) {
+	switch rule.Channel {
+	case notifyenum.NotificationChannelStation:
+		row, err := u.notificationStationTemplateVersionRepo.Get(ctx, &contractrepository.NotificationStationTemplateVersionReq{RuleID: rule.ID})
+		return row != nil, err
+	case notifyenum.NotificationChannelEmail:
+		row, err := u.notificationEmailTemplateVersionRepo.Get(ctx, &contractrepository.NotificationEmailTemplateVersionReq{RuleID: rule.ID})
+		return row != nil, err
+	case notifyenum.NotificationChannelTencentSMS:
+		row, err := u.notificationTencentSMSTemplateVersionRepo.Get(ctx, &contractrepository.NotificationTencentSMSTemplateVersionReq{RuleID: rule.ID})
+		return row != nil, err
+	case notifyenum.NotificationChannelLarkWebhook:
+		row, err := u.notificationLarkWebhookTemplateVersionRepo.Get(ctx, &contractrepository.NotificationLarkWebhookTemplateVersionReq{RuleID: rule.ID})
+		return row != nil, err
+	default:
+		return false, fmt.Errorf("unsupported notification template channel: %s", rule.Channel)
+	}
 }

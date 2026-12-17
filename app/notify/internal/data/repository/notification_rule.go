@@ -43,11 +43,14 @@ func (r *NotificationRuleRepo) Upsert(ctx context.Context, rule *model.Notificat
 		SetChannel(notificationrule.Channel(rule.Channel)).
 		SetLanguage(notificationrule.Language(rule.Language)).
 		SetEnabled(rule.Enabled).
+		SetCreatedByID(rule.CreatedByID).
+		SetUpdatedByID(rule.UpdatedByID).
 		OnConflict(
 			entsql.ConflictColumns(notificationrule.FieldNotificationType, notificationrule.FieldChannel, notificationrule.FieldLanguage),
 			entsql.ConflictWhere(entsql.IsNull(notificationrule.FieldDeletedAt)),
 		).
 		UpdateEnabled().
+		UpdateUpdatedByID().
 		UpdateUpdatedAt().
 		Exec(ctx)
 	if err != nil {
@@ -60,7 +63,7 @@ func (r *NotificationRuleRepo) Upsert(ctx context.Context, rule *model.Notificat
 	})
 }
 
-func (r *NotificationRuleRepo) BulkUpsert(ctx context.Context, rules []*model.NotificationRule) error {
+func (r *NotificationRuleRepo) BulkCreateIfAbsent(ctx context.Context, rules []*model.NotificationRule) error {
 	if len(rules) == 0 {
 		return nil
 	}
@@ -83,8 +86,7 @@ func (r *NotificationRuleRepo) BulkUpsert(ctx context.Context, rules []*model.No
 			entsql.ConflictColumns(notificationrule.FieldNotificationType, notificationrule.FieldChannel, notificationrule.FieldLanguage),
 			entsql.ConflictWhere(entsql.IsNull(notificationrule.FieldDeletedAt)),
 		).
-		UpdateEnabled().
-		UpdateUpdatedAt().
+		DoNothing().
 		Exec(ctx)
 }
 
@@ -94,6 +96,14 @@ func (r *NotificationRuleRepo) Get(ctx context.Context, req *contractrepository.
 		return nil, err
 	}
 	return list[0], nil
+}
+
+func (r *NotificationRuleRepo) Lock(ctx context.Context, id int64) error {
+	_, err := r.getClient(ctx).NotificationRule.Query().
+		Where(notificationrule.IDEQ(id), notificationrule.DeletedAtIsNil()).
+		Modify(func(selector *entsql.Selector) { selector.ForUpdate() }).
+		All(ctx)
+	return err
 }
 
 func (r *NotificationRuleRepo) List(ctx context.Context, req *contractrepository.NotificationRuleReq) ([]*model.NotificationRule, error) {
@@ -114,6 +124,8 @@ func (r *NotificationRuleRepo) List(ctx context.Context, req *contractrepository
 			Enabled:          item.Enabled,
 			CreatedAt:        item.CreatedAt,
 			UpdatedAt:        item.UpdatedAt,
+			CreatedByID:      item.CreatedByID,
+			UpdatedByID:      item.UpdatedByID,
 		})
 	}
 	return rules, nil
@@ -171,6 +183,8 @@ func (r *NotificationRuleRepo) Page(ctx context.Context, req *contractrepository
 			Enabled:          item.Enabled,
 			CreatedAt:        item.CreatedAt,
 			UpdatedAt:        item.UpdatedAt,
+			CreatedByID:      item.CreatedByID,
+			UpdatedByID:      item.UpdatedByID,
 		})
 	}
 	return &contractrepository.NotificationRulePageResp{

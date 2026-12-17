@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyStationDeliveryService provides station delivery queries.
+service NotifyStationDeliveryService {
+  // PageStationDeliveries returns a paginated station delivery list.
+  rpc PageStationDeliveries(PageStationDeliveries.Req) returns (PageStationDeliveries.Resp) {}
+}
+
+// PageStationDeliveries defines a station delivery page query.
+message PageStationDeliveries {
+  // Req contains station delivery filters.
+  message Req {
+    // Pagination parameters.
+    .common.api.app.common.v1.PageReq page = 1;
+    // Recipient account ID.
+    optional int64 receiver_id = 2;
+    // Event ID.
+    optional string event_id = 3;
+    // Announcement batch ID.
+    optional int64 batch_id = 4;
+    // Notification type.
+    optional string notification_type = 5;
+    // Delivery status.
+    optional string status = 6;
+    // Inclusive creation time lower bound.
+    google.protobuf.Timestamp created_after = 7;
+    // Inclusive creation time upper bound.
+    google.protobuf.Timestamp created_before = 8;
+  }
+  // Resp contains station delivery rows and page metadata.
+  message Resp {
+    // A station delivery record.
+    message Row {
+      // Delivery record ID.
+      int64 id = 1;
+      // Recipient account ID.
+      int64 receiver_id = 2;
+      // Notification type.
+      string notification_type = 3;
+      // Event ID.
+      string event_id = 4;
+      // Announcement batch ID.
+      int64 batch_id = 5;
+      // Rendered message title.
+      string title = 6;
+      // Rendered message body.
+      string content = 7;
+      // Delivery status.
+      string status = 8;
+      // Time when the recipient read the message.
+      google.protobuf.Timestamp read_at = 9;
+      // Record creation time.
+      google.protobuf.Timestamp created_at = 10;
+    }
+    // Page rows.
+    repeated Row rows = 1;
+    // Pagination metadata.
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

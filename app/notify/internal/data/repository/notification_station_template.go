@@ -41,9 +41,12 @@ func (r *NotificationStationTemplateRepo) Upsert(ctx context.Context, template *
 		SetRuleID(template.RuleID).
 		SetTitleTemplate(template.TitleTemplate).
 		SetContentTemplate(template.ContentTemplate).
+		SetCreatedByID(template.CreatedByID).
+		SetUpdatedByID(template.UpdatedByID).
 		OnConflict(entsql.ConflictColumns(notificationstationtemplate.FieldRuleID)).
 		UpdateTitleTemplate().
 		UpdateContentTemplate().
+		UpdateUpdatedByID().
 		UpdateUpdatedAt().
 		Exec(ctx)
 	if err != nil {
@@ -54,7 +57,7 @@ func (r *NotificationStationTemplateRepo) Upsert(ctx context.Context, template *
 	})
 }
 
-func (r *NotificationStationTemplateRepo) BulkUpsert(ctx context.Context, templates []*model.NotificationStationTemplate) error {
+func (r *NotificationStationTemplateRepo) BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationStationTemplate) error {
 	if len(templates) == 0 {
 		return nil
 	}
@@ -73,9 +76,7 @@ func (r *NotificationStationTemplateRepo) BulkUpsert(ctx context.Context, templa
 	}
 	return r.getClient(ctx).NotificationStationTemplate.CreateBulk(creates...).
 		OnConflict(entsql.ConflictColumns(notificationstationtemplate.FieldRuleID)).
-		UpdateTitleTemplate().
-		UpdateContentTemplate().
-		UpdateUpdatedAt().
+		DoNothing().
 		Exec(ctx)
 }
 
@@ -103,6 +104,8 @@ func (r *NotificationStationTemplateRepo) List(ctx context.Context, req *contrac
 			ContentTemplate: item.ContentTemplate,
 			CreatedAt:       item.CreatedAt,
 			UpdatedAt:       item.UpdatedAt,
+			CreatedByID:     item.CreatedByID,
+			UpdatedByID:     item.UpdatedByID,
 		})
 	}
 	return result, nil

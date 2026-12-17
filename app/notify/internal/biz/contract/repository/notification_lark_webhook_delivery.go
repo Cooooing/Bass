@@ -17,20 +17,12 @@ type NotificationLarkWebhookDeliveryRepo interface {
 	Count(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (int, error)
 	Page(ctx context.Context, req *NotificationLarkWebhookDeliveryReq, page *commonmodel.PageReq) (*NotificationLarkWebhookDeliveryPageResp, error)
 	Exist(ctx context.Context, req *NotificationLarkWebhookDeliveryReq) (bool, error)
-	Claim(ctx context.Context, req *NotificationLarkWebhookDeliveryClaimReq) (bool, error)
 	UpdateStatus(ctx context.Context, req *NotificationLarkWebhookDeliveryUpdateStatusReq) error
 }
 
 type NotificationLarkWebhookDeliveryPageResp struct {
 	Rows []*model.NotificationLarkWebhookDelivery
 	Page *commonmodel.PageResp
-}
-
-type NotificationLarkWebhookDeliveryClaimReq struct {
-	ID                int64
-	Now               time.Time
-	ProcessingTimeout time.Duration
-	RetryUnknown      bool
 }
 
 type NotificationLarkWebhookDeliveryUpdateStatusReq struct {
@@ -50,4 +42,6 @@ type NotificationLarkWebhookDeliveryReq struct {
 	NotificationType *notifyenum.NotificationType
 	WebhookID        *string
 	Status           *notifyenum.NotificationChannelStatus
+	CreatedAfter     *time.Time
+	CreatedBefore    *time.Time
 }

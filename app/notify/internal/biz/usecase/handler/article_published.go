@@ -2,9 +2,14 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	commonproto "common/proto/gen/common/enums/event/v1"
+
 	contractrpc "notify/internal/biz/contract/rpc"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -14,8 +19,8 @@ import (
 )
 
 type ArticlePublishedHandler struct {
-	userClientHandler
-	contentClientHandler
+	userClient    contractrpc.UserAccountRepo
+	contentClient contractrpc.ContentClient
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -35,13 +40,23 @@ func (h *ArticlePublishedHandler) Templates() []*model.NotificationTemplateDefin
 	return []*model.NotificationTemplateDefinition{{NotificationType: notifyenum.NotificationTypeContentArticlePublish, Channel: notifyenum.NotificationChannelStation, Language: notifyenum.LanguageZhCN, Enabled: true, StationTemplate: &model.NotificationStationTemplateDefinition{TitleTemplate: notifytemplate.MustReadTemplate("station/article_published.zh_CN.title.txt"), ContentTemplate: notifytemplate.MustReadTemplate("station/article_published.zh_CN.content.txt")}}}
 }
 
-func (h *ArticlePublishedHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" {
-		return nil
+func (h *ArticlePublishedHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
+	}
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
 	}
 	payload := event.GetArticlePublished()
-	if payload == nil || payload.GetArticleId() == 0 || h.contentClient == nil {
+	if payload == nil {
+		return errors.New("article published payload is required")
+	}
+	if payload.GetArticleId() == 0 || h.contentClient == nil {
 		return nil
 	}
 	articleResp, err := h.contentClient.GetArticle(ctx, payload.GetArticleId())
@@ -50,24 +65,32 @@ func (h *ArticlePublishedHandler) Handle(ctx context.Context, req *usecase.Event
 	}
 	article := articleResp
 	if article != nil && article.AuthorID != 0 {
-		users, err := h.loadAccounts(ctx, article.AuthorID)
-		if err != nil {
-			return err
+		users := map[int64]*model.UserAccount{}
+		if h.userClient != nil {
+			users, err = h.userClient.MapAccounts(ctx, []int64{article.AuthorID})
+			if err != nil {
+				return err
+			}
 		}
 		if author := users[article.AuthorID]; author != nil {
 			article.AuthorName = author.Name
 			article.AuthorNickname = author.Nickname
 		}
 	}
-	templateData := templatedata.ArticlePublished{
-		Article: h.articleTemplateData(article),
+	articleData := templatedata.Article{}
+	if article != nil {
+		articleData = templatedata.Article{
+			ID: article.ID, Title: article.Title,
+			Author: templatedata.User{ID: article.AuthorID, Name: article.AuthorName, Nickname: article.AuthorNickname},
+		}
 	}
+	templateData := templatedata.ArticlePublished{Article: articleData}
 	if article == nil || article.AuthorID == 0 || h.userClient == nil {
 		return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 			EventID:          event.GetEventId(),
-			NotificationType: req.NotificationType,
+			NotificationType: notifyenum.NotificationTypeContentArticlePublish,
 			ActorUserID:      new(article.AuthorID),
-			Language:         req.Language,
+			Language:         notifyenum.LanguageZhCN,
 			Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation},
 			TemplateData:     templateData,
 		})
@@ -87,10 +110,10 @@ func (h *ArticlePublishedHandler) Handle(ctx context.Context, req *usecase.Event
 	}
 	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 		EventID:          event.GetEventId(),
-		NotificationType: req.NotificationType,
+		NotificationType: notifyenum.NotificationTypeContentArticlePublish,
 		ActorUserID:      new(article.AuthorID),
 		BusinessKey:      new(fmt.Sprintf("content:article-published:%d", article.ID)),
-		Language:         req.Language,
+		Language:         notifyenum.LanguageZhCN,
 		Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation},
 		TemplateData:     templateData,
 		Recipients:       recipients,

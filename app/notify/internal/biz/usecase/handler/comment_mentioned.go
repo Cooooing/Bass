@@ -2,11 +2,16 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
+
+	commonproto "common/proto/gen/common/enums/event/v1"
 
 	contractrpc "notify/internal/biz/contract/rpc"
 
 	"common/pkg/util"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -16,8 +21,8 @@ import (
 )
 
 type CommentMentionedHandler struct {
-	userClientHandler
-	contentClientHandler
+	userClient    contractrpc.UserAccountRepo
+	contentClient contractrpc.ContentClient
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -29,30 +34,54 @@ func (*CommentMentionedHandler) Templates() []*model.NotificationTemplateDefinit
 	return []*model.NotificationTemplateDefinition{{NotificationType: notifyenum.NotificationTypeContentCommentMention, Channel: notifyenum.NotificationChannelStation, Language: notifyenum.LanguageZhCN, Enabled: true, StationTemplate: &model.NotificationStationTemplateDefinition{TitleTemplate: notifytemplate.MustReadTemplate("station/comment_mentioned.zh_CN.title.txt"), ContentTemplate: notifytemplate.MustReadTemplate("station/comment_mentioned.zh_CN.content.txt")}}}
 }
 
-func (h *CommentMentionedHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" || h.contentClient == nil {
+func (h *CommentMentionedHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
+	}
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	if h.contentClient == nil {
 		return nil
 	}
 	payload := event.GetCommentPublished()
-	if payload == nil || payload.GetCommentId() <= 0 {
+	if payload == nil {
+		return errors.New("comment published payload is required")
+	}
+	if payload.GetCommentId() <= 0 {
 		return nil
 	}
 	comment, err := h.contentClient.GetComment(ctx, payload.GetCommentId())
 	if err != nil || comment == nil || comment.UserID <= 0 {
 		return err
 	}
-	mentioned, err := h.loadAccountsByNames(ctx, util.ParseAtUsernames(comment.Content))
-	if err != nil {
-		return err
+	mentioned := map[int64]*model.UserAccount{}
+	users := map[int64]*model.UserAccount{}
+	if h.userClient != nil {
+		mentioned, err = h.userClient.MapAccountsByNames(ctx, util.ParseAtUsernames(comment.Content))
+		if err != nil {
+			return err
+		}
+		articleAuthorID := int64(0)
+		if comment.Article != nil {
+			articleAuthorID = comment.Article.AuthorID
+		}
+		userIDs := []int64{comment.UserID}
+		if articleAuthorID != 0 && articleAuthorID != comment.UserID {
+			userIDs = append(userIDs, articleAuthorID)
+		}
+		users, err = h.userClient.MapAccounts(ctx, userIDs)
+		if err != nil {
+			return err
+		}
 	}
 	articleAuthorID := int64(0)
 	if comment.Article != nil {
 		articleAuthorID = comment.Article.AuthorID
-	}
-	users, err := h.loadAccounts(ctx, comment.UserID, articleAuthorID)
-	if err != nil {
-		return err
 	}
 	if comment.Article != nil {
 		if author := users[articleAuthorID]; author != nil {
@@ -64,6 +93,17 @@ func (h *CommentMentionedHandler) Handle(ctx context.Context, req *usecase.Event
 		comment.UserName = actor.Name
 		comment.UserNickname = actor.Nickname
 	}
+	articleData := templatedata.Article{}
+	if comment.Article != nil {
+		articleData = templatedata.Article{ID: comment.Article.ID, Title: comment.Article.Title, Author: templatedata.User{ID: comment.Article.AuthorID, Name: comment.Article.AuthorName, Nickname: comment.Article.AuthorNickname}}
+	}
+	commentData := templatedata.Comment{
+		ID: comment.ID, ArticleID: comment.ArticleID, Content: comment.Content,
+		User:      templatedata.User{ID: comment.UserID, Name: comment.UserName, Nickname: comment.UserNickname},
+		ReplyUser: templatedata.User{ID: comment.ReplyUserID, Name: comment.ReplyUserName},
+		Article:   articleData,
+	}
+	actorData := templatedata.User{ID: comment.UserID, Name: comment.UserName, Nickname: comment.UserNickname}
 	recipients := make([]*model.NotificationRecipient, 0, len(mentioned))
 	for userID := range mentioned {
 		if userID != comment.UserID {
@@ -71,5 +111,5 @@ func (h *CommentMentionedHandler) Handle(ctx context.Context, req *usecase.Event
 		}
 	}
 	businessKey := fmt.Sprintf("content:comment-mention:%d", comment.ID)
-	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentCommentMention, ActorUserID: new(comment.UserID), BusinessKey: &businessKey, Language: req.Language, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.CommentMention{Comment: h.commentTemplateData(comment), Actor: h.templateUser(comment.UserID, users[comment.UserID])}, Recipients: recipients})
+	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentCommentMention, ActorUserID: new(comment.UserID), BusinessKey: &businessKey, Language: notifyenum.LanguageZhCN, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.CommentMention{Comment: commentData, Actor: actorData}, Recipients: recipients})
 }

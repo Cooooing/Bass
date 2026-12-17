@@ -3,13 +3,15 @@ package repository
 import (
 	commonmodel "common/pkg/model"
 	"context"
+	"fmt"
+	"strconv"
+	"strings"
 
 	contractrepository "notify/internal/biz/contract/repository"
 
 	"notify/internal/biz/model"
 	"notify/internal/data/gen"
 	"notify/internal/data/gen/notificationemaildelivery"
-	"notify/internal/data/gen/predicate"
 	notifyenum "notify/internal/enum"
 
 	utilent "common/pkg/util/ent"
@@ -45,8 +47,7 @@ func (r *NotificationEmailDeliveryRepo) SaveOrGet(ctx context.Context, delivery 
 		SetSubject(delivery.Subject).
 		SetBody(delivery.Body).
 		SetContentType(delivery.ContentType).
-		SetStatus(notificationemaildelivery.Status(notifyenum.NotificationChannelStatusProcessing)).
-		SetAttemptCount(0).
+		SetStatus(notificationemaildelivery.Status(delivery.Status)).
 		SetNillableProviderMessageID(delivery.ProviderMessageID).
 		SetNillableProviderResp(delivery.ProviderResp).
 		SetNillableSentAt(delivery.SentAt).
@@ -127,6 +128,7 @@ func (r *NotificationEmailDeliveryRepo) Page(ctx context.Context, req *contractr
 		return nil, err
 	}
 	list, err := query.
+		Order(gen.Desc(notificationemaildelivery.FieldCreatedAt), gen.Desc(notificationemaildelivery.FieldID)).
 		Limit(page.Limit()).
 		Offset(page.Offset()).
 		All(ctx)
@@ -145,29 +147,6 @@ func (r *NotificationEmailDeliveryRepo) Page(ctx context.Context, req *contractr
 			Size:  page.Size,
 		},
 	}, nil
-}
-
-func (r *NotificationEmailDeliveryRepo) Claim(ctx context.Context, req *contractrepository.NotificationEmailDeliveryClaimReq) (bool, error) {
-	conditions := []predicate.NotificationEmailDelivery{
-		notificationemaildelivery.StatusEQ(notificationemaildelivery.Status(notifyenum.NotificationChannelStatusFailed)),
-		notificationemaildelivery.And(
-			notificationemaildelivery.StatusEQ(notificationemaildelivery.Status(notifyenum.NotificationChannelStatusProcessing)),
-			notificationemaildelivery.Or(
-				notificationemaildelivery.LastAttemptAtIsNil(),
-				notificationemaildelivery.LastAttemptAtLTE(req.Now.Add(-req.ProcessingTimeout)),
-			),
-		),
-	}
-	if req.RetryUnknown {
-		conditions = append(conditions, notificationemaildelivery.StatusEQ(notificationemaildelivery.Status(notifyenum.NotificationChannelStatusUnknown)))
-	}
-	count, err := r.getClient(ctx).NotificationEmailDelivery.Update().
-		Where(notificationemaildelivery.IDEQ(req.ID), notificationemaildelivery.Or(conditions...)).
-		SetStatus(notificationemaildelivery.Status(notifyenum.NotificationChannelStatusProcessing)).
-		SetLastAttemptAt(req.Now).
-		AddAttemptCount(1).
-		Save(ctx)
-	return count > 0, err
 }
 
 func (r *NotificationEmailDeliveryRepo) UpdateStatus(ctx context.Context, req *contractrepository.NotificationEmailDeliveryUpdateStatusReq) error {
@@ -210,6 +189,15 @@ func (r *NotificationEmailDeliveryRepo) getEmailQuery(query *gen.NotificationEma
 	if req.Status != nil {
 		query = query.Where(notificationemaildelivery.StatusEQ(notificationemaildelivery.Status(*req.Status)))
 	}
+	if req.BatchID != nil {
+		query = query.Where(notificationemaildelivery.EventIDHasPrefix(fmt.Sprintf("email_announcement:%d:", *req.BatchID)))
+	}
+	if req.CreatedAfter != nil {
+		query = query.Where(notificationemaildelivery.CreatedAtGTE(*req.CreatedAfter))
+	}
+	if req.CreatedBefore != nil {
+		query = query.Where(notificationemaildelivery.CreatedAtLTE(*req.CreatedBefore))
+	}
 	return query
 }
 
@@ -217,9 +205,16 @@ func (r *NotificationEmailDeliveryRepo) emailDelivery(item *gen.NotificationEmai
 	if item == nil {
 		return nil
 	}
+	batchID := int64(0)
+	if batch, ok := strings.CutPrefix(item.EventID, "email_announcement:"); ok {
+		if id, _, found := strings.Cut(batch, ":"); found {
+			batchID, _ = strconv.ParseInt(id, 10, 64)
+		}
+	}
 	return &model.NotificationEmailDelivery{
 		ID:                item.ID,
 		EventID:           item.EventID,
+		BatchID:           batchID,
 		NotificationType:  notifyenum.NotificationType(item.NotificationType),
 		ReceiverID:        item.ReceiverID,
 		ToEmail:           item.ToEmail,
@@ -227,8 +222,6 @@ func (r *NotificationEmailDeliveryRepo) emailDelivery(item *gen.NotificationEmai
 		Body:              item.Body,
 		ContentType:       item.ContentType,
 		Status:            notifyenum.NotificationChannelStatus(item.Status),
-		AttemptCount:      item.AttemptCount,
-		LastAttemptAt:     item.LastAttemptAt,
 		ProviderMessageID: item.ProviderMessageID,
 		ProviderResp:      item.ProviderResp,
 		SentAt:            item.SentAt,

@@ -51,7 +51,8 @@ func (NotificationStationMessage) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("event_id", "receiver_id").Unique(),
 		index.Fields("receiver_id", "business_key").Unique().Annotations(entsql.IndexWhere("business_key IS NOT NULL")),
-		index.Fields("receiver_id", "created_at"),
+		index.Fields("created_at", "id"),
+		index.Fields("receiver_id", "created_at", "id"),
 		index.Fields("receiver_id", "read_at"),
 	}
 }

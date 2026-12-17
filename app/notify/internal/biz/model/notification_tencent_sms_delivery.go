@@ -17,8 +17,6 @@ type NotificationTencentSMSDelivery struct {
 	ProviderTemplateID string
 	TemplateParams     []string
 	Status             notifyenum.NotificationChannelStatus
-	AttemptCount       int32
-	LastAttemptAt      *time.Time
 	ProviderRequestID  *string
 	ProviderCode       *string
 	ProviderMessage    *string

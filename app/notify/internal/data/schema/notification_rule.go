@@ -35,6 +35,8 @@ func (NotificationRule) Fields() []ent.Field {
 		field.Enum("channel").Values(notifyenum.NotificationChannelMap.EnumValues()...).Comment("通知通道"),
 		field.Enum("language").Values(notifyenum.LanguageMap.EnumValues()...).Default(notifyenum.LanguageZhCN.String()).Comment("语言"),
 		field.Bool("enabled").Comment("是否启用").Default(false),
+		field.Int64("created_by_id").Comment("创建人用户 ID").Default(0),
+		field.Int64("updated_by_id").Comment("更新人用户 ID").Default(0),
 	}
 }
 
@@ -58,5 +60,9 @@ func (NotificationRule) Edges() []ent.Edge {
 		edge.To("email_template", NotificationEmailTemplate.Type).Unique(),
 		edge.To("tencent_sms_template", NotificationTencentSMSTemplate.Type).Unique(),
 		edge.To("lark_webhook_template", NotificationLarkWebhookTemplate.Type).Unique(),
+		edge.To("station_template_versions", NotificationStationTemplateVersion.Type),
+		edge.To("email_template_versions", NotificationEmailTemplateVersion.Type),
+		edge.To("tencent_sms_template_versions", NotificationTencentSMSTemplateVersion.Type),
+		edge.To("lark_webhook_template_versions", NotificationLarkWebhookTemplateVersion.Type),
 	}
 }

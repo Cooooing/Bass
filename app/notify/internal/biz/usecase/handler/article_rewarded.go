@@ -1,12 +1,19 @@
+//nolint:dupl // Each event handler owns its payload and template mapping.
 package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
+
+	commonproto "common/proto/gen/common/enums/event/v1"
 
 	contractrpc "notify/internal/biz/contract/rpc"
 
+	"google.golang.org/protobuf/encoding/protojson"
+
 	"notify/internal/biz/model"
+	templatedata "notify/internal/biz/model/template_data"
 	"notify/internal/biz/usecase"
 	notifyenum "notify/internal/enum"
 	notifytemplate "notify/template"
@@ -14,7 +21,9 @@ import (
 
 // ArticleRewardedHandler 通知文章作者有读者打赏了打赏区。
 type ArticleRewardedHandler struct {
-	articleActorHandler
+	userClient    contractrpc.UserAccountRepo
+	contentClient contractrpc.ContentClient
+	notifyUsecase *usecase.NotifyUsecase
 }
 
 func NewArticleRewardedHandler(userClient contractrpc.UserAccountRepo, contentClient contractrpc.ContentClient, notifyUsecase *usecase.NotifyUsecase) *ArticleRewardedHandler {
@@ -25,18 +34,59 @@ func (h *ArticleRewardedHandler) Templates() []*model.NotificationTemplateDefini
 	return []*model.NotificationTemplateDefinition{{NotificationType: notifyenum.NotificationTypeContentArticleReward, Channel: notifyenum.NotificationChannelStation, Language: notifyenum.LanguageZhCN, Enabled: true, StationTemplate: &model.NotificationStationTemplateDefinition{TitleTemplate: notifytemplate.MustReadTemplate("station/article_rewarded.zh_CN.title.txt"), ContentTemplate: notifytemplate.MustReadTemplate("station/article_rewarded.zh_CN.content.txt")}}}
 }
 
-func (h *ArticleRewardedHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" {
-		return nil
+func (h *ArticleRewardedHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
 	}
-	payload := event.GetArticleRewarded()
-	if payload == nil || payload.GetArticleId() == 0 {
-		return nil
-	}
-	notificationContext, err := h.build(ctx, &articleActorBuildReq{EventID: event.GetEventId(), ArticleID: payload.GetArticleId(), SenderID: payload.GetSenderId()})
-	if err != nil || notificationContext == nil {
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
 		return err
 	}
-	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: req.NotificationType, ActorUserID: notificationContext.ActorUserID, BusinessKey: new(fmt.Sprintf("content:article-rewarded:%d:%d", payload.GetArticleId(), payload.GetSenderId())), Language: req.Language, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: notificationContext.TemplateData, Recipients: notificationContext.Recipients})
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	payload := event.GetArticleRewarded()
+	if payload == nil {
+		return errors.New("article rewarded payload is required")
+	}
+	if payload.GetArticleId() == 0 {
+		return nil
+	}
+	if h.contentClient == nil {
+		return errors.New("content client is required")
+	}
+	article, err := h.contentClient.GetArticle(ctx, payload.GetArticleId())
+	if err != nil {
+		return err
+	}
+	if article == nil {
+		return nil
+	}
+	users := map[int64]*model.UserAccount{}
+	if h.userClient != nil {
+		userIDs := []int64{payload.GetSenderId()}
+		if article.AuthorID != 0 && article.AuthorID != payload.GetSenderId() {
+			userIDs = append(userIDs, article.AuthorID)
+		}
+		users, err = h.userClient.MapAccounts(ctx, userIDs)
+		if err != nil {
+			return err
+		}
+	}
+	if author := users[article.AuthorID]; author != nil {
+		article.AuthorName, article.AuthorNickname = author.Name, author.Nickname
+	}
+	articleData := templatedata.Article{ID: article.ID, Title: article.Title, Author: templatedata.User{ID: article.AuthorID, Name: article.AuthorName, Nickname: article.AuthorNickname}}
+	actorData := templatedata.User{ID: payload.GetSenderId()}
+	if actor := users[payload.GetSenderId()]; actor != nil {
+		actorData.ID, actorData.Name, actorData.Nickname = actor.ID, actor.Name, actor.Nickname
+		if actorData.ID == 0 {
+			actorData.ID = payload.GetSenderId()
+		}
+	}
+	recipients := []*model.NotificationRecipient{}
+	if article.AuthorID != 0 && article.AuthorID != payload.GetSenderId() {
+		recipients = append(recipients, &model.NotificationRecipient{UserID: article.AuthorID})
+	}
+	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{EventID: event.GetEventId(), NotificationType: notifyenum.NotificationTypeContentArticleReward, ActorUserID: new(payload.GetSenderId()), BusinessKey: new(fmt.Sprintf("content:article-rewarded:%d:%d", payload.GetArticleId(), payload.GetSenderId())), Language: notifyenum.LanguageZhCN, Channels: []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation}, TemplateData: templatedata.ArticleActor{Article: articleData, Actor: actorData}, Recipients: recipients})
 }

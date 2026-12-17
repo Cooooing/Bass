@@ -2,9 +2,15 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	commonenum "common/pkg/enum"
+	commonproto "common/proto/gen/common/enums/event/v1"
+
 	contractrpc "notify/internal/biz/contract/rpc"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -15,7 +21,7 @@ import (
 
 // ArticlePinStatusHandler 通知作者其文章的管理置顶状态变更。
 type ArticlePinStatusHandler struct {
-	contentClientHandler
+	contentClient contractrpc.ContentClient
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -30,11 +36,41 @@ func (*ArticlePinStatusHandler) Templates() []*model.NotificationTemplateDefinit
 	}
 }
 
-func (h *ArticlePinStatusHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	if req == nil || req.Event == nil || req.Event.GetEventId() == "" || h.contentClient == nil {
+func (h *ArticlePinStatusHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
+	}
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	if h.contentClient == nil {
 		return nil
 	}
-	articleID, operatorUserID, reason, pinned := h.articlePinStatusEvent(req)
+	var articleID, operatorUserID int64
+	var reason string
+	var pinned bool
+	notificationType := notifyenum.NotificationTypeContentArticleAdminUnpinned
+	switch req.Subject {
+	case commonenum.EventSubjectContentArticleAdminPinned:
+		payload := event.GetArticleAdminPinned()
+		if payload == nil {
+			return errors.New("article admin pinned payload is required")
+		}
+		articleID, operatorUserID, reason, pinned = payload.GetArticleId(), payload.GetOperatorUserId(), payload.GetReason(), true
+		notificationType = notifyenum.NotificationTypeContentArticleAdminPinned
+	case commonenum.EventSubjectContentArticleAdminUnpinned:
+		payload := event.GetArticleAdminUnpinned()
+		if payload == nil {
+			return errors.New("article admin unpinned payload is required")
+		}
+		articleID, operatorUserID, reason = payload.GetArticleId(), payload.GetOperatorUserId(), payload.GetReason()
+	default:
+		return errors.New("article pin status subject is invalid")
+	}
 	if articleID <= 0 {
 		return nil
 	}
@@ -42,24 +78,15 @@ func (h *ArticlePinStatusHandler) Handle(ctx context.Context, req *usecase.Event
 	if err != nil || article == nil || article.AuthorID <= 0 {
 		return err
 	}
+	articleData := templatedata.Article{ID: article.ID, Title: article.Title, Author: templatedata.User{ID: article.AuthorID, Name: article.AuthorName, Nickname: article.AuthorNickname}}
 	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
-		EventID:          req.Event.GetEventId(),
-		NotificationType: req.NotificationType,
+		EventID:          event.GetEventId(),
+		NotificationType: notificationType,
 		ActorUserID:      new(operatorUserID),
-		BusinessKey:      new(fmt.Sprintf("content:article-admin-pin:%t:%d:%s", pinned, articleID, req.Event.GetEventId())),
-		Language:         req.Language,
+		BusinessKey:      new(fmt.Sprintf("content:article-admin-pin:%t:%d:%s", pinned, articleID, event.GetEventId())),
+		Language:         notifyenum.LanguageZhCN,
 		Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation},
-		TemplateData:     templatedata.ArticlePinStatus{Article: h.articleTemplateData(article), Reason: reason},
+		TemplateData:     templatedata.ArticlePinStatus{Article: articleData, Reason: reason},
 		Recipients:       []*model.NotificationRecipient{{UserID: article.AuthorID}},
 	})
-}
-
-func (*ArticlePinStatusHandler) articlePinStatusEvent(req *usecase.EventHandleReq) (articleID, operatorUserID int64, reason string, pinned bool) {
-	if payload := req.Event.GetArticleAdminPinned(); payload != nil {
-		return payload.GetArticleId(), payload.GetOperatorUserId(), payload.GetReason(), true
-	}
-	if payload := req.Event.GetArticleAdminUnpinned(); payload != nil {
-		return payload.GetArticleId(), payload.GetOperatorUserId(), payload.GetReason(), false
-	}
-	return 0, 0, "", false
 }

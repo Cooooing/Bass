@@ -103,10 +103,12 @@ func (c *LarkWebhookClient) signLarkWebhookRequestBody(requestBody string, secre
 	if strings.TrimSpace(payload.MsgType) == "" || len(payload.Content) == 0 {
 		return "", errors.New("lark webhook request body must include msg_type and content")
 	}
-	sign, err := c.genLarkWebhookSign(secret, timestamp)
-	if err != nil {
+	stringToSign := strconv.FormatInt(timestamp, 10) + "\n" + secret
+	h := hmac.New(sha256.New, []byte(stringToSign))
+	if _, err := h.Write(nil); err != nil {
 		return "", err
 	}
+	sign := base64.StdEncoding.EncodeToString(h.Sum(nil))
 	payload.Timestamp = strconv.FormatInt(timestamp, 10)
 	payload.Sign = sign
 	signedBody, err := json.Marshal(payload)
@@ -114,13 +116,4 @@ func (c *LarkWebhookClient) signLarkWebhookRequestBody(requestBody string, secre
 		return "", err
 	}
 	return string(signedBody), nil
-}
-
-func (c *LarkWebhookClient) genLarkWebhookSign(secret string, timestamp int64) (string, error) {
-	stringToSign := strconv.FormatInt(timestamp, 10) + "\n" + secret
-	h := hmac.New(sha256.New, []byte(stringToSign))
-	if _, err := h.Write(nil); err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(h.Sum(nil)), nil
 }

@@ -2,6 +2,12 @@ package handler
 
 import (
 	"context"
+	"errors"
+
+	commonenum "common/pkg/enum"
+	commonproto "common/proto/gen/common/enums/event/v1"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -47,21 +53,30 @@ func (h *UserVerificationCodeHandler) Templates() []*model.NotificationTemplateD
 	}
 }
 
-func (h *UserVerificationCodeHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" {
-		return nil
+func (h *UserVerificationCodeHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
 	}
-	switch req.NotificationType {
-	case notifyenum.NotificationTypeUserEmailVerificationCode:
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
+		return err
+	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	switch req.Subject {
+	case commonenum.EventSubjectUserEmailVerificationCode:
 		payload := event.GetUserEmailVerificationCode()
-		if payload == nil || payload.GetEmail() == "" || payload.GetCode() == "" {
+		if payload == nil {
+			return errors.New("email verification payload is required")
+		}
+		if payload.GetEmail() == "" || payload.GetCode() == "" {
 			return nil
 		}
 		return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 			EventID:          event.GetEventId(),
-			NotificationType: req.NotificationType,
-			Language:         req.Language,
+			NotificationType: notifyenum.NotificationTypeUserEmailVerificationCode,
+			Language:         notifyenum.LanguageZhCN,
 			Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelEmail},
 			TemplateData: templatedata.VerificationCode{
 				Code:           payload.GetCode(),
@@ -71,15 +86,18 @@ func (h *UserVerificationCodeHandler) Handle(ctx context.Context, req *usecase.E
 				{Email: payload.GetEmail()},
 			},
 		})
-	case notifyenum.NotificationTypeUserPhoneVerificationCode:
+	case commonenum.EventSubjectUserPhoneVerificationCode:
 		payload := event.GetUserPhoneVerificationCode()
-		if payload == nil || payload.GetPhone() == "" || payload.GetCode() == "" {
+		if payload == nil {
+			return errors.New("phone verification payload is required")
+		}
+		if payload.GetPhone() == "" || payload.GetCode() == "" {
 			return nil
 		}
 		return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 			EventID:          event.GetEventId(),
-			NotificationType: req.NotificationType,
-			Language:         req.Language,
+			NotificationType: notifyenum.NotificationTypeUserPhoneVerificationCode,
+			Language:         notifyenum.LanguageZhCN,
 			Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelTencentSMS},
 			TemplateData: templatedata.VerificationCode{
 				Code:           payload.GetCode(),
@@ -90,6 +108,6 @@ func (h *UserVerificationCodeHandler) Handle(ctx context.Context, req *usecase.E
 			},
 		})
 	default:
-		return nil
+		return errors.New("verification code subject is invalid")
 	}
 }

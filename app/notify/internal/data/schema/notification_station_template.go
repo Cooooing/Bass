@@ -32,6 +32,8 @@ func (NotificationStationTemplate) Fields() []ent.Field {
 		field.Int64("rule_id").Comment("通知规则 ID"),
 		field.String("title_template").Comment("标题模板"),
 		field.String("content_template").Comment("内容模板"),
+		field.Int64("created_by_id").Comment("创建人用户 ID").Default(0),
+		field.Int64("updated_by_id").Comment("更新人用户 ID").Default(0),
 	}
 }
 

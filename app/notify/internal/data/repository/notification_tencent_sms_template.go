@@ -43,11 +43,14 @@ func (r *NotificationTencentSMSTemplateRepo) Upsert(ctx context.Context, templat
 		SetSignName(template.SignName).
 		SetProviderTemplateID(template.ProviderTemplateID).
 		SetParamTemplates(template.ParamTemplates).
+		SetCreatedByID(template.CreatedByID).
+		SetUpdatedByID(template.UpdatedByID).
 		OnConflict(entsql.ConflictColumns(notificationtencentsmstemplate.FieldRuleID)).
 		UpdateSmsSdkAppID().
 		UpdateSignName().
 		UpdateProviderTemplateID().
 		UpdateParamTemplates().
+		UpdateUpdatedByID().
 		UpdateUpdatedAt().
 		Exec(ctx)
 	if err != nil {
@@ -58,7 +61,7 @@ func (r *NotificationTencentSMSTemplateRepo) Upsert(ctx context.Context, templat
 	})
 }
 
-func (r *NotificationTencentSMSTemplateRepo) BulkUpsert(ctx context.Context, templates []*model.NotificationTencentSMSTemplate) error {
+func (r *NotificationTencentSMSTemplateRepo) BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationTencentSMSTemplate) error {
 	if len(templates) == 0 {
 		return nil
 	}
@@ -79,11 +82,7 @@ func (r *NotificationTencentSMSTemplateRepo) BulkUpsert(ctx context.Context, tem
 	}
 	return r.getClient(ctx).NotificationTencentSMSTemplate.CreateBulk(creates...).
 		OnConflict(entsql.ConflictColumns(notificationtencentsmstemplate.FieldRuleID)).
-		UpdateSmsSdkAppID().
-		UpdateSignName().
-		UpdateProviderTemplateID().
-		UpdateParamTemplates().
-		UpdateUpdatedAt().
+		DoNothing().
 		Exec(ctx)
 }
 
@@ -113,6 +112,8 @@ func (r *NotificationTencentSMSTemplateRepo) List(ctx context.Context, req *cont
 			ParamTemplates:     item.ParamTemplates,
 			CreatedAt:          item.CreatedAt,
 			UpdatedAt:          item.UpdatedAt,
+			CreatedByID:        item.CreatedByID,
+			UpdatedByID:        item.UpdatedByID,
 		})
 	}
 	return result, nil

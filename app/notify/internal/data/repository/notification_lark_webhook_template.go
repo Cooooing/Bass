@@ -48,11 +48,14 @@ func (r *NotificationLarkWebhookTemplateRepo) Upsert(ctx context.Context, templa
 		SetNillableSecret(secret).
 		SetMsgType(template.MsgType).
 		SetContentTemplate(template.ContentTemplate).
+		SetCreatedByID(template.CreatedByID).
+		SetUpdatedByID(template.UpdatedByID).
 		OnConflict(entsql.ConflictColumns(notificationlarkwebhooktemplate.FieldRuleID)).
 		UpdateWebhookID().
 		UpdateToken().
 		UpdateMsgType().
 		UpdateContentTemplate().
+		UpdateUpdatedByID().
 		UpdateUpdatedAt()
 	if template.Secret == "" {
 		upsert.ClearSecret()
@@ -68,7 +71,7 @@ func (r *NotificationLarkWebhookTemplateRepo) Upsert(ctx context.Context, templa
 	})
 }
 
-func (r *NotificationLarkWebhookTemplateRepo) BulkUpsert(ctx context.Context, templates []*model.NotificationLarkWebhookTemplate) error {
+func (r *NotificationLarkWebhookTemplateRepo) BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationLarkWebhookTemplate) error {
 	if len(templates) == 0 {
 		return nil
 	}
@@ -94,12 +97,7 @@ func (r *NotificationLarkWebhookTemplateRepo) BulkUpsert(ctx context.Context, te
 	}
 	return r.getClient(ctx).NotificationLarkWebhookTemplate.CreateBulk(creates...).
 		OnConflict(entsql.ConflictColumns(notificationlarkwebhooktemplate.FieldRuleID)).
-		UpdateWebhookID().
-		UpdateToken().
-		UpdateSecret().
-		UpdateMsgType().
-		UpdateContentTemplate().
-		UpdateUpdatedAt().
+		DoNothing().
 		Exec(ctx)
 }
 
@@ -129,6 +127,8 @@ func (r *NotificationLarkWebhookTemplateRepo) List(ctx context.Context, req *con
 			ContentTemplate: item.ContentTemplate,
 			CreatedAt:       item.CreatedAt,
 			UpdatedAt:       item.UpdatedAt,
+			CreatedByID:     item.CreatedByID,
+			UpdatedByID:     item.UpdatedByID,
 		}
 		if item.Secret != nil {
 			template.Secret = *item.Secret

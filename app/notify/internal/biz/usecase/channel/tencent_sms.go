@@ -2,6 +2,7 @@ package channel
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -24,7 +25,6 @@ type TencentSMSUsecase struct {
 	rateLimitEnabled           bool
 	rateLimitWindow            time.Duration
 	rateLimitMaxCount          int64
-	externalProcessingTimeout  time.Duration
 }
 
 func NewTencentSMSUsecase(
@@ -53,7 +53,6 @@ func NewTencentSMSUsecase(
 		rateLimitEnabled:           rateLimitEnabled,
 		rateLimitWindow:            rateLimitWindow,
 		rateLimitMaxCount:          rateLimitMaxCount,
-		externalProcessingTimeout:  10 * time.Minute,
 	}
 }
 
@@ -63,14 +62,25 @@ type TencentSMSProcessReq struct {
 	AccountsByUserID    map[int64]*model.UserAccount
 }
 
+type TencentSMSSendReq struct {
+	EventID            string
+	NotificationType   notifyenum.NotificationType
+	ReceiverID         *int64
+	Phone              string
+	SMSSDKAppID        string
+	SignName           string
+	ProviderTemplateID string
+	TemplateParams     []string
+}
+
 func (u *TencentSMSUsecase) Process(ctx context.Context, req *TencentSMSProcessReq) (notifyenum.NotificationChannelStatus, error) {
 	if req == nil || req.NotificationContext == nil || req.Rule == nil {
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
-	if !u.smsEnabled {
+	if req.Rule.TencentSMSTemplate == nil {
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
-	if req.Rule.TencentSMSTemplate == nil {
+	if !u.smsEnabled {
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
 	if u.tencentSMSClient == nil {
@@ -113,47 +123,55 @@ func (*TencentSMSUsecase) resolveRecipientPhone(recipient *model.NotificationRec
 }
 
 func (u *TencentSMSUsecase) processRecipient(ctx context.Context, req *TencentSMSProcessReq, recipient *model.NotificationRecipient, phone string) (notifyenum.NotificationChannelStatus, error) {
-	rendered, renderedOK := u.renderDelivery(ctx, req)
+	rendered, renderErr := req.Rule.TencentSMSTemplate.Render(ctx, req.NotificationContext.TemplateData)
+	renderedOK := renderErr == nil
 	if !renderedOK {
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
-	delivery := &model.NotificationTencentSMSDelivery{
+	var receiverID *int64
+	if recipient.UserID != 0 {
+		receiverID = new(recipient.UserID)
+	}
+	return u.Send(ctx, &TencentSMSSendReq{
 		EventID:            req.NotificationContext.EventID,
 		NotificationType:   req.NotificationContext.NotificationType,
+		ReceiverID:         receiverID,
 		Phone:              phone,
 		SMSSDKAppID:        rendered.SMSSDKAppID,
 		SignName:           rendered.SignName,
 		ProviderTemplateID: rendered.ProviderTemplateID,
 		TemplateParams:     rendered.TemplateParams,
-		Status:             notifyenum.NotificationChannelStatusProcessing,
+	})
+}
+
+func (u *TencentSMSUsecase) Send(ctx context.Context, req *TencentSMSSendReq) (notifyenum.NotificationChannelStatus, error) {
+	if req == nil || !u.smsEnabled {
+		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
-	if recipient.UserID != 0 {
-		delivery.ReceiverID = new(recipient.UserID)
+	if u.tencentSMSClient == nil {
+		return notifyenum.NotificationChannelStatusInternalError, fmt.Errorf("tencent sms client is nil")
+	}
+	if strings.TrimSpace(req.Phone) == "" {
+		return notifyenum.NotificationChannelStatusSkipped, nil
+	}
+	delivery := &model.NotificationTencentSMSDelivery{
+		EventID:            req.EventID,
+		NotificationType:   req.NotificationType,
+		ReceiverID:         req.ReceiverID,
+		Phone:              req.Phone,
+		SMSSDKAppID:        req.SMSSDKAppID,
+		SignName:           req.SignName,
+		ProviderTemplateID: req.ProviderTemplateID,
+		TemplateParams:     req.TemplateParams,
+		Status:             notifyenum.NotificationChannelStatusProcessing,
 	}
 	var err error
 	delivery, err = u.tencentSMSDeliveryRepo.SaveOrGet(ctx, delivery)
 	if err != nil {
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
-	return u.claimAndSend(ctx, delivery)
-}
-
-func (*TencentSMSUsecase) renderDelivery(ctx context.Context, req *TencentSMSProcessReq) (*model.NotificationTencentSMSRendered, bool) {
-	rendered, err := req.Rule.TencentSMSTemplate.Render(ctx, req.NotificationContext.TemplateData)
-	return rendered, err == nil
-}
-
-func (u *TencentSMSUsecase) claimAndSend(ctx context.Context, delivery *model.NotificationTencentSMSDelivery) (notifyenum.NotificationChannelStatus, error) {
-	status := delivery.Status
-	if status == notifyenum.NotificationChannelStatusSucceeded || status == notifyenum.NotificationChannelStatusUnknown || status == notifyenum.NotificationChannelStatusRateLimited {
-		return status, nil
-	}
-	claimed, err := u.tencentSMSDeliveryRepo.Claim(ctx, &contractrepository.NotificationTencentSMSDeliveryClaimReq{ID: delivery.ID, Now: time.Now(), ProcessingTimeout: u.externalProcessingTimeout})
-	if err != nil {
-		return notifyenum.NotificationChannelStatusInternalError, err
-	}
-	if !claimed {
-		return status, nil
+	if delivery.Status == notifyenum.NotificationChannelStatusSucceeded || delivery.Status == notifyenum.NotificationChannelStatusRateLimited {
+		return delivery.Status, nil
 	}
 	if u.rateLimitEnabled {
 		allowed, err := u.notificationRateLimitCache.Allow(ctx, &contractcache.NotificationRateLimitSpec{Channel: notifyenum.NotificationChannelTencentSMS, Recipient: delivery.Phone, Window: u.rateLimitWindow, MaxCount: u.rateLimitMaxCount})
@@ -173,11 +191,15 @@ func (u *TencentSMSUsecase) claimAndSend(ctx context.Context, delivery *model.No
 func (u *TencentSMSUsecase) sendTencentSMSDelivery(ctx context.Context, delivery *model.NotificationTencentSMSDelivery) (notifyenum.NotificationChannelStatus, error) {
 	result, err := u.tencentSMSClient.SendTencentSMS(ctx, &contractrpc.TencentSMSRequest{IdempotencyKey: strconv.FormatInt(delivery.ID, 10), Phone: delivery.Phone, SMSSDKAppID: delivery.SMSSDKAppID, SignName: delivery.SignName, ProviderTemplateID: delivery.ProviderTemplateID, TemplateParams: delivery.TemplateParams})
 	if err != nil {
-		return notifyenum.NotificationChannelStatusInternalError, err
+		statusErr := u.tencentSMSDeliveryRepo.UpdateStatus(context.WithoutCancel(ctx), &contractrepository.NotificationTencentSMSDeliveryUpdateStatusReq{
+			ID: delivery.ID, Status: notifyenum.NotificationChannelStatusFailed, ProviderMessage: new(err.Error()),
+		})
+		return notifyenum.NotificationChannelStatusFailed, errors.Join(err, statusErr)
 	}
 	if result == nil {
 		status := notifyenum.NotificationChannelStatusUnknown
-		return status, u.tencentSMSDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationTencentSMSDeliveryUpdateStatusReq{ID: delivery.ID, Status: status})
+		updateErr := u.tencentSMSDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationTencentSMSDeliveryUpdateStatusReq{ID: delivery.ID, Status: status})
+		return status, errors.Join(updateErr, fmt.Errorf("tencent sms provider returned an empty response"))
 	}
 	status := result.Status
 	if status != notifyenum.NotificationChannelStatusSucceeded && status != notifyenum.NotificationChannelStatusFailed {
@@ -188,5 +210,8 @@ func (u *TencentSMSUsecase) sendTencentSMSDelivery(ctx context.Context, delivery
 		sentAt = new(time.Now())
 	}
 	err = u.tencentSMSDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationTencentSMSDeliveryUpdateStatusReq{ID: delivery.ID, Status: status, ProviderRequestID: result.ProviderRequestID, ProviderCode: result.ProviderCode, ProviderMessage: result.ProviderMessage, SentAt: sentAt})
+	if err == nil && status == notifyenum.NotificationChannelStatusFailed {
+		err = fmt.Errorf("tencent sms provider rejected delivery")
+	}
 	return status, err
 }

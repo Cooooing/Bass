@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyEmailAnnouncementService 管理邮件公告。
+service NotifyEmailAnnouncementService {
+  // 分页查询邮件公告。
+  rpc PageEmailAnnouncements(PageEmailAnnouncements.Req) returns (PageEmailAnnouncements.Resp) {}
+  // 创建邮件公告并安排发送。
+  rpc CreateEmailAnnouncement(CreateEmailAnnouncement.Req) returns (CreateEmailAnnouncement.Resp) {}
+  // 执行一次邮件公告投递任务。
+  rpc DeliverEmailAnnouncement(DeliverEmailAnnouncement.Req) returns (DeliverEmailAnnouncement.Resp) {}
+}
+
+// NotificationEmailAnnouncementQuery 定义邮件公告筛选条件。
+message NotificationEmailAnnouncementQuery {
+  // 主题包含的文字。
+  optional string subject = 1;
+  // 是否面向所有正常账号。
+  optional bool is_global = 2;
+  // 计划发送时间范围。
+  .common.api.app.common.v1.TimeRange scheduled_at_range = 3;
+  // 创建时间范围。
+  .common.api.app.common.v1.TimeRange created_at_range = 4;
+}
+
+// PageEmailAnnouncements 查询邮件公告批次。
+message PageEmailAnnouncements {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 筛选条件。
+    NotificationEmailAnnouncementQuery query = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 邮件公告批次。
+    message Row {
+      // 公告 ID。
+      int64 id = 1;
+      // 是否面向所有正常账号。
+      bool is_global = 2;
+      // 定向收件人用户 ID。
+      repeated int64 user_ids = 3;
+      // 邮件主题。
+      string subject = 4;
+      // HTML 正文。
+      string html_body = 5;
+      // 计划发送时间。
+      google.protobuf.Timestamp scheduled_at = 6;
+      // 创建人用户 ID。
+      int64 created_by_id = 7;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 8;
+    }
+    // 邮件公告列表。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// CreateEmailAnnouncement 创建邮件公告。
+message CreateEmailAnnouncement {
+  // 创建请求。
+  message Req {
+    // 是否发送给所有正常账号。
+    bool is_global = 1;
+    // 定向收件人用户 ID。
+    repeated int64 user_ids = 2;
+    // 邮件主题。
+    string subject = 3;
+    // HTML 正文。
+    string html_body = 4;
+    // 计划发送时间；未设置时立即发送。
+    google.protobuf.Timestamp scheduled_at = 5;
+    // 创建人用户 ID。
+    int64 operator_id = 6;
+  }
+  // 创建结果。
+  message Resp {
+    // 已创建公告。
+    PageEmailAnnouncements.Resp.Row row = 1;
+  }
+}
+
+// DeliverEmailAnnouncement 执行邮件公告投递任务。
+message DeliverEmailAnnouncement {
+  // 执行请求。
+  message Req {
+    // 邮件公告 ID。
+    int64 email_announcement_id = 1;
+  }
+  // 执行结果。
+  message Resp {}
+}

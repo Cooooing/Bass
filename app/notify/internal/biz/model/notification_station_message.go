@@ -9,6 +9,7 @@ import (
 type NotificationStationMessage struct {
 	ID               int64
 	EventID          string
+	BatchID          int64
 	NotificationType notifyenum.NotificationType
 	ReceiverID       int64
 	BusinessKey      *string

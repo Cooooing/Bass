@@ -1,10 +1,6 @@
 package model
 
 import (
-	"bytes"
-	"context"
-	"text/template"
-
 	notifyenum "notify/internal/enum"
 )
 
@@ -44,23 +40,4 @@ type NotificationLarkWebhookTemplateDefinition struct {
 	Secret          string
 	MsgType         string
 	ContentTemplate string
-}
-
-type NotificationTemplatePreview struct {
-	Template string
-}
-
-func (t *NotificationTemplatePreview) Render(ctx context.Context, data any) (string, error) {
-	if err := ctx.Err(); err != nil {
-		return "", err
-	}
-	previewTemplate, err := template.New("").Option("missingkey=error").Parse(t.Template)
-	if err != nil {
-		return "", err
-	}
-	var rendered bytes.Buffer
-	if err := previewTemplate.Execute(&rendered, data); err != nil {
-		return "", err
-	}
-	return rendered.String(), nil
 }

@@ -1,11 +1,15 @@
 package handler
 
 import (
+	"context"
+	"errors"
 	"fmt"
+
+	commonproto "common/proto/gen/common/enums/event/v1"
 
 	contractrpc "notify/internal/biz/contract/rpc"
 
-	"context"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -15,7 +19,7 @@ import (
 )
 
 type UserFollowHandler struct {
-	userClientHandler
+	userClient    contractrpc.UserAccountRepo
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -44,29 +48,56 @@ func (h *UserFollowHandler) Templates() []*model.NotificationTemplateDefinition 
 	}
 }
 
-func (h *UserFollowHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" {
-		return nil
+func (h *UserFollowHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
 	}
-	payload := event.GetUserFollow()
-	if payload == nil || payload.GetFollowedId() == 0 {
-		return nil
-	}
-	users, err := h.loadAccounts(ctx, payload.GetSenderId(), payload.GetFollowedId())
-	if err != nil {
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
 		return err
 	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	payload := event.GetUserFollow()
+	if payload == nil {
+		return errors.New("user follow payload is required")
+	}
+	if payload.GetFollowedId() == 0 {
+		return nil
+	}
+	users := map[int64]*model.UserAccount{}
+	var err error
+	if h.userClient != nil {
+		users, err = h.userClient.MapAccounts(ctx, []int64{payload.GetSenderId(), payload.GetFollowedId()})
+		if err != nil {
+			return err
+		}
+	}
+	follower := templatedata.User{ID: payload.GetSenderId()}
+	if user := users[payload.GetSenderId()]; user != nil {
+		follower.ID, follower.Name, follower.Nickname = user.ID, user.Name, user.Nickname
+		if follower.ID == 0 {
+			follower.ID = payload.GetSenderId()
+		}
+	}
+	followed := templatedata.User{ID: payload.GetFollowedId()}
+	if user := users[payload.GetFollowedId()]; user != nil {
+		followed.ID, followed.Name, followed.Nickname = user.ID, user.Name, user.Nickname
+		if followed.ID == 0 {
+			followed.ID = payload.GetFollowedId()
+		}
+	}
 	templateData := templatedata.UserFollow{
-		Follower: h.templateUser(payload.GetSenderId(), users[payload.GetSenderId()]),
-		Followed: h.templateUser(payload.GetFollowedId(), users[payload.GetFollowedId()]),
+		Follower: follower,
+		Followed: followed,
 	}
 	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 		EventID:          event.GetEventId(),
-		NotificationType: req.NotificationType,
+		NotificationType: notifyenum.NotificationTypeUserFollow,
 		ActorUserID:      new(payload.GetSenderId()),
 		BusinessKey:      new(fmt.Sprintf("user-follow:v1:%d:%d", payload.GetSenderId(), payload.GetFollowedId())),
-		Language:         req.Language,
+		Language:         notifyenum.LanguageZhCN,
 		Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation},
 		TemplateData:     templateData,
 		Recipients: []*model.NotificationRecipient{

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -17,26 +18,31 @@ import (
 )
 
 type LarkWebhookUsecase struct {
-	larkWebhookDeliveryRepo   contractrepository.NotificationLarkWebhookDeliveryRepo
-	larkWebhookClient         contractrpc.LarkWebhookClient
-	externalProcessingTimeout time.Duration
+	larkWebhookDeliveryRepo contractrepository.NotificationLarkWebhookDeliveryRepo
+	larkWebhookClient       contractrpc.LarkWebhookClient
 }
 
 func NewLarkWebhookUsecase(
 	larkWebhookDeliveryRepo contractrepository.NotificationLarkWebhookDeliveryRepo,
 	larkWebhookClient contractrpc.LarkWebhookClient,
 ) *LarkWebhookUsecase {
-	return &LarkWebhookUsecase{
-		larkWebhookDeliveryRepo:   larkWebhookDeliveryRepo,
-		larkWebhookClient:         larkWebhookClient,
-		externalProcessingTimeout: 10 * time.Minute,
-	}
+	return &LarkWebhookUsecase{larkWebhookDeliveryRepo: larkWebhookDeliveryRepo, larkWebhookClient: larkWebhookClient}
 }
 
 type LarkWebhookProcessReq struct {
 	NotificationContext *model.NotificationContext
 	Rule                *model.NotificationRule
 	AccountsByUserID    map[int64]*model.UserAccount
+}
+
+type LarkWebhookSendReq struct {
+	EventID          string
+	NotificationType notifyenum.NotificationType
+	WebhookID        string
+	Token            string
+	Secret           string
+	MsgType          string
+	Content          string
 }
 
 func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProcessReq) (notifyenum.NotificationChannelStatus, error) {
@@ -55,14 +61,32 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 	if err != nil {
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
-	content := json.RawMessage(bytes.TrimSpace([]byte(rendered.Content)))
+	return u.Send(ctx, &LarkWebhookSendReq{
+		EventID:          notificationContext.EventID,
+		NotificationType: notificationContext.NotificationType,
+		WebhookID:        rendered.WebhookID,
+		Token:            rendered.Token,
+		Secret:           rendered.Secret,
+		MsgType:          rendered.MsgType,
+		Content:          rendered.Content,
+	})
+}
+
+func (u *LarkWebhookUsecase) Send(ctx context.Context, req *LarkWebhookSendReq) (notifyenum.NotificationChannelStatus, error) {
+	if req == nil || strings.TrimSpace(req.WebhookID) == "" || strings.TrimSpace(req.Token) == "" {
+		return notifyenum.NotificationChannelStatusSkipped, nil
+	}
+	if u.larkWebhookClient == nil {
+		return notifyenum.NotificationChannelStatusInternalError, fmt.Errorf("lark webhook client is nil")
+	}
+	content := json.RawMessage(bytes.TrimSpace([]byte(req.Content)))
 	if len(content) == 0 || content[0] != '{' {
 		return notifyenum.NotificationChannelStatusInternalError, fmt.Errorf("lark webhook content must be json object")
 	}
 	if !json.Valid(content) {
 		return notifyenum.NotificationChannelStatusInternalError, fmt.Errorf("lark webhook content must be valid json")
 	}
-	msgType := strings.TrimSpace(rendered.MsgType)
+	msgType := strings.TrimSpace(req.MsgType)
 	if msgType == "" {
 		msgType = "text"
 	}
@@ -77,9 +101,9 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
 	delivery := &model.NotificationLarkWebhookDelivery{
-		EventID:          notificationContext.EventID,
-		NotificationType: notificationContext.NotificationType,
-		WebhookID:        rendered.WebhookID,
+		EventID:          req.EventID,
+		NotificationType: req.NotificationType,
+		WebhookID:        req.WebhookID,
 		RequestBody:      string(requestBodyBytes),
 		Status:           notifyenum.NotificationChannelStatusProcessing,
 	}
@@ -90,35 +114,27 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 	if err != nil {
 		return notifyenum.NotificationChannelStatusInternalError, err
 	}
-	if delivery.Status == notifyenum.NotificationChannelStatusSucceeded || delivery.Status == notifyenum.NotificationChannelStatusUnknown {
-		return delivery.Status, nil
-	}
-	claimResp, err := u.larkWebhookDeliveryRepo.Claim(ctx, &contractrepository.NotificationLarkWebhookDeliveryClaimReq{
-		ID:                delivery.ID,
-		Now:               time.Now(),
-		ProcessingTimeout: u.externalProcessingTimeout,
-	})
-	if err != nil {
-		return notifyenum.NotificationChannelStatusInternalError, err
-	}
-	if !claimResp {
+	if delivery.Status == notifyenum.NotificationChannelStatusSucceeded {
 		return delivery.Status, nil
 	}
 	result, err := u.larkWebhookClient.SendLarkWebhook(ctx, &contractrpc.LarkWebhookRequest{
 		IdempotencyKey: strconv.FormatInt(delivery.ID, 10),
-		Token:          rendered.Token,
-		Secret:         rendered.Secret,
+		Token:          req.Token,
+		Secret:         req.Secret,
 		RequestBody:    delivery.RequestBody,
 	})
 	if err != nil {
-		return notifyenum.NotificationChannelStatusInternalError, err
+		statusErr := u.larkWebhookDeliveryRepo.UpdateStatus(context.WithoutCancel(ctx), &contractrepository.NotificationLarkWebhookDeliveryUpdateStatusReq{
+			ID: delivery.ID, Status: notifyenum.NotificationChannelStatusFailed, RespBody: new(err.Error()),
+		})
+		return notifyenum.NotificationChannelStatusFailed, errors.Join(err, statusErr)
 	}
 	if result == nil {
 		err := u.larkWebhookDeliveryRepo.UpdateStatus(ctx, &contractrepository.NotificationLarkWebhookDeliveryUpdateStatusReq{
 			ID:     delivery.ID,
 			Status: notifyenum.NotificationChannelStatusUnknown,
 		})
-		return notifyenum.NotificationChannelStatusUnknown, err
+		return notifyenum.NotificationChannelStatusUnknown, errors.Join(err, fmt.Errorf("lark provider returned an empty response"))
 	}
 	status := result.Status
 	if status != notifyenum.NotificationChannelStatusSucceeded && status != notifyenum.NotificationChannelStatusFailed {
@@ -135,5 +151,8 @@ func (u *LarkWebhookUsecase) Process(ctx context.Context, req *LarkWebhookProces
 		RespBody:   result.RespBody,
 		SentAt:     sentAt,
 	})
+	if err == nil && status == notifyenum.NotificationChannelStatusFailed {
+		err = fmt.Errorf("lark provider rejected delivery")
+	}
 	return status, err
 }

@@ -34,6 +34,8 @@ func (NotificationTencentSMSTemplate) Fields() []ent.Field {
 		field.String("sign_name").Comment("短信签名"),
 		field.String("provider_template_id").Comment("腾讯云模板 ID"),
 		field.JSON("param_templates", []string{}).Comment("有序模板参数模板"),
+		field.Int64("created_by_id").Comment("创建人用户 ID").Default(0),
+		field.Int64("updated_by_id").Comment("更新人用户 ID").Default(0),
 	}
 }
 

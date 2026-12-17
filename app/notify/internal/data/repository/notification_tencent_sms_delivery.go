@@ -9,7 +9,6 @@ import (
 	"notify/internal/biz/model"
 	"notify/internal/data/gen"
 	"notify/internal/data/gen/notificationtencentsmsdelivery"
-	"notify/internal/data/gen/predicate"
 	notifyenum "notify/internal/enum"
 
 	utilent "common/pkg/util/ent"
@@ -47,7 +46,6 @@ func (r *NotificationTencentSMSDeliveryRepo) SaveOrGet(ctx context.Context, deli
 		SetProviderTemplateID(delivery.ProviderTemplateID).
 		SetTemplateParams(delivery.TemplateParams).
 		SetStatus(notificationtencentsmsdelivery.Status(notifyenum.NotificationChannelStatusProcessing)).
-		SetAttemptCount(0).
 		SetNillableProviderRequestID(delivery.ProviderRequestID).
 		SetNillableProviderCode(delivery.ProviderCode).
 		SetNillableProviderMessage(delivery.ProviderMessage).
@@ -125,7 +123,11 @@ func (r *NotificationTencentSMSDeliveryRepo) Page(ctx context.Context, req *cont
 	if err != nil {
 		return nil, err
 	}
-	list, err := query.Limit(page.Limit()).Offset(page.Offset()).All(ctx)
+	list, err := query.
+		Order(gen.Desc(notificationtencentsmsdelivery.FieldCreatedAt), gen.Desc(notificationtencentsmsdelivery.FieldID)).
+		Limit(page.Limit()).
+		Offset(page.Offset()).
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -141,29 +143,6 @@ func (r *NotificationTencentSMSDeliveryRepo) Page(ctx context.Context, req *cont
 			Size:  page.Size,
 		},
 	}, nil
-}
-
-func (r *NotificationTencentSMSDeliveryRepo) Claim(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryClaimReq) (bool, error) {
-	conditions := []predicate.NotificationTencentSMSDelivery{
-		notificationtencentsmsdelivery.StatusEQ(notificationtencentsmsdelivery.Status(notifyenum.NotificationChannelStatusFailed)),
-		notificationtencentsmsdelivery.And(
-			notificationtencentsmsdelivery.StatusEQ(notificationtencentsmsdelivery.Status(notifyenum.NotificationChannelStatusProcessing)),
-			notificationtencentsmsdelivery.Or(
-				notificationtencentsmsdelivery.LastAttemptAtIsNil(),
-				notificationtencentsmsdelivery.LastAttemptAtLTE(req.Now.Add(-req.ProcessingTimeout)),
-			),
-		),
-	}
-	if req.RetryUnknown {
-		conditions = append(conditions, notificationtencentsmsdelivery.StatusEQ(notificationtencentsmsdelivery.Status(notifyenum.NotificationChannelStatusUnknown)))
-	}
-	count, err := r.getClient(ctx).NotificationTencentSMSDelivery.Update().
-		Where(notificationtencentsmsdelivery.IDEQ(req.ID), notificationtencentsmsdelivery.Or(conditions...)).
-		SetStatus(notificationtencentsmsdelivery.Status(notifyenum.NotificationChannelStatusProcessing)).
-		SetLastAttemptAt(req.Now).
-		AddAttemptCount(1).
-		Save(ctx)
-	return count > 0, err
 }
 
 func (r *NotificationTencentSMSDeliveryRepo) UpdateStatus(ctx context.Context, req *contractrepository.NotificationTencentSMSDeliveryUpdateStatusReq) error {
@@ -207,6 +186,12 @@ func (r *NotificationTencentSMSDeliveryRepo) getTencentSMSQuery(query *gen.Notif
 	if req.Status != nil {
 		query = query.Where(notificationtencentsmsdelivery.StatusEQ(notificationtencentsmsdelivery.Status(*req.Status)))
 	}
+	if req.CreatedAfter != nil {
+		query = query.Where(notificationtencentsmsdelivery.CreatedAtGTE(*req.CreatedAfter))
+	}
+	if req.CreatedBefore != nil {
+		query = query.Where(notificationtencentsmsdelivery.CreatedAtLTE(*req.CreatedBefore))
+	}
 	return query
 }
 
@@ -225,8 +210,6 @@ func (r *NotificationTencentSMSDeliveryRepo) tencentSMSDelivery(item *gen.Notifi
 		ProviderTemplateID: item.ProviderTemplateID,
 		TemplateParams:     item.TemplateParams,
 		Status:             notifyenum.NotificationChannelStatus(item.Status),
-		AttemptCount:       item.AttemptCount,
-		LastAttemptAt:      item.LastAttemptAt,
 		ProviderRequestID:  item.ProviderRequestID,
 		ProviderCode:       item.ProviderCode,
 		ProviderMessage:    item.ProviderMessage,

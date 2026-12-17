@@ -1,11 +1,13 @@
 package channel
 
 import (
+	"context"
+	"fmt"
+	"time"
+
 	nats "common/pkg/client/nats"
 	commonenum "common/pkg/enum"
 	commonevent "common/proto/gen/common/enums/event/v1"
-	"context"
-	"time"
 
 	contractrepository "notify/internal/biz/contract/repository"
 
@@ -42,6 +44,49 @@ type StationProcessReq struct {
 	AccountsByUserID    map[int64]*model.UserAccount
 }
 
+type StationSendReq struct {
+	EventID          string
+	NotificationType notifyenum.NotificationType
+	ReceiverID       int64
+	BusinessKey      *string
+	Title            string
+	Content          string
+}
+
+func (u *StationUsecase) Send(ctx context.Context, req *StationSendReq) (notifyenum.NotificationChannelStatus, error) {
+	if req == nil {
+		return notifyenum.NotificationChannelStatusSkipped, nil
+	}
+	message, err := u.stationMessageRepo.Save(ctx, &model.NotificationStationMessage{
+		EventID:          req.EventID,
+		NotificationType: req.NotificationType,
+		ReceiverID:       req.ReceiverID,
+		BusinessKey:      req.BusinessKey,
+		Title:            req.Title,
+		Content:          req.Content,
+		Status:           notifyenum.NotificationChannelStatusSucceeded,
+	})
+	if err != nil {
+		return notifyenum.NotificationChannelStatusInternalError, err
+	}
+	if message == nil {
+		message, err = u.stationMessageRepo.Get(ctx, &contractrepository.NotificationStationMessageReq{EventID: &req.EventID, ReceiverID: &req.ReceiverID})
+		if err != nil {
+			return notifyenum.NotificationChannelStatusInternalError, err
+		}
+		if message == nil {
+			if req.BusinessKey != nil {
+				return notifyenum.NotificationChannelStatusSucceeded, nil
+			}
+			return notifyenum.NotificationChannelStatusInternalError, fmt.Errorf("station message was not found after duplicate save")
+		}
+	}
+	if err := u.publishStationMessagesCreated(ctx, req.EventID, message.ID, []int64{req.ReceiverID}); err != nil {
+		return notifyenum.NotificationChannelStatusInternalError, err
+	}
+	return notifyenum.NotificationChannelStatusSucceeded, nil
+}
+
 func (u *StationUsecase) Process(ctx context.Context, req *StationProcessReq) (notifyenum.NotificationChannelStatus, error) {
 	if req == nil || req.NotificationContext == nil || req.Rule == nil {
 		return notifyenum.NotificationChannelStatusSkipped, nil
@@ -52,7 +97,7 @@ func (u *StationUsecase) Process(ctx context.Context, req *StationProcessReq) (n
 		return notifyenum.NotificationChannelStatusSkipped, nil
 	}
 	seen := make(map[int64]struct{}, len(notificationContext.Recipients))
-	written := false
+	status := notifyenum.NotificationChannelStatusSkipped
 	for _, recipient := range notificationContext.Recipients {
 		if recipient == nil || recipient.UserID == 0 {
 			continue
@@ -63,39 +108,23 @@ func (u *StationUsecase) Process(ctx context.Context, req *StationProcessReq) (n
 		seen[recipient.UserID] = struct{}{}
 		rendered, err := rule.StationTemplate.Render(ctx, notificationContext.TemplateData)
 		if err != nil {
+			u.log.WarnContext(ctx, "render station notification failed", "event_id", notificationContext.EventID, "receiver_id", recipient.UserID, "error", err)
 			continue
 		}
-		message, err := u.stationMessageRepo.Save(ctx, &model.NotificationStationMessage{
+		itemStatus, err := u.Send(ctx, &StationSendReq{
 			EventID:          notificationContext.EventID,
 			NotificationType: notificationContext.NotificationType,
 			ReceiverID:       recipient.UserID,
 			BusinessKey:      notificationContext.BusinessKey,
 			Title:            rendered.Title,
 			Content:          rendered.Content,
-			Status:           notifyenum.NotificationChannelStatusSucceeded,
 		})
 		if err != nil {
-			return notifyenum.NotificationChannelStatusInternalError, err
+			return itemStatus, err
 		}
-		if message == nil {
-			continue
-		}
-		written = true
-		err = u.publishStationMessagesCreated(ctx, notificationContext.EventID, message.ID, []int64{recipient.UserID})
-		if err != nil {
-			u.log.Warn(
-				"publish station message created event failed",
-				"event_id", notificationContext.EventID,
-				"notification_id", message.ID,
-				"receiver_id", recipient.UserID,
-				"error", err,
-			)
-		}
+		status = status.Merge(itemStatus)
 	}
-	if !written {
-		return notifyenum.NotificationChannelStatusSkipped, nil
-	}
-	return notifyenum.NotificationChannelStatusSucceeded, nil
+	return status, nil
 }
 
 func (u *StationUsecase) publishStationMessagesCreated(ctx context.Context, eventID string, notificationID int64, receiverIDs []int64) error {

@@ -35,8 +35,6 @@ func (NotificationLarkWebhookDelivery) Fields() []ent.Field {
 		field.String("webhook_id").Comment("Lark webhook 配置标识").NotEmpty(),
 		field.String("request_body").Comment("请求体"),
 		field.Enum("status").Values(notifyenum.NotificationChannelStatusMap.EnumValues()...).Default(notifyenum.NotificationChannelStatusProcessing.String()).Comment("通道状态"),
-		field.Int32("attempt_count").Comment("发送尝试次数").Default(0),
-		field.Time("last_attempt_at").Comment("最近一次发送尝试时间").Optional().Nillable(),
 		field.Int("http_status").Comment("HTTP 状态码").Optional().Nillable(),
 		field.String("resp_body").Comment("Lark 响应体").Optional().Nillable(),
 		field.Time("sent_at").Comment("发送成功时间").Optional().Nillable(),
@@ -50,5 +48,8 @@ func (NotificationLarkWebhookDelivery) Mixin() []ent.Mixin {
 }
 
 func (NotificationLarkWebhookDelivery) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("event_id", "webhook_id").Unique()}
+	return []ent.Index{
+		index.Fields("event_id", "webhook_id").Unique(),
+		index.Fields("created_at", "id"),
+	}
 }

@@ -38,8 +38,6 @@ func (NotificationEmailDelivery) Fields() []ent.Field {
 		field.String("body").Comment("邮件正文"),
 		field.String("content_type").Comment("正文类型"),
 		field.Enum("status").Values(notifyenum.NotificationChannelStatusMap.EnumValues()...).Default(notifyenum.NotificationChannelStatusProcessing.String()).Comment("通道状态"),
-		field.Int32("attempt_count").Comment("发送尝试次数").Default(0),
-		field.Time("last_attempt_at").Comment("最近一次发送尝试时间").Optional().Nillable(),
 		field.String("provider_message_id").Comment("服务商消息 ID").Optional().Nillable(),
 		field.String("provider_resp").Comment("服务商响应摘要").Optional().Nillable(),
 		field.Time("sent_at").Comment("发送成功时间").Optional().Nillable(),
@@ -53,5 +51,8 @@ func (NotificationEmailDelivery) Mixin() []ent.Mixin {
 }
 
 func (NotificationEmailDelivery) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("event_id", "to_email").Unique()}
+	return []ent.Index{
+		index.Fields("event_id", "to_email").Unique(),
+		index.Fields("created_at", "id"),
+	}
 }

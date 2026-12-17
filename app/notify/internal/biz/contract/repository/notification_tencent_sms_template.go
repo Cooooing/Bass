@@ -9,7 +9,7 @@ import (
 
 type NotificationTencentSMSTemplateRepo interface {
 	Upsert(ctx context.Context, template *model.NotificationTencentSMSTemplate) (*model.NotificationTencentSMSTemplate, error)
-	BulkUpsert(ctx context.Context, templates []*model.NotificationTencentSMSTemplate) error
+	BulkCreateIfAbsent(ctx context.Context, templates []*model.NotificationTencentSMSTemplate) error
 	Get(ctx context.Context, req *NotificationTencentSMSTemplateReq) (*model.NotificationTencentSMSTemplate, error)
 	List(ctx context.Context, req *NotificationTencentSMSTemplateReq) ([]*model.NotificationTencentSMSTemplate, error)
 	Map(ctx context.Context, req *NotificationTencentSMSTemplateReq) (map[int64]*model.NotificationTencentSMSTemplate, error)

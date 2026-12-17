@@ -17,6 +17,8 @@ type NotificationLarkWebhookTemplate struct {
 	ContentTemplate string
 	CreatedAt       *time.Time
 	UpdatedAt       *time.Time
+	CreatedByID     int64
+	UpdatedByID     int64
 }
 
 type NotificationLarkWebhookRendered struct {

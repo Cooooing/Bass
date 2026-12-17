@@ -2,8 +2,13 @@ package handler
 
 import (
 	"context"
+	"errors"
+
+	commonproto "common/proto/gen/common/enums/event/v1"
 
 	contractrpc "notify/internal/biz/contract/rpc"
+
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"notify/internal/biz/model"
 	templatedata "notify/internal/biz/model/template_data"
@@ -13,7 +18,7 @@ import (
 )
 
 type UserRegisterHandler struct {
-	userClientHandler
+	userClient    contractrpc.UserAccountRepo
 	notifyUsecase *usecase.NotifyUsecase
 }
 
@@ -42,26 +47,44 @@ func (h *UserRegisterHandler) Templates() []*model.NotificationTemplateDefinitio
 	}
 }
 
-func (h *UserRegisterHandler) Handle(ctx context.Context, req *usecase.EventHandleReq) error {
-	event := req.Event
-	if event == nil || event.GetEventId() == "" {
-		return nil
+func (h *UserRegisterHandler) Handle(ctx context.Context, req *model.Event) error {
+	if req == nil || req.RawPayload == "" {
+		return errors.New("event message is required")
 	}
-	payload := event.GetUserRegister()
-	if payload == nil || payload.GetUserId() == 0 {
-		return nil
-	}
-	user, err := h.loadBasic(ctx, payload.GetUserId())
-	if err != nil {
+	var event commonproto.Event
+	if err := protojson.Unmarshal([]byte(req.RawPayload), &event); err != nil {
 		return err
 	}
+	if event.GetEventId() == "" {
+		return errors.New("event ID is required")
+	}
+	payload := event.GetUserRegister()
+	if payload == nil {
+		return errors.New("user register payload is required")
+	}
+	if payload.GetUserId() == 0 {
+		return nil
+	}
+	userData := templatedata.User{ID: payload.GetUserId()}
+	if h.userClient != nil {
+		users, err := h.userClient.MapAccounts(ctx, []int64{payload.GetUserId()})
+		if err != nil {
+			return err
+		}
+		if user := users[payload.GetUserId()]; user != nil {
+			userData.ID, userData.Name, userData.Nickname = user.ID, user.Name, user.Nickname
+			if userData.ID == 0 {
+				userData.ID = payload.GetUserId()
+			}
+		}
+	}
 	templateData := templatedata.UserRegister{
-		User: h.templateUser(payload.GetUserId(), user),
+		User: userData,
 	}
 	return h.notifyUsecase.Send(ctx, &usecase.NotifySendReq{
 		EventID:          event.GetEventId(),
-		NotificationType: req.NotificationType,
-		Language:         req.Language,
+		NotificationType: notifyenum.NotificationTypeUserRegister,
+		Language:         notifyenum.LanguageZhCN,
 		Channels:         []notifyenum.NotificationChannel{notifyenum.NotificationChannelStation},
 		TemplateData:     templateData,
 		Recipients: []*model.NotificationRecipient{

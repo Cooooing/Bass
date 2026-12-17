@@ -5,28 +5,10 @@ import (
 	commonmodule "common/pkg/module"
 	commonserver "common/pkg/server"
 
-	"notify/internal/biz"
 	"notify/internal/config"
-	"notify/internal/data"
 	notifyserver "notify/internal/server"
-	"notify/internal/service"
 
 	"github.com/go-kratos/kratos/v3/transport"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供通知模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	rpc.LocalProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	notifyserver.NewTemplateInitializationServer,
-	notifyserver.NewConsumer,
-	provideServers,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]
@@ -37,19 +19,21 @@ type Module struct {
 	Servers  []transport.Server
 }
 
-func newModule(config *Config, services []commonserver.Service, servers []transport.Server) *Module {
+func NewModule(config *Config, services []commonserver.Service, servers []transport.Server) *Module {
 	return &Module{Name: config.Server().GetName(), Services: services, Servers: servers}
 }
 
-func provideBootstrap(c *Config) *config.Bootstrap { return c.Bootstrap() }
+func ProvideBootstrap(c *Config) *config.Bootstrap { return c.Bootstrap() }
 
-func provideServers(
+func ProvideServers(
 	templateInitializationServer *notifyserver.TemplateInitializationServer,
 	consumerServer *notifyserver.Consumer,
+	eventStreamServer *notifyserver.EventStreamServer,
 ) []transport.Server {
 	return []transport.Server{
 		templateInitializationServer,
 		consumerServer,
+		eventStreamServer,
 	}
 }
 

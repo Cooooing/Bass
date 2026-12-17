@@ -1,24 +1,23 @@
 package server
 
 import (
-	event "common/proto/gen/common/enums/event/v1"
 	"context"
 
 	"notify/internal/biz/usecase"
 )
 
 type TemplateInitializationServer struct {
-	templateUsecase *usecase.TemplateUsecase
-	eventHandlers   map[event.EventSubject][]usecase.EventHandlerBinding
+	templateUsecase   *usecase.TemplateUsecase
+	templateProviders []usecase.NotificationTemplateProvider
 }
 
 func NewTemplateInitializationServer(
 	templateUsecase *usecase.TemplateUsecase,
-	eventHandlers map[event.EventSubject][]usecase.EventHandlerBinding,
+	templateProviders []usecase.NotificationTemplateProvider,
 ) *TemplateInitializationServer {
 	return &TemplateInitializationServer{
-		templateUsecase: templateUsecase,
-		eventHandlers:   eventHandlers,
+		templateUsecase:   templateUsecase,
+		templateProviders: templateProviders,
 	}
 }
 
@@ -26,7 +25,7 @@ func (s *TemplateInitializationServer) Start(ctx context.Context) error {
 	if s == nil || s.templateUsecase == nil {
 		return nil
 	}
-	return s.templateUsecase.InitDefaultTemplates(ctx, s.eventHandlers)
+	return s.templateUsecase.InitDefaultTemplates(ctx, s.templateProviders)
 }
 
 func (s *TemplateInitializationServer) Stop(ctx context.Context) error {

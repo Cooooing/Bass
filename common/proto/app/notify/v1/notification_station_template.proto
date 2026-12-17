@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package common.api.app.notify.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "common/proto/gen/notify/v1;v1";
+
+// NotifyStationTemplateService provides station template configuration and version history.
+service NotifyStationTemplateService {
+  // 分页查询站内信模板。
+  rpc PageStationTemplates(PageStationTemplates.Req) returns (PageStationTemplates.Resp) {}
+  // 更新站内信模板并创建新版本。
+  rpc UpdateStationTemplate(UpdateStationTemplate.Req) returns (UpdateStationTemplate.Resp) {}
+  // 分页查询站内信模板历史版本。
+  rpc PageStationTemplateVersions(PageStationTemplateVersions.Req) returns (PageStationTemplateVersions.Resp) {}
+}
+
+// PageStationTemplates 查询站内信模板配置。
+message PageStationTemplates {
+  // 查询条件与分页参数。
+  message Req {
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 1;
+    // 通知类型筛选值。
+    optional string notification_type = 2;
+    // 模板语言筛选值。
+    optional string language = 3;
+  }
+  // 查询结果。
+  message Resp {
+    // 站内信模板配置。
+    message Row {
+      // 通知规则 ID。
+      int64 rule_id = 1;
+      // 通知类型。
+      string notification_type = 2;
+      // 模板语言。
+      string language = 3;
+      // 站内信标题模板。
+      string title_template = 4;
+      // 站内信正文模板。
+      string content_template = 5;
+      // 创建时间。
+      google.protobuf.Timestamp created_at = 7;
+      // 更新时间。
+      google.protobuf.Timestamp updated_at = 8;
+      // 创建人用户 ID。
+      int64 created_by_id = 9;
+      // 更新人用户 ID。
+      int64 updated_by_id = 10;
+    }
+    // 模板列表。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}
+
+// UpdateStationTemplate 更新站内信模板。
+message UpdateStationTemplate {
+  // 更新请求。
+  message Req {
+    // 通知规则 ID。
+    int64 rule_id = 1;
+    // 站内信标题模板。
+    string title_template = 2;
+    // 站内信正文模板。
+    string content_template = 3;
+    // 操作人用户 ID。
+    int64 operator_id = 4;
+  }
+  // 更新结果。
+  message Resp {
+    // 新版本号。
+    int64 version = 1;
+  }
+}
+
+// PageStationTemplateVersions 查询站内信模板历史。
+message PageStationTemplateVersions {
+  // 查询请求。
+  message Req {
+    // 通知规则 ID。
+    int64 rule_id = 1;
+    // 分页参数。
+    .common.api.app.common.v1.PageReq page = 2;
+  }
+  // 查询结果。
+  message Resp {
+    // 站内信模板历史版本。
+    message Row {
+      // 版本号。
+      int64 version = 1;
+      // 站内信标题模板快照。
+      string title_template = 2;
+      // 站内信正文模板快照。
+      string content_template = 3;
+      // 变更人用户 ID。
+      int64 created_by_id = 4;
+      // 变更时间。
+      google.protobuf.Timestamp created_at = 5;
+    }
+    // 历史版本，按版本号倒序。
+    repeated Row rows = 1;
+    // 分页信息。
+    .common.api.app.common.v1.PageResp page = 2;
+  }
+}

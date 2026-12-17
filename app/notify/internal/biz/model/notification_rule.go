@@ -14,6 +14,8 @@ type NotificationRule struct {
 	Enabled          bool
 	CreatedAt        *time.Time
 	UpdatedAt        *time.Time
+	CreatedByID      int64
+	UpdatedByID      int64
 
 	StationTemplate     *NotificationStationTemplate
 	EmailTemplate       *NotificationEmailTemplate

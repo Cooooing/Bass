@@ -35,6 +35,8 @@ func (NotificationLarkWebhookTemplate) Fields() []ent.Field {
 		field.String("secret").Optional().Nillable().Sensitive().Comment("Lark webhook 签名密钥"),
 		field.String("msg_type").Default("text").Comment("Lark 消息类型"),
 		field.String("content_template").Comment("Lark content 对象模板"),
+		field.Int64("created_by_id").Comment("创建人用户 ID").Default(0),
+		field.Int64("updated_by_id").Comment("更新人用户 ID").Default(0),
 	}
 }
 

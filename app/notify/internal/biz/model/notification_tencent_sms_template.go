@@ -16,6 +16,8 @@ type NotificationTencentSMSTemplate struct {
 	ParamTemplates     []string
 	CreatedAt          *time.Time
 	UpdatedAt          *time.Time
+	CreatedByID        int64
+	UpdatedByID        int64
 }
 
 type NotificationTencentSMSRendered struct {

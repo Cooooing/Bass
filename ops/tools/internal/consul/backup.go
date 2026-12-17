@@ -79,10 +79,13 @@ func writeSnapshot(directory string, snapshot *Backup) (string, error) {
 	}
 	defer os.RemoveAll(temporaryDirectory)
 	for _, entry := range snapshot.Entries {
-		path, err := backupPath(temporaryDirectory, entry.Key)
-		if err != nil {
-			return "", err
+		parts := strings.Split(entry.Key, "/")
+		for _, part := range parts {
+			if part == "" || part == "." || part == ".." || strings.Contains(part, `\`) {
+				return "", fmt.Errorf("unsafe Consul key: %q", entry.Key)
+			}
 		}
+		path := filepath.Join(append([]string{temporaryDirectory}, parts...)...)
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			return "", fmt.Errorf("create directory for %s: %w", entry.Key, err)
 		}
@@ -95,14 +98,4 @@ func writeSnapshot(directory string, snapshot *Backup) (string, error) {
 		return "", fmt.Errorf("save backup directory: %w", err)
 	}
 	return path, nil
-}
-
-func backupPath(root, key string) (string, error) {
-	parts := strings.Split(key, "/")
-	for _, part := range parts {
-		if part == "" || part == "." || part == ".." || strings.Contains(part, `\`) {
-			return "", fmt.Errorf("unsafe Consul key: %q", key)
-		}
-	}
-	return filepath.Join(append([]string{root}, parts...)...), nil
 }

@@ -27,7 +27,11 @@ func Sync(ctx context.Context, address, datacenter, token, prefix, appRoot strin
 		return nil, fmt.Errorf("create Consul client: %w", err)
 	}
 
-	keys := sortedKeys(configs)
+	keys := make([]string, 0, len(configs))
+	for key := range configs {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
 	for _, key := range keys {
 		if _, err := client.KV().Put(&consulapi.KVPair{Key: key, Value: configs[key]}, (&consulapi.WriteOptions{}).WithContext(ctx)); err != nil {
 			return nil, fmt.Errorf("upload %s: %w", key, err)
@@ -55,13 +59,4 @@ func loadConfigs(appRoot, prefix string) (map[string][]byte, error) {
 		configs[key] = content
 	}
 	return configs, nil
-}
-
-func sortedKeys(configs map[string][]byte) []string {
-	keys := make([]string, 0, len(configs))
-	for key := range configs {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
 }

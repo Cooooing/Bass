@@ -45,19 +45,17 @@ func (r *RelationRepo) Create(ctx context.Context, relation *model.Relation) (*m
 }
 
 func (r *RelationRepo) Delete(ctx context.Context, req *contractrepository.RelationDeleteReq) (int, error) {
-	deleted, err := r.delete(ctx, req)
-	if err != nil {
-		return 0, err
-	}
-	return deleted, nil
+	return r.getClient(ctx).Relation.Delete().
+		Where(relation.ActorIDEQ(req.ActorID)).
+		Where(relation.TargetIDEQ(req.TargetID)).
+		Where(relation.TypeEQ(relation.Type(req.Type))).
+		Exec(ctx)
 }
 
 func (r *RelationRepo) Exist(ctx context.Context, req *contractrepository.RelationGetReq) (bool, error) {
-	exists, err := r.exists(ctx, req)
-	if err != nil {
-		return false, err
-	}
-	return exists, nil
+	query := r.getClient(ctx).Relation.Query()
+	query = r.getQuery(query, req)
+	return query.Exist(ctx)
 }
 
 func (r *RelationRepo) Get(ctx context.Context, req *contractrepository.RelationGetReq) (*model.Relation, error) {
@@ -132,22 +130,6 @@ func (r *RelationRepo) create(ctx context.Context, u *model.Relation) (*model.Re
 		CreatedAt: created.CreatedAt,
 		UpdatedAt: created.UpdatedAt,
 	}, nil
-}
-
-func (r *RelationRepo) delete(ctx context.Context, req *contractrepository.RelationDeleteReq) (int, error) {
-	tx := r.getClient(ctx)
-	return tx.Relation.Delete().
-		Where(relation.ActorIDEQ(req.ActorID)).
-		Where(relation.TargetIDEQ(req.TargetID)).
-		Where(relation.TypeEQ(relation.Type(req.Type))).
-		Exec(ctx)
-}
-
-func (r *RelationRepo) exists(ctx context.Context, req *contractrepository.RelationGetReq) (bool, error) {
-	tx := r.getClient(ctx)
-	query := tx.Relation.Query()
-	query = r.getQuery(query, req)
-	return query.Exist(ctx)
 }
 
 func (r *RelationRepo) get(ctx context.Context, req *contractrepository.RelationGetReq) (*model.Relation, error) {

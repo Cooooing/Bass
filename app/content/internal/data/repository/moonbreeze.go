@@ -55,7 +55,11 @@ func (r *MoonbreezeRepo) List(ctx context.Context, req *contractrepository.Moonb
 	if err != nil {
 		return nil, err
 	}
-	return r.models(rows), nil
+	items := make([]*model.Moonbreeze, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, r.moonbreezeModel(row))
+	}
+	return items, nil
 }
 
 func (r *MoonbreezeRepo) Map(ctx context.Context, req *contractrepository.MoonbreezeReq) (map[int64]*model.Moonbreeze, error) {
@@ -89,7 +93,11 @@ func (r *MoonbreezeRepo) Page(ctx context.Context, req *contractrepository.Moonb
 	if err != nil {
 		return nil, err
 	}
-	return &contractrepository.MoonbreezePageResp{Rows: r.models(rows)}, nil
+	items := make([]*model.Moonbreeze, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, r.moonbreezeModel(row))
+	}
+	return &contractrepository.MoonbreezePageResp{Rows: items}, nil
 }
 
 // query 让清风明月的标准读取入口复用相同过滤条件。
@@ -111,15 +119,6 @@ func (r *MoonbreezeRepo) query(ctx context.Context, req *contractrepository.Moon
 		))
 	}
 	return query
-}
-
-// models 将持久化动态列表转换为领域模型。
-func (r *MoonbreezeRepo) models(rows []*gen.Moonbreeze) []*model.Moonbreeze {
-	result := make([]*model.Moonbreeze, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.moonbreezeModel(row))
-	}
-	return result
 }
 
 func (*MoonbreezeRepo) moonbreezeModel(row *gen.Moonbreeze) *model.Moonbreeze {

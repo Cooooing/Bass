@@ -238,8 +238,12 @@ func (s *ContentCommentService) ListCommentThreads(ctx context.Context, req *bbs
 		Page: page,
 		Rows: rows,
 	}
-	result.AcceptedAnswer = s.pinnedCommentToProto(resp.AcceptedAnswer)
-	result.PinnedComment = s.pinnedCommentToProto(resp.PinnedComment)
+	if row := resp.AcceptedAnswer; row != nil && row.Root != nil {
+		result.AcceptedAnswer = &bbscontentv1.ListCommentThreads_Resp_PinnedComment{Thread: s.commentThreadToProto(row)}
+	}
+	if row := resp.PinnedComment; row != nil && row.Root != nil {
+		result.PinnedComment = &bbscontentv1.ListCommentThreads_Resp_PinnedComment{Thread: s.commentThreadToProto(row)}
+	}
 	return result, nil
 }
 
@@ -310,13 +314,6 @@ func (s *ContentCommentService) accountProfileToProto(profile *model.AccountProf
 		CreatedAt:     timestamppb.New(*profile.CreatedAt),
 		UpdatedAt:     timestamppb.New(*profile.UpdatedAt),
 	}
-}
-
-func (s *ContentCommentService) pinnedCommentToProto(row *model.CommentThread) *bbscontentv1.ListCommentThreads_Resp_PinnedComment {
-	if row == nil || row.Root == nil {
-		return nil
-	}
-	return &bbscontentv1.ListCommentThreads_Resp_PinnedComment{Thread: s.commentThreadToProto(row)}
 }
 
 func (s *ContentCommentService) ListCommentReplies(ctx context.Context, req *bbscontentv1.ListCommentReplies_Req) (*bbscontentv1.ListCommentReplies_Resp, error) {

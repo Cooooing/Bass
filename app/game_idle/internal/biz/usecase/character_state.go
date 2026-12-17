@@ -73,18 +73,14 @@ func (u *CharacterStateUsecase) apply(ctx context.Context, command CharacterStat
 // Persist 将角色当前本地热状态写入数据库快照。
 func (u *CharacterStateUsecase) Persist(ctx context.Context, characterID int64) error {
 	return u.Execute(ctx, characterID, func(runCtx context.Context) error {
-		return u.persist(runCtx, characterID)
+		if err := u.actionQueueRepo.Persist(runCtx, characterID); err != nil {
+			return err
+		}
+		if err := u.backpackRepo.PersistItems(runCtx, characterID); err != nil {
+			return err
+		}
+		return u.abilityRepo.Persist(runCtx, characterID)
 	})
-}
-
-func (u *CharacterStateUsecase) persist(ctx context.Context, characterID int64) error {
-	if err := u.actionQueueRepo.Persist(ctx, characterID); err != nil {
-		return err
-	}
-	if err := u.backpackRepo.PersistItems(ctx, characterID); err != nil {
-		return err
-	}
-	return u.abilityRepo.Persist(ctx, characterID)
 }
 
 // FlushAndClear 先刷盘再清理缓存；失败只记录日志，保留本地数据等待后续重试。
@@ -96,7 +92,15 @@ func (u *CharacterStateUsecase) FlushAndClear(ctx context.Context, characterID i
 }
 
 func (u *CharacterStateUsecase) flushAndClear(ctx context.Context, characterID int64) {
-	if err := u.persist(ctx, characterID); err != nil {
+	if err := u.actionQueueRepo.Persist(ctx, characterID); err != nil {
+		u.logger.ErrorContext(ctx, "game idle persist character state failed", constant.LogFieldErr, err, "character_id", characterID)
+		return
+	}
+	if err := u.backpackRepo.PersistItems(ctx, characterID); err != nil {
+		u.logger.ErrorContext(ctx, "game idle persist character state failed", constant.LogFieldErr, err, "character_id", characterID)
+		return
+	}
+	if err := u.abilityRepo.Persist(ctx, characterID); err != nil {
 		u.logger.ErrorContext(ctx, "game idle persist character state failed", constant.LogFieldErr, err, "character_id", characterID)
 		return
 	}

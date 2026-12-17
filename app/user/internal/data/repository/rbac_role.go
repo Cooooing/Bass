@@ -63,7 +63,11 @@ func (r *RbacRoleRepo) List(ctx context.Context, req *contractrepository.RbacRol
 	if err != nil {
 		return nil, err
 	}
-	return r.roles(rows), nil
+	result := make([]*model.RbacRole, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, &model.RbacRole{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Name: row.Name, Description: row.Description, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt})
+	}
+	return result, nil
 }
 
 func (r *RbacRoleRepo) Map(ctx context.Context, req *contractrepository.RbacRoleReq) (map[int64]*model.RbacRole, error) {
@@ -92,7 +96,11 @@ func (r *RbacRoleRepo) Page(ctx context.Context, req *contractrepository.RbacRol
 	if err != nil {
 		return nil, nil, err
 	}
-	return r.roles(rows), &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
+	result := make([]*model.RbacRole, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, &model.RbacRole{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Name: row.Name, Description: row.Description, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt})
+	}
+	return result, &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
 }
 
 func (r *RbacRoleRepo) Count(ctx context.Context, req *contractrepository.RbacRoleReq) (int, error) {
@@ -385,14 +393,6 @@ func (r *RbacRoleRepo) RevokeRole(ctx context.Context, req *contractrepository.R
 
 func (r *RbacRoleRepo) role(row *gen.RbacRole) *model.RbacRole {
 	return &model.RbacRole{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Name: row.Name, Description: row.Description, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}
-}
-
-func (r *RbacRoleRepo) roles(rows []*gen.RbacRole) []*model.RbacRole {
-	result := make([]*model.RbacRole, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.role(row))
-	}
-	return result
 }
 
 func (r *RbacRoleRepo) roleQuery(ctx context.Context, req *contractrepository.RbacRoleReq) (*gen.RbacRoleQuery, error) {

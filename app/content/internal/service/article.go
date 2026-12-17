@@ -72,6 +72,10 @@ func (s *ArticleService) CreateDraftArticle(ctx context.Context, req *v1.CreateD
 	if !ok {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_INVALID_ARTICLE_TYPE)
 	}
+	var poll *model.ArticlePollDraft
+	if pollReq := articleReq.GetPoll(); pollReq != nil && pollReq.GetEndsAt() != nil {
+		poll = &model.ArticlePollDraft{Options: pollReq.GetOptions(), EndsAt: pollReq.GetEndsAt().AsTime(), MaxChoices: pollReq.GetMaxChoices()}
+	}
 	row, err := s.articleUsecase.Add(ctx, &usecase.ArticleAddReq{
 		Access: access,
 		Article: &model.Article{
@@ -83,7 +87,7 @@ func (s *ArticleService) CreateDraftArticle(ctx context.Context, req *v1.CreateD
 			Statement:     articleReq.Statement,
 			Commentable:   util.DerefOrDefault(articleReq.Commentable, true),
 		},
-		Poll:    s.articlePollDraft(articleReq.GetPoll()),
+		Poll:    poll,
 		Lottery: s.articleLotteryDraft(articleReq.GetLottery()),
 	})
 	if err != nil {
@@ -118,6 +122,10 @@ func (s *ArticleService) UpdateDraftArticle(ctx context.Context, req *v1.UpdateD
 	if !ok {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_INVALID_ARTICLE_TYPE)
 	}
+	var poll *model.ArticlePollDraft
+	if pollReq := articleReq.GetPoll(); pollReq != nil && pollReq.GetEndsAt() != nil {
+		poll = &model.ArticlePollDraft{Options: pollReq.GetOptions(), EndsAt: pollReq.GetEndsAt().AsTime(), MaxChoices: pollReq.GetMaxChoices()}
+	}
 	row, err := s.articleUsecase.Update(ctx, &usecase.ArticleUpdateDraftReq{
 		Access: access,
 		Article: &model.Article{
@@ -131,7 +139,7 @@ func (s *ArticleService) UpdateDraftArticle(ctx context.Context, req *v1.UpdateD
 			Commentable:   util.DerefOrDefault(articleReq.Commentable, true),
 			UpdatedBy:     new(access.ActorUserID),
 		},
-		Poll:    s.articlePollDraft(articleReq.GetPoll()),
+		Poll:    poll,
 		Lottery: s.articleLotteryDraft(articleReq.GetLottery()),
 	})
 	if err != nil {
@@ -171,13 +179,6 @@ func (s *ArticleService) FinishArticlePoll(ctx context.Context, req *v1.FinishAr
 	}
 	err := s.articleUsecase.FinishPoll(ctx, &usecase.ArticleFinishPollReq{ArticleID: req.GetArticleId(), EndsAt: req.GetEndsAt().AsTime()})
 	return &v1.FinishArticlePoll_Resp{}, err
-}
-
-func (*ArticleService) articlePollDraft(req *v1.ArticlePollDraft) *model.ArticlePollDraft {
-	if req == nil || req.GetEndsAt() == nil {
-		return nil
-	}
-	return &model.ArticlePollDraft{Options: req.GetOptions(), EndsAt: req.GetEndsAt().AsTime(), MaxChoices: req.GetMaxChoices()}
 }
 
 func (*ArticleService) articleLotteryDraft(req *v1.ArticleLotteryDraft) *model.ArticleLotteryDraft {

@@ -1,32 +1,12 @@
 package module
 
 import (
-	commonclient "common/pkg/client"
 	"common/pkg/client/rpc"
 	commonmodule "common/pkg/module"
 	"common/pkg/server"
 	"common/proto/gen/common/v1"
 
-	"user/internal/biz"
 	"user/internal/config"
-	"user/internal/data"
-	"user/internal/service"
-
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供用户模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	provideCommonServer,
-	rpc.LocalProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	provideConsulConfig,
-	commonclient.NewConsulClient,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]

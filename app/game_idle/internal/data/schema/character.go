@@ -62,13 +62,9 @@ func (Character) Indexes() []ent.Index {
 			Unique().
 			StorageKey("game_idle_characters_name_key_active_unique").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("user_id").
-			StorageKey("game_idle_characters_user_idx").
-			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 		index.Fields("status").
 			StorageKey("game_idle_characters_status_idx").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }
 

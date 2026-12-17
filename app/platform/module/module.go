@@ -5,27 +5,10 @@ import (
 	commonmodule "common/pkg/module"
 	"common/pkg/server"
 
-	"platform/internal/biz"
 	"platform/internal/config"
-	"platform/internal/data"
 	platformserver "platform/internal/server"
-	"platform/internal/service"
 
 	"github.com/go-kratos/kratos/v3/transport"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供平台模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	data.ModuleProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	platformserver.NewAssetEventConsumerServer,
-	platformserver.NewIPResolutionBootstrapServer,
-	provideServers,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]

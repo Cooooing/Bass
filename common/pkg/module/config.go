@@ -40,9 +40,10 @@ type RuntimeConfig struct {
 // NewConfig 使用共享基础设施和模块配置片段构造业务模块配置。
 func NewConfig[T Bootstrap](runtime *RuntimeConfig, values *structpb.Struct, name string, newBootstrap func() T) (*Config[T], error) {
 	bootstrap := newBootstrap()
-	if err := buildModuleBootstrap(runtime, values, name, bootstrap); err != nil {
+	if err := decodeModuleValues(values, bootstrap); err != nil {
 		return nil, err
 	}
+	fillSharedConfig(runtime, name, bootstrap)
 	return &Config[T]{bootstrap: bootstrap}, nil
 }
 
@@ -54,15 +55,6 @@ func (c *Config[T]) Bootstrap() T {
 // Server 返回模块服务配置。
 func (c *Config[T]) Server() *common.Server {
 	return c.bootstrap.GetServer()
-}
-
-func (c *RuntimeConfig) serverFor(name string) *common.Server {
-	if c == nil || c.Server == nil {
-		return &common.Server{Name: name}
-	}
-	server := proto.Clone(c.Server).(*common.Server)
-	server.Name = name
-	return server
 }
 
 func decode(values *structpb.Struct, message proto.Message) error {
@@ -79,23 +71,6 @@ func decode(values *structpb.Struct, message proto.Message) error {
 	return nil
 }
 
-func decodeField(values *structpb.Struct, field string, message proto.Message) error {
-	if values == nil {
-		return fmt.Errorf("module config is required")
-	}
-	return decode(&structpb.Struct{Fields: map[string]*structpb.Value{
-		field: structpb.NewStructValue(values),
-	}}, message)
-}
-
-func buildModuleBootstrap(runtime *RuntimeConfig, values *structpb.Struct, name string, bootstrap proto.Message) error {
-	if err := decodeModuleValues(values, bootstrap); err != nil {
-		return err
-	}
-	fillSharedConfig(runtime, name, bootstrap)
-	return nil
-}
-
 func decodeModuleValues(values *structpb.Struct, bootstrap proto.Message) error {
 	if values == nil {
 		return fmt.Errorf("module config is required")
@@ -109,7 +84,9 @@ func decodeModuleValues(values *structpb.Struct, bootstrap proto.Message) error 
 	case 0:
 		return fmt.Errorf("%s has no module config field", bootstrap.ProtoReflect().Descriptor().FullName())
 	case 1:
-		return decodeField(values, string(fields[0]), bootstrap)
+		return decode(&structpb.Struct{Fields: map[string]*structpb.Value{
+			string(fields[0]): structpb.NewStructValue(values),
+		}}, bootstrap)
 	default:
 		return fmt.Errorf("%s has multiple module config fields", bootstrap.ProtoReflect().Descriptor().FullName())
 	}
@@ -123,7 +100,8 @@ func moduleConfigFields(bootstrap proto.Message) []protoreflect.Name {
 		if field.Kind() != protoreflect.MessageKind {
 			continue
 		}
-		if isSharedConfigField(field) {
+		message := field.Message()
+		if message != nil && string(message.FullName()) == "common.api.app.common."+string(message.Name()) {
 			continue
 		}
 		names = append(names, field.Name())
@@ -133,11 +111,15 @@ func moduleConfigFields(bootstrap proto.Message) []protoreflect.Name {
 
 func fillSharedConfig(runtime *RuntimeConfig, name string, bootstrap proto.Message) {
 	message := bootstrap.ProtoReflect()
+	server := &common.Server{Name: name}
+	if runtime != nil && runtime.Server != nil {
+		server = proto.Clone(runtime.Server).(*common.Server)
+		server.Name = name
+	}
+	setBootstrapField(message, "server", server)
 	if runtime == nil {
-		setBootstrapField(message, "server", runtime.serverFor(name))
 		return
 	}
-	setBootstrapField(message, "server", runtime.serverFor(name))
 	setBootstrapField(message, "http", runtime.Http)
 	setBootstrapField(message, "grpc", runtime.Grpc)
 	setBootstrapField(message, "consul", runtime.Consul)
@@ -149,11 +131,6 @@ func fillSharedConfig(runtime *RuntimeConfig, name string, bootstrap proto.Messa
 	setBootstrapField(message, "dtm", runtime.Dtm)
 	setBootstrapField(message, "alert", runtime.Alert)
 	setBootstrapField(message, "event", runtime.Event)
-}
-
-func isSharedConfigField(field protoreflect.FieldDescriptor) bool {
-	message := field.Message()
-	return message != nil && string(message.FullName()) == "common.api.app.common."+string(message.Name())
 }
 
 func setBootstrapField(bootstrap protoreflect.Message, name protoreflect.Name, value proto.Message) {

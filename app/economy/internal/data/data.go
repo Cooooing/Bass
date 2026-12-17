@@ -7,31 +7,6 @@ import (
 	"economy/internal/config"
 	"economy/internal/data/client"
 	"economy/internal/data/gen"
-	"economy/internal/data/repository"
-
-	"github.com/google/wire"
-)
-
-// DataProviderSet 提供微服务模式的数据层依赖。
-var DataProviderSet = wire.NewSet(
-	ModuleProviderSet,
-	commonClient.NewObservability,
-	ProvideConsul,
-	commonClient.NewConsulClient,
-)
-
-// ModuleProviderSet 提供不依赖服务发现的模块数据层依赖。
-var ModuleProviderSet = wire.NewSet(
-	commonClient.NewSQLClient,
-	ProvideDatabase,
-	client.NewEntClient,
-	ProvideGenClient,
-	ProvideTCCBranchExecutor,
-	client.ProvideTx,
-	client.NewTransactionNoGenerator,
-	ProvideDTMConfig,
-	commonClient.NewDTMClient,
-	repository.ProviderSet,
 )
 
 func ProvideConsul(c *config.Bootstrap) *common.Consul {

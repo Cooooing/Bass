@@ -459,6 +459,7 @@ func (r *AccountRepo) page(ctx context.Context, page *commonmodel.PageReq, req *
 	}
 
 	list, err := query.
+		Order(account.ByID()).
 		Limit(page.Limit()).
 		Offset(page.Offset()).
 		All(ctx)
@@ -501,6 +502,9 @@ func (r *AccountRepo) getQuery(query *gen.AccountQuery, req *contractrepository.
 	if req.UserID != nil {
 		query = query.Where(account.ID(*req.UserID))
 	}
+	if req.IDAfter != nil {
+		query = query.Where(account.IDGT(*req.IDAfter))
+	}
 	if len(req.UserIDs) > 0 {
 		query = query.Where(account.IDIn(req.UserIDs...))
 	}
@@ -521,6 +525,13 @@ func (r *AccountRepo) getQuery(query *gen.AccountQuery, req *contractrepository.
 	}
 	if req.Email != nil {
 		query = query.Where(account.EmailContains(*req.Email))
+	}
+	if req.EmailConfigured != nil {
+		if *req.EmailConfigured {
+			query = query.Where(account.EmailNotNil(), account.EmailNEQ(""))
+		} else {
+			query = query.Where(account.Or(account.EmailIsNil(), account.EmailEQ("")))
+		}
 	}
 	if len(req.Emails) > 0 {
 		query = query.Where(account.EmailIn(req.Emails...))

@@ -1,32 +1,15 @@
 package module
 
 import (
-	"common/pkg/client/rpc"
 	commonmodule "common/pkg/module"
 	"common/pkg/server"
 	"common/proto/gen/common/v1"
 	userv1 "common/proto/gen/user/v1"
 
-	"bff_bbs/internal/biz"
 	"bff_bbs/internal/config"
-	"bff_bbs/internal/data"
 	bbsserver "bff_bbs/internal/server"
-	"bff_bbs/internal/service"
 
 	"github.com/go-kratos/kratos/v3/middleware"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供 BBS 模块的依赖项。
-var ProviderSet = wire.NewSet(
-	ProvideBootstrap,
-	ProvideCommonServer,
-	rpc.LocalProviderSet,
-	commonmodule.InfrastructureProviderSet,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]

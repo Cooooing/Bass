@@ -9,12 +9,6 @@ import (
 	"platform/internal/data/storage/minio"
 	"platform/internal/data/storage/qiniu"
 	"platform/internal/enum"
-
-	"github.com/google/wire"
-)
-
-var ProviderSet = wire.NewSet(
-	ProvideStorageClient,
 )
 
 func ProvideStorageClient(conf *config.Bootstrap) (contractstorage.StorageClient, error) {

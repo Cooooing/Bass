@@ -41,14 +41,14 @@ func (c *DelayedTaskClient) RegisterPublishScheduledArticle(ctx context.Context,
 		Payload:        payload,
 		ScheduledAt:    timestamppb.New(publishAt),
 		IdempotencyKey: uuid.NewString(),
-		BusinessKey:    c.publishScheduledArticleBusinessKey(articleID),
+		BusinessKey:    "content.article.publish:" + strconv.FormatInt(articleID, 10),
 	})
 	return err
 }
 
 func (c *DelayedTaskClient) CancelPublishScheduledArticle(ctx context.Context, articleID int64) error {
 	_, err := c.schedulerClient.DelayedTask.CancelSchedulerDelayedTaskExecution(ctx, &schedulerv1.CancelSchedulerDelayedTaskExecution_Req{
-		BusinessKey: c.publishScheduledArticleBusinessKey(articleID),
+		BusinessKey: "content.article.publish:" + strconv.FormatInt(articleID, 10),
 	})
 	return err
 }
@@ -78,8 +78,4 @@ func (c *DelayedTaskClient) RegisterExpireArticlePin(ctx context.Context, articl
 	}
 	_, err = c.schedulerClient.DelayedTask.ScheduleSchedulerDelayedTask(ctx, &schedulerv1.ScheduleSchedulerDelayedTask_Req{HandlerName: schedulerv1enum.SchedulerTaskHandlerName_SCHEDULER_TASK_HANDLER_NAME_CONTENT_EXPIRE_ARTICLE_PINS, Payload: payload, ScheduledAt: timestamppb.New(expiresAt), IdempotencyKey: uuid.NewString(), BusinessKey: "content.article.pin.expire:" + strconv.FormatInt(articleID, 10) + ":" + strconv.FormatInt(version, 10)})
 	return err
-}
-
-func (*DelayedTaskClient) publishScheduledArticleBusinessKey(articleID int64) string {
-	return "content.article.publish:" + strconv.FormatInt(articleID, 10)
 }

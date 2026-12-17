@@ -273,7 +273,16 @@ func (u *BadgeRenderUsecase) normalize(params badgeRenderParams) (badgeRenderDat
 	}
 	barRadius = u.scale(barRadius, 0, scale)
 	background, baseColor := u.background(params.Background, params.ImageColor)
-	fontColor := u.fontColor(params.FontColor, baseColor)
+	var fontColor string
+	if params.FontColor != "" && !strings.EqualFold(params.FontColor, "auto") {
+		fontColor = strings.Join(u.colors(params.FontColor), ", ")
+	} else {
+		if (float64(baseColor[0])+float64(baseColor[1])+float64(baseColor[2]))/3 > 214 {
+			fontColor = "rgb(33,33,33)"
+		} else {
+			fontColor = "rgb(255,255,255)"
+		}
+	}
 	shadow := params.Shadow
 	if shadow == 0 {
 		shadow = u.defaultShadow
@@ -346,47 +355,38 @@ func (u *BadgeRenderUsecase) background(value string, image [3]uint8) (string, [
 	if value != "" && !strings.EqualFold(value, "auto") {
 		colors := u.colors(value)
 		first, _, _ := strings.Cut(value, ",")
-		return strings.Join(colors, ", "), u.hex(first)
+		first = strings.TrimPrefix(strings.TrimSpace(first), "#")
+		parsed, err := strconv.ParseUint(first, 16, 32)
+		color := [3]uint8{255, 255, 255}
+		if len(first) == 6 && err == nil {
+			color = [3]uint8{uint8((parsed >> 16) & 0xff), uint8((parsed >> 8) & 0xff), uint8(parsed & 0xff)}
+		}
+		return strings.Join(colors, ", "), color
 	}
 	if image == [3]uint8{} {
 		image = [3]uint8{0, 123, 255}
 	}
-	return u.autoGradient(image), image
-}
-func (u *BadgeRenderUsecase) fontColor(value string, background [3]uint8) string {
-	if value != "" && !strings.EqualFold(value, "auto") {
-		return strings.Join(u.colors(value), ", ")
-	}
-	if (float64(background[0])+float64(background[1])+float64(background[2]))/3 > 214 {
-		return "rgb(33,33,33)"
-	}
-	return "rgb(255,255,255)"
+	hue, lightness, saturation := u.hsl(image)
+	light := u.rgbFromHSL(hue, math.Min(lightness+.02, 1), saturation)
+	dark := u.rgbFromHSL(hue, math.Max(lightness-.06, 0), saturation)
+	return fmt.Sprintf("rgb(%d,%d,%d), rgb(%d,%d,%d)", light[0], light[1], light[2], dark[0], dark[1], dark[2]), image
 }
 func (u *BadgeRenderUsecase) colors(value string) []string {
 	parts := strings.Split(value, ",")
 	colors := make([]string, 0, len(parts))
 	for _, part := range parts {
-		color := u.hex(part)
+		part = strings.TrimPrefix(strings.TrimSpace(part), "#")
+		parsed, err := strconv.ParseUint(part, 16, 32)
+		color := [3]uint8{255, 255, 255}
+		if len(part) == 6 && err == nil {
+			color = [3]uint8{uint8((parsed >> 16) & 0xff), uint8((parsed >> 8) & 0xff), uint8(parsed & 0xff)}
+		}
 		colors = append(colors, fmt.Sprintf("rgb(%d,%d,%d)", color[0], color[1], color[2]))
 	}
 	if len(colors) == 1 {
 		colors = append(colors, colors[0])
 	}
 	return colors
-}
-func (*BadgeRenderUsecase) hex(value string) [3]uint8 {
-	value = strings.TrimPrefix(strings.TrimSpace(value), "#")
-	parsed, err := strconv.ParseUint(value, 16, 32)
-	if len(value) != 6 || err != nil {
-		return [3]uint8{255, 255, 255}
-	}
-	return [3]uint8{uint8((parsed >> 16) & 0xff), uint8((parsed >> 8) & 0xff), uint8(parsed & 0xff)}
-}
-func (u *BadgeRenderUsecase) autoGradient(color [3]uint8) string {
-	hue, lightness, saturation := u.hsl(color)
-	light := u.rgbFromHSL(hue, math.Min(lightness+.02, 1), saturation)
-	dark := u.rgbFromHSL(hue, math.Max(lightness-.06, 0), saturation)
-	return fmt.Sprintf("rgb(%d,%d,%d), rgb(%d,%d,%d)", light[0], light[1], light[2], dark[0], dark[1], dark[2])
 }
 func (*BadgeRenderUsecase) hsl(color [3]uint8) (float64, float64, float64) {
 	r := float64(color[0]) / 255

@@ -30,18 +30,10 @@ func (s *LivenessService) RegisterHTTP(server *http.Server) {
 	bbsuserv1.RegisterLivenessServiceHTTPServer(server, s)
 }
 
-func (*LivenessService) livenessUser(ctx context.Context) (*commonmodel.User, error) {
+func (s *LivenessService) GetLiveness(ctx context.Context, _ *bbsuserv1.GetLiveness_Req) (*bbsuserv1.GetLiveness_Resp, error) {
 	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
 	if !ok || user == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
-	}
-	return user, nil
-}
-
-func (s *LivenessService) GetLiveness(ctx context.Context, _ *bbsuserv1.GetLiveness_Req) (*bbsuserv1.GetLiveness_Resp, error) {
-	user, err := s.livenessUser(ctx)
-	if err != nil {
-		return nil, err
 	}
 	row, err := s.usecase.GetLiveness(ctx, user.ID)
 	if err != nil {
@@ -51,9 +43,9 @@ func (s *LivenessService) GetLiveness(ctx context.Context, _ *bbsuserv1.GetLiven
 }
 
 func (s *LivenessService) ClaimYesterdayLivenessReward(ctx context.Context, _ *bbsuserv1.ClaimYesterdayLivenessReward_Req) (*bbsuserv1.ClaimYesterdayLivenessReward_Resp, error) {
-	user, err := s.livenessUser(ctx)
-	if err != nil {
-		return nil, err
+	user, ok := util.GetContextValue[*commonmodel.User](ctx, constant.CtxUserInfo)
+	if !ok || user == nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_TOKEN_REQUIRED)
 	}
 	row, err := s.usecase.ClaimYesterdayReward(ctx, user.ID)
 	if err != nil {

@@ -263,7 +263,24 @@ func (u *ContentCommentUsecase) ListCommentThreads(ctx context.Context, req *Lis
 	if err != nil {
 		return nil, err
 	}
-	if err = u.hydrateCommentProfiles(ctx, u.commentThreadProfiles(resp)); err != nil {
+	profiles := make([]*model.AccountProfile, 0, len(resp.Rows)*4)
+	threads := make([]*model.CommentThread, 0, len(resp.Rows)+2)
+	threads = append(threads, resp.AcceptedAnswer, resp.PinnedComment)
+	threads = append(threads, resp.Rows...)
+	for _, thread := range threads {
+		if thread == nil {
+			continue
+		}
+		rows := make([]*model.CommentListItem, 0, len(thread.PreviewReplies)+1)
+		rows = append(rows, thread.Root)
+		rows = append(rows, thread.PreviewReplies...)
+		for _, row := range rows {
+			if row != nil {
+				profiles = append(profiles, row.User, row.ReplyUser)
+			}
+		}
+	}
+	if err = u.hydrateCommentProfiles(ctx, profiles); err != nil {
 		return nil, err
 	}
 	return &ListCommentThreadsResp{
@@ -309,34 +326,6 @@ func (u *ContentCommentUsecase) hydrateCommentProfiles(ctx context.Context, prof
 		profile.AvatarURL = &avatarURL
 	}
 	return nil
-}
-
-func (u *ContentCommentUsecase) commentThreadProfiles(resp *contractrpc.ListCommentThreadsResp) []*model.AccountProfile {
-	profiles := make([]*model.AccountProfile, 0, len(resp.Rows)*4)
-	profiles = u.appendCommentThreadProfiles(profiles, resp.AcceptedAnswer)
-	profiles = u.appendCommentThreadProfiles(profiles, resp.PinnedComment)
-	for _, row := range resp.Rows {
-		profiles = u.appendCommentThreadProfiles(profiles, row)
-	}
-	return profiles
-}
-
-func (u *ContentCommentUsecase) appendCommentThreadProfiles(profiles []*model.AccountProfile, thread *model.CommentThread) []*model.AccountProfile {
-	if thread == nil {
-		return profiles
-	}
-	profiles = u.appendCommentProfiles(profiles, thread.Root)
-	for _, reply := range thread.PreviewReplies {
-		profiles = u.appendCommentProfiles(profiles, reply)
-	}
-	return profiles
-}
-
-func (u *ContentCommentUsecase) appendCommentProfiles(profiles []*model.AccountProfile, row *model.CommentListItem) []*model.AccountProfile {
-	if row == nil {
-		return profiles
-	}
-	return append(profiles, row.User, row.ReplyUser)
 }
 
 type ListCommentRepliesReq struct {

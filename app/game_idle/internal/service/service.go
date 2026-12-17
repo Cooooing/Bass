@@ -2,22 +2,6 @@ package service
 
 import (
 	"common/pkg/server"
-
-	"github.com/google/wire"
-)
-
-var ServiceProviderSet = wire.NewSet(
-	ProvideServices,
-	NewCommonSystemService,
-	NewCharacterService,
-	NewCharacterAbilityService,
-	NewCharacterBackpackService,
-	NewCharacterActionQueueService,
-	NewChatService,
-	NewMetaRegionService,
-	NewMetaActionService,
-	NewMetaItemService,
-	NewMetaRecipeService,
 )
 
 func ProvideServices(

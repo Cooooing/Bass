@@ -95,7 +95,11 @@ func (u *RbacAuthorizationUsecase) Authorization(ctx context.Context, req *Autho
 	if err != nil {
 		return nil, err
 	}
-	permissionIDs, err := u.permissionIDsForRoles(ctx, roles, req.Realm)
+	roleIDs := make([]int64, 0, len(roles))
+	for _, role := range roles {
+		roleIDs = append(roleIDs, role.ID)
+	}
+	permissionIDs, err := u.roleRepo.ListPermissionIDsByRole(ctx, &contractrepository.RbacRoleListPermissionIDsReq{Realm: req.Realm, RoleIDs: roleIDs})
 	if err != nil {
 		return nil, err
 	}
@@ -164,14 +168,6 @@ func (u *RbacAuthorizationUsecase) enabledRoles(ctx context.Context, userID int6
 		}
 	}
 	return result, nil
-}
-
-func (u *RbacAuthorizationUsecase) permissionIDsForRoles(ctx context.Context, roles []*model.RbacRole, realm commonenum.LoginRealm) ([]int64, error) {
-	roleIDs := make([]int64, 0, len(roles))
-	for _, role := range roles {
-		roleIDs = append(roleIDs, role.ID)
-	}
-	return u.roleRepo.ListPermissionIDsByRole(ctx, &contractrepository.RbacRoleListPermissionIDsReq{Realm: realm, RoleIDs: roleIDs})
 }
 
 func (u *RbacAuthorizationUsecase) permissionsForIDs(ctx context.Context, permissionIDs []int64, realm commonenum.LoginRealm) ([]*model.RbacPermission, []int64, error) {

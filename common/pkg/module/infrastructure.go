@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
-
-	"github.com/google/wire"
 )
 
 // Infrastructure 保存单体内可复用的基础设施客户端。
@@ -16,13 +14,6 @@ type Infrastructure struct {
 	redis    *commonclient.RedisClient
 	nats     *nats.Client
 }
-
-// InfrastructureProviderSet 提供模块化单体模式下复用的基础设施客户端。
-var InfrastructureProviderSet = wire.NewSet(
-	ProvideObserver,
-	ProvideRedisClient,
-	ProvideNatsClient,
-)
 
 // NewInfrastructure 按需创建单体共享基础设施客户端。
 func NewInfrastructure(logger *slog.Logger, config *RuntimeConfig) (*Infrastructure, func(), error) {

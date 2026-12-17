@@ -55,7 +55,6 @@ func (ActionRecipe) Indexes() []ent.Index {
 		index.Fields("recipe_id").
 			StorageKey("game_idle_action_recipes_recipe_idx").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }
 

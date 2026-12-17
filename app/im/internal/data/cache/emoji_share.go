@@ -36,11 +36,15 @@ func (c *EmojiShareCache) Save(ctx context.Context, code string, snapshot *model
 	if err != nil {
 		return fmt.Errorf("marshal emoji share snapshot: %w", err)
 	}
-	return c.redis.Client.Set(ctx, c.key(code), payload, ttl).Err()
+	digest := sha256.Sum256([]byte(code))
+	key := fmt.Sprintf(c.keyFormat, hex.EncodeToString(digest[:]))
+	return c.redis.Client.Set(ctx, key, payload, ttl).Err()
 }
 
 func (c *EmojiShareCache) Get(ctx context.Context, code string) (*model.EmojiShare, error) {
-	payload, err := c.redis.Client.Get(ctx, c.key(code)).Bytes()
+	digest := sha256.Sum256([]byte(code))
+	key := fmt.Sprintf(c.keyFormat, hex.EncodeToString(digest[:]))
+	payload, err := c.redis.Client.Get(ctx, key).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return nil, nil
 	}
@@ -52,9 +56,4 @@ func (c *EmojiShareCache) Get(ctx context.Context, code string) (*model.EmojiSha
 		return nil, fmt.Errorf("unmarshal emoji share snapshot: %w", err)
 	}
 	return &snapshot, nil
-}
-
-func (c *EmojiShareCache) key(code string) string {
-	digest := sha256.Sum256([]byte(code))
-	return fmt.Sprintf(c.keyFormat, hex.EncodeToString(digest[:]))
 }

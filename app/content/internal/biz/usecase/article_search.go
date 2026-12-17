@@ -63,17 +63,24 @@ func (u *ArticleSearchUsecase) SearchPublic(
 		req = &SearchPublicArticlesReq{}
 	}
 	query := strings.TrimSpace(req.Query)
-	if !u.validQuery(query) {
+	queryRunes := len([]rune(query))
+	if queryRunes < u.minQueryRunes || queryRunes > u.maxQueryRunes {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	cursor, err := u.decodeCursor(req.Cursor, query, req.ExcludedAuthorIDs)
 	if err != nil {
 		return nil, err
 	}
+	pageSize := req.Size
+	if pageSize <= 0 {
+		pageSize = u.defaultPageSize
+	} else if pageSize > u.maxPageSize {
+		pageSize = u.maxPageSize
+	}
 	search, err := u.articleSearchRepo.SearchPublic(ctx, &contractrepository.SearchPublicArticlesReq{
 		Query:             query,
 		Cursor:            cursor,
-		Size:              u.pageSize(req.Size),
+		Size:              pageSize,
 		ExcludedAuthorIDs: req.ExcludedAuthorIDs,
 	})
 	if err != nil {
@@ -129,21 +136,6 @@ type ArticleSearchCursorPayload struct {
 	ArticleID          int64     `json:"article_id"`
 }
 
-func (u *ArticleSearchUsecase) validQuery(query string) bool {
-	length := len([]rune(query))
-	return length >= u.minQueryRunes && length <= u.maxQueryRunes
-}
-
-func (u *ArticleSearchUsecase) pageSize(size int) int {
-	if size <= 0 {
-		return u.defaultPageSize
-	}
-	if size > u.maxPageSize {
-		return u.maxPageSize
-	}
-	return size
-}
-
 func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, excludedAuthorIDs []int64) (*contractrepository.ArticleSearchCursor, error) {
 	if value == nil || strings.TrimSpace(*value) == "" {
 		return nil, nil
@@ -153,10 +145,20 @@ func (u *ArticleSearchUsecase) decodeCursor(value *string, query string, exclude
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	var cursor ArticleSearchCursorPayload
+	queryHash := sha256.Sum256([]byte(query))
+	expectedQueryHash := base64.RawURLEncoding.EncodeToString(queryHash[:])
+	excludedAuthorIDs = append([]int64(nil), excludedAuthorIDs...)
+	slices.Sort(excludedAuthorIDs)
+	excludedAuthors, err := json.Marshal(excludedAuthorIDs)
+	if err != nil {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
+	}
+	excludedAuthorHash := sha256.Sum256(excludedAuthors)
+	expectedExcludedAuthorHash := base64.RawURLEncoding.EncodeToString(excludedAuthorHash[:])
 	if err = json.Unmarshal(encoded, &cursor); err != nil ||
 		cursor.SortVersion != 3 ||
-		cursor.QueryHash != u.queryHash(query) ||
-		cursor.ExcludedAuthorHash != u.excludedAuthorHash(excludedAuthorIDs) ||
+		cursor.QueryHash != expectedQueryHash ||
+		cursor.ExcludedAuthorHash != expectedExcludedAuthorHash ||
 		cursor.Rank < 0 || cursor.Rank > 2 || cursor.ArticleID <= 0 || cursor.PublishedAt.IsZero() {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
@@ -171,10 +173,20 @@ func (u *ArticleSearchUsecase) encodeCursor(query string, excludedAuthorIDs []in
 	if cursor == nil || cursor.ArticleID <= 0 || cursor.PublishedAt.IsZero() {
 		return nil
 	}
+	queryHash := sha256.Sum256([]byte(query))
+	queryHashValue := base64.RawURLEncoding.EncodeToString(queryHash[:])
+	excludedAuthorIDs = append([]int64(nil), excludedAuthorIDs...)
+	slices.Sort(excludedAuthorIDs)
+	excludedAuthors, err := json.Marshal(excludedAuthorIDs)
+	if err != nil {
+		return nil
+	}
+	excludedAuthorHash := sha256.Sum256(excludedAuthors)
+	excludedAuthorHashValue := base64.RawURLEncoding.EncodeToString(excludedAuthorHash[:])
 	encoded, err := json.Marshal(ArticleSearchCursorPayload{
 		SortVersion:        3,
-		QueryHash:          u.queryHash(query),
-		ExcludedAuthorHash: u.excludedAuthorHash(excludedAuthorIDs),
+		QueryHash:          queryHashValue,
+		ExcludedAuthorHash: excludedAuthorHashValue,
 		Rank:               cursor.Rank,
 		PublishedAt:        cursor.PublishedAt.UTC(),
 		ArticleID:          cursor.ArticleID,
@@ -184,20 +196,4 @@ func (u *ArticleSearchUsecase) encodeCursor(query string, excludedAuthorIDs []in
 	}
 	value := base64.RawURLEncoding.EncodeToString(encoded)
 	return &value
-}
-
-func (*ArticleSearchUsecase) excludedAuthorHash(userIDs []int64) string {
-	values := append([]int64(nil), userIDs...)
-	slices.Sort(values)
-	encoded, err := json.Marshal(values)
-	if err != nil {
-		return ""
-	}
-	sum := sha256.Sum256(encoded)
-	return base64.RawURLEncoding.EncodeToString(sum[:])
-}
-
-func (*ArticleSearchUsecase) queryHash(query string) string {
-	sum := sha256.Sum256([]byte(query))
-	return base64.RawURLEncoding.EncodeToString(sum[:])
 }

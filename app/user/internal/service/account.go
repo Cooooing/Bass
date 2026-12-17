@@ -266,7 +266,7 @@ func (s *AccountService) SearchMentionAccounts(ctx context.Context, req *v1.Sear
 
 func (s *AccountService) PageAccounts(ctx context.Context, req *v1.PageAccounts_Req) (*v1.PageAccounts_Resp, error) {
 	req = util.OrDefault(req, &v1.PageAccounts_Req{})
-	filter := &model.AccountPageQuery{ID: req.Id, Name: s.trimOptional(req.Name), Nickname: s.trimOptional(req.Nickname), Email: s.trimOptional(req.Email), Phone: s.trimOptional(req.Phone)}
+	filter := &model.AccountPageQuery{ID: req.Id, IDAfter: req.IdAfter, Name: s.trimOptional(req.Name), Nickname: s.trimOptional(req.Nickname), Email: s.trimOptional(req.Email), Phone: s.trimOptional(req.Phone), EmailConfigured: req.EmailConfigured}
 	if req.Status != nil {
 		status, ok := enum.AccountStatusMap.ToEnum(req.GetStatus())
 		if !ok {

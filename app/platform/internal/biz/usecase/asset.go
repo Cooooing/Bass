@@ -94,8 +94,8 @@ func (u *AssetUsecase) PrepareDirectUpload(ctx context.Context, req *PrepareDire
 	if req == nil || strings.TrimSpace(req.MimeType) == "" || req.Size <= 0 || req.UploadByID <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
-	hash, ok := u.normalizeSHA256(req.Hash)
-	if !ok {
+	hash := strings.ToLower(strings.TrimSpace(req.Hash))
+	if !u.sha256Pattern.MatchString(hash) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	asset, err := u.assetRepo.Get(ctx, &contractrepository.AssetReq{Hash: &hash})
@@ -127,23 +127,32 @@ func (u *AssetUsecase) PrepareDirectUpload(ctx context.Context, req *PrepareDire
 // event delivered through NATS. It performs StatObject only: application
 // services never download the uploaded bytes during this flow.
 func (u *AssetUsecase) RecordMinioUpload(ctx context.Context, objectKey string) (*model.Asset, error) {
-	hash, ok := u.hashFromObjectKey(objectKey)
-	if !ok {
+	const objectKeyPrefix = "assets/sha256/"
+	hash, ok := strings.CutPrefix(objectKey, objectKeyPrefix)
+	if !ok || !u.sha256Pattern.MatchString(hash) {
 		return nil, fmt.Errorf("%w: malformed object key", &contractevent.InvalidAssetUploadEventError{})
 	}
 	object, err := u.storageClient.Stat(ctx, objectKey)
 	if err != nil {
 		return nil, err
 	}
-	expectedChecksum, err := u.sha256Base64(hash)
+	checksumBytes, err := hex.DecodeString(hash)
 	if err != nil {
 		return nil, err
 	}
+	if len(checksumBytes) != 32 {
+		return nil, fmt.Errorf("invalid SHA-256")
+	}
+	expectedChecksum := base64.StdEncoding.EncodeToString(checksumBytes)
 	if object.ChecksumSHA256 != expectedChecksum {
 		return nil, fmt.Errorf("%w: object checksum does not match object key", &contractevent.InvalidAssetUploadEventError{})
 	}
 	if object.UploadByID <= 0 {
 		return nil, fmt.Errorf("%w: object uploader metadata is missing", &contractevent.InvalidAssetUploadEventError{})
+	}
+	var providerETag *string
+	if object.ProviderETag != "" {
+		providerETag = &object.ProviderETag
 	}
 	return u.assetRepo.CreateOrGet(ctx, &model.Asset{
 		Provider:     object.Provider,
@@ -151,7 +160,7 @@ func (u *AssetUsecase) RecordMinioUpload(ctx context.Context, objectKey string) 
 		ObjectKey:    object.ObjectKey,
 		Hash:         new(hash),
 		UploadByID:   new(object.UploadByID),
-		ProviderETag: u.stringPointer(object.ProviderETag),
+		ProviderETag: providerETag,
 		MimeType:     strings.ToLower(strings.TrimSpace(object.MimeType)),
 		Size:         object.Size,
 		Status:       enum.AssetStatusAvailable,
@@ -165,7 +174,7 @@ func (u *AssetUsecase) RecordAssetUploadEvent(
 	ctx context.Context,
 	event *contractevent.AssetUploadEvent,
 ) error {
-	if event == nil || event.Bucket != u.StorageBucket(ctx) || !u.isAssetObjectKey(event.ObjectKey) {
+	if event == nil || event.Bucket != u.StorageBucket(ctx) || !strings.HasPrefix(event.ObjectKey, "assets/sha256/") {
 		return &contractevent.InvalidAssetUploadEventError{}
 	}
 	_, err := u.RecordMinioUpload(ctx, event.ObjectKey)
@@ -173,8 +182,8 @@ func (u *AssetUsecase) RecordAssetUploadEvent(
 }
 
 func (u *AssetUsecase) GetAvailableByHash(ctx context.Context, hash string) (*model.Asset, error) {
-	canonicalHash, ok := u.normalizeSHA256(hash)
-	if !ok {
+	canonicalHash := strings.ToLower(strings.TrimSpace(hash))
+	if !u.sha256Pattern.MatchString(canonicalHash) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	asset, err := u.assetRepo.Get(ctx, &contractrepository.AssetReq{Hash: &canonicalHash})
@@ -263,35 +272,4 @@ func (u *AssetUsecase) consumeUploadAllowance(ctx context.Context, uploadByID in
 		)
 	}
 	return nil
-}
-
-func (u *AssetUsecase) normalizeSHA256(value string) (string, bool) {
-	hash := strings.ToLower(strings.TrimSpace(value))
-	return hash, u.sha256Pattern.MatchString(hash)
-}
-
-func (u *AssetUsecase) hashFromObjectKey(objectKey string) (string, bool) {
-	const prefix = "assets/sha256/"
-	hash, ok := strings.CutPrefix(objectKey, prefix)
-	return hash, ok && u.sha256Pattern.MatchString(hash)
-}
-
-func (u *AssetUsecase) isAssetObjectKey(objectKey string) bool {
-	_, ok := u.hashFromObjectKey(objectKey)
-	return ok
-}
-
-func (*AssetUsecase) sha256Base64(hash string) (string, error) {
-	decoded, err := hex.DecodeString(hash)
-	if err != nil || len(decoded) != 32 {
-		return "", fmt.Errorf("invalid SHA-256")
-	}
-	return base64.StdEncoding.EncodeToString(decoded), nil
-}
-
-func (*AssetUsecase) stringPointer(value string) *string {
-	if value == "" {
-		return nil
-	}
-	return &value
 }

@@ -57,7 +57,9 @@ func (r *CharacterSessionRepo) Offline(ctx context.Context, characterID int64, s
 }
 
 func (r *CharacterSessionRepo) IsOnline(ctx context.Context, characterID int64) (bool, error) {
-	character := r.cache.characterIfExists(characterID)
+	r.cache.mutex.RLock()
+	character := r.cache.characters[characterID]
+	r.cache.mutex.RUnlock()
 	if character == nil {
 		return false, nil
 	}

@@ -46,7 +46,7 @@ func (r *HolidayConfigCacheRepo) Get(ctx context.Context, year int) (*model.Holi
 	if r == nil || r.redisClient == nil || r.redisClient.Client == nil {
 		return nil, fmt.Errorf("holiday config Redis client is required")
 	}
-	payload, err := r.redisClient.Client.Get(ctx, r.key(year)).Bytes()
+	payload, err := r.redisClient.Client.Get(ctx, fmt.Sprintf("platform:holiday_config:%d", year)).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return nil, nil
 	}
@@ -102,15 +102,11 @@ func (r *HolidayConfigCacheRepo) SetIfFresher(ctx context.Context, year int, cac
 	return r.setIfFresherScript.Run(
 		ctx,
 		r.redisClient.Client,
-		[]string{r.key(year)},
+		[]string{fmt.Sprintf("platform:holiday_config:%d", year)},
 		snapshot.FetchedAtMillis,
 		payload,
 		r.ttl.Milliseconds(),
 	).Err()
-}
-
-func (*HolidayConfigCacheRepo) key(year int) string {
-	return fmt.Sprintf("platform:holiday_config:%d", year)
 }
 
 type holidayConfigSnapshot struct {

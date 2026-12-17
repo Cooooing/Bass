@@ -16,7 +16,6 @@ import (
 
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/go-kratos/kratos/v3/transport/http"
-	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -55,7 +54,11 @@ func (s *RbacAuthorizationService) GetPrincipal(ctx context.Context, req *v1.Get
 	if !ok {
 		return nil, s.invalidArgument()
 	}
-	authorization, err := s.rbacAuthorizationUsecase.Authorization(ctx, &usecase.AuthorizationReq{Realm: realm, UserID: req.GetUserId(), CacheTTL: s.durationValue(req.GetCacheTtl()), IsRoot: req.GetIsRoot()})
+	cacheTTL := time.Duration(0)
+	if value := req.GetCacheTtl(); value != nil && value.IsValid() {
+		cacheTTL = value.AsDuration()
+	}
+	authorization, err := s.rbacAuthorizationUsecase.Authorization(ctx, &usecase.AuthorizationReq{Realm: realm, UserID: req.GetUserId(), CacheTTL: cacheTTL, IsRoot: req.GetIsRoot()})
 	if err != nil {
 		return nil, err
 	}
@@ -72,13 +75,6 @@ func (s *RbacAuthorizationService) GetPrincipal(ctx context.Context, req *v1.Get
 
 func (s *RbacAuthorizationService) invalidArgument() error {
 	return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
-}
-
-func (s *RbacAuthorizationService) durationValue(value *durationpb.Duration) time.Duration {
-	if value == nil || !value.IsValid() {
-		return 0
-	}
-	return value.AsDuration()
 }
 
 func (s *RbacAuthorizationService) toProtoRole(row *model.RbacRole) *v1.RbacRole {
@@ -99,7 +95,13 @@ func (s *RbacAuthorizationService) toProtoPermission(row *model.RbacPermission) 
 	if row == nil {
 		return nil
 	}
-	resp := &v1.RbacPermission{Id: row.ID, Type: enum.RbacPermissionTypeMap.MustToProto(row.Type), ParentId: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: s.sortValue(row.Sort), Enabled: row.Enabled, ApiIds: row.APIIDs}
+	sortValue := row.Sort
+	if sortValue > math.MaxInt32 {
+		sortValue = math.MaxInt32
+	} else if sortValue < math.MinInt32 {
+		sortValue = math.MinInt32
+	}
+	resp := &v1.RbacPermission{Id: row.ID, Type: enum.RbacPermissionTypeMap.MustToProto(row.Type), ParentId: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: int32(sortValue), Enabled: row.Enabled, ApiIds: row.APIIDs}
 	if row.CreatedAt != nil {
 		resp.CreatedAt = timestamppb.New(*row.CreatedAt)
 	}
@@ -107,14 +109,4 @@ func (s *RbacAuthorizationService) toProtoPermission(row *model.RbacPermission) 
 		resp.UpdatedAt = timestamppb.New(*row.UpdatedAt)
 	}
 	return resp
-}
-
-func (s *RbacAuthorizationService) sortValue(value int) int32 {
-	if value > math.MaxInt32 {
-		return math.MaxInt32
-	}
-	if value < math.MinInt32 {
-		return math.MinInt32
-	}
-	return int32(value)
 }

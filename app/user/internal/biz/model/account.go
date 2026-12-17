@@ -15,12 +15,14 @@ type AccountListQuery struct {
 
 // AccountPageQuery 定义账号分页检索条件。
 type AccountPageQuery struct {
-	ID       *int64
-	Name     *string
-	Nickname *string
-	Email    *string
-	Phone    *string
-	Status   *enum.AccountStatus
+	ID              *int64
+	IDAfter         *int64
+	Name            *string
+	Nickname        *string
+	Email           *string
+	Phone           *string
+	Status          *enum.AccountStatus
+	EmailConfigured *bool
 }
 
 type Account struct {

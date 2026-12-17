@@ -57,7 +57,6 @@ func (Region) Indexes() []ent.Index {
 		index.Fields("enabled", "sort").
 			StorageKey("game_idle_regions_enabled_sort_idx").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }
 

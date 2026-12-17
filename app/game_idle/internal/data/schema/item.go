@@ -54,7 +54,6 @@ func (Item) Indexes() []ent.Index {
 		index.Fields("type", "enabled", "sort").
 			StorageKey("game_idle_items_type_enabled_sort_idx").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }
 

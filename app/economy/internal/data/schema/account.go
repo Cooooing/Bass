@@ -44,6 +44,5 @@ func (Account) Mixin() []ent.Mixin {
 func (Account) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_id").Unique().Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }

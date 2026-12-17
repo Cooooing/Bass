@@ -63,6 +63,5 @@ func (ChatMessage) Indexes() []ent.Index {
 		index.Fields("status", "id").
 			StorageKey("game_idle_chat_messages_status_id_idx").
 			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
-		index.Fields("deleted_at"),
 	}
 }

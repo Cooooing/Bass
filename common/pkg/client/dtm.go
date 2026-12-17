@@ -24,7 +24,10 @@ func NewDTMClient(conf *common.DTM) *DTMClient {
 
 // InTCC 创建并执行全局 TCC 事务。
 func (c *DTMClient) InTCC(ctx context.Context, fn dtmgrpc.TccGlobalFunc) (string, error) {
-	endpoint := c.grpcEndpoint()
+	endpoint := ""
+	if c.conf != nil {
+		endpoint = strings.TrimRight(c.conf.GetGrpcEndpoint(), "/")
+	}
 	if endpoint == "" || fn == nil {
 		return "", fmt.Errorf("dtm tcc request invalid")
 	}
@@ -32,7 +35,13 @@ func (c *DTMClient) InTCC(ctx context.Context, fn dtmgrpc.TccGlobalFunc) (string
 	if err != nil {
 		return "", err
 	}
-	ctx, cancel := c.withRequestTimeout(ctx)
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	cancel := func() {}
+	if c.conf != nil && c.conf.GetTimeout() != nil && c.conf.GetTimeout().AsDuration() > 0 {
+		ctx, cancel = context.WithTimeout(ctx, c.conf.GetTimeout().AsDuration())
+	}
 	defer cancel()
 	err = dtmgrpc.TccGlobalTransaction2(endpoint, gid, func(tcc *dtmgrpc.TccGrpc) {
 		tcc.Context = ctx
@@ -64,15 +73,14 @@ func (c *DTMClient) BarrierCall(ctx context.Context, store *BarrierStore, busiCa
 	return barrier.CallWithDB(store.DB, busiCall)
 }
 
-func (c *DTMClient) grpcEndpoint() string {
-	if c.conf == nil {
-		return ""
-	}
-	return strings.TrimRight(c.conf.GetGrpcEndpoint(), "/")
-}
-
 func (c *DTMClient) newGID(ctx context.Context, endpoint string) (string, error) {
-	ctx, cancel := c.withRequestTimeout(ctx)
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	cancel := func() {}
+	if c.conf != nil && c.conf.GetTimeout() != nil && c.conf.GetTimeout().AsDuration() > 0 {
+		ctx, cancel = context.WithTimeout(ctx, c.conf.GetTimeout().AsDuration())
+	}
 	defer cancel()
 	response, err := dtmgimp.MustGetDtmClient(endpoint).NewGid(ctx, &emptypb.Empty{})
 	if err != nil {
@@ -82,14 +90,4 @@ func (c *DTMClient) newGID(ctx context.Context, endpoint string) (string, error)
 		return "", fmt.Errorf("dtm new gid empty")
 	}
 	return response.GetGid(), nil
-}
-
-func (c *DTMClient) withRequestTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	if c.conf == nil || c.conf.GetTimeout() == nil || c.conf.GetTimeout().AsDuration() <= 0 {
-		return ctx, func() {}
-	}
-	return context.WithTimeout(ctx, c.conf.GetTimeout().AsDuration())
 }

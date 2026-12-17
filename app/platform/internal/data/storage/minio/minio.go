@@ -96,7 +96,7 @@ func (m *Minio) PrepareDirectUpload(ctx context.Context, req *contractstorage.Di
 	if err := policy.SetBucket(m.bucket); err != nil {
 		return nil, fmt.Errorf("set upload policy bucket: %w", err)
 	}
-	objectKey := m.assetObjectKey(req.Hash)
+	objectKey := "assets/sha256/" + req.Hash
 	if err := policy.SetKey(objectKey); err != nil {
 		return nil, fmt.Errorf("set upload policy object key: %w", err)
 	}
@@ -112,10 +112,14 @@ func (m *Minio) PrepareDirectUpload(ctx context.Context, req *contractstorage.Di
 	if err := policy.SetUserMetadata("upload-by", strconv.FormatInt(req.UploadByID, 10)); err != nil {
 		return nil, fmt.Errorf("set upload policy uploader metadata: %w", err)
 	}
-	digest, err := m.hexSHA256ToBase64(req.Hash)
+	digestBytes, err := hex.DecodeString(req.Hash)
 	if err != nil {
 		return nil, err
 	}
+	if len(digestBytes) != 32 {
+		return nil, fmt.Errorf("invalid SHA-256")
+	}
+	digest := base64.StdEncoding.EncodeToString(digestBytes)
 	if err := policy.SetChecksum(miniosdk.NewChecksumString(miniosdk.ChecksumSHA256, digest)); err != nil {
 		return nil, fmt.Errorf("set upload policy checksum: %w", err)
 	}
@@ -134,7 +138,13 @@ func (m *Minio) Stat(ctx context.Context, objectKey string) (*contractstorage.As
 	// MinIO's HEAD response preserves the provider's canonical header casing
 	// (for example Upload-By). Treat metadata names as HTTP headers instead of
 	// relying on the lowercase key that was used in the POST policy.
-	uploadByID, _ := strconv.ParseInt(m.userMetadataValue(info.UserMetadata, "upload-by"), 10, 64)
+	uploadByID := int64(0)
+	for key, value := range info.UserMetadata {
+		if strings.EqualFold(key, "upload-by") {
+			uploadByID, _ = strconv.ParseInt(value, 10, 64)
+			break
+		}
+	}
 	return &contractstorage.AssetObject{
 		Provider:       enum.AssetProviderMinio,
 		Bucket:         m.bucket,
@@ -145,15 +155,6 @@ func (m *Minio) Stat(ctx context.Context, objectKey string) (*contractstorage.As
 		ChecksumSHA256: info.ChecksumSHA256,
 		UploadByID:     uploadByID,
 	}, nil
-}
-
-func (*Minio) userMetadataValue(metadata map[string]string, name string) string {
-	for key, value := range metadata {
-		if strings.EqualFold(key, name) {
-			return value
-		}
-	}
-	return ""
 }
 
 func (m *Minio) PublicURL(objectKey string) string {
@@ -193,16 +194,4 @@ func (m *Minio) Put(ctx context.Context, req *contractstorage.PutStoredObjectReq
 		return nil, fmt.Errorf("put MinIO object: %w", err)
 	}
 	return &contractstorage.StoredObject{ObjectKey: req.ObjectKey, MimeType: req.MimeType, Size: info.Size}, nil
-}
-
-func (*Minio) assetObjectKey(hash string) string {
-	return "assets/sha256/" + hash
-}
-
-func (*Minio) hexSHA256ToBase64(hash string) (string, error) {
-	bytes, err := hex.DecodeString(hash)
-	if err != nil || len(bytes) != 32 {
-		return "", fmt.Errorf("invalid SHA-256")
-	}
-	return base64.StdEncoding.EncodeToString(bytes), nil
 }

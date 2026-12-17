@@ -217,7 +217,7 @@ func (r *RbacPermissionRepo) setPermissionOptionalFields(update *gen.RbacPermiss
 }
 
 func (r *RbacPermissionRepo) permission(ctx context.Context, row *gen.RbacPermission) (*model.RbacPermission, error) {
-	item := r.permissionRow(row)
+	item := &model.RbacPermission{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Description: row.Description, Type: enum.RbacPermissionType(row.Type), ParentID: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: row.Sort, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}
 	apiIDs, err := r.permissionAPIIDs(ctx, []int64{row.ID})
 	if err != nil {
 		return nil, err
@@ -227,13 +227,17 @@ func (r *RbacPermissionRepo) permission(ctx context.Context, row *gen.RbacPermis
 }
 
 func (r *RbacPermissionRepo) permissions(ctx context.Context, rows []*gen.RbacPermission) ([]*model.RbacPermission, error) {
-	apiIDs, err := r.permissionAPIIDs(ctx, r.permissionIDs(rows))
+	permissionIDs := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		permissionIDs = append(permissionIDs, row.ID)
+	}
+	apiIDs, err := r.permissionAPIIDs(ctx, permissionIDs)
 	if err != nil {
 		return nil, err
 	}
 	result := make([]*model.RbacPermission, 0, len(rows))
 	for _, row := range rows {
-		item := r.permissionRow(row)
+		item := &model.RbacPermission{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Description: row.Description, Type: enum.RbacPermissionType(row.Type), ParentID: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: row.Sort, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}
 		item.APIIDs = apiIDs[row.ID]
 		result = append(result, item)
 	}
@@ -255,16 +259,4 @@ func (r *RbacPermissionRepo) permissionAPIIDs(ctx context.Context, permissionIDs
 		}
 	}
 	return result, nil
-}
-
-func (r *RbacPermissionRepo) permissionIDs(rows []*gen.RbacPermission) []int64 {
-	ids := make([]int64, 0, len(rows))
-	for _, row := range rows {
-		ids = append(ids, row.ID)
-	}
-	return ids
-}
-
-func (r *RbacPermissionRepo) permissionRow(row *gen.RbacPermission) *model.RbacPermission {
-	return &model.RbacPermission{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), Description: row.Description, Type: enum.RbacPermissionType(row.Type), ParentID: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: row.Sort, Enabled: row.Enabled, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}
 }

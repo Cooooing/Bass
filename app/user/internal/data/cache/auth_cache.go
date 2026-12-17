@@ -59,16 +59,8 @@ func (r *AuthCacheRepo) authRefreshSessionRedisKey(realm commonenum.LoginRealm, 
 	return fmt.Sprintf(r.authRefreshSessionKey, realm.String(), sessionID)
 }
 
-func (r *AuthCacheRepo) authRefreshSessionRedisHead(realm commonenum.LoginRealm) string {
-	return fmt.Sprintf(r.authRefreshSessionHead, realm.String())
-}
-
 func (r *AuthCacheRepo) authUserSessionsRedisKey(realm commonenum.LoginRealm, userID int64) string {
 	return fmt.Sprintf(r.authUserSessionsKey, realm.String(), userID)
-}
-
-func (r *AuthCacheRepo) authUserSessionsRedisScan(userID int64) string {
-	return fmt.Sprintf(r.authUserSessionsScan, userID)
 }
 
 func (r *AuthCacheRepo) authorizationRedisKey(realm commonenum.LoginRealm) string {
@@ -235,7 +227,7 @@ return 1
 		strconv.FormatInt(expiresAt.Unix(), 10),
 		session.SessionID,
 		strconv.FormatInt(int64(maxSessions), 10),
-		r.authRefreshSessionRedisHead(session.Realm),
+		fmt.Sprintf(r.authRefreshSessionHead, session.Realm.String()),
 		strconv.FormatInt(time.Now().Unix(), 10),
 		"user_id",
 		strconv.FormatInt(session.UserID, 10),
@@ -373,7 +365,7 @@ func (r *AuthCacheRepo) DeleteSession(ctx context.Context, realm commonenum.Logi
 func (r *AuthCacheRepo) DeleteUserSessions(ctx context.Context, userID int64) error {
 	var cursor uint64
 	for {
-		indexKeys, next, err := r.redisClient.Client.Scan(ctx, cursor, r.authUserSessionsRedisScan(userID), 100).Result()
+		indexKeys, next, err := r.redisClient.Client.Scan(ctx, cursor, fmt.Sprintf(r.authUserSessionsScan, userID), 100).Result()
 		if err != nil {
 			return err
 		}

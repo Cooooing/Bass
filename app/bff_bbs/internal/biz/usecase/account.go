@@ -137,8 +137,14 @@ func (u *AccountUsecase) GetProfile(ctx context.Context, name string, viewerID i
 		return nil, err
 	}
 	profile := &bbsuserv1.Profile{
-		Account:    u.accountProfile(account),
-		Visibility: u.profileVisibility(privacy),
+		Account: u.accountProfile(account),
+		Visibility: &bbsuserv1.ProfileVisibility{
+			ArticleList:    privacy.PublicArticleList == nil || *privacy.PublicArticleList,
+			CommentList:    privacy.PublicCommentList == nil || *privacy.PublicCommentList,
+			FollowerList:   privacy.PublicFollowerList == nil || *privacy.PublicFollowerList,
+			FollowingList:  privacy.PublicFollowingList == nil || *privacy.PublicFollowingList,
+			MoonbreezeList: privacy.PublicMoonbreezeList == nil || *privacy.PublicMoonbreezeList,
+		},
 	}
 	if err = u.loadProfilePoints(ctx, profile, account, privacy, viewerID); err != nil {
 		return nil, err
@@ -330,8 +336,12 @@ func (u *AccountUsecase) listFollowingProfileAccounts(ctx context.Context, viewe
 	if err != nil {
 		return nil, err
 	}
+	var page *commonv1.PageResp
+	if result.Page != nil {
+		page = &commonv1.PageResp{Page: result.Page.Page, Size: result.Page.Size, Total: result.Page.Total}
+	}
 	return &bbsuserv1.ListFollowing_Resp{
-		Page: u.profilePage(result.Page),
+		Page: page,
 		Rows: rows,
 	}, nil
 }
@@ -345,8 +355,12 @@ func (u *AccountUsecase) listFollowerProfileAccounts(ctx context.Context, viewer
 	if err != nil {
 		return nil, err
 	}
+	var page *commonv1.PageResp
+	if result.Page != nil {
+		page = &commonv1.PageResp{Page: result.Page.Page, Size: result.Page.Size, Total: result.Page.Total}
+	}
 	return &bbsuserv1.ListFollowers_Resp{
-		Page: u.profilePage(result.Page),
+		Page: page,
 		Rows: rows,
 	}, nil
 }
@@ -391,7 +405,7 @@ func (u *AccountUsecase) accountProfile(account *model.AccountProfile) *bbsuserv
 		Status:            bbsuserv1enum.AccountStatus(account.Status),
 		FollowCount:       account.FollowCount,
 		FollowerCount:     account.FollowerCount,
-		ProfileUrl:        u.memberProfileURL(account.Name),
+		ProfileUrl:        u.publicSiteURL + "/member/" + url.PathEscape(account.Name),
 	}
 	if account.CreatedAt != nil {
 		profile.CreatedAt = timestamppb.New(*account.CreatedAt)
@@ -400,16 +414,6 @@ func (u *AccountUsecase) accountProfile(account *model.AccountProfile) *bbsuserv
 		profile.UpdatedAt = timestamppb.New(*account.UpdatedAt)
 	}
 	return profile
-}
-
-func (*AccountUsecase) profileVisibility(setting *contractrpc.PrivacySetting) *bbsuserv1.ProfileVisibility {
-	return &bbsuserv1.ProfileVisibility{
-		ArticleList:    setting.PublicArticleList == nil || *setting.PublicArticleList,
-		CommentList:    setting.PublicCommentList == nil || *setting.PublicCommentList,
-		FollowerList:   setting.PublicFollowerList == nil || *setting.PublicFollowerList,
-		FollowingList:  setting.PublicFollowingList == nil || *setting.PublicFollowingList,
-		MoonbreezeList: setting.PublicMoonbreezeList == nil || *setting.PublicMoonbreezeList,
-	}
 }
 
 func (*AccountUsecase) profileRelation(status *contractrpc.RelationStatus) *bbsuserv1.ProfileRelation {
@@ -439,13 +443,6 @@ func (u *AccountUsecase) ensureUnblocked(ctx context.Context, viewerID int64, ta
 		return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_ACCOUNT_NOT_FOUND)
 	}
 	return nil
-}
-
-func (*AccountUsecase) profilePage(page *commonmodel.PageResp) *commonv1.PageResp {
-	if page == nil {
-		return nil
-	}
-	return &commonv1.PageResp{Page: page.Page, Size: page.Size, Total: page.Total}
 }
 
 type UpdateProfileAccountReq struct {
@@ -520,7 +517,7 @@ type PrepareProfileImageUploadAccountResp struct {
 // PrepareProfileImageUploadAccount applies profile-specific file limits before
 // asking platform for a content-addressed MinIO upload policy.
 func (u *AccountUsecase) PrepareProfileImageUploadAccount(ctx context.Context, req *PrepareProfileImageUploadAccountReq) (*PrepareProfileImageUploadAccountResp, error) {
-	if req == nil || req.UserID <= 0 || !u.profileImagePurposeValid(req.Purpose) || !u.validProfileImageHashAndMime(req.Hash, req.MimeType) || req.Size <= 0 {
+	if req == nil || req.UserID <= 0 || (req.Purpose != bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_AVATAR && req.Purpose != bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_BACKGROUND) || !u.validProfileImageHashAndMime(req.Hash, req.MimeType) || req.Size <= 0 {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PROFILE_IMAGE_INVALID)
 	}
 	if req.Size > u.maxProfileImageSize {
@@ -552,7 +549,7 @@ type CompleteProfileImageUploadAccountResp struct {
 // CompleteProfileImageUploadAccount is safely repeatable while MinIO's event
 // callback races with the browser. It updates only the user-owned reference.
 func (u *AccountUsecase) CompleteProfileImageUploadAccount(ctx context.Context, req *CompleteProfileImageUploadAccountReq) (*CompleteProfileImageUploadAccountResp, error) {
-	if req == nil || !u.profileImagePurposeValid(req.Purpose) {
+	if req == nil || (req.Purpose != bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_AVATAR && req.Purpose != bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_BACKGROUND) {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_USER_PROFILE_IMAGE_INVALID)
 	}
 	hash := strings.ToLower(strings.TrimSpace(req.Hash))
@@ -595,15 +592,6 @@ func (u *AccountUsecase) CompleteProfileImageUploadAccount(ctx context.Context, 
 	return &CompleteProfileImageUploadAccountResp{Profile: profile, ImageURL: asset.URL}, nil
 }
 
-func (*AccountUsecase) profileImagePurposeValid(p bbsuserv1.ProfileImagePurpose) bool {
-	switch p {
-	case bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_AVATAR,
-		bbsuserv1.ProfileImagePurpose_PROFILE_IMAGE_PURPOSE_BACKGROUND:
-		return true
-	}
-	return false
-}
-
 func (u *AccountUsecase) validProfileImageHashAndMime(hash, mimeType string) bool {
 	if !u.assetHashPattern.MatchString(strings.ToLower(strings.TrimSpace(hash))) {
 		return false
@@ -617,10 +605,6 @@ func (u *AccountUsecase) validProfileImageHashAndMime(hash, mimeType string) boo
 
 func (u *AccountUsecase) defaultAvatarURL(name string) string {
 	return u.publicAPIURL + "/v1/user/account/avatar?name=" + url.QueryEscape(name)
-}
-
-func (u *AccountUsecase) memberProfileURL(name string) string {
-	return u.publicSiteURL + "/member/" + url.PathEscape(name)
 }
 
 type UpdatePasswordAccountReq struct {

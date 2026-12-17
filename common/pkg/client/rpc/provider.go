@@ -4,23 +4,7 @@ import (
 	"common/pkg/client"
 	"common/pkg/constant"
 	commonmodule "common/pkg/module"
-
-	"github.com/google/wire"
 	"google.golang.org/grpc"
-)
-
-// LocalProviderSet 提供模块化单体模式下的本地 RPC 客户端。
-var LocalProviderSet = wire.NewSet(
-	ProvideLocalUserClient,
-	ProvideLocalContentClient,
-	ProvideLocalEconomyClient,
-	ProvideLocalIMClient,
-	ProvideLocalNotifyClient,
-	ProvideLocalPlatformClient,
-	ProvideLocalRealtimeHubClient,
-	ProvideLocalSchedulerClient,
-	ProvideLocalGameIdleClient,
-	ProvideLocalBadgeClient,
 )
 
 func ProvideUserClient(consul *client.ConsulClient) (*UserClient, error) {

@@ -77,7 +77,11 @@ func (s *ArticlePinManagementService) PageAdminPinnedArticles(ctx context.Contex
 	}
 	rows := make([]*contentv1.Article, 0, len(result.Rows))
 	for _, row := range result.Rows {
-		rows = append(rows, s.articlePinService.articlePinArticle(row))
+		if row == nil {
+			rows = append(rows, nil)
+			continue
+		}
+		rows = append(rows, &contentv1.Article{Id: row.ID, Title: row.Title, Pin: s.articlePinService.articlePinProto(row)})
 	}
 	return &contentv1.PageAdminPinnedArticles_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
 }

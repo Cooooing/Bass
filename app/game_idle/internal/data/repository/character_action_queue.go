@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"maps"
 
 	contractrepository "game_idle/internal/biz/contract/repository"
 
@@ -26,7 +27,11 @@ func NewCharacterActionQueueRepo(db *gen.Client, cache *CharacterStateCache) con
 
 func (r *CharacterActionQueueRepo) ListCharacterIDs(ctx context.Context) ([]int64, error) {
 	seen := map[int64]struct{}{}
-	for characterID, character := range r.cache.charactersSnapshot() {
+	r.cache.mutex.RLock()
+	characters := make(map[int64]*cachedCharacterState, len(r.cache.characters))
+	maps.Copy(characters, r.cache.characters)
+	r.cache.mutex.RUnlock()
+	for characterID, character := range characters {
 		character.mutex.RLock()
 		if character.queue != nil {
 			seen[characterID] = struct{}{}

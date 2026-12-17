@@ -89,21 +89,16 @@ func (s *AssetService) asset(ctx context.Context, asset *model.Asset) *v1.Asset 
 	if asset.Hash != nil {
 		hash = *asset.Hash
 	}
+	status := platformenum.AssetStatus_ASSET_STATUS_AVAILABLE
+	if asset.Status == enum.AssetStatusBlocked {
+		status = platformenum.AssetStatus_ASSET_STATUS_BLOCKED
+	}
 	return &v1.Asset{
 		Id:       asset.ID,
 		Hash:     hash,
 		Url:      s.assetUsecase.PublicURL(ctx, asset),
 		MimeType: asset.MimeType,
 		Size:     asset.Size,
-		Status:   s.assetStatus(asset.Status),
-	}
-}
-
-func (*AssetService) assetStatus(status enum.AssetStatus) platformenum.AssetStatus {
-	switch status {
-	case enum.AssetStatusBlocked:
-		return platformenum.AssetStatus_ASSET_STATUS_BLOCKED
-	default:
-		return platformenum.AssetStatus_ASSET_STATUS_AVAILABLE
+		Status:   status,
 	}
 }

@@ -5,27 +5,10 @@ import (
 	commonmodule "common/pkg/module"
 	commonserver "common/pkg/server"
 
-	"game_idle/internal/biz"
 	"game_idle/internal/config"
-	"game_idle/internal/data"
 	gameidleserver "game_idle/internal/server"
-	"game_idle/internal/service"
 
 	"github.com/go-kratos/kratos/v3/transport"
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供挂机游戏模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	commonmodule.InfrastructureProviderSet,
-	data.ModuleProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	gameidleserver.NewTimeWheelServer,
-	gameidleserver.NewCharacterActionQueueServer,
-	ProvideModuleServers,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]

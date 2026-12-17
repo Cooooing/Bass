@@ -245,13 +245,11 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 	if err != nil {
 		return nil, err
 	}
-	if authorCancel {
-		if !article.IsAuthor(req.OperatorUserID) {
-			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
-		}
-		if !article.IsPinned || latest == nil || !u.isAuthorPin(latest) {
-			return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
-		}
+	if authorCancel && !article.IsAuthor(req.OperatorUserID) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
+	}
+	if authorCancel && (!article.IsPinned || latest == nil || !u.isAuthorPin(latest)) {
+		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_STATUS_CONFLICT)
 	}
 	if adminCreate {
 		if article.IsPinned && (latest == nil || !u.isAuthorPin(latest)) {
@@ -268,7 +266,10 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 		if err = u.apply(ctx, req, nil, nil, !article.IsPinned); err != nil {
 			return nil, err
 		}
-		return u.saveAdminPinEvent(ctx, req)
+		if u.outbox == nil {
+			return nil, nil
+		}
+		return u.outbox.Save(ctx, &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_ADMIN_PINNED, Payload: &commonevent.Event_ArticleAdminPinned{ArticleAdminPinned: &commonevent.ArticleAdminPinnedPayload{ArticleId: req.ArticleID, OperatorUserId: req.OperatorUserID, Reason: req.Reason}}})
 	}
 	if rankOnly {
 		if latest == nil || !article.IsPinned || u.isAuthorPin(latest) {
@@ -285,17 +286,6 @@ func (u *ArticlePinUsecase) changeTx(ctx context.Context, req *ArticlePinReq, au
 	if authorCancel {
 		return nil, nil
 	}
-	return u.saveAdminUnpinEvent(ctx, req)
-}
-
-func (u *ArticlePinUsecase) saveAdminPinEvent(ctx context.Context, req *ArticlePinReq) (*contractrepository.OutboxEvent, error) {
-	if u.outbox == nil {
-		return nil, nil
-	}
-	return u.outbox.Save(ctx, &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_ADMIN_PINNED, Payload: &commonevent.Event_ArticleAdminPinned{ArticleAdminPinned: &commonevent.ArticleAdminPinnedPayload{ArticleId: req.ArticleID, OperatorUserId: req.OperatorUserID, Reason: req.Reason}}})
-}
-
-func (u *ArticlePinUsecase) saveAdminUnpinEvent(ctx context.Context, req *ArticlePinReq) (*contractrepository.OutboxEvent, error) {
 	if u.outbox == nil {
 		return nil, nil
 	}
@@ -522,7 +512,13 @@ func (u *ArticlePinUsecase) PagePinned(ctx context.Context, req *PagePinnedReq) 
 	if err != nil {
 		return nil, err
 	}
-	latest, err := u.audits.MapLatest(ctx, u.articleIDs(rows.Rows))
+	articleIDs := make([]int64, 0, len(rows.Rows))
+	for _, row := range rows.Rows {
+		if row != nil {
+			articleIDs = append(articleIDs, row.ID)
+		}
+	}
+	latest, err := u.audits.MapLatest(ctx, articleIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -543,14 +539,4 @@ type PagePinnedReq struct {
 	DomainID           *int64
 	Page               *commonmodel.PageReq
 	IncludeUnavailable bool
-}
-
-func (*ArticlePinUsecase) articleIDs(rows []*model.Article) []int64 {
-	ids := make([]int64, 0, len(rows))
-	for _, row := range rows {
-		if row != nil {
-			ids = append(ids, row.ID)
-		}
-	}
-	return ids
 }

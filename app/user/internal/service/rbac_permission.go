@@ -109,7 +109,13 @@ func (s *RbacPermissionService) toProtoPermission(row *model.RbacPermission) *v1
 	if row == nil {
 		return nil
 	}
-	resp := &v1.RbacPermission{Id: row.ID, Realm: commonenum.LoginRealmMap.MustToProto(row.Realm), Description: row.Description, Type: enum.RbacPermissionTypeMap.MustToProto(row.Type), ParentId: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: s.sortValue(row.Sort), Enabled: row.Enabled, ApiIds: row.APIIDs, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
+	sortValue := row.Sort
+	if sortValue > math.MaxInt32 {
+		sortValue = math.MaxInt32
+	} else if sortValue < math.MinInt32 {
+		sortValue = math.MinInt32
+	}
+	resp := &v1.RbacPermission{Id: row.ID, Realm: commonenum.LoginRealmMap.MustToProto(row.Realm), Description: row.Description, Type: enum.RbacPermissionTypeMap.MustToProto(row.Type), ParentId: row.ParentID, Route: row.Route, Icon: row.Icon, Sort: int32(sortValue), Enabled: row.Enabled, ApiIds: row.APIIDs, CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
 	if row.CreatedAt != nil {
 		resp.CreatedAt = timestamppb.New(*row.CreatedAt)
 	}
@@ -120,14 +126,4 @@ func (s *RbacPermissionService) toProtoPermission(row *model.RbacPermission) *v1
 		resp.Children = append(resp.Children, s.toProtoPermission(child))
 	}
 	return resp
-}
-
-func (s *RbacPermissionService) sortValue(value int) int32 {
-	if value > math.MaxInt32 {
-		return math.MaxInt32
-	}
-	if value < math.MinInt32 {
-		return math.MinInt32
-	}
-	return int32(value)
 }

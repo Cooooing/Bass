@@ -25,16 +25,12 @@ func (r *GlobalChatBarrageRateLimiter) Limited(ctx context.Context, userID int64
 	if r == nil || r.redis == nil || r.redis.Client == nil || userID <= 0 {
 		return false, fmt.Errorf("global chat barrage rate limit request is invalid")
 	}
-	return r.redis.Client.Exists(ctx, r.userKey(userID)).Val() > 0, nil
+	return r.redis.Client.Exists(ctx, fmt.Sprintf("im:global_chat_barrage:user:{user_id:%d}", userID)).Val() > 0, nil
 }
 
 func (r *GlobalChatBarrageRateLimiter) Mark(ctx context.Context, userID int64, interval time.Duration) error {
 	if r == nil || r.redis == nil || r.redis.Client == nil || userID <= 0 || interval <= 0 {
 		return fmt.Errorf("global chat barrage rate limit mark request is invalid")
 	}
-	return r.redis.Client.Set(ctx, r.userKey(userID), "1", interval).Err()
-}
-
-func (*GlobalChatBarrageRateLimiter) userKey(userID int64) string {
-	return fmt.Sprintf("im:global_chat_barrage:user:{user_id:%d}", userID)
+	return r.redis.Client.Set(ctx, fmt.Sprintf("im:global_chat_barrage:user:{user_id:%d}", userID), "1", interval).Err()
 }

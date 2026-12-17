@@ -39,6 +39,7 @@ type AccountAddStatReq struct {
 
 type AccountGetReq struct {
 	UserID          *int64
+	IDAfter         *int64
 	UserIDs         []int64
 	Name            *string
 	ExactName       *string
@@ -47,6 +48,7 @@ type AccountGetReq struct {
 	Nicknames       []string
 	Email           *string
 	Emails          []string
+	EmailConfigured *bool
 	Phone           *string
 	Phones          []string
 	Account         *string

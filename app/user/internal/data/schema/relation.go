@@ -46,8 +46,6 @@ func (Relation) Mixin() []ent.Mixin {
 func (Relation) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("actor_id", "target_id", "type").Unique(),
-		index.Fields("actor_id", "type"),
-		index.Fields("target_id", "type"),
 		index.Fields("actor_id", "type", "created_at", "id"),
 		index.Fields("target_id", "type", "created_at", "id"),
 	}

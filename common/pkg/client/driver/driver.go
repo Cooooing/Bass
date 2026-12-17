@@ -232,7 +232,7 @@ func sqlAttrs(query string, args any, latency time.Duration, err error, txID str
 	attrs := []slog.Attr{
 		slog.String(constant.LogFieldKind, constant.LogKindSQL),
 		slog.Int64(constant.LogFieldLatencyMS, latency.Milliseconds()),
-		slog.String(constant.LogFieldSQL, normalizeSQL(query)),
+		slog.String(constant.LogFieldSQL, strings.Join(strings.Fields(query), " ")),
 		slog.Int(constant.LogFieldArgsCount, argsCount(args)),
 	}
 	if txID != "" {
@@ -242,10 +242,6 @@ func sqlAttrs(query string, args any, latency time.Duration, err error, txID str
 		attrs = append(attrs, slog.Any(constant.LogFieldErr, err))
 	}
 	return attrs
-}
-
-func normalizeSQL(query string) string {
-	return strings.Join(strings.Fields(query), " ")
 }
 
 func argsCount(args any) int {

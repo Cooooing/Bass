@@ -403,7 +403,14 @@ func (d *ArticleUsecase) changeInteraction(ctx context.Context, interaction arti
 		if interaction.stats == nil {
 			return nil
 		}
-		return d.articleRepo.AddStats(ctx, &contractrepository.ArticleAddStatsReq{ArticleID: interaction.articleID, Stats: d.negateArticleStats(*interaction.stats)})
+		stats := *interaction.stats
+		stats.ViewCount = -stats.ViewCount
+		stats.ThankCount = -stats.ThankCount
+		stats.LikeCount = -stats.LikeCount
+		stats.CollectCount = -stats.CollectCount
+		stats.RewardCount = -stats.RewardCount
+		stats.ReplyCount = -stats.ReplyCount
+		return d.articleRepo.AddStats(ctx, &contractrepository.ArticleAddStatsReq{ArticleID: interaction.articleID, Stats: stats})
 	})
 	if err != nil {
 		return false, err
@@ -414,16 +421,6 @@ func (d *ArticleUsecase) changeInteraction(ctx context.Context, interaction arti
 		}
 	}
 	return interaction.active, nil
-}
-
-func (*ArticleUsecase) negateArticleStats(stats contractrepository.ArticleStatUpdate) contractrepository.ArticleStatUpdate {
-	stats.ViewCount = -stats.ViewCount
-	stats.ThankCount = -stats.ThankCount
-	stats.LikeCount = -stats.LikeCount
-	stats.CollectCount = -stats.CollectCount
-	stats.RewardCount = -stats.RewardCount
-	stats.ReplyCount = -stats.ReplyCount
-	return stats
 }
 
 func (*ArticleUsecase) articleInteractionEvent(interaction articleInteraction) *commonevent.Event {
@@ -659,7 +656,10 @@ func (d *ArticleUsecase) scheduleArticlePublish(ctx context.Context, req *Articl
 func (d *ArticleUsecase) rollbackScheduledArticlePublish(ctx context.Context, req *ArticlePublishReq, operatorUserID int64, scheduledAt time.Time, originalPublishedAt *time.Time, originalPublishedCity *string) {
 	rollbackErr := d.tx(ctx, func(ctx context.Context) error {
 		article, err := d.articleRepo.Get(ctx, &contractrepository.ArticleGetReq{Filter: &model.ArticleFilter{ArticleID: new(req.ArticleID)}})
-		if err != nil || !d.matchesScheduledPublish(article, req.PublishedCity, scheduledAt) {
+		if err != nil || article == nil || article.PublishedAt == nil ||
+			!article.PublishedAt.UTC().Truncate(time.Second).Equal(scheduledAt) ||
+			(article.PublishedCity == nil) != (req.PublishedCity == nil) ||
+			(article.PublishedCity != nil && *article.PublishedCity != *req.PublishedCity) {
 			return err
 		}
 		return d.articleRepo.UpdatePublishStatus(ctx, &contractrepository.ArticleUpdatePublishStatusReq{
@@ -672,13 +672,6 @@ func (d *ArticleUsecase) rollbackScheduledArticlePublish(ctx context.Context, re
 	if rollbackErr != nil {
 		d.log.WarnContext(ctx, "rollback scheduled article publish failed", slog.Int64("article_id", req.ArticleID), slog.Any("err", rollbackErr))
 	}
-}
-
-func (d *ArticleUsecase) matchesScheduledPublish(article *model.Article, publishedCity *string, scheduledAt time.Time) bool {
-	return article != nil && article.PublishedAt != nil &&
-		article.PublishedAt.UTC().Truncate(time.Second).Equal(scheduledAt) &&
-		(article.PublishedCity == nil) == (publishedCity == nil) &&
-		(article.PublishedCity == nil || *article.PublishedCity == *publishedCity)
 }
 
 func (d *ArticleUsecase) prepareImmediatePublish(ctx context.Context, req *ArticlePublishReq, access *model.ContentAccess, now time.Time) (*articlePublishPlan, error) {
@@ -881,7 +874,7 @@ func (d *ArticleUsecase) updateVisibility(ctx context.Context, req *articleUpdat
 		if err != nil {
 			return err
 		}
-		if !d.isAuthor(article, userID) {
+		if article == nil || article.CreatedBy == nil || *article.CreatedBy != userID {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
 		if article.PublishStatus != enum.ArticlePublishStatusPublished || article.Restriction != enum.ContentRestrictionNone {
@@ -1753,7 +1746,7 @@ func (d *ArticleUsecase) DiscardDraft(ctx context.Context, req *ArticleDiscardDr
 		if err != nil {
 			return err
 		}
-		if !d.isAuthor(article, userID) {
+		if article == nil || article.CreatedBy == nil || *article.CreatedBy != userID {
 			return apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_FORBIDDEN)
 		}
 		if article.PublishStatus != enum.ArticlePublishStatusDraft {
@@ -1768,8 +1761,4 @@ func (d *ArticleUsecase) DiscardDraft(ctx context.Context, req *ArticleDiscardDr
 		d.log.WarnContext(ctx, "cancel scheduled article publish failed", slog.Int64("article_id", articleID), slog.Any("err", err))
 	}
 	return nil
-}
-
-func (d *ArticleUsecase) isAuthor(article *model.Article, userID int64) bool {
-	return article != nil && article.CreatedBy != nil && *article.CreatedBy == userID
 }

@@ -29,10 +29,6 @@ type ContentArticleClient struct {
 	contentClient *rpc.ContentClient
 }
 
-func contentAuthorAccess(userID int64) *contentv1.ContentAccess {
-	return &contentv1.ContentAccess{Scope: contentv1enum.ContentAccessScope_CONTENT_ACCESS_SCOPE_AUTHOR, ActorUserId: new(userID)}
-}
-
 func NewContentArticleClient(
 	contentClient *rpc.ContentClient,
 	userClient *rpc.UserClient,
@@ -54,7 +50,9 @@ func (r *ContentArticleClient) CreateDraftArticle(ctx context.Context, req *cont
 		save.Type = contentv1enum.ArticleType(article.Type)
 		save.Statement = article.Statement
 		save.Commentable = article.Commentable
-		save.Poll = r.articlePollDraft(article.Poll)
+		if article.Poll != nil {
+			save.Poll = &contentv1.ArticlePollDraft{Options: article.Poll.Options, EndsAt: timestamppb.New(article.Poll.EndsAt), MaxChoices: article.Poll.MaxChoices}
+		}
 		save.Lottery = r.articleLotteryDraft(article.Lottery)
 	}
 	reply, err := r.contentClient.Article.CreateDraftArticle(ctx, &contentv1.CreateDraftArticle_Req{
@@ -81,7 +79,9 @@ func (r *ContentArticleClient) UpdateDraftArticle(ctx context.Context, req *cont
 		save.Type = contentv1enum.ArticleType(article.Type)
 		save.Statement = article.Statement
 		save.Commentable = article.Commentable
-		save.Poll = r.articlePollDraft(article.Poll)
+		if article.Poll != nil {
+			save.Poll = &contentv1.ArticlePollDraft{Options: article.Poll.Options, EndsAt: timestamppb.New(article.Poll.EndsAt), MaxChoices: article.Poll.MaxChoices}
+		}
 		save.Lottery = r.articleLotteryDraft(article.Lottery)
 	}
 	reply, err := r.contentClient.Article.UpdateDraftArticle(ctx, &contentv1.UpdateDraftArticle_Req{
@@ -164,13 +164,6 @@ func (r *ContentArticleClient) VoteArticlePoll(ctx context.Context, req *contrac
 func (r *ContentArticleClient) EnterArticleLottery(ctx context.Context, req *contractrpc.EnterArticleLotteryReq) error {
 	_, err := r.contentClient.Article.EnterArticleLottery(ctx, &contentv1.EnterArticleLottery_Req{ArticleId: req.ArticleID, Entered: req.Entered, Access: &contentv1.ContentAccess{Scope: contentv1enum.ContentAccessScope_CONTENT_ACCESS_SCOPE_AUTHOR, ActorUserId: new(req.UserID)}})
 	return err
-}
-
-func (*ContentArticleClient) articlePollDraft(row *model.ArticlePollDraft) *contentv1.ArticlePollDraft {
-	if row == nil {
-		return nil
-	}
-	return &contentv1.ArticlePollDraft{Options: row.Options, EndsAt: timestamppb.New(row.EndsAt), MaxChoices: row.MaxChoices}
 }
 
 func (*ContentArticleClient) articleLotteryDraft(row *model.ArticleLotteryDraft) *contentv1.ArticleLotteryDraft {
@@ -622,7 +615,7 @@ func (r *ContentArticleClient) RewardArticle(ctx context.Context, req *contractr
 }
 
 func (r *ContentArticleClient) CreateAuthorArticlePin(ctx context.Context, req *contractrpc.AuthorArticlePinReq) (*contractrpc.AuthorArticlePinResp, error) {
-	response, err := r.contentClient.ArticlePin.CreateAuthorArticlePin(ctx, &contentv1.CreateAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: contentAuthorAccess(req.UserID), Duration: durationpb.New(req.Duration)})
+	response, err := r.contentClient.ArticlePin.CreateAuthorArticlePin(ctx, &contentv1.CreateAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: &contentv1.ContentAccess{Scope: contentv1enum.ContentAccessScope_CONTENT_ACCESS_SCOPE_AUTHOR, ActorUserId: new(req.UserID)}, Duration: durationpb.New(req.Duration)})
 	if err != nil {
 		return nil, err
 	}
@@ -630,7 +623,7 @@ func (r *ContentArticleClient) CreateAuthorArticlePin(ctx context.Context, req *
 }
 
 func (r *ContentArticleClient) CancelAuthorArticlePin(ctx context.Context, req *contractrpc.AuthorArticlePinReq) error {
-	_, err := r.contentClient.ArticlePin.CancelAuthorArticlePin(ctx, &contentv1.CancelAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: contentAuthorAccess(req.UserID)})
+	_, err := r.contentClient.ArticlePin.CancelAuthorArticlePin(ctx, &contentv1.CancelAuthorArticlePin_Req{ArticleId: req.ArticleID, Access: &contentv1.ContentAccess{Scope: contentv1enum.ContentAccessScope_CONTENT_ACCESS_SCOPE_AUTHOR, ActorUserId: new(req.UserID)}})
 	return err
 }
 
@@ -742,7 +735,11 @@ func (r *ContentArticleClient) articleListItem(item *contentv1.Article, profiles
 	if state == nil {
 		state = &model.ArticleViewerActionState{}
 	}
-	content := r.articleSummaryContent(item.GetContent())
+	content := item.GetContent()
+	contentRunes := []rune(content)
+	if len(contentRunes) > 200 {
+		content = string(contentRunes[:200]) + "..."
+	}
 	out := &model.ArticleListItem{
 		ID:                item.GetId(),
 		Title:             item.GetTitle(),
@@ -910,14 +907,6 @@ func (*ContentArticleClient) articleLottery(row *contentv1.ArticleLottery) *mode
 		lottery.Prizes = append(lottery.Prizes, &model.ArticleLotteryPrize{ID: prize.GetId(), Name: prize.GetName(), Description: prize.Description, WinnerLimit: prize.GetWinnerLimit(), WinnerUserIDs: prize.GetWinnerUserIds()})
 	}
 	return lottery
-}
-
-func (r *ContentArticleClient) articleSummaryContent(content string) string {
-	runes := []rune(content)
-	if len(runes) > 200 {
-		return string(runes[:200]) + "..."
-	}
-	return content
 }
 
 func (r *ContentArticleClient) articleCoverImageURL(item *contentv1.Article) *string {

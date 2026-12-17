@@ -37,7 +37,10 @@ func (r *PostgresArticleSearchRepo) SearchPublic(
 		if req.Cursor != nil && rank < req.Cursor.Rank {
 			continue
 		}
-		cursor := r.cursorForRank(req.Cursor, rank)
+		cursor := req.Cursor
+		if cursor != nil && cursor.Rank != rank {
+			cursor = nil
+		}
 		rows, hasMore, err := r.searchRank(ctx, req, rank, cursor, req.Size+1-len(result.Rows))
 		if err != nil {
 			return nil, err
@@ -77,7 +80,13 @@ func (r *PostgresArticleSearchRepo) searchRank(
 		query = query.Where(articleent.CreatedByNotIn(req.ExcludedAuthorIDs...))
 	}
 	if cursor != nil {
-		query = query.Where(r.afterCursor(cursor))
+		query = query.Where(articleent.Or(
+			articleent.PublishedAtLT(cursor.PublishedAt),
+			articleent.And(
+				articleent.PublishedAtEQ(cursor.PublishedAt),
+				articleent.IDLT(cursor.ArticleID),
+			),
+		))
 	}
 	articles, err := query.Limit(limit + 1).All(ctx)
 	if err != nil {
@@ -105,13 +114,6 @@ func (r *PostgresArticleSearchRepo) client(ctx context.Context) *gen.Client {
 	return r.db
 }
 
-func (*PostgresArticleSearchRepo) cursorForRank(cursor *contractrepository.ArticleSearchCursor, rank int) *contractrepository.ArticleSearchCursor {
-	if cursor == nil || cursor.Rank != rank {
-		return nil
-	}
-	return cursor
-}
-
 func (*PostgresArticleSearchRepo) rankPredicate(query string, rank int) predicate.Article {
 	titleContains := articleent.TitleContainsFold(query)
 	switch rank {
@@ -122,14 +124,4 @@ func (*PostgresArticleSearchRepo) rankPredicate(query string, rank int) predicat
 	default:
 		return articleent.And(articleent.ContentContainsFold(query), articleent.Not(titleContains))
 	}
-}
-
-func (*PostgresArticleSearchRepo) afterCursor(cursor *contractrepository.ArticleSearchCursor) predicate.Article {
-	return articleent.Or(
-		articleent.PublishedAtLT(cursor.PublishedAt),
-		articleent.And(
-			articleent.PublishedAtEQ(cursor.PublishedAt),
-			articleent.IDLT(cursor.ArticleID),
-		),
-	)
 }

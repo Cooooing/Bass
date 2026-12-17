@@ -18,6 +18,7 @@ formatters:
       local-prefixes:
         - badge
         - bff_bbs
+        - bff_bbs_admin
         - bff_game_idle
         - content
         - economy

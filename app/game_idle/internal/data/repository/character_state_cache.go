@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"maps"
 	"runtime"
 	"sync"
 	"time"
@@ -357,19 +356,4 @@ func (c *CharacterStateCache) character(characterID int64) *cachedCharacterState
 		c.characters[characterID] = character
 	}
 	return character
-}
-
-func (c *CharacterStateCache) characterIfExists(characterID int64) *cachedCharacterState {
-	c.mutex.RLock()
-	character := c.characters[characterID]
-	c.mutex.RUnlock()
-	return character
-}
-
-func (c *CharacterStateCache) charactersSnapshot() map[int64]*cachedCharacterState {
-	c.mutex.RLock()
-	characters := make(map[int64]*cachedCharacterState, len(c.characters))
-	maps.Copy(characters, c.characters)
-	c.mutex.RUnlock()
-	return characters
 }

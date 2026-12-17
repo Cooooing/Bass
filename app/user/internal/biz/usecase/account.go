@@ -176,9 +176,11 @@ func (s *AccountUsecase) Page(ctx context.Context, query *model.AccountPageQuery
 	request := contractrepository.AccountGetReq{}
 	if query != nil {
 		request.UserID = query.ID
+		request.IDAfter = query.IDAfter
 		request.Name = query.Name
 		request.Nickname = query.Nickname
 		request.Email = query.Email
+		request.EmailConfigured = query.EmailConfigured
 		request.Phone = query.Phone
 		request.Status = query.Status
 	}

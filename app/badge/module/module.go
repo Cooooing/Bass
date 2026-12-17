@@ -5,22 +5,7 @@ import (
 	commonmodule "common/pkg/module"
 	"common/pkg/server"
 
-	"badge/internal/biz"
 	"badge/internal/config"
-	"badge/internal/data"
-	"badge/internal/service"
-
-	"github.com/google/wire"
-)
-
-// ProviderSet 提供资产模块的依赖项。
-var ProviderSet = wire.NewSet(
-	provideBootstrap,
-	data.ModuleProviderSet,
-	rpc.LocalProviderSet,
-	biz.BizProviderSet,
-	service.ServiceProviderSet,
-	newModule,
 )
 
 type Config = commonmodule.Config[*config.Bootstrap]

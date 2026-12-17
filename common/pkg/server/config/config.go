@@ -51,7 +51,9 @@ func LoadConfig[T proto.Message](bootstrapPath string, path string) (T, *common.
 	} else {
 		c = config.New(
 			config.WithSource(env.NewSource(""), file.NewSource(path)),
-			config.WithResolver(resolvePlaceholders),
+			config.WithResolver(func(values map[string]any) error {
+				return resolvePlaceholderMap(values, values)
+			}),
 		)
 		if err = c.Load(); err != nil {
 			_ = c.Close()
@@ -91,7 +93,9 @@ func LoadConfig[T proto.Message](bootstrapPath string, path string) (T, *common.
 func loadBootstrap(path string) (*common.Bootstrap, error) {
 	c := config.New(
 		config.WithSource(env.NewSource(""), file.NewSource(path)),
-		config.WithResolver(resolvePlaceholders),
+		config.WithResolver(func(values map[string]any) error {
+			return resolvePlaceholderMap(values, values)
+		}),
 	)
 	defer func(c config.Config) {
 		_ = c.Close()

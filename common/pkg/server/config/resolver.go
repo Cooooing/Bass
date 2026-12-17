@@ -10,13 +10,6 @@ import (
 
 var placeholderRegexp = regexp.MustCompile(`\$\{(.*?)}`)
 
-// resolvePlaceholders preserves the type declared by a complete placeholder's
-// default value. Kratos' default resolver always returns strings, which makes
-// protojson reject values for bool and numeric fields during Config.Scan.
-func resolvePlaceholders(input map[string]any) error {
-	return resolvePlaceholderMap(input, input)
-}
-
 func resolvePlaceholderMap(values map[string]any, root map[string]any) error {
 	for key, value := range values {
 		switch typed := value.(type) {
@@ -61,7 +54,7 @@ func resolvePlaceholderString(value string, root map[string]any) (any, error) {
 	if len(matches) == 1 && matches[0][0] == 0 && matches[0][1] == len(value) {
 		expression := value[matches[0][2]:matches[0][3]]
 		resolved, fallback, hasFallback := resolvePlaceholderText(expression, root)
-		if !hasFallback || isQuoted(fallback) {
+		if !hasFallback || (len(fallback) >= 2 && fallback[0] == '"' && fallback[len(fallback)-1] == '"') {
 			return resolved, nil
 		}
 
@@ -117,12 +110,8 @@ func resolvePlaceholderText(expression string, root map[string]any) (value strin
 	if configured, ok := os.LookupEnv(name); ok {
 		return configured, fallback, hasFallback
 	}
-	if isQuoted(fallback) {
+	if len(fallback) >= 2 && fallback[0] == '"' && fallback[len(fallback)-1] == '"' {
 		return fallback[1 : len(fallback)-1], fallback, hasFallback
 	}
 	return fallback, fallback, hasFallback
-}
-
-func isQuoted(value string) bool {
-	return len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"'
 }

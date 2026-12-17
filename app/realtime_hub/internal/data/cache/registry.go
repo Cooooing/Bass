@@ -290,11 +290,11 @@ return count`, []string{r.userConnectionsKey(realm, userID), r.userConnectionNod
 }
 
 func (r *Registry) IssueTicket(ctx context.Context, realm, ticket string, userID int64) error {
-	return r.redis.Client.Set(ctx, r.ticketKey(realm, ticket), strconv.FormatInt(userID, 10), time.Minute).Err()
+	return r.redis.Client.Set(ctx, "realtime:{"+realm+"}:{"+ticket+"}", strconv.FormatInt(userID, 10), time.Minute).Err()
 }
 
 func (r *Registry) ConsumeTicket(ctx context.Context, realm, ticket string) (int64, error) {
-	userID, err := r.redis.Client.GetDel(ctx, r.ticketKey(realm, ticket)).Result()
+	userID, err := r.redis.Client.GetDel(ctx, "realtime:{"+realm+"}:{"+ticket+"}").Result()
 	if errors.Is(err, redis.Nil) {
 		return 0, fmt.Errorf("connection ticket is invalid")
 	}
@@ -330,8 +330,4 @@ func (r *Registry) userConnectionNodesKey(realm string, userID int64) string {
 
 func (r *Registry) onlineUsersKey(realm string) string {
 	return r.nodePrefix(realm) + "online_users"
-}
-
-func (*Registry) ticketKey(realm, ticket string) string {
-	return "realtime:{" + realm + "}:{" + ticket + "}"
 }

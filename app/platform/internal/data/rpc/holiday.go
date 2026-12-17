@@ -45,9 +45,9 @@ func (c *HolidayClient) FetchYear(ctx context.Context, year int) (map[string]*mo
 		if raw == nil || raw.Date == "" {
 			continue
 		}
-		date, err := c.parseDate(raw.Date)
+		date, err := time.ParseInLocation("2006-01-02", raw.Date, c.location)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("parse holiday date %s: %w", raw.Date, err)
 		}
 		entries[raw.Date] = &model.HolidayEntry{
 			Date:    date,
@@ -56,14 +56,6 @@ func (c *HolidayClient) FetchYear(ctx context.Context, year int) (map[string]*mo
 		}
 	}
 	return entries, nil
-}
-
-func (c *HolidayClient) parseDate(value string) (time.Time, error) {
-	date, err := time.ParseInLocation("2006-01-02", value, c.location)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("parse holiday date %s: %w", value, err)
-	}
-	return date, nil
 }
 
 func (c *HolidayClient) getJSON(ctx context.Context, path string, target any) (err error) {

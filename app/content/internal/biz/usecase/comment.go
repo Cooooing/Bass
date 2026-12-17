@@ -490,14 +490,22 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 			if err = d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: interaction.commentID, Stats: interaction.stats}); err != nil {
 				return err
 			}
-			outboxEvent, err = d.outboxRepo.Save(ctx, d.commentInteractionEvent(interaction, access.ActorUserID))
+			var event *commonevent.Event
+			if interaction.eventSubject == commonevent.EventSubject_EVENT_SUBJECT_COMMENT_LIKED {
+				event = &commonevent.Event{Subject: interaction.eventSubject, Payload: &commonevent.Event_CommentLiked{CommentLiked: &commonevent.CommentLikedPayload{SenderId: access.ActorUserID, CommentId: interaction.commentID}}}
+			}
+			outboxEvent, err = d.outboxRepo.Save(ctx, event)
 			return err
 		}
 		deleted, err := d.commentActionRecordRepo.Delete(ctx, &contractrepository.CommentActionRecordDeleteReq{CommentID: interaction.commentID, UserID: access.ActorUserID, Action: interaction.action})
 		if err != nil || deleted == 0 {
 			return err
 		}
-		return d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: interaction.commentID, Stats: d.negateCommentStats(interaction.stats)})
+		stats := interaction.stats
+		stats.ThankCount = -stats.ThankCount
+		stats.LikeCount = -stats.LikeCount
+		stats.ReplyCount = -stats.ReplyCount
+		return d.commentRepo.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: interaction.commentID, Stats: stats})
 	})
 	if err != nil {
 		return false, err
@@ -508,20 +516,6 @@ func (d *CommentUsecase) changeInteraction(ctx context.Context, interaction comm
 		}
 	}
 	return interaction.active, nil
-}
-
-func (*CommentUsecase) negateCommentStats(stats contractrepository.CommentStatUpdate) contractrepository.CommentStatUpdate {
-	stats.ThankCount = -stats.ThankCount
-	stats.LikeCount = -stats.LikeCount
-	stats.ReplyCount = -stats.ReplyCount
-	return stats
-}
-
-func (*CommentUsecase) commentInteractionEvent(interaction commentInteraction, userID int64) *commonevent.Event {
-	if interaction.eventSubject != commonevent.EventSubject_EVENT_SUBJECT_COMMENT_LIKED {
-		return nil
-	}
-	return &commonevent.Event{Subject: interaction.eventSubject, Payload: &commonevent.Event_CommentLiked{CommentLiked: &commonevent.CommentLikedPayload{SenderId: userID, CommentId: interaction.commentID}}}
 }
 
 type CommentMapViewerActionStatesReq struct {

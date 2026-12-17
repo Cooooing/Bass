@@ -110,7 +110,11 @@ func (u *RealtimeUsecase) OpenSession(ctx context.Context, nodeID string, group 
 
 func (u *RealtimeUsecase) CloseSession(ctx context.Context, nodeID string, realms []string) {
 	_ = u.registry.RemoveNode(context.WithoutCancel(ctx), nodeID, realms)
-	u.removeLocal(nodeID, realms)
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	for _, realm := range realms {
+		delete(u.nodes[realm], nodeID)
+	}
 }
 
 func (u *RealtimeUsecase) RenewSession(ctx context.Context, nodeID string, group enum.NodeGroup, realms []string) error {
@@ -293,13 +297,5 @@ func (u *RealtimeUsecase) DeliverConnectionBound(ctx context.Context, realm, nod
 	case node.messages <- &model.NodeMessage{ConnectionBound: &model.ConnectionBound{ConnectionID: connectionID}}:
 	case <-ctx.Done():
 	case <-node.ctx.Done():
-	}
-}
-
-func (u *RealtimeUsecase) removeLocal(nodeID string, realms []string) {
-	u.mu.Lock()
-	defer u.mu.Unlock()
-	for _, realm := range realms {
-		delete(u.nodes[realm], nodeID)
 	}
 }

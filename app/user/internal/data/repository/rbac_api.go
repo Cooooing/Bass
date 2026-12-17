@@ -38,7 +38,7 @@ func (r *RbacAPIRepo) Get(ctx context.Context, req *contractrepository.RbacAPIRe
 	if err != nil {
 		return nil, err
 	}
-	return r.api(row), nil
+	return &model.RbacAPI{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}, nil
 }
 
 func (r *RbacAPIRepo) List(ctx context.Context, req *contractrepository.RbacAPIReq) ([]*model.RbacAPI, error) {
@@ -53,7 +53,11 @@ func (r *RbacAPIRepo) List(ctx context.Context, req *contractrepository.RbacAPIR
 	if err != nil {
 		return nil, err
 	}
-	return r.apis(rows), nil
+	result := make([]*model.RbacAPI, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, &model.RbacAPI{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt})
+	}
+	return result, nil
 }
 
 func (r *RbacAPIRepo) Map(ctx context.Context, req *contractrepository.RbacAPIReq) (map[int64]*model.RbacAPI, error) {
@@ -79,7 +83,11 @@ func (r *RbacAPIRepo) Page(ctx context.Context, req *contractrepository.RbacAPIR
 	if err != nil {
 		return nil, nil, err
 	}
-	return r.apis(rows), &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
+	result := make([]*model.RbacAPI, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, &model.RbacAPI{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt})
+	}
+	return result, &commonmodel.PageResp{Page: page.Page, Size: page.Size, Total: int64(total)}, nil
 }
 
 func (r *RbacAPIRepo) Count(ctx context.Context, req *contractrepository.RbacAPIReq) (int, error) {
@@ -179,16 +187,4 @@ func (r *RbacAPIRepo) getClient(ctx context.Context) *gen.Client {
 		return client
 	}
 	return r.db
-}
-
-func (r *RbacAPIRepo) api(row *gen.RbacAPI) *model.RbacAPI {
-	return &model.RbacAPI{ID: row.ID, Realm: commonenum.LoginRealm(row.Realm), OperationCode: row.OperationCode, Name: row.Name, AuthorizationRequired: row.AuthorizationRequired, Active: row.Active, CreatedAt: row.CreatedAt, UpdatedAt: row.UpdatedAt}
-}
-
-func (r *RbacAPIRepo) apis(rows []*gen.RbacAPI) []*model.RbacAPI {
-	result := make([]*model.RbacAPI, 0, len(rows))
-	for _, row := range rows {
-		result = append(result, r.api(row))
-	}
-	return result
 }

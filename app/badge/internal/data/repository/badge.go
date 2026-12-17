@@ -36,7 +36,11 @@ func (r *BadgeRepo) List(ctx context.Context, req *contractrepository.BadgeGetRe
 	if err != nil {
 		return nil, err
 	}
-	return r.models(rows), nil
+	items := make([]*model.Badge, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, r.model(row))
+	}
+	return items, nil
 }
 
 func (r *BadgeRepo) Map(ctx context.Context, req *contractrepository.BadgeGetReq) (map[int64]*model.Badge, error) {
@@ -62,8 +66,12 @@ func (r *BadgeRepo) Page(ctx context.Context, req *contractrepository.BadgeGetRe
 	if err != nil {
 		return nil, err
 	}
+	items := make([]*model.Badge, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, r.model(row))
+	}
 	return &contractrepository.BadgePageResp{
-		Rows: r.models(rows),
+		Rows: items,
 		Page: &commonmodel.PageResp{Total: int64(total), Page: page.Page, Size: page.Size},
 	}, nil
 }
@@ -129,14 +137,6 @@ func (r *BadgeRepo) query(req *contractrepository.BadgeGetReq) *gen.BadgeQuery {
 		query = query.Where(badge.StatusEQ(badge.Status(*req.Status)))
 	}
 	return query.Order(gen.Desc(badge.FieldUpdatedAt), gen.Desc(badge.FieldID))
-}
-
-func (r *BadgeRepo) models(rows []*gen.Badge) []*model.Badge {
-	items := make([]*model.Badge, 0, len(rows))
-	for _, row := range rows {
-		items = append(items, r.model(row))
-	}
-	return items
 }
 
 func (r *BadgeRepo) model(row *gen.Badge) *model.Badge {

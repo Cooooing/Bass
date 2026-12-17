@@ -62,7 +62,7 @@ func (u *TCCCommentThankUsecase) Confirm(ctx context.Context, r *contentv1.TCCCo
 		if err = u.comments.AddStats(ctx, &contractrepository.CommentAddStatsReq{CommentID: r.GetCommentId(), Stats: contractrepository.CommentStatUpdate{ThankCount: 1}}); err != nil {
 			return err
 		}
-		outboxEvent, err = u.outbox.Save(ctx, u.commentThankedEvent(r.GetSenderUserId(), r.GetCommentId()))
+		outboxEvent, err = u.outbox.Save(ctx, &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_COMMENT_THANKED, Payload: &commonevent.Event_CommentThanked{CommentThanked: &commonevent.CommentThankedPayload{SenderId: r.GetSenderUserId(), CommentId: r.GetCommentId()}}})
 		return err
 	})
 	if err != nil || outboxEvent == nil || u.publisher == nil {
@@ -80,9 +80,4 @@ func (u *TCCCommentThankUsecase) Cancel(ctx context.Context, r *contentv1.TCCCom
 		_, err := u.actions.TransitionStatus(ctx, &contractrepository.CommentActionRecordReq{CommentID: new(r.GetCommentId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusCanceled)
 		return err
 	})
-}
-
-// commentThankedEvent 构造评论感谢确认后发布的领域事件。
-func (*TCCCommentThankUsecase) commentThankedEvent(userID, commentID int64) *commonevent.Event {
-	return &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_COMMENT_THANKED, Payload: &commonevent.Event_CommentThanked{CommentThanked: &commonevent.CommentThankedPayload{SenderId: userID, CommentId: commentID}}}
 }

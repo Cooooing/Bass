@@ -78,7 +78,7 @@ func (u *TCCArticleThankUsecase) Confirm(ctx context.Context, r *contentv1.TCCAr
 		if err := u.articles.AddStats(ctx, &contractrepository.ArticleAddStatsReq{ArticleID: r.GetArticleId(), Stats: contractrepository.ArticleStatUpdate{ThankCount: 1}}); err != nil {
 			return err
 		}
-		outboxEvent, err = u.outbox.Save(ctx, u.articleThankedEvent(r.GetSenderUserId(), r.GetArticleId()))
+		outboxEvent, err = u.outbox.Save(ctx, &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_THANKED, Payload: &commonevent.Event_ArticleThanked{ArticleThanked: &commonevent.ArticleThankedPayload{SenderId: r.GetSenderUserId(), ArticleId: r.GetArticleId()}}})
 		return err
 	})
 	if err != nil || outboxEvent == nil || u.publisher == nil {
@@ -96,9 +96,4 @@ func (u *TCCArticleThankUsecase) Cancel(ctx context.Context, r *contentv1.TCCArt
 		_, err := u.actions.TransitionStatus(ctx, &contractrepository.ArticleActionRecordReq{ArticleID: new(r.GetArticleId()), UserID: new(r.GetSenderUserId()), Type: &action}, enum.ContentActionStatusPending, enum.ContentActionStatusCanceled)
 		return err
 	})
-}
-
-// articleThankedEvent 构造文章感谢确认后发布的领域事件。
-func (*TCCArticleThankUsecase) articleThankedEvent(userID, articleID int64) *commonevent.Event {
-	return &commonevent.Event{Subject: commonevent.EventSubject_EVENT_SUBJECT_ARTICLE_THANKED, Payload: &commonevent.Event_ArticleThanked{ArticleThanked: &commonevent.ArticleThankedPayload{SenderId: userID, ArticleId: articleID}}}
 }

@@ -664,7 +664,12 @@ func (r *ArticleRepo) getQuery(query *gen.ArticleQuery, req *contractrepository.
 		req = &contractrepository.ArticleGetReq{}
 	}
 	if req.Filter == nil || !req.Filter.SkipPinOrder {
-		query = r.orderByEffectivePin(query)
+		query = query.Order(
+			articleent.ByRestriction(sql.OrderDesc()),
+			articleent.ByIsPinned(sql.OrderDesc()),
+			articleent.ByPinRank(sql.OrderDesc()),
+			articleent.ByPinStartedAt(sql.OrderDesc(), sql.OrderNullsLast()),
+		)
 	}
 	query = r.applyArticleFilter(query, req.Filter)
 	query = r.applyArticleScope(query, req.Scope)
@@ -672,15 +677,6 @@ func (r *ArticleRepo) getQuery(query *gen.ArticleQuery, req *contractrepository.
 		query = query.Order(gen.Desc(articleent.FieldCreatedAt))
 	}
 	return query.Order(gen.Desc(articleent.FieldID))
-}
-
-func (*ArticleRepo) orderByEffectivePin(query *gen.ArticleQuery) *gen.ArticleQuery {
-	return query.Order(
-		articleent.ByRestriction(sql.OrderDesc()),
-		articleent.ByIsPinned(sql.OrderDesc()),
-		articleent.ByPinRank(sql.OrderDesc()),
-		articleent.ByPinStartedAt(sql.OrderDesc(), sql.OrderNullsLast()),
-	)
 }
 
 func (r *ArticleRepo) applyArticleFilter(query *gen.ArticleQuery, filter *model.ArticleFilter) *gen.ArticleQuery {

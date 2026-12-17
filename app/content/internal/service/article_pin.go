@@ -66,7 +66,11 @@ func (s *ArticlePinService) PagePinnedArticles(ctx context.Context, req *content
 	}
 	rows := make([]*contentv1.Article, 0, len(result.Rows))
 	for _, row := range result.Rows {
-		rows = append(rows, s.articlePinArticle(row))
+		if row == nil {
+			rows = append(rows, nil)
+			continue
+		}
+		rows = append(rows, &contentv1.Article{Id: row.ID, Title: row.Title, Pin: s.articlePinProto(row)})
 	}
 	return &contentv1.PagePinnedArticles_Resp{Rows: rows, Page: result.Page.ToProto()}, nil
 }
@@ -86,12 +90,6 @@ func (*ArticlePinService) pinAccess(value *contentv1.ContentAccess) (*model.Cont
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_COMMON_INVALID_ARGUMENT)
 	}
 	return (&model.ContentAccess{Scope: scope, ActorUserID: value.GetActorUserId()}).Normalize("")
-}
-func (s *ArticlePinService) articlePinArticle(row *model.Article) *contentv1.Article {
-	if row == nil {
-		return nil
-	}
-	return &contentv1.Article{Id: row.ID, Title: row.Title, Pin: s.articlePinProto(row)}
 }
 func (*ArticlePinService) articlePinProto(row *model.Article) *contentv1.ArticlePin {
 	if row == nil || !row.IsPinned {

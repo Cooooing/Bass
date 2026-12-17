@@ -49,7 +49,11 @@ func (s *ContentArticleService) CreateDraftArticle(ctx context.Context, req *bbs
 	if article == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	articleID, err := s.contentArticleUsecase.CreateDraftArticle(ctx, &usecase.CreateDraftArticleReq{UserID: user.ID, Article: &usecase.ContentArticleSave{Title: article.GetTitle(), Content: article.GetContent(), RewardContent: article.RewardContent, RewardPoints: article.RewardPoints, Type: int32(article.GetType()), Statement: article.Statement, Commentable: article.Commentable, Poll: s.articlePollDraft(article.GetPoll()), Lottery: s.articleLotteryDraft(article.GetLottery())}})
+	var poll *model.ArticlePollDraft
+	if article.GetPoll() != nil && article.GetPoll().GetEndsAt() != nil {
+		poll = &model.ArticlePollDraft{Options: article.GetPoll().GetOptions(), EndsAt: article.GetPoll().GetEndsAt().AsTime(), MaxChoices: article.GetPoll().GetMaxChoices()}
+	}
+	articleID, err := s.contentArticleUsecase.CreateDraftArticle(ctx, &usecase.CreateDraftArticleReq{UserID: user.ID, Article: &usecase.ContentArticleSave{Title: article.GetTitle(), Content: article.GetContent(), RewardContent: article.RewardContent, RewardPoints: article.RewardPoints, Type: int32(article.GetType()), Statement: article.Statement, Commentable: article.Commentable, Poll: poll, Lottery: s.articleLotteryDraft(article.GetLottery())}})
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +69,11 @@ func (s *ContentArticleService) UpdateDraftArticle(ctx context.Context, req *bbs
 	if article == nil {
 		return nil, apperror.New(cerrors.BusinessErrorCode_BUSINESS_ERROR_CODE_CONTENT_ARTICLE_INVALID)
 	}
-	articleID, err := s.contentArticleUsecase.UpdateDraftArticle(ctx, &usecase.UpdateDraftArticleReq{UserID: user.ID, ArticleID: req.GetArticleId(), Article: &usecase.ContentArticleSave{Title: article.GetTitle(), Content: article.GetContent(), RewardContent: article.RewardContent, RewardPoints: article.RewardPoints, Type: int32(article.GetType()), Statement: article.Statement, Commentable: article.Commentable, Poll: s.articlePollDraft(article.GetPoll()), Lottery: s.articleLotteryDraft(article.GetLottery())}})
+	var poll *model.ArticlePollDraft
+	if article.GetPoll() != nil && article.GetPoll().GetEndsAt() != nil {
+		poll = &model.ArticlePollDraft{Options: article.GetPoll().GetOptions(), EndsAt: article.GetPoll().GetEndsAt().AsTime(), MaxChoices: article.GetPoll().GetMaxChoices()}
+	}
+	articleID, err := s.contentArticleUsecase.UpdateDraftArticle(ctx, &usecase.UpdateDraftArticleReq{UserID: user.ID, ArticleID: req.GetArticleId(), Article: &usecase.ContentArticleSave{Title: article.GetTitle(), Content: article.GetContent(), RewardContent: article.RewardContent, RewardPoints: article.RewardPoints, Type: int32(article.GetType()), Statement: article.Statement, Commentable: article.Commentable, Poll: poll, Lottery: s.articleLotteryDraft(article.GetLottery())}})
 	if err != nil {
 		return nil, err
 	}
@@ -410,7 +418,11 @@ func (s *ContentArticleService) articleListItem(row *model.ArticleListItem) *bbs
 	for _, item := range row.Domains {
 		domains = append(domains, &bbscontentv1.ArticleDomain{Id: item.ID, Code: item.Code, Name: item.Name, Icon: item.Icon, Url: item.URL})
 	}
-	out := &bbscontentv1.ArticleListItem{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
+	var viewerActionState *bbscontentv1.ArticleViewerActionState
+	if row.ViewerActionState != nil {
+		viewerActionState = &bbscontentv1.ArticleViewerActionState{Liked: row.ViewerActionState.Liked, Thanked: row.ViewerActionState.Thanked, Collected: row.ViewerActionState.Collected, Rewarded: row.ViewerActionState.Rewarded, Watched: row.ViewerActionState.Watched}
+	}
+	out := &bbscontentv1.ArticleListItem{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: viewerActionState, LastReplyUser: s.accountProfile(row.LastReplyUser), AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
 	if row.LastReplyAt != nil {
 		out.LastReplyAt = timestamppb.New(*row.LastReplyAt)
 	}
@@ -445,7 +457,11 @@ func (s *ContentArticleService) articleDetail(row *model.ArticleDetail) *bbscont
 	for _, item := range row.Domains {
 		domains = append(domains, &bbscontentv1.ArticleDomain{Id: item.ID, Code: item.Code, Name: item.Name, Icon: item.Icon, Url: item.URL})
 	}
-	out := &bbscontentv1.ArticleDetail{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, RewardContent: row.RewardContent, RewardContentRender: row.RewardContentRender, RewardPoints: row.RewardPoints, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: s.articleViewerActionState(row.ViewerActionState), LastReplyUser: s.accountProfile(row.LastReplyUser), Postscripts: postscripts, AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, City: row.City, AcceptedCommentId: row.AcceptedCommentID, Poll: s.articlePoll(row.Poll), Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
+	var viewerActionState *bbscontentv1.ArticleViewerActionState
+	if row.ViewerActionState != nil {
+		viewerActionState = &bbscontentv1.ArticleViewerActionState{Liked: row.ViewerActionState.Liked, Thanked: row.ViewerActionState.Thanked, Collected: row.ViewerActionState.Collected, Rewarded: row.ViewerActionState.Rewarded, Watched: row.ViewerActionState.Watched}
+	}
+	out := &bbscontentv1.ArticleDetail{Id: row.ID, Title: row.Title, Content: row.Content, ContentRender: row.ContentRender, HasPostscript: row.HasPostscript, HasReward: row.HasReward, RewardContent: row.RewardContent, RewardContentRender: row.RewardContentRender, RewardPoints: row.RewardPoints, PublishStatus: bbscontentv1enum.ArticlePublishStatus(row.PublishStatus), Visibility: bbscontentv1enum.ArticleVisibility(row.Visibility), Restriction: bbscontentv1enum.ContentRestriction(row.Restriction), Type: bbscontentv1enum.ArticleType(row.Type), Statement: row.Statement, Commentable: row.Commentable, ViewCount: row.ViewCount, ThankCount: row.ThankCount, LikeCount: row.LikeCount, CollectCount: row.CollectCount, WatchCount: row.WatchCount, RewardCount: row.RewardCount, ReplyCount: row.ReplyCount, CoverImageUrl: row.CoverImageURL, ViewerActionState: viewerActionState, LastReplyUser: s.accountProfile(row.LastReplyUser), Postscripts: postscripts, AuthorUser: s.accountProfile(row.AuthorUser), Tags: tags, Domains: domains, City: row.City, AcceptedCommentId: row.AcceptedCommentID, Poll: s.articlePoll(row.Poll), Pin: s.articlePin(row.Pin), CreatedBy: row.CreatedBy, UpdatedBy: row.UpdatedBy}
 	out.Lottery = s.articleLottery(row.Lottery)
 	if row.LastReplyAt != nil {
 		out.LastReplyAt = timestamppb.New(*row.LastReplyAt)
@@ -463,13 +479,6 @@ func (s *ContentArticleService) articleDetail(row *model.ArticleDetail) *bbscont
 		out.EditedAt = timestamppb.New(*row.EditedAt)
 	}
 	return out
-}
-
-func (*ContentArticleService) articlePollDraft(row *bbscontentv1.ArticlePollDraft) *model.ArticlePollDraft {
-	if row == nil || row.GetEndsAt() == nil {
-		return nil
-	}
-	return &model.ArticlePollDraft{Options: row.GetOptions(), EndsAt: row.GetEndsAt().AsTime(), MaxChoices: row.GetMaxChoices()}
 }
 
 func (*ContentArticleService) articleLotteryDraft(row *bbscontentv1.ArticleLotteryDraft) *model.ArticleLotteryDraft {
@@ -524,12 +533,6 @@ func (*ContentArticleService) articlePoll(row *model.ArticlePoll) *bbscontentv1.
 	return poll
 }
 
-func (s *ContentArticleService) articleViewerActionState(row *model.ArticleViewerActionState) *bbscontentv1.ArticleViewerActionState {
-	if row == nil {
-		return nil
-	}
-	return &bbscontentv1.ArticleViewerActionState{Liked: row.Liked, Thanked: row.Thanked, Collected: row.Collected, Rewarded: row.Rewarded, Watched: row.Watched}
-}
 func (*ContentArticleService) articlePin(row *model.ArticlePin) *bbscontentv1.ArticlePin {
 	if row == nil {
 		return &bbscontentv1.ArticlePin{}

@@ -66,7 +66,7 @@ func (r *ArticleViewRecordRepo) List(ctx context.Context, req *contractrepositor
 	}
 	rows := make([]*model.ArticleViewRecord, 0, len(records))
 	for _, record := range records {
-		rows = append(rows, r.model(record))
+		rows = append(rows, &model.ArticleViewRecord{ID: record.ID, ArticleID: record.ArticleID, UserID: record.UserID, ViewedAt: &record.ViewedAt})
 	}
 	return rows, nil
 }
@@ -116,7 +116,7 @@ func (r *ArticleViewRecordRepo) Page(
 	}
 	rows := make([]*model.ArticleViewRecord, 0, len(records))
 	for _, record := range records {
-		rows = append(rows, r.model(record))
+		rows = append(rows, &model.ArticleViewRecord{ID: record.ID, ArticleID: record.ArticleID, UserID: record.UserID, ViewedAt: &record.ViewedAt})
 	}
 	return &contractrepository.ArticleViewRecordPageResp{
 		Rows: rows,
@@ -146,9 +146,4 @@ func (r *ArticleViewRecordRepo) query(ctx context.Context, req *contractreposito
 		query = query.Where(articleviewrecord.ArticleIDIn(req.ArticleIDs...))
 	}
 	return query
-}
-
-// model 将持久化浏览记录转换为领域模型。
-func (*ArticleViewRecordRepo) model(record *gen.ArticleViewRecord) *model.ArticleViewRecord {
-	return &model.ArticleViewRecord{ID: record.ID, ArticleID: record.ArticleID, UserID: record.UserID, ViewedAt: &record.ViewedAt}
 }

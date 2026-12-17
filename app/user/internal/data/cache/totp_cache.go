@@ -27,12 +27,8 @@ func NewTotpSecretCache(
 	}
 }
 
-func (c *TotpSecretCache) authTotpSecretRedisKey(userID int64) string {
-	return fmt.Sprintf(c.authTotpSecretKey, userID)
-}
-
 func (c *TotpSecretCache) Save(ctx context.Context, req *contractcache.TotpSecretCacheSaveReq) error {
-	err := c.redisClient.Client.SetEx(ctx, c.authTotpSecretRedisKey(req.UserID), req.Secret, req.TTL).Err()
+	err := c.redisClient.Client.SetEx(ctx, fmt.Sprintf(c.authTotpSecretKey, req.UserID), req.Secret, req.TTL).Err()
 	if err != nil {
 		return err
 	}
@@ -40,7 +36,7 @@ func (c *TotpSecretCache) Save(ctx context.Context, req *contractcache.TotpSecre
 }
 
 func (c *TotpSecretCache) Get(ctx context.Context, userID int64) (string, error) {
-	secret, err := c.redisClient.Client.Get(ctx, c.authTotpSecretRedisKey(userID)).Result()
+	secret, err := c.redisClient.Client.Get(ctx, fmt.Sprintf(c.authTotpSecretKey, userID)).Result()
 	if errors.Is(err, redis.Nil) {
 		return "", nil
 	}

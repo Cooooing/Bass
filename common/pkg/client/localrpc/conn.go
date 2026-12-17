@@ -106,7 +106,14 @@ func (c *Conn) NewStream(ctx context.Context, _ *grpc.StreamDesc, name string, _
 	pair := newStreamPair(ctx)
 	go func() {
 		err := localStream.desc.Handler(localStream.server, pair.server)
-		pair.finish(err)
+		state := pair.client.state
+		state.mu.Lock()
+		state.err = err
+		state.mu.Unlock()
+		state.doneOnce.Do(func() {
+			close(state.serverToClient)
+			close(state.done)
+		})
 	}()
 	return pair.client, nil
 }
@@ -131,10 +138,6 @@ func newStreamPair(ctx context.Context) *streamPair {
 	}
 }
 
-func (p *streamPair) finish(err error) {
-	p.client.state.finish(err)
-}
-
 type streamState struct {
 	ctx            context.Context
 	clientToServer chan streamMessage
@@ -152,31 +155,6 @@ type streamState struct {
 type streamMessage struct {
 	msg proto.Message
 	err error
-}
-
-func (s *streamState) finish(err error) {
-	s.mu.Lock()
-	s.err = err
-	s.mu.Unlock()
-	s.doneOnce.Do(func() {
-		close(s.serverToClient)
-		close(s.done)
-	})
-}
-
-func (s *streamState) closeSend() {
-	s.closeSendOnce.Do(func() {
-		s.mu.Lock()
-		s.sendClosed = true
-		s.mu.Unlock()
-		close(s.clientToServer)
-	})
-}
-
-func (s *streamState) canSend() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return !s.sendClosed
 }
 
 func (s *streamState) statusErr() error {
@@ -205,7 +183,12 @@ func (s *clientStream) Trailer() metadata.MD {
 }
 
 func (s *clientStream) CloseSend() error {
-	s.state.closeSend()
+	s.state.closeSendOnce.Do(func() {
+		s.state.mu.Lock()
+		s.state.sendClosed = true
+		s.state.mu.Unlock()
+		close(s.state.clientToServer)
+	})
 	return nil
 }
 
@@ -214,19 +197,23 @@ func (s *clientStream) Context() context.Context {
 }
 
 func (s *clientStream) SendMsg(m any) error {
-	if !s.state.canSend() {
+	s.state.mu.Lock()
+	sendClosed := s.state.sendClosed
+	s.state.mu.Unlock()
+	if sendClosed {
 		return status.Error(codes.FailedPrecondition, "local stream send is closed")
 	}
-	msg, err := cloneMessage(m)
-	if err != nil {
-		return err
+	msg, ok := m.(proto.Message)
+	if !ok {
+		return status.Error(codes.InvalidArgument, "local stream message is not proto message")
 	}
+	cloned := proto.Clone(msg)
 	select {
 	case <-s.state.done:
 		return s.state.statusErr()
 	case <-s.state.ctx.Done():
 		return s.state.ctx.Err()
-	case s.state.clientToServer <- streamMessage{msg: msg}:
+	case s.state.clientToServer <- streamMessage{msg: cloned}:
 		return nil
 	}
 }
@@ -240,7 +227,13 @@ func (s *clientStream) RecvMsg(m any) error {
 		if item.err != nil {
 			return item.err
 		}
-		return mergeMessage(m, item.msg)
+		message, ok := m.(proto.Message)
+		if !ok {
+			return status.Error(codes.InvalidArgument, "local stream target is not proto message")
+		}
+		proto.Reset(message)
+		proto.Merge(message, item.msg)
+		return nil
 	case <-s.state.ctx.Done():
 		return s.state.ctx.Err()
 	}
@@ -272,16 +265,17 @@ func (s *serverStream) Context() context.Context {
 }
 
 func (s *serverStream) SendMsg(m any) error {
-	msg, err := cloneMessage(m)
-	if err != nil {
-		return err
+	msg, ok := m.(proto.Message)
+	if !ok {
+		return status.Error(codes.InvalidArgument, "local stream message is not proto message")
 	}
+	cloned := proto.Clone(msg)
 	select {
 	case <-s.state.done:
 		return s.state.statusErr()
 	case <-s.state.ctx.Done():
 		return s.state.ctx.Err()
-	case s.state.serverToClient <- streamMessage{msg: msg}:
+	case s.state.serverToClient <- streamMessage{msg: cloned}:
 		return nil
 	}
 }
@@ -295,26 +289,14 @@ func (s *serverStream) RecvMsg(m any) error {
 		if item.err != nil {
 			return item.err
 		}
-		return mergeMessage(m, item.msg)
+		message, ok := m.(proto.Message)
+		if !ok {
+			return status.Error(codes.InvalidArgument, "local stream target is not proto message")
+		}
+		proto.Reset(message)
+		proto.Merge(message, item.msg)
+		return nil
 	case <-s.state.ctx.Done():
 		return s.state.ctx.Err()
 	}
-}
-
-func cloneMessage(m any) (proto.Message, error) {
-	msg, ok := m.(proto.Message)
-	if !ok {
-		return nil, status.Error(codes.InvalidArgument, "local stream message is not proto message")
-	}
-	return proto.Clone(msg), nil
-}
-
-func mergeMessage(dst any, src proto.Message) error {
-	msg, ok := dst.(proto.Message)
-	if !ok {
-		return status.Error(codes.InvalidArgument, "local stream target is not proto message")
-	}
-	proto.Reset(msg)
-	proto.Merge(msg, src)
-	return nil
 }

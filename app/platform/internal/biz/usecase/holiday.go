@@ -122,7 +122,8 @@ func (u *HolidayUsecase) writeCache(ctx context.Context, year int, entries map[s
 
 func (u *HolidayUsecase) buildDay(day time.Time, entries map[string]*model.HolidayEntry) *model.HolidayInfo {
 	entry := entries[day.Format("2006-01-02")]
-	info := &model.HolidayInfo{Date: day, Type: enum.HolidayTypeWorkday, DayName: u.weekdayName(day)}
+	weekdayNames := [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}
+	info := &model.HolidayInfo{Date: day, Type: enum.HolidayTypeWorkday, DayName: weekdayNames[int(day.In(u.location).Weekday())]}
 	switch {
 	case entry != nil && entry.Holiday:
 		info.Type = enum.HolidayTypeFestival
@@ -130,7 +131,7 @@ func (u *HolidayUsecase) buildDay(day time.Time, entries map[string]*model.Holid
 	case entry != nil:
 		info.Type = enum.HolidayTypeMakeupWorkday
 		info.DayName = entry.Name
-	case u.isWeekend(day):
+	case day.Weekday() == time.Saturday || day.Weekday() == time.Sunday:
 		info.Type = enum.HolidayTypeWeekend
 	}
 	switch info.Type {
@@ -144,15 +145,17 @@ func (u *HolidayUsecase) buildDay(day time.Time, entries map[string]*model.Holid
 
 // nextRestDay 返回下一个休息日（含周末和节日）的名称与相距天数，调休工作日不算休息日。
 func (u *HolidayUsecase) nextRestDay(day time.Time, entries map[string]*model.HolidayEntry) (string, int32) {
+	weekdayNames := [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}
 	for offset := 1; offset <= 60; offset++ {
 		next := day.AddDate(0, 0, offset)
-		if !u.isRestDay(next, entries) {
+		entry := entries[next.Format("2006-01-02")]
+		if (entry != nil && !entry.Holiday) || (entry == nil && next.Weekday() != time.Saturday && next.Weekday() != time.Sunday) {
 			continue
 		}
-		if entry := entries[next.Format("2006-01-02")]; entry != nil {
+		if entry != nil {
 			return entry.Name, int32(offset)
 		}
-		return u.weekdayName(next), int32(offset)
+		return weekdayNames[int(next.In(u.location).Weekday())], int32(offset)
 	}
 	return "", 0
 }
@@ -161,29 +164,13 @@ func (u *HolidayUsecase) nextRestDay(day time.Time, entries map[string]*model.Ho
 func (u *HolidayUsecase) daysUntilWorkday(day time.Time, entries map[string]*model.HolidayEntry) int32 {
 	for offset := 1; offset <= 60; offset++ {
 		next := day.AddDate(0, 0, offset)
-		if u.isRestDay(next, entries) {
+		entry := entries[next.Format("2006-01-02")]
+		if (entry != nil && entry.Holiday) || (entry == nil && (next.Weekday() == time.Saturday || next.Weekday() == time.Sunday)) {
 			continue
 		}
 		return int32(offset)
 	}
 	return 0
-}
-
-func (u *HolidayUsecase) isRestDay(day time.Time, entries map[string]*model.HolidayEntry) bool {
-	entry := entries[day.Format("2006-01-02")]
-	if entry != nil {
-		return entry.Holiday
-	}
-	return u.isWeekend(day)
-}
-
-func (*HolidayUsecase) isWeekend(day time.Time) bool {
-	return day.Weekday() == time.Saturday || day.Weekday() == time.Sunday
-}
-
-func (u *HolidayUsecase) weekdayName(day time.Time) string {
-	names := [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}
-	return names[int(day.In(u.location).Weekday())]
 }
 
 func (u *HolidayUsecase) dayStart(date time.Time) time.Time {

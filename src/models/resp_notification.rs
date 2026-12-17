@@ -116,6 +116,8 @@ pub enum NotificationType {
     NotificationTypeCommentMentioned,
     #[serde(rename = "NOTIFICATION_TYPE_IM_GLOBAL_CHAT_MENTIONED")]
     NotificationTypeImGlobalChatMentioned,
+    #[serde(rename = "NOTIFICATION_TYPE_STATION_ANNOUNCEMENT")]
+    NotificationTypeStationAnnouncement,
 }
 
 impl Default for NotificationType {
